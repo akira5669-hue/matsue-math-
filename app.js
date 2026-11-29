@@ -22867,6 +22867,8 @@
     var rpAdm = document.getElementById('rarePreviewAdmin'); if (rpAdm) rpAdm.hidden = !isAdminSession_();
     // 📐作図にチャレンジ(2026-11-18〜00001だけのプレビュー、2026-11-27から全員)
     renderSakuzuBanner_();
+    // 🛸UFOキャッチャーは倒した日のうちだけ遊べる、のお知らせ(2026-11-29〜12-06、生徒の問い合わせから)
+    var ufoRuleB = document.getElementById('ufoRuleBanner'); if (ufoRuleB) ufoRuleB.hidden = !(zeroDragonVisible_() && todayKey() <= '2026-12-06');
     var szTg = document.getElementById('sakuzuToggle'); if (szTg) { szTg.hidden = !sakuzuVisible_(); var szBd = szTg.querySelector('.new-badge'); if (szBd) szBd.textContent = SAKUZU_OPEN_ALL_ && todayKey() >= SAKUZU_START_ ? 'NEW' : '準備中'; if (szTg.hidden) { var szPn = document.getElementById('sakuzuPanel'); if (szPn) szPn.setAttribute('hidden', ''); } }
     // 🙏四国88ヶ所めぐり(今は00001だけのプレビュー)
     var skTg = document.getElementById('shikokuToggle'); if (skTg) { skTg.hidden = !isAdminSession_(); if (skTg.hidden) { var skPn = document.getElementById('shikokuPanel'); if (skPn) skPn.setAttribute('hidden', ''); } }
