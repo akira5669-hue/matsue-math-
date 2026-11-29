@@ -25255,6 +25255,8 @@
       if (typeof res.wisdomFruitCount === 'number' && res.wisdomFruitCount < (Number(state.wisdomFruitCount) || 0)) { state.wisdomFruitCount = res.wisdomFruitCount; seedChanged = true; }
       if (typeof res.effortSeedCount === 'number' && res.effortSeedCount < (Number(state.effortSeedCount) || 0)) { state.effortSeedCount = res.effortSeedCount; seedChanged = true; }
       if (typeof res.wisdomSeedCount === 'number' && res.wisdomSeedCount < (Number(state.wisdomSeedCount) || 0)) { state.wisdomSeedCount = res.wisdomSeedCount; seedChanged = true; }
+      // ドラゴンソードは同期で減らない(サーバーの方が多ければ端末もそれに揃える。2026-11-29〜)
+      if (typeof res.dragonSwordCount === 'number' && res.dragonSwordCount > (Number(state.dragonSwordCount) || 0)) { state.dragonSwordCount = res.dragonSwordCount; seedChanged = true; }
       if (seedChanged) {
         saveGameState(state);
         if (els.shopPanel && !els.shopPanel.hasAttribute('hidden')) renderShopList();
@@ -30393,6 +30395,8 @@
     state.worldBossDamage = (Number(state.worldBossDamage) || 0) + DRAGON_SWORD_DAMAGE_;
     saveGameState(state);
     var session = loadSession();
+    // サーバーの本数もへらす(同期では減らないので。2026-11-29〜)
+    if (session && session.id) apiPost('useDragonSword', { id: session.id }).catch(function () { });
     if (session && session.id) syncPointsNow_(session.id);
     updateGameHud();
     if (els.worldPanel && !els.worldPanel.hasAttribute('hidden')) renderWorldPanel();
