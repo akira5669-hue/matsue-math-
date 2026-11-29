@@ -24561,6 +24561,7 @@
     '🐞【直しました(63)】⚾野球ガチャで「ピッチャーが投げる！」を押すと、画面が下のほうにずれて球場が見えにくくなっていたので、球場とフルスイングボタンが見える位置に動くようにしました。',
     '🐞【直しました(64)】「〇分は何時間ですか。分数で答えなさい。」の問題で、60分・120分のように答えが整数になると、選択肢が整数だけになっていたので、答えが必ず分数になる問題だけを出すようにしました。',
     '🐞【直しました(65)】🔟アンサー10で、数字を2つ続けて入れて「25」のように見える式が作れてしまったので、数字のあとには記号しか入れられないようにしました。',
+    '🐞【直しました(66)】📐作図の正解のあとに「あと〇問で野球ガチャ」が15問で数えられていたので、正しい10問にしました。また、今日もう野球ガチャをしたときは「あと〇問」を出さないようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -37338,15 +37339,19 @@
     // サーバー(sync.js、points_today_sakuzu)でも1日10MPまでにして端末どうしで大きい方にそろえるので、何台使っても10MPまで。
     var SAKUZU_MP_DAILY_ = 10;
     // 2026-11-22〜 作図で1日10問正解すると⚾野球ガチャができる。正解の数はサーバー(sakuzuCorrect)で数える。
-    var SAKUZU_BB_UNLOCK_ = 15;
+    var SAKUZU_BB_UNLOCK_ = 10; // サーバー(gacha.js BB_SAKUZU_UNLOCK_)と同じ。15のままだった(バグ報告#108・#109)
     function countCorrect_(id) {
       apiPost('sakuzuCorrect', { id: id }).then(function (res) {
         if (!res || !res.ok) return;
         var n = Number(res.correct) || 0, m = document.querySelector('#sakuzuBody .sk-msg');
         if (typeof gacha_ !== 'undefined') gacha_.sakuzuCorrect = n;
         if (!m || !res.counted) return;
-        m.insertAdjacentHTML('beforeend', '<br>' + (n < SAKUZU_BB_UNLOCK_ ? '⚾ 今日の作図の正解 ' + n + '問（あと' + (SAKUZU_BB_UNLOCK_ - n) + '問で野球ガチャ）'
-          : n === SAKUZU_BB_UNLOCK_ ? '⚾ 今日の作図の正解が' + n + '問！<b>野球ガチャ</b>ができるようになったよ！' : '⚾ 今日の作図の正解 ' + n + '問'));
+        var unlock = (typeof gacha_ !== 'undefined' && Number(gacha_.bbSakuzuUnlock)) || SAKUZU_BB_UNLOCK_;
+        var bbT = typeof gacha_ !== 'undefined' && gacha_.today && gacha_.today.baseball;
+        // 今日もう野球ガチャをした・理科で条件を満たしているときは「あと〇問」を出さない(バグ報告#109)
+        if ((bbT && bbT.result) || (typeof gacha_ !== 'undefined' && gacha_.sciCorrect >= gacha_.bbUnlock)) { m.insertAdjacentHTML('beforeend', '<br>⚾ 今日の作図の正解 ' + n + '問'); return; }
+        m.insertAdjacentHTML('beforeend', '<br>' + (n < unlock ? '⚾ 今日の作図の正解 ' + n + '問（あと' + (unlock - n) + '問で野球ガチャ）'
+          : n === unlock ? '⚾ 今日の作図の正解が' + n + '問！<b>野球ガチャ</b>ができるようになったよ！' : '⚾ 今日の作図の正解 ' + n + '問'));
       }).catch(function () { });
     }
     function giveMp_() {
