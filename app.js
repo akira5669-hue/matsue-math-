@@ -24564,6 +24564,8 @@
     '🐞【直しました(64)】「〇分は何時間ですか。分数で答えなさい。」の問題で、60分・120分のように答えが整数になると、選択肢が整数だけになっていたので、答えが必ず分数になる問題だけを出すようにしました。',
     '🐞【直しました(65)】🔟アンサー10で、数字を2つ続けて入れて「25」のように見える式が作れてしまったので、数字のあとには記号しか入れられないようにしました。',
     '🐞【直しました(66)】📐作図の正解のあとに「あと〇問で野球ガチャ」が15問で数えられていたので、正しい10問にしました。また、今日もう野球ガチャをしたときは「あと〇問」を出さないようにしました。',
+    '🐞【直しました(67)】🎖️学習記録のレアキャラコレクションで、まだ1回も倒していないレアキャラにも「0回撃破」と出すようにしました。',
+    '🐞【直しました(68)】⚡雷電の斧を持っていないのに、なんでも屋で「研ぐ」ができてしまったので、持っているときだけ研げるようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -26219,7 +26221,8 @@
       }
       // 撃破した回数を見えるようにする(titleはスマホでは見えない。バグ報告#86)
       let countHtml = '';
-      if (defeatCount > 0) countHtml = `<span class="badge-count">${defeatCount}回撃破${!collected && id !== 'thinker' && WORLD_BOSS_COLLECTIBLE_IDS.indexOf(id) === -1 ? '（あと' + Math.max(0, RARE_COLLECTION_THRESHOLD - defeatCount) + '回）' : ''}</span>`;
+      // 1回も倒していないレアキャラも「0回撃破」と出す(バグ報告#111)
+      if (defeatCount >= 0) countHtml = `<span class="badge-count">${defeatCount}回撃破${!collected && id !== 'thinker' && WORLD_BOSS_COLLECTIBLE_IDS.indexOf(id) === -1 ? '（あと' + Math.max(0, RARE_COLLECTION_THRESHOLD - defeatCount) + '回）' : ''}</span>`;
       return `<div class="${cls}" title="${title}"><span class="badge-icon">${iconHtml}</span><span class="badge-name">${label}</span>${countHtml}</div>`;
     }).join('');
   }
@@ -27063,7 +27066,7 @@
     var raidenAxeCharges = Number(state.raidenAxeCharges) || 0;
     var raidenAxeCanAfford = state.points >= RAIDEN_AXE_COST_MP;
     var raidenAxeActionHtml = raidenAxeCanAfford
-      ? `<div class="gift-action-group"><button type="button" class="gift-redeem-btn" id="buyRaidenAxeBtn">購入（${RAIDEN_AXE_CHARGES_PER_PURCHASE_}回分）</button><button type="button" class="gift-redeem-btn" id="sharpenRaidenAxeBtn">研ぐ（${RAIDEN_AXE_SHARPEN_CHARGES_}回分）</button></div>`
+      ? `<div class="gift-action-group"><button type="button" class="gift-redeem-btn" id="buyRaidenAxeBtn">購入（${RAIDEN_AXE_CHARGES_PER_PURCHASE_}回分）</button>${raidenAxeCharges > 0 ? `<button type="button" class="gift-redeem-btn" id="sharpenRaidenAxeBtn">研ぐ（${RAIDEN_AXE_SHARPEN_CHARGES_}回分）</button>` : ''}</div>`
       : `<span class="gift-insufficient">MP不足</span>`;
     var raidenAxeRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/raiden_axe.jpg" alt="雷電の斧"><div class="gift-info"><span class="gift-label">⚡ 雷電の斧（所持: ${raidenAxeCharges}回分・何個でも購入可）</span><span class="gift-cost">${RAIDEN_AXE_COST_MP}MP</span><span class="shop-item-note">世界一周のボス戦で使える攻撃アイテム。振るった直後の問題に正解すればボスに${RAIDEN_AXE_DAMAGE_}ダメージ。「研ぐ」のほうが同じMPで多くもらえます</span>${difficultyStarsHtml_(1)}</div>${raidenAxeActionHtml}</div>`;
 
@@ -28010,6 +28013,7 @@
       if (!res.ok) {
         var msg = '処理に失敗しました。もう一度お試しください。';
         if (res.error === 'insufficient_points') msg = 'MPが不足しています。';
+        else if (res.error === 'no_item') msg = '雷電の斧を持っていないので、研げません。先に購入してね。';
         window.alert(msg);
         btn.disabled = false;
         return;
