@@ -24566,6 +24566,7 @@
     '🐞【直しました(66)】📐作図の正解のあとに「あと〇問で野球ガチャ」が15問で数えられていたので、正しい10問にしました。また、今日もう野球ガチャをしたときは「あと〇問」を出さないようにしました。',
     '🐞【直しました(67)】🎖️学習記録のレアキャラコレクションで、まだ1回も倒していないレアキャラにも「0回撃破」と出すようにしました。',
     '🐞【直しました(68)】⚡雷電の斧を持っていないのに、なんでも屋で「研ぐ」ができてしまったので、持っているときだけ研げるようにしました。',
+    '🐞【直しました(69)】💥爆裂想像力クイズで、正解したあとに「次の問題▶️」ボタンを出しました。閉じて開き直さなくても次の問題へ進めます。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -33266,6 +33267,16 @@
       saveGameState(state);
       updateGameHud();
       els.bakuretsuQuizResult.textContent = '🎉 正解！' + (alreadySolved ? '' : ' +1HP獲得！') + ' ' + q.revealText;
+      // 閉じて開き直さなくても次の問題へ行けるように「次の問題▶」ボタンを出す(バグ報告#113)
+      var hasNext_ = BAKURETSU_QUIZ_QUESTIONS_.some(function (x) { return !state.bakuretsuSolved.has(x.id); });
+      var nextBtn_ = document.createElement('button');
+      nextBtn_.type = 'button';
+      nextBtn_.className = 'test-photo-tier-btn';
+      nextBtn_.style.display = 'block';
+      nextBtn_.style.marginTop = '8px';
+      nextBtn_.textContent = hasNext_ ? '次の問題▶️' : '結果を見る▶️';
+      nextBtn_.addEventListener('click', function () { renderBakuretsuQuiz(); });
+      els.bakuretsuQuizResult.appendChild(nextBtn_);
       var session = loadSession();
       if (session && session.id) syncPointsNow_(session.id);
     } else {
