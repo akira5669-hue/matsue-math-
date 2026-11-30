@@ -36488,6 +36488,110 @@
     });
   }
 
+  /* ---------- 🥇学年1位の生徒の勉強法(2026-12-01 先生の指示) ----------
+     先生(00001)がアプリの中で書いて載せ(写真1枚つけられる)、生徒は全員読める。保存はサーバー(lib/handlers/studyTips.js)。 */
+  (function () {
+    var tg = document.getElementById('studyTipsToggle'), panel = document.getElementById('studyTipsPanel');
+    if (!tg || !panel) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var tips_ = [], editingId_ = 0;
+    function fmtDate_(ts) { var d = new Date(ts); return isNaN(d) ? '' : (d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate()); }
+    function renderList_() {
+      var box = $('studyTipsList'), admin = isAdminSession_();
+      if (!tips_.length) { box.innerHTML = '<p class="test-photo-hint">まだ載っていません。先生が書いたら、ここに出ます。お楽しみに！</p>'; return; }
+      box.innerHTML = tips_.map(function (t) {
+        return '<div class="survey-q">'
+          + '<p class="survey-label">🥇 ' + escHtml(t.title) + '</p>'
+          + (t.who ? '<p class="test-photo-hint">👤 ' + escHtml(t.who) + '</p>' : '')
+          + '<p style="white-space:pre-wrap;line-height:1.7;margin:6px 0">' + escHtml(t.body) + '</p>'
+          + (t.hasImage ? '<div data-tip-img="' + t.id + '"><button type="button" class="ghost-btn" data-tip-showimg="' + t.id + '">📷 写真を見る</button></div>' : '')
+          + '<p class="test-photo-hint">' + fmtDate_(t.ts) + '</p>'
+          + (admin ? '<div class="answer10-actions"><button type="button" class="ghost-btn" data-tip-edit="' + t.id + '">✏️ 書き直す</button><button type="button" class="ghost-btn" data-tip-del="' + t.id + '">🗑️ 消す</button></div>' : '')
+          + '</div>';
+      }).join('');
+    }
+    function load_() {
+      var s = loadSession();
+      if (!s || !s.id) return;
+      $('studyTipsList').innerHTML = '<p class="test-photo-hint">読み込み中…</p>';
+      apiPost('studyTipsList', { id: s.id }).then(function (r) {
+        if (!r || !r.ok) { $('studyTipsList').innerHTML = '<p class="test-photo-hint">読み込めませんでした。あとでもう一度開いてね。</p>'; return; }
+        tips_ = r.tips || [];
+        renderList_();
+      }).catch(function () { $('studyTipsList').innerHTML = '<p class="test-photo-hint">通信に失敗しました。あとでもう一度開いてね。</p>'; });
+    }
+    function resetForm_() {
+      editingId_ = 0;
+      $('studyTipsTitleIn').value = ''; $('studyTipsWhoIn').value = ''; $('studyTipsBodyIn').value = ''; $('studyTipsImgIn').value = '';
+      $('studyTipsRemoveImg').checked = false; $('studyTipsRemoveImgWrap').hidden = true;
+      $('studyTipsFormTitle').textContent = '✏️ 新しく書く（先生だけに見えています）';
+      $('studyTipsSaveBtn').textContent = '載せる'; $('studyTipsCancelBtn').hidden = true;
+    }
+    function save_() {
+      var s = loadSession();
+      if (!s || !isAdminSession_()) return;
+      var title = $('studyTipsTitleIn').value.trim(), body = $('studyTipsBodyIn').value.trim(), msg = $('studyTipsFormMsg');
+      if (!title || !body) { msg.textContent = 'タイトルと中身を書いてください。'; return; }
+      var file = $('studyTipsImgIn').files && $('studyTipsImgIn').files[0];
+      var btn = $('studyTipsSaveBtn'), wasEdit = !!editingId_;
+      btn.disabled = true; msg.textContent = '送っています…';
+      (file ? compressImageFileToBase64(file, 1400, 0.82) : Promise.resolve(null)).then(function (img) {
+        return apiPost('studyTipsSave', { id: s.id, tipId: editingId_ || undefined, title: title, who: $('studyTipsWhoIn').value.trim(), body: body, imageBase64: img || undefined, removeImage: $('studyTipsRemoveImg').checked });
+      }).then(function (r) {
+        btn.disabled = false;
+        if (!r || !r.ok) { msg.textContent = '載せられませんでした（' + ((r && r.error) || '通信エラー') + '）。'; return; }
+        resetForm_();
+        msg.textContent = wasEdit ? '✅ 書き直しました。' : '✅ 載せました。生徒全員が読めます。';
+        load_();
+      }).catch(function () { btn.disabled = false; msg.textContent = '通信に失敗しました。もう一度おしてください。'; });
+    }
+    tg.addEventListener('click', function () {
+      if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
+      Array.prototype.forEach.call(document.querySelectorAll('section[id$="Panel"]'), function (p) { if (p !== panel) p.setAttribute('hidden', ''); });
+      $('studyTipsAdmin').hidden = !isAdminSession_();
+      panel.removeAttribute('hidden');
+      load_();
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    tg.parentNode.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (b && b !== tg) panel.setAttribute('hidden', '');
+    });
+    panel.addEventListener('click', function (e) {
+      var s = loadSession(), b = e.target.closest('button');
+      if (!b || !s) return;
+      if (b.id === 'studyTipsSaveBtn') { save_(); return; }
+      if (b.id === 'studyTipsCancelBtn') { resetForm_(); $('studyTipsFormMsg').textContent = ''; return; }
+      var imgId = b.getAttribute('data-tip-showimg');
+      if (imgId) {
+        b.disabled = true; b.textContent = '読み込み中…';
+        apiPost('studyTipsImage', { id: s.id, tipId: Number(imgId) }).then(function (r) {
+          var wrap = panel.querySelector('[data-tip-img="' + imgId + '"]');
+          if (!r || !r.ok || !wrap) { b.disabled = false; b.textContent = '📷 写真を見る'; return; }
+          wrap.innerHTML = '<img alt="" style="max-width:100%;border-radius:8px;margin:6px 0" src="data:' + r.mimeType + ';base64,' + r.imageBase64 + '">';
+        }).catch(function () { b.disabled = false; b.textContent = '📷 写真を見る'; });
+        return;
+      }
+      var editId = Number(b.getAttribute('data-tip-edit')) || 0;
+      if (editId && isAdminSession_()) {
+        var t = tips_.filter(function (x) { return x.id === editId; })[0];
+        if (!t) return;
+        editingId_ = editId;
+        $('studyTipsTitleIn').value = t.title; $('studyTipsWhoIn').value = t.who; $('studyTipsBodyIn').value = t.body; $('studyTipsImgIn').value = '';
+        $('studyTipsRemoveImg').checked = false; $('studyTipsRemoveImgWrap').hidden = !t.hasImage;
+        $('studyTipsFormTitle').textContent = '✏️ 「' + t.title + '」を書き直す（写真を選ぶと入れかわります）';
+        $('studyTipsSaveBtn').textContent = '書き直しを保存'; $('studyTipsCancelBtn').hidden = false; $('studyTipsFormMsg').textContent = '';
+        $('studyTipsAdmin').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      var delId = Number(b.getAttribute('data-tip-del')) || 0;
+      if (delId && isAdminSession_()) {
+        if (!window.confirm('この勉強法を消しますか？（元にもどせません）')) return;
+        apiPost('studyTipsDelete', { id: s.id, tipId: delId }).then(function () { if (editingId_ === delId) resetForm_(); load_(); }).catch(function () { });
+      }
+    });
+  })();
+
   /* ---------- 🍊かずのかんかく(2026-11-10〜、今は00001だけのプレビュー) ----------
      分数・小数・速さ・図形などを学校で習う前に、本来は家庭で身につくような「数の感覚」を、絵を見ながら身につける。
      先生の指示：計算だけでなく、数の概念まで身につけられるように(例：みかんを分けて分数の考え)。

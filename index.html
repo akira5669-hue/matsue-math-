@@ -210,6 +210,7 @@
         <button id="superTrainingToggle" class="ghost-btn is-new" type="button" hidden>🔥超特訓部屋<span class="new-badge">NEW</span></button>
         <button id="halloweenToggle" class="ghost-btn is-new eye-catch-frame halloween-toggle" type="button" hidden>🎃ハロウィン<span class="new-badge">NEW</span></button>
         <button id="surveyToggle" class="ghost-btn is-new" type="button" hidden>📝月1アンケート<span class="new-badge">NEW</span></button>
+        <button id="studyTipsToggle" class="ghost-btn is-new eye-catch-frame" type="button">🥇学年1位の勉強法<span class="new-badge">NEW</span></button>
         <button id="gachaToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🎰ガチャ<span class="new-badge">NEW</span></button>
         <button id="zukeiToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🧊超絶！図形！トレーニング！！<span class="new-badge">NEW</span></button>
         <button id="answer10Toggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🔟アンサー10<span class="new-badge">NEW</span></button>
@@ -936,6 +937,27 @@
         <div class="test-photo-tier-row" id="bakuretsuQuizChoiceRow"></div>
       </div>
       <p class="test-photo-result" id="bakuretsuQuizResult"></p>
+    </section>
+
+    <section class="weekly-quiz-panel" id="studyTipsPanel" hidden>
+      <h3 class="history-title">🥇 学年1位の生徒の勉強法</h3>
+      <p class="test-photo-hint">学年1位をとった先輩たちが、どんなふうに勉強しているかを先生が紹介します。まねできるところから、まねしてみよう！</p>
+      <div id="studyTipsAdmin" hidden>
+        <div class="survey-q">
+          <p class="survey-label" id="studyTipsFormTitle">✏️ 新しく書く（先生だけに見えています）</p>
+          <input type="text" class="survey-text" id="studyTipsTitleIn" maxlength="100" placeholder="タイトル（例：毎日の計画の立て方）">
+          <input type="text" class="survey-text" id="studyTipsWhoIn" maxlength="100" placeholder="だれの勉強法か（例：中2 学年1位 Aさん）※書かなくてもOK">
+          <textarea class="survey-text" id="studyTipsBodyIn" maxlength="5000" rows="8" placeholder="勉強法の中身"></textarea>
+          <p class="test-photo-hint">📷 写真（1枚・なくてもOK）：<input type="file" id="studyTipsImgIn" accept="image/*"></p>
+          <label class="survey-check" id="studyTipsRemoveImgWrap" hidden><input type="checkbox" id="studyTipsRemoveImg"> 今の写真を消す</label>
+          <div class="answer10-actions">
+            <button type="button" class="primary-btn" id="studyTipsSaveBtn">載せる</button>
+            <button type="button" class="ghost-btn" id="studyTipsCancelBtn" hidden>書き直しをやめる</button>
+          </div>
+          <p class="test-photo-result" id="studyTipsFormMsg"></p>
+        </div>
+      </div>
+      <div id="studyTipsList"></div>
     </section>
 
     <section class="weekly-quiz-panel" id="surveyPanel" hidden>
