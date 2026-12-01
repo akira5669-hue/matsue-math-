@@ -32235,7 +32235,8 @@
   /* ---------- 📝定期テスト(数学・理科)の提出(2026-12-01 先生の指示) ----------
      中学生だけ。今回は2学期の期末テスト(2学期制は2学期の中間テスト)。教科ごとに1回だけ(サーバーで管理)。
      100点500・90点台300・80点台250・70点台200・60点台150・60点未満100MP。 */
-  var TEIKI_TIER_LABELS_ = { '100': '100点（500MP）', '90s': '90点台（300MP）', '80s': '80点台（250MP）', '70s': '70点台（200MP）', '60s': '60点台（150MP）', 'under60': '60点未満（100MP）' };
+  // 2026-12-02 から5点きざみ。後ろの5つは前の分け方(すでに提出した人の表示用)
+  var TEIKI_TIER_LABELS_ = { '100': '100点（500MP）', 's95': '95〜99点（400MP）', 's90': '90〜94点（300MP）', 's85': '85〜89点（250MP）', 's80': '80〜84点（200MP）', 's75': '75〜79点（150MP）', 's70': '70〜74点（100MP）', 's65': '65〜69点（90MP）', 's60': '60〜64点（80MP）', 's55': '55〜59点（70MP）', 's50': '50〜54点（60MP）', 's45': '45〜49点（50MP）', 's40': '40〜44点（40MP）', 's35': '35〜39点（30MP）', 's30': '30〜34点（20MP）', 'u30': '30点未満（10MP）', '90s': '90点台（300MP）', '80s': '80点台（250MP）', '70s': '70点台（200MP）', '60s': '60点台（150MP）', 'under60': '60点未満（100MP）' };
   var TEIKI_SUBJ_ = { teikiMath: '数学', teikiSci: '理科' };
   // 平均点の欄：空ならnull、0〜100の数ならその数、それ以外は NaN(まちがい)
   function teikiAvg_(card) {
@@ -32300,12 +32301,14 @@
         list.forEach(function (x) { if (counts[x.tier] != null) counts[x.tier]++; });
         var max = Math.max.apply(null, r.tiers.map(function (t) { return counts[t.id]; }).concat([1]));
         var mpSum = list.reduce(function (a, x) { return a + x.mp; }, 0);
+        var legacyN = list.filter(function (x) { return counts[x.tier] == null; }).length;
         html += '<div class="teiki-chart"><p class="teiki-chart-title">' + sj[1] + '：提出 ' + list.length + '人／中学生 ' + totalMid + '人（' + (totalMid ? Math.round(list.length * 100 / totalMid) : 0) + '%）・出したMP 合計' + mpSum + 'MP</p>';
         r.tiers.forEach(function (t) {
           var n = counts[t.id];
           var pct = list.length ? Math.round(n * 100 / list.length) : 0;
           html += '<div class="teiki-chart-row" title="' + sj[1].slice(3) + ' ' + t.label + '：' + n + '人（提出した人の' + pct + '%）"><span class="teiki-chart-label">' + t.label + '</span><span class="teiki-chart-track"><span class="teiki-chart-bar" style="display:block;width:' + (n / max * 100) + '%"></span></span><span class="teiki-chart-val">' + n + '人</span></div>';
         });
+        if (legacyN) html += '<p class="test-photo-hint">前の分け方（10点きざみ）で提出した人：' + legacyN + '人（グラフには入っていません。一覧で見られます）</p>';
         var avgs = list.filter(function (x) { return x.avg != null; });
         html += '<p class="test-photo-hint">平均点を書いた人：' + avgs.length + '人' + (avgs.length ? '（書かれた平均点は ' + Math.min.apply(null, avgs.map(function (x) { return x.avg; })) + '〜' + Math.max.apply(null, avgs.map(function (x) { return x.avg; })) + '点）' : '') + '</p>';
         html += '</div>';
@@ -32319,7 +32322,7 @@
         html += '<tr><td>' + g + '</td><td>' + m + '／' + n + '</td><td>' + s + '／' + n + '</td></tr>';
       });
       html += '</table>';
-      var tierLabel = {}; r.tiers.forEach(function (t) { tierLabel[t.id] = t.label; });
+      var tierLabel = {}; r.tiers.concat(r.legacyTiers || []).forEach(function (t) { tierLabel[t.id] = t.label; });
       html += '<details><summary>提出した人の一覧（' + r.submissions.length + '件）</summary><table class="teiki-table"><tr><th>名前</th><th>学年</th><th>教科</th><th>点数</th><th>平均点</th></tr>'
         + r.submissions.map(function (x) { return '<tr><td>' + escHtml(x.name) + '（' + x.id + '）</td><td>' + escHtml(x.grade) + '</td><td>' + (x.type === 'teikiMath' ? '数学' : '理科') + '</td><td>' + (tierLabel[x.tier] || x.tier) + '</td><td>' + (x.avg != null ? x.avg + '点' : '—') + '</td></tr>'; }).join('')
         + '</table></details>';

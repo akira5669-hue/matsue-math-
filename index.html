@@ -246,7 +246,7 @@
 
     <!-- 📝定期テスト(数学・理科)提出の告知(2026-12-01〜)。お知らせをたたんだ人にも見えるように、たたむ対象(.mp-cap-banner)にしない。両方出したら消える -->
     <section class="teiki-banner eye-catch-frame" id="teikiBanner" hidden>
-      <p class="mp-cap-banner-text">📝【NEW】<b>定期テストの数学・理科</b>を「📷テスト提出」から出せるようになりました！（中学生）<br>対象：<b>2学期の期末テスト</b>（2学期制の人は<b>2学期の中間テスト</b>）。答案の写真を出すと、教科ごとに点数に応じてMPがもらえます（1教科1回）。<br>100点＝500MP／90点台＝300MP／80点台＝250MP／70点台＝200MP／60点台＝150MP／60点未満＝100MP<span id="teikiBannerLeft"></span></p>
+      <p class="mp-cap-banner-text">📝【NEW】<b>定期テストの数学・理科</b>を「📷テスト提出」から出せるようになりました！（中学生）<br>対象：<b>2学期の期末テスト</b>（2学期制の人は<b>2学期の中間テスト</b>）。答案の写真を出すと、教科ごとに点数に応じてMPがもらえます（1教科1回）。<br>100点＝500MP／95〜99点＝400MP／90〜94点＝300MP／85〜89点＝250MP／80〜84点＝200MP／75〜79点＝150MP／70〜74点＝100MP／65〜69点＝90MP／60〜64点＝80MP／55〜59点＝70MP／50〜54点＝60MP／45〜49点＝50MP／40〜44点＝40MP／35〜39点＝30MP／30〜34点＝20MP／30点未満＝10MP<span id="teikiBannerLeft"></span></p>
       <button type="button" class="ghost-btn" id="teikiBannerBtn">📷テスト提出へ</button>
     </section>
 
@@ -829,11 +829,21 @@
         <label class="teiki-avg-label" data-teiki-avg-row>📊 平均点（学校が出していれば書いてね。書かなくてもMPはもらえます）<input type="number" inputmode="decimal" min="0" max="100" step="0.1" class="teiki-avg-input" data-teiki-avg placeholder="例：62.5" /></label>
         <div class="test-photo-tier-row">
           <button type="button" class="test-photo-tier-btn" data-teiki-tier="100">100点<span class="test-photo-tier-mp">500MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="90s">90点台<span class="test-photo-tier-mp">300MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="80s">80点台<span class="test-photo-tier-mp">250MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="70s">70点台<span class="test-photo-tier-mp">200MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="60s">60点台<span class="test-photo-tier-mp">150MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="under60">60点未満<span class="test-photo-tier-mp">100MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s95">95〜99点<span class="test-photo-tier-mp">400MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s90">90〜94点<span class="test-photo-tier-mp">300MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s85">85〜89点<span class="test-photo-tier-mp">250MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s80">80〜84点<span class="test-photo-tier-mp">200MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s75">75〜79点<span class="test-photo-tier-mp">150MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s70">70〜74点<span class="test-photo-tier-mp">100MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s65">65〜69点<span class="test-photo-tier-mp">90MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s60">60〜64点<span class="test-photo-tier-mp">80MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s55">55〜59点<span class="test-photo-tier-mp">70MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s50">50〜54点<span class="test-photo-tier-mp">60MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s45">45〜49点<span class="test-photo-tier-mp">50MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s40">40〜44点<span class="test-photo-tier-mp">40MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s35">35〜39点<span class="test-photo-tier-mp">30MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s30">30〜34点<span class="test-photo-tier-mp">20MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="u30">30点未満<span class="test-photo-tier-mp">10MP</span></button>
         </div>
         <div class="test-photo-confirm" data-teiki-confirm hidden>
           <p data-teiki-confirm-text></p>
@@ -852,11 +862,21 @@
         <label class="teiki-avg-label" data-teiki-avg-row>📊 平均点（学校が出していれば書いてね。書かなくてもMPはもらえます）<input type="number" inputmode="decimal" min="0" max="100" step="0.1" class="teiki-avg-input" data-teiki-avg placeholder="例：62.5" /></label>
         <div class="test-photo-tier-row">
           <button type="button" class="test-photo-tier-btn" data-teiki-tier="100">100点<span class="test-photo-tier-mp">500MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="90s">90点台<span class="test-photo-tier-mp">300MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="80s">80点台<span class="test-photo-tier-mp">250MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="70s">70点台<span class="test-photo-tier-mp">200MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="60s">60点台<span class="test-photo-tier-mp">150MP</span></button>
-          <button type="button" class="test-photo-tier-btn" data-teiki-tier="under60">60点未満<span class="test-photo-tier-mp">100MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s95">95〜99点<span class="test-photo-tier-mp">400MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s90">90〜94点<span class="test-photo-tier-mp">300MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s85">85〜89点<span class="test-photo-tier-mp">250MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s80">80〜84点<span class="test-photo-tier-mp">200MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s75">75〜79点<span class="test-photo-tier-mp">150MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s70">70〜74点<span class="test-photo-tier-mp">100MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s65">65〜69点<span class="test-photo-tier-mp">90MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s60">60〜64点<span class="test-photo-tier-mp">80MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s55">55〜59点<span class="test-photo-tier-mp">70MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s50">50〜54点<span class="test-photo-tier-mp">60MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s45">45〜49点<span class="test-photo-tier-mp">50MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s40">40〜44点<span class="test-photo-tier-mp">40MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s35">35〜39点<span class="test-photo-tier-mp">30MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="s30">30〜34点<span class="test-photo-tier-mp">20MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="u30">30点未満<span class="test-photo-tier-mp">10MP</span></button>
         </div>
         <div class="test-photo-confirm" data-teiki-confirm hidden>
           <p data-teiki-confirm-text></p>
