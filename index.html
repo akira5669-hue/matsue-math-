@@ -243,6 +243,12 @@
       </div>
     </section>
 
+    <!-- 📝定期テスト(数学・理科)提出の告知(2026-12-01〜)。お知らせをたたんだ人にも見えるように、たたむ対象(.mp-cap-banner)にしない。両方出したら消える -->
+    <section class="teiki-banner eye-catch-frame" id="teikiBanner" hidden>
+      <p class="mp-cap-banner-text">📝【NEW】<b>定期テストの数学・理科</b>を「📷テスト提出」から出せるようになりました！（中学生）<br>対象：<b>2学期の期末テスト</b>（2学期制の人は<b>2学期の中間テスト</b>）。答案の写真を出すと、教科ごとに点数に応じてMPがもらえます（1教科1回）。<br>100点＝500MP／90点台＝300MP／80点台＝250MP／70点台＝200MP／60点台＝150MP／60点未満＝100MP<span id="teikiBannerLeft"></span></p>
+      <button type="button" class="ghost-btn" id="teikiBannerBtn">📷テスト提出へ</button>
+    </section>
+
     <div class="notice-fold-bar" id="noticeFoldBar" hidden><button type="button" class="ghost-btn notice-fold-btn" id="noticeFoldBtn"></button></div>
 
     <!-- アプリを使える人のお知らせ(2026-11-16〜、全員に表示。先生の指示) -->
@@ -857,6 +863,12 @@
           </div>
         </div>
         <p class="test-photo-result" data-teiki-result></p>
+      </div>
+
+      <div class="test-photo-card" id="teikiAdminCard" hidden>
+        <h4 class="test-photo-card-title">🔒 定期テスト（数学・理科）の提出状況（00001のみ）</h4>
+        <button type="button" class="ghost-btn" id="teikiAdminReload">グラフを読み込む</button>
+        <div id="teikiAdminBody"></div>
       </div>
 
       <div class="test-photo-card" id="rankingAdminCard" hidden>

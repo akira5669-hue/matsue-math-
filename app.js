@@ -22878,6 +22878,7 @@
     var nwTg = document.getElementById('newsToggle'); if (nwTg) { nwTg.hidden = !newsVisible_(); if (nwTg.hidden) { var nwPn = document.getElementById('newsPanel'); if (nwPn) nwPn.setAttribute('hidden', ''); } }
     // 📰時事問題の告知(11/30まで、時事問題が見える人だけ)
     var nwBn = document.getElementById('newsBanner'); if (nwBn) nwBn.hidden = !(newsVisible_() && todayKey() <= newsBannerEnd_());
+    try { renderTeikiBanner_(); var tks_ = loadSession(); if (tks_ && tks_.id && teikiFetchedFor_ !== tks_.id) { teikiFetchedFor_ = tks_.id; teikiDone_ = null; fetchTeikiDone_(); } } catch (eTk) { }
     if (els.surveyToggle) { els.surveyToggle.hidden = !surveyVisible_(); if (els.surveyToggle.hidden && els.surveyPanel) els.surveyPanel.setAttribute('hidden', ''); }
     if (els.gachaToggle) { els.gachaToggle.hidden = !gachaVisible_(); if (els.gachaToggle.hidden && els.gachaPanel) els.gachaPanel.setAttribute('hidden', ''); }
     if (els.jukenToggle) els.jukenToggle.hidden = !zukeiVisible_();
@@ -32234,6 +32235,78 @@
     q('[data-teiki-confirm]').hidden = true;
     q('[data-teiki-result]').textContent = '✅ ' + TEIKI_SUBJ_[card.getAttribute('data-teiki')] + 'の定期テストは提出済みです' + (info && info.tier && TEIKI_TIER_LABELS_[info.tier] ? '（' + TEIKI_TIER_LABELS_[info.tier] + '）' : '') + '。';
   }
+
+  // 📝定期テストの告知(お知らせをたたんだ人にも出す)。中学生(と00001)だけ。数学・理科の両方を出したら消える。
+  var teikiDone_ = null, teikiFetchedFor_ = null;
+  function renderTeikiBanner_() {
+    var bn = document.getElementById('teikiBanner');
+    if (!bn) return;
+    var session = loadSession();
+    var grade = (session && session.grade) || '';
+    var show = !!session && (grade.charAt(0) === '中' || isAdminSession_());
+    if (show && teikiDone_ && teikiDone_.teikiMath && teikiDone_.teikiSci && !isAdminSession_()) show = false;
+    bn.hidden = !show;
+    var left = document.getElementById('teikiBannerLeft');
+    if (left) left.textContent = teikiDone_ ? (teikiDone_.teikiMath ? '（数学は提出済み✅）' : teikiDone_.teikiSci ? '（理科は提出済み✅）' : '') : '';
+  }
+  function fetchTeikiDone_() {
+    var session = loadSession();
+    if (!session || !session.id) return;
+    apiPost('teikiTestStatus', { id: session.id }).then(function (r) { if (r && r.ok) { teikiDone_ = r.done || {}; renderTeikiBanner_(); } }).catch(function () { });
+  }
+  (function () {
+    var b = document.getElementById('teikiBannerBtn');
+    if (b) b.addEventListener('click', function () {
+      if (els.testPhotoPanel && els.testPhotoPanel.hasAttribute('hidden') && els.testPhotoToggle) els.testPhotoToggle.click();
+      var c = document.querySelector('.teiki-test-card:not([hidden])') || els.testPhotoPanel;
+      if (c) setTimeout(function () { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    });
+  })();
+
+  // 00001用：定期テストの提出状況をグラフで見る(点数の帯ごとの人数・学年ごとの提出率・提出した人の一覧)
+  function renderTeikiAdmin_() {
+    var box = document.getElementById('teikiAdminBody');
+    var session = loadSession();
+    if (!box || !session || !isAdminSession_()) return;
+    box.innerHTML = '<p class="test-photo-hint">読み込み中…</p>';
+    apiPost('teikiTestStats', { id: session.id }).then(function (r) {
+      if (!r || !r.ok) { box.innerHTML = '<p class="test-photo-hint">読み込めませんでした。</p>'; return; }
+      var subj = [['teikiMath', '📐 数学'], ['teikiSci', '🔬 理科']];
+      var grades = ['中1', '中2', '中3'];
+      var html = '';
+      var totalMid = grades.reduce(function (a, g) { return a + (r.gradeCounts[g] || 0); }, 0);
+      subj.forEach(function (sj) {
+        var list = r.submissions.filter(function (x) { return x.type === sj[0]; });
+        var counts = {}; r.tiers.forEach(function (t) { counts[t.id] = 0; });
+        list.forEach(function (x) { if (counts[x.tier] != null) counts[x.tier]++; });
+        var max = Math.max.apply(null, r.tiers.map(function (t) { return counts[t.id]; }).concat([1]));
+        var mpSum = list.reduce(function (a, x) { return a + x.mp; }, 0);
+        html += '<div class="teiki-chart"><p class="teiki-chart-title">' + sj[1] + '：提出 ' + list.length + '人／中学生 ' + totalMid + '人（' + (totalMid ? Math.round(list.length * 100 / totalMid) : 0) + '%）・出したMP 合計' + mpSum + 'MP</p>';
+        r.tiers.forEach(function (t) {
+          var n = counts[t.id];
+          var pct = list.length ? Math.round(n * 100 / list.length) : 0;
+          html += '<div class="teiki-chart-row" title="' + sj[1].slice(3) + ' ' + t.label + '：' + n + '人（提出した人の' + pct + '%）"><span class="teiki-chart-label">' + t.label + '</span><span class="teiki-chart-track"><span class="teiki-chart-bar" style="display:block;width:' + (n / max * 100) + '%"></span></span><span class="teiki-chart-val">' + n + '人</span></div>';
+        });
+        html += '</div>';
+      });
+      // 学年ごとの表(人数の表で、グラフの数字をそのまま確かめられる)
+      html += '<p class="teiki-chart-title">学年ごと（提出した人数／学年の人数）</p><table class="teiki-table"><tr><th>学年</th><th>数学</th><th>理科</th></tr>';
+      grades.forEach(function (g) {
+        var n = r.gradeCounts[g] || 0;
+        var m = r.submissions.filter(function (x) { return x.grade === g && x.type === 'teikiMath'; }).length;
+        var s = r.submissions.filter(function (x) { return x.grade === g && x.type === 'teikiSci'; }).length;
+        html += '<tr><td>' + g + '</td><td>' + m + '／' + n + '</td><td>' + s + '／' + n + '</td></tr>';
+      });
+      html += '</table>';
+      var tierLabel = {}; r.tiers.forEach(function (t) { tierLabel[t.id] = t.label; });
+      html += '<details><summary>提出した人の一覧（' + r.submissions.length + '件）</summary><table class="teiki-table"><tr><th>名前</th><th>学年</th><th>教科</th><th>点数</th></tr>'
+        + r.submissions.map(function (x) { return '<tr><td>' + escHtml(x.name) + '（' + x.id + '）</td><td>' + escHtml(x.grade) + '</td><td>' + (x.type === 'teikiMath' ? '数学' : '理科') + '</td><td>' + (tierLabel[x.tier] || x.tier) + '</td></tr>'; }).join('')
+        + '</table></details>';
+      box.innerHTML = html;
+    }).catch(function () { box.innerHTML = '<p class="test-photo-hint">通信に失敗しました。</p>'; });
+  }
+  (function () { var b = document.getElementById('teikiAdminReload'); if (b) b.addEventListener('click', renderTeikiAdmin_); })();
+
   function renderTeikiCards_() {
     var session = loadSession();
     var grade = (session && session.grade) || '';
@@ -32248,9 +32321,12 @@
       card.querySelector('[data-teiki-result]').textContent = '';
       Array.prototype.forEach.call(card.querySelectorAll('[data-teiki-tier]'), function (b) { b.classList.remove('is-selected'); b.disabled = false; });
     });
+    var adminCard = document.getElementById('teikiAdminCard');
+    if (adminCard) { adminCard.hidden = !isAdminSession_(); if (isAdminSession_()) renderTeikiAdmin_(); }
     if (!show || !session || !session.id) return;
     apiPost('teikiTestStatus', { id: session.id }).then(function (r) {
       if (!r || !r.ok) return;
+      teikiDone_ = r.done || {}; renderTeikiBanner_();
       teikiCards_().forEach(function (card) { var d = r.done && r.done[card.getAttribute('data-teiki')]; if (d) teikiSetDone_(card, d); });
     }).catch(function () { });
   }
@@ -32301,6 +32377,7 @@
         }
         applyTestPhotoPointsResult(res);
         teikiSetDone_(card, { tier: useTier });
+        teikiDone_ = teikiDone_ || {}; teikiDone_[type] = { tier: useTier }; renderTeikiBanner_();
         result.textContent = '✅ 送信完了！ +' + res.pointsAwarded + 'MP獲得しました！';
       }).catch(function () { done(); result.textContent = '送信に失敗しました。もう一度お試しください。'; });
     }

@@ -2951,3 +2951,29 @@ body.notices-folded .world-launch-banner { display: none !important; }
 .tb-thumb { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex: none; }
 .tb-info { flex: 1; min-width: 0; }
 .tb-big { display: block; width: 100%; max-width: 360px; margin: 10px auto; border-radius: 12px; }
+
+/* 📝定期テスト提出の告知(お知らせをたたんでも出る) */
+.teiki-banner { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #93c5fd; border-radius: var(--radius); padding: 14px 18px; margin-bottom: 18px; }
+.teiki-banner[hidden] { display: none; }
+.teiki-banner .mp-cap-banner-text { color: #1e3a8a; margin-bottom: 8px; }
+/* 定期テスト集計(00001用)の横棒グラフ */
+.teiki-chart { margin: 10px 0 16px; }
+.teiki-chart-title { font-weight: 700; font-size: 14px; margin: 0 0 6px; color: var(--text, #1f2937); }
+.teiki-chart-row { display: grid; grid-template-columns: 74px 1fr 52px; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+.teiki-chart-label { color: #4b5563; white-space: nowrap; }
+.teiki-chart-track { height: 16px; position: relative; }
+.teiki-chart-bar { height: 100%; background: #2563eb; border-radius: 0 4px 4px 0; min-width: 0; }
+.teiki-chart-row:hover .teiki-chart-bar { background: #1d4ed8; }
+.teiki-chart-val { font-variant-numeric: tabular-nums; color: #111827; text-align: right; }
+.teiki-table { border-collapse: collapse; font-size: 12px; width: 100%; margin: 6px 0 12px; }
+.teiki-table th, .teiki-table td { border-bottom: 1px solid #e5e7eb; padding: 4px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.teiki-table th:first-child, .teiki-table td:first-child { text-align: left; }
+@media (prefers-color-scheme: dark) {
+  .teiki-banner { background: #172554; border-color: #1e40af; }
+  .teiki-banner .mp-cap-banner-text { color: #dbeafe; }
+  .teiki-chart-bar { background: #60a5fa; }
+  .teiki-chart-row:hover .teiki-chart-bar { background: #93c5fd; }
+  .teiki-chart-label { color: #9ca3af; }
+  .teiki-chart-val, .teiki-chart-title { color: #f3f4f6; }
+  .teiki-table th, .teiki-table td { border-color: #374151; }
+}
