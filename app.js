@@ -23789,7 +23789,10 @@
         hpBonusHtml = ` +${hpGain}HP`;
       } else if (isHpEarningCategory_(catId) && !pureStreak && !state.zombified) {
         // 連続正解にほかの種類の問題がまざるとHPは出ない(バグ報告#3の直し)。理由が分からず「HPがもらえない」と思われたので、理由を出す(2026-11-11 バグ報告#13)。
-        hpBonusHtml = '<br><small>（10問の中にほかの種類の問題が2問以上まざっていたので、HPはなし。同じ種類の問題を9問以上ふくむ10問連続正解でHPがもらえるよ）</small>';
+        // 5問で倒す敵(中2・中3だけ選んでいる時)は、5問ぜんぶ同じ種類でないとHPが出ないので、その文にする(2026-12-01 バグ報告#115)
+        hpBonusHtml = (!wasRareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_)
+          ? '<br><small>（5問の中にほかの種類の問題がまざっていたので、HPはなし。同じ種類の問題を5問連続正解でHPがもらえるよ）</small>'
+          : '<br><small>（10問の中にほかの種類の問題が2問以上まざっていたので、HPはなし。同じ種類の問題を9問以上ふくむ10問連続正解でHPがもらえるよ）</small>';
       }
       // 丸バツ君は1問正解しただけで倒せる代わりに、MPではなくHPを100もらえる特別報酬。
       if (wasRareType === 'marubatsukun' && !state.zombified) {
@@ -24568,6 +24571,9 @@
     '🐞【直しました(67)】🎖️学習記録のレアキャラコレクションで、まだ1回も倒していないレアキャラにも「0回撃破」と出すようにしました。',
     '🐞【直しました(68)】⚡雷電の斧を持っていないのに、なんでも屋で「研ぐ」ができてしまったので、持っているときだけ研げるようにしました。',
     '🐞【直しました(69)】💥爆裂想像力クイズで、正解したあとに「次の問題▶️」ボタンを出しました。閉じて開き直さなくても次の問題へ進めます。',
+    '🐞【直しました(70)】⚾野球ガチャで、左バッター（大谷笑平・イテロー・玉貞治）が打ったとき、内野フライなどでもボールがキャッチャーのあたりに止まって見えていたのを直しました。打球の方向にちゃんと飛びます。',
+    '🐞【直しました(71)】中2・中3だけを選んで5問で倒す敵のとき、ほかの種類の問題がまざると「10問の中に…」と出ていたのを、「5問の中にほかの種類の問題がまざっていたので、HPはなし。同じ種類の問題を5問連続正解でHPがもらえるよ」に直しました。',
+    '🐞【直しました(72)】🇺🇸アメリカ横断のガチャで出たドラゴンソードが、あとで消えてしまうことがあったので、ガチャで出たときにすぐサーバーにも保存するようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -30005,7 +30011,8 @@
       return food.label + '（その場で食べてHP+' + food.hp + '）';
     }
     if (p === 'dragonSword') {
-      state.dragonSwordCount = (Number(state.dragonSwordCount) || 0) + 1;
+      // サーバーでも本数を足すようにした(2026-12-01 バグ報告#117)。多い方に揃える
+      state.dragonSwordCount = Math.max((Number(state.dragonSwordCount) || 0) + 1, Number(res.dragonSwordCount) || 0);
       return '⚔️ ドラゴンソード（' + state.dragonSwordCount + '本）';
     }
     if (p === 'seed' && ZERO_DRAGON_SEED_INFO_[res.seedKind]) {
