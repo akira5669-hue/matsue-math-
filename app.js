@@ -32264,10 +32264,14 @@
     var session = loadSession();
     var grade = (session && session.grade) || '';
     var show = !!session && (grade.charAt(0) === '中' || isAdminSession_());
-    if (show && teikiDone_ && teikiDone_.teikiMath && teikiDone_.teikiSci && !isAdminSession_()) show = false;
+    var fin_ = function (k) { return !!(teikiDone_ && teikiDone_[k] && !teikiDone_[k].resubmit); };
+    if (show && fin_('teikiMath') && fin_('teikiSci') && !isAdminSession_()) show = false;
     bn.hidden = !show;
     var left = document.getElementById('teikiBannerLeft');
-    if (left) left.textContent = teikiDone_ ? (teikiDone_.teikiMath ? '（数学は提出済み✅）' : teikiDone_.teikiSci ? '（理科は提出済み✅）' : '') : '';
+    if (left) {
+      var re_ = teikiDone_ ? ['teikiMath', 'teikiSci'].filter(function (k) { return teikiDone_[k] && teikiDone_[k].resubmit; }).map(function (k) { return TEIKI_SUBJ_[k]; }) : [];
+      left.textContent = !teikiDone_ ? '' : re_.length ? '（あなたは' + re_.join('・') + 'をもう一度出せます）' : fin_('teikiMath') ? '（数学は提出済み✅）' : fin_('teikiSci') ? '（理科は提出済み✅）' : '';
+    }
   }
   function fetchTeikiDone_() {
     var session = loadSession();
@@ -32324,7 +32328,7 @@
       html += '</table>';
       var tierLabel = {}; r.tiers.concat(r.legacyTiers || []).forEach(function (t) { tierLabel[t.id] = t.label; });
       html += '<details><summary>提出した人の一覧（' + r.submissions.length + '件）</summary><table class="teiki-table"><tr><th>名前</th><th>学年</th><th>教科</th><th>点数</th><th>平均点</th></tr>'
-        + r.submissions.map(function (x) { return '<tr><td>' + escHtml(x.name) + '（' + x.id + '）</td><td>' + escHtml(x.grade) + '</td><td>' + (x.type === 'teikiMath' ? '数学' : '理科') + '</td><td>' + (tierLabel[x.tier] || x.tier) + '</td><td>' + (x.avg != null ? x.avg + '点' : '—') + '</td></tr>'; }).join('')
+        + r.submissions.map(function (x) { return '<tr><td>' + escHtml(x.name) + '（' + x.id + '）</td><td>' + escHtml(x.grade) + '</td><td>' + (x.type === 'teikiMath' ? '数学' : '理科') + '</td><td>' + (tierLabel[x.tier] || x.tier) + (x.prevTier ? '<br><small>（再提出・前は' + escHtml(tierLabel[x.prevTier] || x.prevTier) + '）</small>' : '') + '</td><td>' + (x.avg != null ? x.avg + '点' : '—') + '</td></tr>'; }).join('')
         + '</table></details>';
       box.innerHTML = html;
     }).catch(function () { box.innerHTML = '<p class="test-photo-hint">通信に失敗しました。</p>'; });
@@ -32353,7 +32357,11 @@
     apiPost('teikiTestStatus', { id: session.id }).then(function (r) {
       if (!r || !r.ok) return;
       teikiDone_ = r.done || {}; renderTeikiBanner_();
-      teikiCards_().forEach(function (card) { var d = r.done && r.done[card.getAttribute('data-teiki')]; if (d) teikiSetDone_(card, d); });
+      teikiCards_().forEach(function (card) {
+        var d = r.done && r.done[card.getAttribute('data-teiki')];
+        if (d && d.resubmit) card.querySelector('[data-teiki-result]').innerHTML = '📣 点数が5点きざみになりました。前に<b>' + escHtml(TEIKI_TIER_LABELS_[d.tier] || d.tier) + '</b>で出した人も、<b>もう一度提出できます（MPももう一度もらえます）</b>。写真を選んで、5点きざみの点数を選んでね。';
+        else if (d) teikiSetDone_(card, d);
+      });
     }).catch(function () { });
   }
   document.addEventListener('click', function (e) {
@@ -32409,7 +32417,7 @@
         applyTestPhotoPointsResult(res);
         teikiSetDone_(card, { tier: useTier, avg: useAvg });
         teikiDone_ = teikiDone_ || {}; teikiDone_[type] = { tier: useTier, avg: useAvg }; renderTeikiBanner_();
-        result.textContent = '✅ 送信完了！ +' + res.pointsAwarded + 'MP獲得しました！';
+        result.textContent = '✅ ' + (res.resubmit ? '再提出' : '送信') + '完了！ +' + res.pointsAwarded + 'MP獲得しました！';
       }).catch(function () { done(); result.textContent = '送信に失敗しました。もう一度お試しください。'; });
     }
   });
