@@ -32236,13 +32236,22 @@
      100点500・90点台300・80点台250・70点台200・60点台150・60点未満100MP。 */
   var TEIKI_TIER_LABELS_ = { '100': '100点（500MP）', '90s': '90点台（300MP）', '80s': '80点台（250MP）', '70s': '70点台（200MP）', '60s': '60点台（150MP）', 'under60': '60点未満（100MP）' };
   var TEIKI_SUBJ_ = { teikiMath: '数学', teikiSci: '理科' };
+  // 平均点の欄：空ならnull、0〜100の数ならその数、それ以外は NaN(まちがい)
+  function teikiAvg_(card) {
+    var el = card.querySelector('[data-teiki-avg]');
+    var v = el ? String(el.value || '').trim() : '';
+    if (!v) return null;
+    var n = Number(v);
+    return (isFinite(n) && n >= 0 && n <= 100) ? Math.round(n * 10) / 10 : NaN;
+  }
   function teikiCards_() { return Array.prototype.slice.call(document.querySelectorAll('.teiki-test-card')); }
   function teikiSetDone_(card, info) {
     var q = function (s) { return card.querySelector(s); };
     q('[data-teiki-file]').hidden = true;
     q('.test-photo-tier-row').hidden = true;
     q('[data-teiki-confirm]').hidden = true;
-    q('[data-teiki-result]').textContent = '✅ ' + TEIKI_SUBJ_[card.getAttribute('data-teiki')] + 'の定期テストは提出済みです' + (info && info.tier && TEIKI_TIER_LABELS_[info.tier] ? '（' + TEIKI_TIER_LABELS_[info.tier] + '）' : '') + '。';
+    if (q('[data-teiki-avg-row]')) q('[data-teiki-avg-row]').hidden = true;
+    q('[data-teiki-result]').textContent = '✅ ' + TEIKI_SUBJ_[card.getAttribute('data-teiki')] + 'の定期テストは提出済みです' + (info && info.tier && TEIKI_TIER_LABELS_[info.tier] ? '（' + TEIKI_TIER_LABELS_[info.tier] + (info.avg != null ? '・平均点' + info.avg + '点' : '') + '）' : '') + '。';
   }
 
   // 📝定期テストの告知(お知らせをたたんだ人にも出す)。中学生(と00001)だけ。数学・理科の両方を出したら消える。
@@ -32296,6 +32305,8 @@
           var pct = list.length ? Math.round(n * 100 / list.length) : 0;
           html += '<div class="teiki-chart-row" title="' + sj[1].slice(3) + ' ' + t.label + '：' + n + '人（提出した人の' + pct + '%）"><span class="teiki-chart-label">' + t.label + '</span><span class="teiki-chart-track"><span class="teiki-chart-bar" style="display:block;width:' + (n / max * 100) + '%"></span></span><span class="teiki-chart-val">' + n + '人</span></div>';
         });
+        var avgs = list.filter(function (x) { return x.avg != null; });
+        html += '<p class="test-photo-hint">平均点を書いた人：' + avgs.length + '人' + (avgs.length ? '（書かれた平均点は ' + Math.min.apply(null, avgs.map(function (x) { return x.avg; })) + '〜' + Math.max.apply(null, avgs.map(function (x) { return x.avg; })) + '点）' : '') + '</p>';
         html += '</div>';
       });
       // 学年ごとの表(人数の表で、グラフの数字をそのまま確かめられる)
@@ -32308,8 +32319,8 @@
       });
       html += '</table>';
       var tierLabel = {}; r.tiers.forEach(function (t) { tierLabel[t.id] = t.label; });
-      html += '<details><summary>提出した人の一覧（' + r.submissions.length + '件）</summary><table class="teiki-table"><tr><th>名前</th><th>学年</th><th>教科</th><th>点数</th></tr>'
-        + r.submissions.map(function (x) { return '<tr><td>' + escHtml(x.name) + '（' + x.id + '）</td><td>' + escHtml(x.grade) + '</td><td>' + (x.type === 'teikiMath' ? '数学' : '理科') + '</td><td>' + (tierLabel[x.tier] || x.tier) + '</td></tr>'; }).join('')
+      html += '<details><summary>提出した人の一覧（' + r.submissions.length + '件）</summary><table class="teiki-table"><tr><th>名前</th><th>学年</th><th>教科</th><th>点数</th><th>平均点</th></tr>'
+        + r.submissions.map(function (x) { return '<tr><td>' + escHtml(x.name) + '（' + x.id + '）</td><td>' + escHtml(x.grade) + '</td><td>' + (x.type === 'teikiMath' ? '数学' : '理科') + '</td><td>' + (tierLabel[x.tier] || x.tier) + '</td><td>' + (x.avg != null ? x.avg + '点' : '—') + '</td></tr>'; }).join('')
         + '</table></details>';
       box.innerHTML = html;
     }).catch(function () { box.innerHTML = '<p class="test-photo-hint">通信に失敗しました。</p>'; });
@@ -32328,6 +32339,8 @@
       card.querySelector('.test-photo-tier-row').hidden = false;
       card.querySelector('[data-teiki-confirm]').hidden = true;
       card.querySelector('[data-teiki-result]').textContent = '';
+      var avRow = card.querySelector('[data-teiki-avg-row]'); if (avRow) avRow.hidden = false;
+      var avIn = card.querySelector('[data-teiki-avg]'); if (avIn) avIn.value = '';
       Array.prototype.forEach.call(card.querySelectorAll('[data-teiki-tier]'), function (b) { b.classList.remove('is-selected'); b.disabled = false; });
     });
     var adminCard = document.getElementById('teikiAdminCard');
@@ -32351,9 +32364,11 @@
     var tier = b.getAttribute('data-teiki-tier');
     if (tier) {
       if (!(fileIn.files && fileIn.files[0])) { result.textContent = '先に写真を選んでください。'; return; }
+      var av = teikiAvg_(card);
+      if (av !== null && isNaN(av)) { result.textContent = '平均点は0〜100の数で書いてね（わからなければ空のままでOK）。'; return; }
       card._tier = tier;
       Array.prototype.forEach.call(card.querySelectorAll('[data-teiki-tier]'), function (x) { x.classList.toggle('is-selected', x === b); });
-      card.querySelector('[data-teiki-confirm-text]').textContent = TEIKI_SUBJ_[type] + '：' + TEIKI_TIER_LABELS_[tier] + ' で送信します。提出は1回だけです。これでいいですか？';
+      card.querySelector('[data-teiki-confirm-text]').textContent = TEIKI_SUBJ_[type] + '：' + TEIKI_TIER_LABELS_[tier] + '・平均点 ' + (av === null ? 'なし' : av + '点') + ' で送信します。提出は1回だけです。これでいいですか？';
       confirmBox.hidden = false;
       result.textContent = '';
       return;
@@ -32369,14 +32384,17 @@
       if (!session || !session.id || !card._tier) return;
       if (!file) { result.textContent = '写真を選んでください。'; confirmBox.hidden = true; return; }
       var useTier = card._tier;
+      var useAvg = teikiAvg_(card);
+      if (useAvg !== null && isNaN(useAvg)) { result.textContent = '平均点は0〜100の数で書いてね（わからなければ空のままでOK）。'; confirmBox.hidden = true; return; }
+      var avgIn = card.querySelector('[data-teiki-avg]');
       card._busy = true;
       Array.prototype.forEach.call(card.querySelectorAll('button'), function (x) { x.disabled = true; });
-      fileIn.disabled = true;
+      fileIn.disabled = true; if (avgIn) avgIn.disabled = true;
       confirmBox.hidden = true;
       result.textContent = '送信中…';
-      var done = function () { card._busy = false; Array.prototype.forEach.call(card.querySelectorAll('button'), function (x) { x.disabled = false; }); fileIn.disabled = false; };
+      var done = function () { card._busy = false; Array.prototype.forEach.call(card.querySelectorAll('button'), function (x) { x.disabled = false; }); fileIn.disabled = false; if (avgIn) avgIn.disabled = false; };
       compressImageFileToBase64(file, 1600, 0.75).then(function (base64) {
-        return apiPost('submitTestPhoto', { id: session.id, testType: type, scoreTier: useTier, imageBase64: base64, mimeType: 'image/jpeg' });
+        return apiPost('submitTestPhoto', { id: session.id, testType: type, scoreTier: useTier, avgScore: useAvg, imageBase64: base64, mimeType: 'image/jpeg' });
       }).then(function (res) {
         done();
         if (!res || !res.ok) {
@@ -32385,8 +32403,8 @@
           return;
         }
         applyTestPhotoPointsResult(res);
-        teikiSetDone_(card, { tier: useTier });
-        teikiDone_ = teikiDone_ || {}; teikiDone_[type] = { tier: useTier }; renderTeikiBanner_();
+        teikiSetDone_(card, { tier: useTier, avg: useAvg });
+        teikiDone_ = teikiDone_ || {}; teikiDone_[type] = { tier: useTier, avg: useAvg }; renderTeikiBanner_();
         result.textContent = '✅ 送信完了！ +' + res.pointsAwarded + 'MP獲得しました！';
       }).catch(function () { done(); result.textContent = '送信に失敗しました。もう一度お試しください。'; });
     }

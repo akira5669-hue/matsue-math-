@@ -2979,3 +2979,8 @@ body.notices-folded .world-launch-banner { display: none !important; }
   .teiki-chart-val, .teiki-chart-title { color: #f3f4f6; }
   .teiki-table th, .teiki-table td { border-color: #374151; }
 }
+
+/* 定期テストの平均点の欄(2026-12-01) */
+.teiki-avg-label { display: block; margin: 8px 0; font-size: 0.9rem; }
+.teiki-avg-label[hidden] { display: none; }
+.teiki-avg-input { display: block; margin-top: 4px; width: 8em; padding: 6px 8px; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 8px; }
