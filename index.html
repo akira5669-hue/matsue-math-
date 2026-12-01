@@ -210,7 +210,7 @@
         <button id="superTrainingToggle" class="ghost-btn is-new" type="button" hidden>🔥超特訓部屋<span class="new-badge">NEW</span></button>
         <button id="halloweenToggle" class="ghost-btn is-new eye-catch-frame halloween-toggle" type="button" hidden>🎃ハロウィン<span class="new-badge">NEW</span></button>
         <button id="surveyToggle" class="ghost-btn is-new" type="button" hidden>📝月1アンケート<span class="new-badge">NEW</span></button>
-        <button id="sqrtQuizToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>√ルートの中を簡単に<span class="new-badge">NEW</span></button>
+        <button id="sqrtQuizToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>√ルート・2乗（中3）<span class="new-badge">NEW</span></button>
         <button id="studyTipsToggle" class="ghost-btn is-new eye-catch-frame" type="button">🥇学年1位の勉強法<span class="new-badge">NEW</span></button>
         <button id="gachaToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🎰ガチャ<span class="new-badge">NEW</span></button>
         <button id="zukeiToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🧊超絶！図形！トレーニング！！<span class="new-badge">NEW</span></button>
@@ -999,8 +999,9 @@
     </section>
 
     <section class="weekly-quiz-panel" id="sqrtQuizPanel" hidden>
-      <h3 class="history-title">√ ルートの中を簡単に（中3）</h3>
-      <p class="test-photo-hint">√の中をできるだけ小さい整数にした形を、4つの中から選ぼう。<b>3秒以内</b>に正解すると<b>+1MP</b>（1日10MPまで・1日のMP上限100とは別）。まちがえたり、3秒をすぎたりすると<b>HP-1</b>。</p>
+      <h3 class="history-title">√ ルート・2乗の数（中3）</h3>
+      <p class="test-photo-hint">4つの中から答えを選ぼう。<b>3秒以内</b>に正解すると<b>+1MP</b>（1日のMP上限100とは別）。まちがえたり、3秒をすぎたりすると<b>HP-1</b>。<br>・<b>√ ルートの中を簡単に</b>：√1〜√64。1日<b>10MP</b>まで<br>・<b>2乗の数</b>：1²〜20²。1日<b>3MP</b>まで</p>
+      <div class="pk-btns sqrt-quiz-modes"><button type="button" class="ghost-btn pk-btn is-on" data-sqrt-mode="sqrt">√ ルートの中を簡単に</button><button type="button" class="ghost-btn pk-btn" data-sqrt-mode="square">² 2乗の数</button></div>
       <p class="test-photo-hint" id="sqrtQuizToday"></p>
       <div class="sqrt-quiz-box">
         <div class="sqrt-quiz-timer" id="sqrtQuizTimerWrap" hidden><span class="sqrt-quiz-timer-bar" id="sqrtQuizTimer"></span></div>
