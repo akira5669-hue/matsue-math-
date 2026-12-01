@@ -22863,6 +22863,7 @@
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
     if (teamBossRefreshBtn_) { try { teamBossRefreshBtn_(); } catch (eTb) { } }
+    if (sqrtRefreshBtn_) { try { sqrtRefreshBtn_(); } catch (eSq) { } }
     // 新レアキャラのテストボタン(00001だけ)
     var rpAdm = document.getElementById('rarePreviewAdmin'); if (rpAdm) rpAdm.hidden = !isAdminSession_();
     // 📐作図にチャレンジ(2026-11-18〜00001だけのプレビュー、2026-11-27から全員)
@@ -36806,6 +36807,100 @@
         if (!window.confirm('この勉強法を消しますか？（元にもどせません）')) return;
         apiPost('studyTipsDelete', { id: s.id, tipId: delId }).then(function () { if (editingId_ === delId) resetForm_(); load_(); }).catch(function () { });
       }
+    });
+  })();
+
+  /* ---------- √ ルートの中を簡単に(中3、2026-12-02 先生の指示) ----------
+     4択。3秒以内に正解で+1MP(1日10MPまで、1日の上限100とは別)。まちがい・時間切れはHP-1。
+     問題・答え合わせ・3秒の判定・MPとHPはサーバー(lib/handlers/sqrtQuiz.js)。 */
+  var sqrtRefreshBtn_ = null;
+  (function () {
+    var tg = document.getElementById('sqrtQuizToggle'), panel = document.getElementById('sqrtQuizPanel');
+    if (!tg || !panel) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var st = { busy: false, q: null, t0: 0, timer: null, raf: 0 };
+    function visible_() {
+      var s = loadSession();
+      return !!s && (isAdminSession_() || String(s.grade || '') === '中3');
+    }
+    function refreshBtn_() { tg.hidden = !visible_(); if (tg.hidden) panel.setAttribute('hidden', ''); }
+    sqrtRefreshBtn_ = refreshBtn_;
+    refreshBtn_();
+    function showToday_(t) {
+      if (!t) return;
+      $('sqrtQuizToday').innerHTML = '今日：正解 <b>' + t.correct + '</b>問・まちがい ' + t.wrong + '問・もらったMP <b>' + t.mp + '／' + t.mpDaily + '</b>' + (t.mp >= t.mpDaily ? '（今日のMPはもう上限。練習はつづけられるよ。まちがえるとHP-1）' : '');
+    }
+    function stopTimer_() { if (st.timer) clearTimeout(st.timer); st.timer = null; if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; }
+    function tick_() {
+      var left = Math.max(0, 1 - (Date.now() - st.t0) / st.q.limitMs);
+      $('sqrtQuizTimer').style.width = (left * 100).toFixed(1) + '%';
+      if (left > 0 && st.q) st.raf = requestAnimationFrame(tick_);
+    }
+    function applyRes_(res) {
+      if (res.points != null) state.points = Number(res.points) || 0;
+      if (res.hp != null) state.hp = Number(res.hp) || 0;
+      saveGameState(state);
+      try { updateGameHud(); } catch (e) { }
+    }
+    function next_() {
+      var s = loadSession();
+      if (!s || !s.id || st.busy) return;
+      st.busy = true;
+      stopTimer_();
+      $('sqrtQuizGo').hidden = true;
+      $('sqrtQuizMsg').textContent = '';
+      $('sqrtQuizChoices').innerHTML = '';
+      $('sqrtQuizQ').textContent = '問題を出しています…';
+      apiPost('sqrtQuizNext', { id: s.id }).then(function (res) {
+        st.busy = false;
+        if (!res || !res.ok) { $('sqrtQuizQ').textContent = '問題を出せませんでした。もう一度おしてね。'; $('sqrtQuizGo').hidden = false; return; }
+        applyRes_(res);
+        showToday_(res.today);
+        st.q = res;
+        $('sqrtQuizQ').innerHTML = '<span class="sqrt-quiz-big">√' + res.n + '</span> を簡単にすると？';
+        $('sqrtQuizChoices').innerHTML = res.choices.map(function (c) { return '<button type="button" class="ghost-btn sqrt-quiz-choice" data-sqrt-choice="' + escHtml(c) + '">' + escHtml(c) + '</button>'; }).join('');
+        $('sqrtQuizTimerWrap').hidden = false;
+        st.t0 = Date.now();
+        tick_();
+        st.timer = setTimeout(function () { answer_(null); }, res.limitMs);
+      }).catch(function () { st.busy = false; $('sqrtQuizQ').textContent = '通信に失敗しました。もう一度おしてね。'; $('sqrtQuizGo').hidden = false; });
+    }
+    function answer_(choice) {
+      var s = loadSession();
+      if (!s || !s.id || !st.q || st.busy) return;
+      var q = st.q; st.q = null; st.busy = true;
+      stopTimer_();
+      Array.prototype.forEach.call($('sqrtQuizChoices').querySelectorAll('button'), function (b) { b.disabled = true; if (choice !== null && b.getAttribute('data-sqrt-choice') === choice) b.classList.add('is-selected'); });
+      apiPost('sqrtQuizAnswer', { id: s.id, choice: choice }).then(function (res) {
+        st.busy = false;
+        $('sqrtQuizGo').hidden = false;
+        $('sqrtQuizGo').textContent = '▶ 次の問題';
+        if (!res || !res.ok) { $('sqrtQuizMsg').textContent = '答え合わせができませんでした。次の問題へ進んでね。'; return; }
+        applyRes_(res);
+        showToday_(res.today);
+        Array.prototype.forEach.call($('sqrtQuizChoices').querySelectorAll('button'), function (b) { if (b.getAttribute('data-sqrt-choice') === res.answer) b.classList.add('is-correct'); });
+        $('sqrtQuizMsg').innerHTML = res.correct
+          ? '⭕ 正解！ √' + q.n + ' = ' + escHtml(res.answer) + (res.added ? '　<b>+' + res.added + 'MP</b>' : '（今日のMPは上限）')
+          : (res.timeout ? '⏰ 時間切れ…' : '❌ ざんねん…') + ' 答えは ' + escHtml(res.answer) + '　<b>HP-' + res.hpLost + '</b>';
+        try { $('sqrtQuizGo').focus({ preventScroll: true }); } catch (e) { }
+      }).catch(function () { st.busy = false; $('sqrtQuizGo').hidden = false; $('sqrtQuizMsg').textContent = '通信に失敗しました。次の問題へ進んでね。'; });
+    }
+    $('sqrtQuizGo').addEventListener('click', next_);
+    $('sqrtQuizChoices').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sqrt-choice]');
+      if (b && !b.disabled) answer_(b.getAttribute('data-sqrt-choice'));
+    });
+    tg.addEventListener('click', function () {
+      if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
+      Array.prototype.forEach.call(document.querySelectorAll('section[id$="Panel"]'), function (p) { if (p !== panel) p.setAttribute('hidden', ''); });
+      panel.removeAttribute('hidden');
+      var s = loadSession();
+      if (s && s.id) apiPost('sqrtQuizStatus', { id: s.id }).then(function (r) { if (r && r.ok) showToday_(r.today); }).catch(function () { });
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    tg.parentNode.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (b && b !== tg) panel.setAttribute('hidden', '');
     });
   })();
 

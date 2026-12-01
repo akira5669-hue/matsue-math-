@@ -34,6 +34,7 @@ const { handleEarlyBirdBonus } = require('../lib/handlers/earlyBird');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
 const { handleKenStatus, handleKenClear, handleKenRanking } = require('../lib/handlers/kenken');
 const { handleSurveyStatus, handleSurveySubmit } = require('../lib/handlers/survey');
+const { handleSqrtQuizNext, handleSqrtQuizAnswer, handleSqrtQuizStatus } = require('../lib/handlers/sqrtQuiz');
 const { handleStudyTipsList, handleStudyTipsImage, handleStudyTipsSave, handleStudyTipsDelete, handleStudyTipsLike } = require('../lib/handlers/studyTips');
 const { handleDistributeChallengeFruits } = require('../lib/handlers/challengeReward');
 const { handleDistributeDailyEffortSeed, handleDistributeMonthlyEffortSeed } = require('../lib/handlers/effortSeedReward');
@@ -172,6 +173,9 @@ const ACTIONS = {
   studyTipsSave: handleStudyTipsSave,
   studyTipsDelete: handleStudyTipsDelete,
   studyTipsLike: handleStudyTipsLike,
+  sqrtQuizNext: handleSqrtQuizNext,
+  sqrtQuizAnswer: handleSqrtQuizAnswer,
+  sqrtQuizStatus: handleSqrtQuizStatus,
   surveySubmit: handleSurveySubmit,
   distributeChallengeFruits: handleDistributeChallengeFruits,
   distributeDailyEffortSeed: handleDistributeDailyEffortSeed,

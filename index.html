@@ -210,6 +210,7 @@
         <button id="superTrainingToggle" class="ghost-btn is-new" type="button" hidden>🔥超特訓部屋<span class="new-badge">NEW</span></button>
         <button id="halloweenToggle" class="ghost-btn is-new eye-catch-frame halloween-toggle" type="button" hidden>🎃ハロウィン<span class="new-badge">NEW</span></button>
         <button id="surveyToggle" class="ghost-btn is-new" type="button" hidden>📝月1アンケート<span class="new-badge">NEW</span></button>
+        <button id="sqrtQuizToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>√ルートの中を簡単に<span class="new-badge">NEW</span></button>
         <button id="studyTipsToggle" class="ghost-btn is-new eye-catch-frame" type="button">🥇学年1位の勉強法<span class="new-badge">NEW</span></button>
         <button id="gachaToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🎰ガチャ<span class="new-badge">NEW</span></button>
         <button id="zukeiToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🧊超絶！図形！トレーニング！！<span class="new-badge">NEW</span></button>
@@ -997,6 +998,18 @@
       <p class="test-photo-result" id="bakuretsuQuizResult"></p>
     </section>
 
+    <section class="weekly-quiz-panel" id="sqrtQuizPanel" hidden>
+      <h3 class="history-title">√ ルートの中を簡単に（中3）</h3>
+      <p class="test-photo-hint">√の中をできるだけ小さい整数にした形を、4つの中から選ぼう。<b>3秒以内</b>に正解すると<b>+1MP</b>（1日10MPまで・1日のMP上限100とは別）。まちがえたり、3秒をすぎたりすると<b>HP-1</b>。</p>
+      <p class="test-photo-hint" id="sqrtQuizToday"></p>
+      <div class="sqrt-quiz-box">
+        <div class="sqrt-quiz-timer" id="sqrtQuizTimerWrap" hidden><span class="sqrt-quiz-timer-bar" id="sqrtQuizTimer"></span></div>
+        <p class="sqrt-quiz-q" id="sqrtQuizQ">「スタート」を押すと問題が出るよ</p>
+        <div class="sqrt-quiz-choices" id="sqrtQuizChoices"></div>
+        <p class="sqrt-quiz-msg" id="sqrtQuizMsg"></p>
+        <button type="button" class="primary-btn" id="sqrtQuizGo">▶ スタート</button>
+      </div>
+    </section>
     <section class="weekly-quiz-panel" id="studyTipsPanel" hidden>
       <h3 class="history-title">🥇 学年1位の生徒の勉強法</h3>
       <p class="test-photo-hint">学年1位をとった先輩たちが、どんなふうに勉強しているかを先生が紹介します。まねできるところから、まねしてみよう！<br>👍 読んで「いいね」をおそう！<b>全部の記事</b>にいいねすると、合わせて<b>+5MP</b>（1日のMP上限とは別）。</p>

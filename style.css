@@ -2984,3 +2984,16 @@ body.notices-folded .world-launch-banner { display: none !important; }
 .teiki-avg-label { display: block; margin: 8px 0; font-size: 0.9rem; }
 .teiki-avg-label[hidden] { display: none; }
 .teiki-avg-input { display: block; margin-top: 4px; width: 8em; padding: 6px 8px; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+
+/* √ ルートの中を簡単に(2026-12-02) */
+.sqrt-quiz-box { text-align: center; padding: 12px; border-radius: 12px; border: 1px solid #cbd5e1; }
+.sqrt-quiz-q { font-size: 1.05rem; margin: 10px 0; }
+.sqrt-quiz-big { font-size: 2.2rem; font-weight: 900; }
+.sqrt-quiz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.sqrt-quiz-choice { font-size: 1.4rem; font-weight: 800; padding: 12px 6px; }
+.sqrt-quiz-choice.is-selected { outline: 3px solid #f59e0b; }
+.sqrt-quiz-choice.is-correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.sqrt-quiz-msg { min-height: 1.4em; font-weight: 700; }
+.sqrt-quiz-timer { height: 10px; background: #e2e8f0; border-radius: 5px; overflow: hidden; }
+.sqrt-quiz-timer[hidden] { display: none; }
+.sqrt-quiz-timer-bar { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); }
