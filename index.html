@@ -815,6 +815,50 @@
         </div>
       </div>
 
+      <div class="test-photo-card teiki-test-card" data-teiki="teikiMath" hidden>
+        <h4 class="test-photo-card-title">📐 定期テスト（数学）</h4>
+        <p class="test-photo-hint"><b>2学期の期末テスト</b>（2学期制の人は<b>2学期の中間テスト</b>）の数学の答案を提出すると、点数に応じてMPがもらえます。提出は1回だけです。写真を選んでから、点数の帯を選んでください。</p>
+        <input type="file" accept="image/*" class="test-photo-file-input" data-teiki-file />
+        <div class="test-photo-tier-row">
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="100">100点<span class="test-photo-tier-mp">500MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="90s">90点台<span class="test-photo-tier-mp">300MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="80s">80点台<span class="test-photo-tier-mp">250MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="70s">70点台<span class="test-photo-tier-mp">200MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="60s">60点台<span class="test-photo-tier-mp">150MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="under60">60点未満<span class="test-photo-tier-mp">100MP</span></button>
+        </div>
+        <div class="test-photo-confirm" data-teiki-confirm hidden>
+          <p data-teiki-confirm-text></p>
+          <div class="test-photo-confirm-actions">
+            <button type="button" class="primary-btn" data-teiki-yes>はい</button>
+            <button type="button" class="ghost-btn" data-teiki-no>いいえ</button>
+          </div>
+        </div>
+        <p class="test-photo-result" data-teiki-result></p>
+      </div>
+
+      <div class="test-photo-card teiki-test-card" data-teiki="teikiSci" hidden>
+        <h4 class="test-photo-card-title">🔬 定期テスト（理科）</h4>
+        <p class="test-photo-hint"><b>2学期の期末テスト</b>（2学期制の人は<b>2学期の中間テスト</b>）の理科の答案を提出すると、点数に応じてMPがもらえます。提出は1回だけです。写真を選んでから、点数の帯を選んでください。</p>
+        <input type="file" accept="image/*" class="test-photo-file-input" data-teiki-file />
+        <div class="test-photo-tier-row">
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="100">100点<span class="test-photo-tier-mp">500MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="90s">90点台<span class="test-photo-tier-mp">300MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="80s">80点台<span class="test-photo-tier-mp">250MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="70s">70点台<span class="test-photo-tier-mp">200MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="60s">60点台<span class="test-photo-tier-mp">150MP</span></button>
+          <button type="button" class="test-photo-tier-btn" data-teiki-tier="under60">60点未満<span class="test-photo-tier-mp">100MP</span></button>
+        </div>
+        <div class="test-photo-confirm" data-teiki-confirm hidden>
+          <p data-teiki-confirm-text></p>
+          <div class="test-photo-confirm-actions">
+            <button type="button" class="primary-btn" data-teiki-yes>はい</button>
+            <button type="button" class="ghost-btn" data-teiki-no>いいえ</button>
+          </div>
+        </div>
+        <p class="test-photo-result" data-teiki-result></p>
+      </div>
+
       <div class="test-photo-card" id="rankingAdminCard" hidden>
         <h4 class="test-photo-card-title">🔒 ランキングテストの解説・直し（00001のみ）</h4>
         <button type="button" class="ghost-btn" id="rankingAdminReload">一覧を読み込む</button>

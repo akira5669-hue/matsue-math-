@@ -16,7 +16,7 @@ const { handleUsaCrossingEntryFee, handleUsaCrossingSeed, handleUsaCrossingGacha
 const { handleRegisterGuardian } = require('../lib/handlers/guardian');
 const { handleWithdraw } = require('../lib/handlers/withdraw');
 const { handleWeeklyQuizGet, handleWeeklyQuizAnswer } = require('../lib/handlers/weeklyQuiz');
-const { handleSubmitTestPhoto } = require('../lib/handlers/testPhoto');
+const { handleSubmitTestPhoto, handleTeikiTestStatus } = require('../lib/handlers/testPhoto');
 const { handleRankingAutoExplain, handleRankingReviewStatus, handleRankingReviewExplImage, handleRankingFixSubmit, handleRankingReviewList, handleRankingReviewPhoto, handleRankingReviewFeedback, handleRankingFixReview } = require('../lib/handlers/rankingReview');
 const { handleTeamEventStatus } = require('../lib/handlers/teamEvent');
 const { handleStudyReport, handleStudyReportRankingToday, handleStudyReportRankingMonth, handleStudyCalendar } = require('../lib/handlers/studyReport');
@@ -165,6 +165,7 @@ const ACTIONS = {
   kenClear: handleKenClear,
   kenRanking: handleKenRanking,
   surveyStatus: handleSurveyStatus,
+  teikiTestStatus: handleTeikiTestStatus,
   studyTipsList: handleStudyTipsList,
   studyTipsImage: handleStudyTipsImage,
   studyTipsSave: handleStudyTipsSave,

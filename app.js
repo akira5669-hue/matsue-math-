@@ -32220,7 +32220,94 @@
 
   // 中学生は「抜き打ちテスト」、それ以外(小学生)は「ペナテスト」として同じ仕組みを表示する。
   // ランキングテストカードは中学生のみ表示。100マス計算チャレンジは小4〜小6のみ表示。
+
+  /* ---------- 📝定期テスト(数学・理科)の提出(2026-12-01 先生の指示) ----------
+     中学生だけ。今回は2学期の期末テスト(2学期制は2学期の中間テスト)。教科ごとに1回だけ(サーバーで管理)。
+     100点500・90点台300・80点台250・70点台200・60点台150・60点未満100MP。 */
+  var TEIKI_TIER_LABELS_ = { '100': '100点（500MP）', '90s': '90点台（300MP）', '80s': '80点台（250MP）', '70s': '70点台（200MP）', '60s': '60点台（150MP）', 'under60': '60点未満（100MP）' };
+  var TEIKI_SUBJ_ = { teikiMath: '数学', teikiSci: '理科' };
+  function teikiCards_() { return Array.prototype.slice.call(document.querySelectorAll('.teiki-test-card')); }
+  function teikiSetDone_(card, info) {
+    var q = function (s) { return card.querySelector(s); };
+    q('[data-teiki-file]').hidden = true;
+    q('.test-photo-tier-row').hidden = true;
+    q('[data-teiki-confirm]').hidden = true;
+    q('[data-teiki-result]').textContent = '✅ ' + TEIKI_SUBJ_[card.getAttribute('data-teiki')] + 'の定期テストは提出済みです' + (info && info.tier && TEIKI_TIER_LABELS_[info.tier] ? '（' + TEIKI_TIER_LABELS_[info.tier] + '）' : '') + '。';
+  }
+  function renderTeikiCards_() {
+    var session = loadSession();
+    var grade = (session && session.grade) || '';
+    var show = grade.charAt(0) === '中' || isAdminSession_();
+    teikiCards_().forEach(function (card) {
+      card.hidden = !show;
+      card._tier = null; card._busy = false;
+      card.querySelector('[data-teiki-file]').value = '';
+      card.querySelector('[data-teiki-file]').hidden = false;
+      card.querySelector('.test-photo-tier-row').hidden = false;
+      card.querySelector('[data-teiki-confirm]').hidden = true;
+      card.querySelector('[data-teiki-result]').textContent = '';
+      Array.prototype.forEach.call(card.querySelectorAll('[data-teiki-tier]'), function (b) { b.classList.remove('is-selected'); b.disabled = false; });
+    });
+    if (!show || !session || !session.id) return;
+    apiPost('teikiTestStatus', { id: session.id }).then(function (r) {
+      if (!r || !r.ok) return;
+      teikiCards_().forEach(function (card) { var d = r.done && r.done[card.getAttribute('data-teiki')]; if (d) teikiSetDone_(card, d); });
+    }).catch(function () { });
+  }
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest && e.target.closest('.teiki-test-card');
+    if (!card) return;
+    var b = e.target.closest('button');
+    if (!b || card._busy) return;
+    var result = card.querySelector('[data-teiki-result]');
+    var fileIn = card.querySelector('[data-teiki-file]');
+    var confirmBox = card.querySelector('[data-teiki-confirm]');
+    var type = card.getAttribute('data-teiki');
+    var tier = b.getAttribute('data-teiki-tier');
+    if (tier) {
+      if (!(fileIn.files && fileIn.files[0])) { result.textContent = '先に写真を選んでください。'; return; }
+      card._tier = tier;
+      Array.prototype.forEach.call(card.querySelectorAll('[data-teiki-tier]'), function (x) { x.classList.toggle('is-selected', x === b); });
+      card.querySelector('[data-teiki-confirm-text]').textContent = TEIKI_SUBJ_[type] + '：' + TEIKI_TIER_LABELS_[tier] + ' で送信します。提出は1回だけです。これでいいですか？';
+      confirmBox.hidden = false;
+      result.textContent = '';
+      return;
+    }
+    if (b.hasAttribute('data-teiki-no')) {
+      confirmBox.hidden = true; card._tier = null;
+      Array.prototype.forEach.call(card.querySelectorAll('[data-teiki-tier]'), function (x) { x.classList.remove('is-selected'); });
+      return;
+    }
+    if (b.hasAttribute('data-teiki-yes')) {
+      var session = loadSession();
+      var file = fileIn.files && fileIn.files[0];
+      if (!session || !session.id || !card._tier) return;
+      if (!file) { result.textContent = '写真を選んでください。'; confirmBox.hidden = true; return; }
+      var useTier = card._tier;
+      card._busy = true;
+      Array.prototype.forEach.call(card.querySelectorAll('button'), function (x) { x.disabled = true; });
+      fileIn.disabled = true;
+      confirmBox.hidden = true;
+      result.textContent = '送信中…';
+      var done = function () { card._busy = false; Array.prototype.forEach.call(card.querySelectorAll('button'), function (x) { x.disabled = false; }); fileIn.disabled = false; };
+      compressImageFileToBase64(file, 1600, 0.75).then(function (base64) {
+        return apiPost('submitTestPhoto', { id: session.id, testType: type, scoreTier: useTier, imageBase64: base64, mimeType: 'image/jpeg' });
+      }).then(function (res) {
+        done();
+        if (!res || !res.ok) {
+          if (res && res.error === 'already_submitted_this_term') { teikiSetDone_(card, null); return; }
+          result.textContent = res && res.error === 'grade_not_allowed' ? '定期テストの提出は中学生だけです。' : '送信に失敗しました。もう一度お試しください。';
+          return;
+        }
+        applyTestPhotoPointsResult(res);
+        teikiSetDone_(card, { tier: useTier });
+        result.textContent = '✅ 送信完了！ +' + res.pointsAwarded + 'MP獲得しました！';
+      }).catch(function () { done(); result.textContent = '送信に失敗しました。もう一度お試しください。'; });
+    }
+  });
+
   function renderTestPhotoPanel() {
+    renderTeikiCards_();
     var session = loadSession();
     var grade = (session && session.grade) || '';
     var isMiddle = grade.charAt(0) === '中';
