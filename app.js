@@ -36494,12 +36494,14 @@
     var tg = document.getElementById('studyTipsToggle'), panel = document.getElementById('studyTipsPanel');
     if (!tg || !panel) return;
     var $ = function (id) { return document.getElementById(id); };
-    var tips_ = [], editingId_ = 0, likeMp_ = 5;
+    var tips_ = [], editingId_ = 0, likeMp_ = 5, bonusDone_ = false;
     function fmtDate_(ts) { var d = new Date(ts); return isNaN(d) ? '' : (d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate()); }
     function renderList_() {
       var box = $('studyTipsList'), admin = isAdminSession_();
       if (!tips_.length) { box.innerHTML = '<p class="test-photo-hint">まだ載っていません。先生が書いたら、ここに出ます。お楽しみに！</p>'; return; }
-      box.innerHTML = tips_.map(function (t) {
+      var likedN = tips_.filter(function (x) { return x.liked; }).length;
+      var head = '<p class="test-photo-hint"><b>' + (bonusDone_ ? '✅ 全部の記事にいいねして、+' + likeMp_ + 'MPをもらったよ！' : '👍 いいね ' + likedN + '／' + tips_.length + '（全部の記事にいいねすると、合わせて+' + likeMp_ + 'MP）') + '</b></p>';
+      box.innerHTML = head + tips_.map(function (t) {
         return '<div class="survey-q">'
           + '<p class="survey-label">🥇 ' + escHtml(t.title) + '</p>'
           + (t.who ? '<p class="test-photo-hint">👤 ' + escHtml(t.who) + '</p>' : '')
@@ -36508,7 +36510,7 @@
           + '<p class="test-photo-hint">' + fmtDate_(t.ts) + '</p>'
           + '<div class="answer10-actions">' + (t.liked
             ? '<button type="button" class="ghost-btn" disabled>👍 いいね済み（' + t.likes + '）</button>'
-            : '<button type="button" class="primary-btn" data-tip-like="' + t.id + '">👍 読んだ！いいね +' + likeMp_ + 'MP（' + t.likes + '）</button>') + '</div>'
+            : '<button type="button" class="primary-btn" data-tip-like="' + t.id + '">👍 読んだ！いいね（' + t.likes + '）</button>') + '</div>'
           + (admin ? '<div class="answer10-actions"><button type="button" class="ghost-btn" data-tip-edit="' + t.id + '">✏️ 書き直す</button><button type="button" class="ghost-btn" data-tip-del="' + t.id + '">🗑️ 消す</button></div>' : '')
           + '</div>';
       }).join('');
@@ -36521,6 +36523,7 @@
         if (!r || !r.ok) { $('studyTipsList').innerHTML = '<p class="test-photo-hint">読み込めませんでした。あとでもう一度開いてね。</p>'; return; }
         tips_ = r.tips || [];
         if (r.likeMp) likeMp_ = r.likeMp;
+        bonusDone_ = !!r.bonusDone;
         renderList_();
       }).catch(function () { $('studyTipsList').innerHTML = '<p class="test-photo-hint">通信に失敗しました。あとでもう一度開いてね。</p>'; });
     }
@@ -36574,13 +36577,14 @@
           if (!r || !r.ok) { b.disabled = false; window.alert('いいねできませんでした。もう一度おしてね。'); return; }
           var t = tips_.filter(function (x) { return x.id === likeId; })[0];
           if (t) { t.liked = true; t.likes = r.likes; }
+          if (r.bonusDone) bonusDone_ = true;
           if (r.added > 0) {
             state.points = (Number(state.points) || 0) + r.added; // サーバーではもう足してある(上限の外)
             saveGameState(state);
             try { updateGameHud(); } catch (e2) { }
           }
           renderList_();
-          if (r.added > 0) window.alert('👍 いいね！ +' + r.added + 'MP');
+          if (r.added > 0) window.alert('👍 全部の記事にいいねした！ +' + r.added + 'MP');
         }).catch(function () { b.disabled = false; window.alert('通信に失敗しました。もう一度おしてね。'); });
         return;
       }
