@@ -24584,6 +24584,7 @@
     '🐞【直しました(76)】理科「空気中で体積の割合が一番多い気体」の問題で、選択肢ぜんぶに「約78％」がついていたのを直しました。',
     '🐞【直しました(77)】理科「うでを伸ばすとき、外側の筋肉はどうなる？」の選択肢が、内側の筋肉の話もまざっていてまぎらわしかったので、「縮む」「ゆるむ」などのかんたんな形にしました（答えは「縮む」）。',
     '🐞【直しました(78)】🇺🇸アメリカ横断の画面に、10月の🗻富士登山の成功者ランキングが出ていたのを直しました。',
+    '🐞【直しました(79)】🇺🇸アメリカ横断で、今日の分を走り終えると挑戦ボタンが消えて、2周目ができないように見えていました。アメリカ横断は平日は1日1周、土日は1日3周までです。これからはボタンに「○周目は明日から」と出ます。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -30200,7 +30201,13 @@
         : '挑戦条件はありません。参加料は無料で、いつでも開始できます。';
     }
     if (els.usaCrossingStartBtn) {
-      els.usaCrossingStartBtn.hidden = !!state.usaCrossingActive || usaCrossingLapDoneToday_();
+      // 今日の分を走り終えたら、ボタンを消さずに「次の周は明日から」と出す(ボタンが無いと気づかれなかった。バグ報告#125)
+      var lapDone_ = usaCrossingLapDoneToday_();
+      els.usaCrossingStartBtn.hidden = !!state.usaCrossingActive;
+      els.usaCrossingStartBtn.disabled = lapDone_;
+      els.usaCrossingStartBtn.textContent = lapDone_
+        ? '⏰ ' + ((Number(state.usaCrossingLaps) || 0) + 1) + '周目は明日から（平日は1日1周・土日は1日3周）'
+        : '🇺🇸 アメリカ横断に挑戦する（無料）';
     }
     // テスト用ボタンは先生(00001)だけ
     if (els.usaCrossingTestTemptationBtn) els.usaCrossingTestTemptationBtn.hidden = !isAdminSession_();
