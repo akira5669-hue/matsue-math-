@@ -24585,6 +24585,7 @@
     '🐞【直しました(77)】理科「うでを伸ばすとき、外側の筋肉はどうなる？」の選択肢が、内側の筋肉の話もまざっていてまぎらわしかったので、「縮む」「ゆるむ」などのかんたんな形にしました（答えは「縮む」）。',
     '🐞【直しました(78)】🇺🇸アメリカ横断の画面に、10月の🗻富士登山の成功者ランキングが出ていたのを直しました。',
     '🐞【直しました(79)】🇺🇸アメリカ横断で、今日の分を走り終えると挑戦ボタンが消えて、2周目ができないように見えていました。アメリカ横断は平日は1日1周、土日は1日3周までです。これからはボタンに「○周目は明日から」と出ます。',
+    '🐞【直しました(80)】⚡雷電の斧を0回分しか持っていないとき、なんでも屋に「研ぐ」のボタンが無いのに『「研ぐ」のほうがお得』と書いてあってまぎらわしかったので、「研ぐは1回分でも残っているときだけできます」と出すようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -27087,7 +27088,7 @@
     var raidenAxeActionHtml = raidenAxeCanAfford
       ? `<div class="gift-action-group"><button type="button" class="gift-redeem-btn" id="buyRaidenAxeBtn">購入（${RAIDEN_AXE_CHARGES_PER_PURCHASE_}回分）</button>${raidenAxeCharges > 0 ? `<button type="button" class="gift-redeem-btn" id="sharpenRaidenAxeBtn">研ぐ（${RAIDEN_AXE_SHARPEN_CHARGES_}回分）</button>` : ''}</div>`
       : `<span class="gift-insufficient">MP不足</span>`;
-    var raidenAxeRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/raiden_axe.jpg" alt="雷電の斧"><div class="gift-info"><span class="gift-label">⚡ 雷電の斧（所持: ${raidenAxeCharges}回分・何個でも購入可）</span><span class="gift-cost">${RAIDEN_AXE_COST_MP}MP</span><span class="shop-item-note">世界一周のボス戦で使える攻撃アイテム。振るった直後の問題に正解すればボスに${RAIDEN_AXE_DAMAGE_}ダメージ。「研ぐ」のほうが同じMPで多くもらえます</span>${difficultyStarsHtml_(1)}</div>${raidenAxeActionHtml}</div>`;
+    var raidenAxeRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/raiden_axe.jpg" alt="雷電の斧"><div class="gift-info"><span class="gift-label">⚡ 雷電の斧（所持: ${raidenAxeCharges}回分・何個でも購入可）</span><span class="gift-cost">${RAIDEN_AXE_COST_MP}MP</span><span class="shop-item-note">世界一周のボス戦で使える攻撃アイテム。振るった直後の問題に正解すればボスに${RAIDEN_AXE_DAMAGE_}ダメージ。${raidenAxeCharges > 0 ? "「研ぐ」のほうが同じMPで多くもらえます" : "「研ぐ」（同じMPで" + RAIDEN_AXE_SHARPEN_CHARGES_ + "回分）は、雷電の斧が1回分でも残っているときだけできます。0回分になる前に研ぐとお得"}</span>${difficultyStarsHtml_(1)}</div>${raidenAxeActionHtml}</div>`;
 
     var treasureRowsHtml = treasureShopRowsHtml_();
     var gemRowsHtml = gemShopRowsHtml_();
