@@ -3001,3 +3001,6 @@ body.notices-folded .world-launch-banner { display: none !important; }
 /* 定期テストの点数(5点きざみ・16こ)は3〜4列 (2026-12-02) */
 .teiki-test-card .test-photo-tier-row { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .teiki-test-card .test-photo-tier-btn { padding: 8px 4px; font-size: 0.9rem; }
+
+/* 2乗の小さい2を右上に (2026-12-02) */
+.sqrt-quiz-sup { font-size: 0.5em; vertical-align: 0; position: relative; top: -0.85em; margin-left: 0.06em; line-height: 0; }

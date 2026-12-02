@@ -36871,7 +36871,7 @@
         applyRes_(res);
         showToday_(res.today);
         st.q = res;
-        $('sqrtQuizQ').innerHTML = '<span class="sqrt-quiz-big">' + escHtml(res.label) + '</span> ' + escHtml(res.ask);
+        $('sqrtQuizQ').innerHTML = '<span class="sqrt-quiz-big">' + escHtml(res.label).replace('²', '<sup class="sqrt-quiz-sup">2</sup>') + '</span> ' + escHtml(res.ask);
         $('sqrtQuizChoices').innerHTML = res.choices.map(function (c) { return '<button type="button" class="ghost-btn sqrt-quiz-choice" data-sqrt-choice="' + escHtml(c) + '">' + escHtml(c) + '</button>'; }).join('');
         $('sqrtQuizTimerWrap').hidden = false;
         st.t0 = Date.now();
