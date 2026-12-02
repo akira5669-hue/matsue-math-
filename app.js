@@ -24583,6 +24583,7 @@
     '🐞【直しました(75)】🐉ゼロドラゴンは15問で倒すのに、経験値が10しかもらえなかったのを直しました。これからは15もらえます。',
     '🐞【直しました(76)】理科「空気中で体積の割合が一番多い気体」の問題で、選択肢ぜんぶに「約78％」がついていたのを直しました。',
     '🐞【直しました(77)】理科「うでを伸ばすとき、外側の筋肉はどうなる？」の選択肢が、内側の筋肉の話もまざっていてまぎらわしかったので、「縮む」「ゆるむ」などのかんたんな形にしました（答えは「縮む」）。',
+    '🐞【直しました(78)】🇺🇸アメリカ横断の画面に、10月の🗻富士登山の成功者ランキングが出ていたのを直しました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -31279,8 +31280,14 @@
     els.fujiPanel.removeAttribute('hidden');
     if (els.mangaPanel) els.mangaPanel.setAttribute('hidden', '');
     if (els.halloweenPanel) els.halloweenPanel.setAttribute('hidden', '');
+    // 富士登山の期間外(12月のアメリカ横断など)は、富士の題名と成功者ランキングを出さない(バグ報告#124)
+    var fujiOn_ = fujiEventActive_();
+    var fTitle_ = document.getElementById('fujiPanelTitle');
+    if (fTitle_) fTitle_.textContent = fujiOn_ ? '🗻 極寒の富士登山（10月限定）' : '🇺🇸 アメリカ横断';
+    var fHall_ = document.getElementById('fujiHallCard');
+    if (fHall_) fHall_.hidden = !fujiOn_;
     renderFujiCard_();
-    fetchFujiHallOfFame_();
+    if (fujiOn_) fetchFujiHallOfFame_();
   }
 
   /* ---------- ハロウィンイベント(2026-10-26〜10-31) ---------- */
