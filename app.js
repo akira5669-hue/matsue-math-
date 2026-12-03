@@ -30414,7 +30414,7 @@
         syncPointsNow_(session.id);
         updateGameHud();
         html = '<div class="item-gain-banner">🐉🎁 ゼロドラゴンのごほうび！' + info.label + 'を手に入れた！' + info.note + '</div>'
-          + '<div class="item-gain-banner">🛸 🎰ガチャの「UFOキャッチャーガチャ」が1回できるよ！魔法の書をつかもう！</div>';
+          + '<div class="item-gain-banner">🛸 🎰ガチャの「超高速UFOキャッチャー」が1回できるよ！魔法の書をつかもう！</div>';
       } else if (res && res.error === 'daily_limit') {
         html = '<div class="test-photo-hint">🐉 ゼロドラゴンのごほうび（種・実）は1日10回までです。また明日！</div>';
       }
