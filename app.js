@@ -5870,7 +5870,8 @@
       choices = shuffle(['風や雨がとても強くなる', '風も雨もほとんど無くなる', '気温が急に下がって雪になる', '天気には特に変化がない']);
       steps = ['台風が近づくと、強い風とはげしい雨をともなうことが多く、災害に注意が必要になる'];
     } else if (pat === 4) {
-      question = '天気の変化を予想するために利用できる情報の組み合わせとして正しいものはどれですか。';
+      // 選択肢は「〜だけ」なのに問題文が「組み合わせ」だった(バグ報告#126)
+      question = '天気の変化を予想するために利用できる情報として正しいものはどれですか。';
       answer = '気象衛星の雲画像や、各地の雨量・風の情報';
       choices = shuffle([answer, '地図の縮尺だけ', '過去の年号だけ', '生き物の種類だけ']);
       steps = ['気象衛星の雲の画像やアメダスなどの雨量・風の情報を組み合わせることで、天気の変化を予想することができる'];
@@ -23027,7 +23028,7 @@
     var expLb = document.getElementById('expLabel');
     // 数は今の経験値だけ(たおす前の分は足さない)。「あと」はバーと同じく今の敵への連続正解の分を引いて数え(バグ報告#55〜#57)、今の敵をたおせばレベルが上がるところまで来ていたらそう出す(バグ報告#21・#27)
     var expRest_ = EXP_PER_LEVEL - ((state.exp + state.scienceExp) % EXP_PER_LEVEL);
-    if (expLb) { var expSum = (Number(state.exp) || 0) + (Number(state.scienceExp) || 0); expLb.textContent = '経験値 ' + expSum + (state.level < MAX_LEVEL ? (expPending_ >= expRest_ ? '\nこの敵をたおすとLvアップ！' : '\n次のLvまであと' + (expRest_ - expPending_)) : ''); }
+    if (expLb) { var expSum = (Number(state.exp) || 0) + (Number(state.scienceExp) || 0); var enemyExpFull_ = state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!state.rareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10; var expCarry_ = Math.max(0, (expSum % EXP_PER_LEVEL) + enemyExpFull_ - EXP_PER_LEVEL) % EXP_PER_LEVEL; expLb.textContent = '経験値 ' + expSum + (state.level < MAX_LEVEL ? (expPending_ >= expRest_ ? '\nこの敵をたおすとLvアップ！' + (expCarry_ > 0 ? '（あまる経験値' + expCarry_ + 'は次のLvに持ちこし）' : '') : '\n次のLvまであと' + (expRest_ - expPending_)) : ''); }
     updateUserAvatarBadge();
     updateWorldToggleVisibility();
     updateFujiToggleVisibility();
@@ -23840,6 +23841,10 @@
           state.rareCollected.push(wasRareType);
           collectionGainedHtml = `<div class="item-gain-banner">🎖️ レアキャラ「${RARE_TYPES[wasRareType].name}」を${RARE_COLLECTION_THRESHOLD}回撃破してコレクションにゲットした！🎖️</div>`;
         }
+      }
+      // 考えるAKRも倒した回数を数える(前は数えていなかったので、コレクションに「0回撃破」と出た。バグ報告#128)
+      if (wasRareType === 'thinker') state.rareDefeats.thinker = (Number(state.rareDefeats.thinker) || 0) + 1;
+      if (collectionGainedHtml) {
       } else if (wasRareType === 'thinker' && state.thinkerMilestone === 1000 && state.rareCollected.indexOf('thinker') === -1) {
         // 考えるAKRはレベル100では記念撃破のみだが、レベル1000で再登場したときに倒すとコレクションにゲットできる
         state.rareCollected.push('thinker');
@@ -24586,6 +24591,10 @@
     '🐞【直しました(78)】🇺🇸アメリカ横断の画面に、10月の🗻富士登山の成功者ランキングが出ていたのを直しました。',
     '🐞【直しました(79)】🇺🇸アメリカ横断で、今日の分を走り終えると挑戦ボタンが消えて、2周目ができないように見えていました。アメリカ横断は平日は1日1周、土日は1日3周までです。これからはボタンに「○周目は明日から」と出ます。',
     '🐞【直しました(80)】⚡雷電の斧を0回分しか持っていないとき、なんでも屋に「研ぐ」のボタンが無いのに『「研ぐ」のほうがお得』と書いてあってまぎらわしかったので、「研ぐは1回分でも残っているときだけできます」と出すようにしました。',
+    '🐞【直しました(81)】理科「天気の変化を予想するために利用できる情報」の問題文に「組み合わせ」とあったのに、選択肢が「〜だけ」だったので、問題文を直しました。',
+    '🐞【直しました(82)】🌱すばやさの種を、なんでも屋で売れるようにしました（1個50MP）。',
+    '🐞【直しました(83)】🎖️レアキャラコレクションで、考えるAKRを倒したのに「0回撃破」と出ていたのを直しました。これからは倒した回数を数えます。',
+    '🐞【直しました(84)】理科でためた経験値はむだになっていません（たとえば経験値5から敵をたおして10ふえると、レベルが上がって、あまった5は次のレベルに持ちこされます）。わかりやすいように「あまる経験値は次のLvに持ちこし」と出すようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -26220,7 +26229,8 @@
     els.historyRareCollection.innerHTML = ids.map(function (id) {
       const rt = RARE_TYPES[id];
       const collected = state.rareCollected.indexOf(id) !== -1;
-      const defeatCount = state.rareDefeats[id] || 0;
+      // 考えるAKRは前は回数を数えていなかったので、ゲットしていれば少なくとも1回とする(バグ報告#128)
+      const defeatCount = id === 'thinker' && collected ? Math.max(1, Number(state.rareDefeats[id]) || 0) : (state.rareDefeats[id] || 0);
       const tierCls = collected ? rareTierClassFor(defeatCount) : '';
       const cls = 'badge-item' + (collected ? ' badge-earned' : ' badge-locked') + (tierCls ? ' ' + tierCls : '');
       // まだゲットしていないキャラの絵は、長押しで拡大・保存できないようにする(2026-11-10 バグ報告#6)。
@@ -27023,7 +27033,9 @@
     var speedSeedActionHtml = speedSeedCanAfford
       ? `<button type="button" class="gift-redeem-btn" id="buySpeedSeedBtn">購入する</button>`
       : `<span class="gift-insufficient">MP不足</span>`;
-    var speedSeedRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/speed_seed.jpg" alt="すばやさの種"><div class="gift-info"><span class="gift-label">🌱 すばやさの種（所持数: ${state.speedSeedCount || 0}個）</span><span class="gift-cost">${SPEEDSEED_COST_MP}MP</span><span class="shop-item-note">逃げるタイプのレアキャラに間違えて逃げられそうになったとき、自動で1個使われて逃走を防ぐ</span>${difficultyStarsHtml_(1)}</div>${speedSeedActionHtml}</div>`;
+    var speedSeedRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/speed_seed.jpg" alt="すばやさの種"><div class="gift-info"><span class="gift-label">🌱 すばやさの種（所持数: ${state.speedSeedCount || 0}個）</span><span class="gift-cost">${SPEEDSEED_COST_MP}MP</span><span class="shop-item-note">逃げるタイプのレアキャラに間違えて逃げられそうになったとき、自動で1個使われて逃走を防ぐ</span>${difficultyStarsHtml_(1)}</div>${speedSeedActionHtml}</div>`
+      // すばやさの種を売る(バグ報告#127)
+      + `<div class="gift-row"><img class="shop-item-img" src="images/speed_seed.jpg" alt="すばやさの種"><div class="gift-info"><span class="gift-label">🌱 すばやさの種を売る（所持: ${Number(state.speedSeedCount) || 0}個）</span><span class="gift-cost">${SPEED_SEED_SELL_MP_}MP</span>${difficultyStarsHtml_(1)}</div>${(Number(state.speedSeedCount) || 0) > 0 ? '<button type="button" class="gift-redeem-btn" id="sellSpeedSeedBtn">売る</button>' : '<span class="gift-insufficient">未所持</span>'}</div>`;
 
     // 折り紙で作った手裏剣：00001限定プレビュー中。
     // ⚔️ドラゴンソード：700MPで買える・300MPで売れる
@@ -27204,6 +27216,8 @@
     if (sellWisdomFruitBtn) sellWisdomFruitBtn.addEventListener('click', sellWisdomFruitClick_);
     var eatEffortSeedBtn = document.getElementById('eatEffortSeedBtn');
     if (eatEffortSeedBtn) eatEffortSeedBtn.addEventListener('click', eatEffortSeedClick_);
+    var sellSpeedSeedBtn = document.getElementById('sellSpeedSeedBtn');
+    if (sellSpeedSeedBtn) sellSpeedSeedBtn.addEventListener('click', sellSpeedSeedClick_);
     var sellEffortSeedBtn = document.getElementById('sellEffortSeedBtn');
     if (sellEffortSeedBtn) sellEffortSeedBtn.addEventListener('click', sellEffortSeedClick_);
   }
@@ -30585,6 +30599,33 @@
       renderItems();
     }).catch(function () {
       sellEffortSeedClick_Busy_ = false;
+      window.alert('通信に失敗しました。もう一度お試しください。');
+    });
+  }
+
+  // すばやさの種を売る(サーバーで個数を減らしてMPを足す。バグ報告#127)
+  const SPEED_SEED_SELL_MP_ = 50;
+  var sellSpeedSeedBusy_ = false;
+  function sellSpeedSeedClick_() {
+    if ((Number(state.speedSeedCount) || 0) <= 0 || sellSpeedSeedBusy_) return;
+    var session = loadSession();
+    if (!session || !session.id) return;
+    sellSpeedSeedBusy_ = true;
+    apiPost('sellSpeedSeed', { id: session.id }).then(function (res) {
+      sellSpeedSeedBusy_ = false;
+      if (!res || !res.ok) {
+        if (res && res.error === 'no_item') { state.speedSeedCount = 0; saveGameState(state); renderShopList(); renderItems(); }
+        window.alert(res && res.error === 'no_item' ? 'すばやさの種を持っていません。' : '売却に失敗しました。もう一度お試しください。');
+        return;
+      }
+      state.points = res.remainingPoints;
+      state.speedSeedCount = res.count;
+      saveGameState(state);
+      updateGameHud();
+      renderShopList();
+      renderItems();
+    }).catch(function () {
+      sellSpeedSeedBusy_ = false;
       window.alert('通信に失敗しました。もう一度お試しください。');
     });
   }
