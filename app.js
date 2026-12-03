@@ -22871,6 +22871,7 @@
     var rpAdm = document.getElementById('rarePreviewAdmin'); if (rpAdm) rpAdm.hidden = !isAdminSession_();
     // 📐作図にチャレンジ(2026-11-18〜00001だけのプレビュー、2026-11-27から全員)
     renderSakuzuBanner_();
+    try { renderYuruBanner_(); } catch (eYb) { }
     // 🛸UFOキャッチャーは倒した日のうちだけ遊べる、のお知らせ(2026-11-29〜12-06、生徒の問い合わせから)
     var ufoRuleB = document.getElementById('ufoRuleBanner'); if (ufoRuleB) ufoRuleB.hidden = !(zeroDragonVisible_() && todayKey() <= '2026-12-06');
     var szTg = document.getElementById('sakuzuToggle'); if (szTg) { szTg.hidden = !sakuzuVisible_(); var szBd = szTg.querySelector('.new-badge'); if (szBd) szBd.textContent = SAKUZU_OPEN_ALL_ && todayKey() >= SAKUZU_START_ ? 'NEW' : '準備中'; if (szTg.hidden) { var szPn = document.getElementById('sakuzuPanel'); if (szPn) szPn.setAttribute('hidden', ''); } }
@@ -39152,8 +39153,31 @@
   var YURU_PRIZE_ = {
     onigiri: { e: '🍙', name: 'おにぎり' }, steak: { e: '🥩', name: 'ステーキ' },
     chestBronze: { e: '🥉', name: '銅の宝箱' }, chestSilver: { e: '🥈', name: '銀の宝箱' },
-    keyBronze: { e: '🗝️', name: '銅の鍵' }, keySilver: { e: '🔑', name: '銀の鍵' }, mp10: { e: '💰', name: '10MP' }
+    keyBronze: { e: '🗝️', name: '銅の鍵' }, keySilver: { e: '🔑', name: '銀の鍵' }, mp10: { e: '💰', name: '10MP' }, spellbook: { e: '📕', name: '魔法の書' }
   };
+  // 生徒が遊べるのは12月10日〜13日だけ(先生00001はいつでも)。lib/handlers/yuruUfo.js と揃える
+  var YURU_START_ = '2026-12-10', YURU_END_ = '2026-12-13';
+  function yuruOpen_() { var t = todayKey(); return isAdminSession_() || (t >= YURU_START_ && t <= YURU_END_); }
+  // 告知バナー：今日から13日まで(10日より前は予告)
+  function renderYuruBanner_() {
+    var b = document.getElementById('yuruBanner');
+    if (!b) return;
+    var t = todayKey();
+    if (t > YURU_END_ || !loadSession()) { b.hidden = true; return; }
+    var started = t >= YURU_START_;
+    b.hidden = false;
+    var tx = document.getElementById('yuruBannerText');
+    if (tx) tx.innerHTML = (started ? '🕹️【13日(日)まで】新しいガチャ「<b>アームユルユルUFOキャッチャー</b>」開催中！' : '🕹️【予告】12月10日(木)〜13日(日)の4日間だけ、新しいガチャ「<b>アームユルユルUFOキャッチャー</b>」が登場！')
+      + '<br>🎰ガチャのページで<b>1日1回無料</b>。床に落ちているアイテム（📕魔法の書・宝箱・鍵・10MP・おにぎり・ステーキ）をえらんでアームを落とそう！<br>ふつうのアームはユルユルで、つかめても穴まで運べるのは5分の1…。<b>💪HP20</b>でアームを強くすると2分の1、<b>🦾HP100</b>の超絶バリカタアームなら10分の9で運べるよ！';
+    var btn = document.getElementById('yuruBannerBtn');
+    if (btn) btn.hidden = !started;
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#yuruBannerBtn')) return;
+    if (els.gachaPanel && els.gachaPanel.hasAttribute('hidden')) toggleGacha();
+    var c = document.getElementById('yuruCard');
+    if (c) setTimeout(function () { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+  });
   var YURU_ARM_NAME_ = { normal: 'ふつうのアーム', strong: '💪強くしたアーム', hard: '🦾超絶バリカタアーム' };
   var YURU_HOLE_X_ = 8;
   var yuru_ = { left: 0, busy: false, arm: 'normal', placed: false };
@@ -39162,7 +39186,7 @@
     if (!wrap) return;
     var keys = Object.keys(YURU_PRIZE_);
     wrap.innerHTML = keys.map(function (k, i) {
-      return '<button type="button" class="yuru-item" data-yuru-prize="' + k + '" style="left:' + (24 + i * 11) + '%" title="' + YURU_PRIZE_[k].name + '">' + YURU_PRIZE_[k].e + '</button>';
+      return '<button type="button" class="yuru-item" data-yuru-prize="' + k + '" style="left:' + (24 + i * 10) + '%" title="' + YURU_PRIZE_[k].name + '">' + YURU_PRIZE_[k].e + '</button>';
     }).join('');
     var claw = document.getElementById('yuruClaw');
     if (claw) { claw.style.left = '50%'; claw.classList.remove('is-down', 'is-open'); }
@@ -39171,7 +39195,8 @@
   function yuruRender_() {
     var card = document.getElementById('yuruCard');
     if (!card) return;
-    card.hidden = !loadSession();
+    card.hidden = !loadSession() || !yuruOpen_();
+    if (card.hidden) return;
     if (!yuru_.placed) yuruPlaceItems_();
     Array.prototype.forEach.call(card.querySelectorAll('[data-yuru-arm]'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-yuru-arm') === yuru_.arm); b.disabled = yuru_.busy; });
     Array.prototype.forEach.call(card.querySelectorAll('[data-yuru-prize]'), function (b) { b.disabled = yuru_.busy || yuru_.left <= 0; });
@@ -39196,6 +39221,13 @@
       var t2 = p === 'keyBronze' ? 'bronze' : 'silver', kk = treasureItemKey_('key', t2);
       state.treasureItems[kk] = (Number(state.treasureItems[kk]) || 0) + 1;
       return '🗝️ ' + TREASURE_TIER_LABEL_[t2] + 'の鍵';
+    }
+    if (p === 'spellbook') {
+      var bk = res.book ? spellbookById_(res.book) : null;
+      if (!bk) return '📕 魔法の書';
+      if (!state.spellbooks || typeof state.spellbooks !== 'object') state.spellbooks = {};
+      state.spellbooks[bk.id] = (Number(state.spellbooks[bk.id]) || 0) + 1;
+      return bk.emoji + ' 魔法の書「' + bk.label + '」（' + bk.target + 'で' + bk.dmg + 'ダメージ）';
     }
     if (p === 'mp10') { if (res.points != null) state.points = Number(res.points) || 0; return '💰 10MP（1日の上限とは別）'; }
     return '🎁';
@@ -39226,7 +39258,7 @@
           yuru_.busy = false;
           claw.classList.remove('is-down'); claw.style.left = '50%';
           if (res && res.error === 'no_play') yuru_.left = 0;
-          if (out) out.innerHTML = '<div class="test-photo-hint">' + (res && res.error === 'no_play' ? '今日はもう遊んだよ（また明日）' : res && res.error === 'insufficient_hp' ? 'HPが足りなかったよ。' : '通信に失敗しました。もう一度お試しください。') + '</div>';
+          if (out) out.innerHTML = '<div class="test-photo-hint">' + (res && res.error === 'no_play' ? '今日はもう遊んだよ（また明日）' : res && res.error === 'closed' ? '遊べるのは12月10日〜13日だけだよ。' : res && res.error === 'insufficient_hp' ? 'HPが足りなかったよ。' : '通信に失敗しました。もう一度お試しください。') + '</div>';
           yuruRender_();
           return;
         }
