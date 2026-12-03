@@ -39146,6 +39146,148 @@
     var btn = document.getElementById('ufoBtn');
     if (btn) btn.addEventListener('click', function () { if (ufo_.running) ufoCatch_(); else if (!ufo_.busy && ufo_.left > 0) ufoStart_(); });
   })();
+  // 🕹️ アームユルユルUFOキャッチャー(2026-12-04 先生の指示、lib/handlers/yuruUfo.js)。だれでも1日1回無料。
+  // アイテムをタップするとアームがそこへ行って落ちる。キャッチ・穴まで運べるかはサーバーで決める。
+  // 10MPはサーバーで足す。ほかのアイテムは端末で足して同期で保存する(USAのごほうびガチャと同じ)。
+  var YURU_PRIZE_ = {
+    onigiri: { e: '🍙', name: 'おにぎり' }, steak: { e: '🥩', name: 'ステーキ' },
+    chestBronze: { e: '🥉', name: '銅の宝箱' }, chestSilver: { e: '🥈', name: '銀の宝箱' },
+    keyBronze: { e: '🗝️', name: '銅の鍵' }, keySilver: { e: '🔑', name: '銀の鍵' }, mp10: { e: '💰', name: '10MP' }
+  };
+  var YURU_ARM_NAME_ = { normal: 'ふつうのアーム', strong: '💪強くしたアーム', hard: '🦾超絶バリカタアーム' };
+  var YURU_HOLE_X_ = 8;
+  var yuru_ = { left: 0, busy: false, arm: 'normal', placed: false };
+  function yuruPlaceItems_() {
+    var wrap = document.getElementById('yuruItems');
+    if (!wrap) return;
+    var keys = Object.keys(YURU_PRIZE_);
+    wrap.innerHTML = keys.map(function (k, i) {
+      return '<button type="button" class="yuru-item" data-yuru-prize="' + k + '" style="left:' + (24 + i * 11) + '%" title="' + YURU_PRIZE_[k].name + '">' + YURU_PRIZE_[k].e + '</button>';
+    }).join('');
+    var claw = document.getElementById('yuruClaw');
+    if (claw) { claw.style.left = '50%'; claw.classList.remove('is-down', 'is-open'); }
+    yuru_.placed = true;
+  }
+  function yuruRender_() {
+    var card = document.getElementById('yuruCard');
+    if (!card) return;
+    card.hidden = !loadSession();
+    if (!yuru_.placed) yuruPlaceItems_();
+    Array.prototype.forEach.call(card.querySelectorAll('[data-yuru-arm]'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-yuru-arm') === yuru_.arm); b.disabled = yuru_.busy; });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-yuru-prize]'), function (b) { b.disabled = yuru_.busy || yuru_.left <= 0; });
+    var msg = document.getElementById('yuruMsg');
+    if (msg && !yuru_.busy) msg.textContent = yuru_.left > 0 ? 'アイテムをタップすると、そこにアームを落とすよ（今日あと' + yuru_.left + '回・' + YURU_ARM_NAME_[yuru_.arm] + '）' : '今日はもう遊んだよ（また明日）';
+  }
+  function yuruRefresh_() {
+    var session = loadSession();
+    if (!session || !session.id) return;
+    yuruRender_();
+    apiPost('yuruUfoStatus', { id: session.id }).then(function (res) { if (res && res.ok) { yuru_.left = Number(res.playsLeft) || 0; yuruRender_(); } }).catch(function () { });
+  }
+  function yuruApplyPrize_(p, res) {
+    state.treasureItems = state.treasureItems || {};
+    if (p === 'onigiri') { state.hp = (Number(state.hp) || 0) + ONIGIRI_HP_GAIN; return '🍙 おにぎり（その場で食べてHP+' + ONIGIRI_HP_GAIN + '）'; }
+    if (p === 'steak') { state.hp = (Number(state.hp) || 0) + STEAK_HP_GAIN; return '🥩 ステーキ（その場で食べてHP+' + STEAK_HP_GAIN + '）'; }
+    if (p === 'chestBronze' || p === 'chestSilver') {
+      var t = p === 'chestBronze' ? 'bronze' : 'silver';
+      return addTreasureChest_(t) ? TREASURE_TIER_EMOJI_[t] + ' ' + TREASURE_TIER_LABEL_[t] + 'の宝箱' : '📦 ' + TREASURE_TIER_LABEL_[t] + 'の宝箱（でも、宝箱がいっぱいで持てなかった…）';
+    }
+    if (p === 'keyBronze' || p === 'keySilver') {
+      var t2 = p === 'keyBronze' ? 'bronze' : 'silver', kk = treasureItemKey_('key', t2);
+      state.treasureItems[kk] = (Number(state.treasureItems[kk]) || 0) + 1;
+      return '🗝️ ' + TREASURE_TIER_LABEL_[t2] + 'の鍵';
+    }
+    if (p === 'mp10') { if (res.points != null) state.points = Number(res.points) || 0; return '💰 10MP（1日の上限とは別）'; }
+    return '🎁';
+  }
+  function yuruPlay_(prize) {
+    var session = loadSession();
+    if (!session || !session.id || yuru_.busy || yuru_.left <= 0) return;
+    var A = { strong: 20, hard: 100 }[yuru_.arm] || 0;
+    if (A && (Number(state.hp) || 0) <= A) { window.alert('HPが足りないよ（' + YURU_ARM_NAME_[yuru_.arm] + 'は、HPが' + A + 'より多いと使える）'); return; }
+    if (A && !window.confirm(YURU_ARM_NAME_[yuru_.arm] + 'を使うと、HPが' + A + '減ります。いいですか？')) return;
+    var item = document.querySelector('#yuruItems [data-yuru-prize="' + prize + '"]');
+    var claw = document.getElementById('yuruClaw'), out = document.getElementById('yuruOut'), msg = document.getElementById('yuruMsg');
+    if (!item || !claw) return;
+    yuru_.busy = true;
+    yuruRender_();
+    if (out) out.innerHTML = '';
+    if (msg) msg.textContent = YURU_ARM_NAME_[yuru_.arm] + 'で「' + YURU_PRIZE_[prize].name + '」をねらう！';
+    var x = parseFloat(item.style.left) || 50;
+    var req = apiPost('yuruUfoPlay', { id: session.id, arm: yuru_.arm, prize: prize });
+    // アームが横へ動く → 開く → 下りる → 閉じる → 上がる
+    claw.style.left = x + '%';
+    setTimeout(function () { claw.classList.add('is-open'); }, 900);
+    setTimeout(function () { claw.classList.add('is-down'); }, 1200);
+    setTimeout(function () { claw.classList.remove('is-open'); }, 1850);
+    setTimeout(function () {
+      req.then(function (res) {
+        if (!res || !res.ok) {
+          yuru_.busy = false;
+          claw.classList.remove('is-down'); claw.style.left = '50%';
+          if (res && res.error === 'no_play') yuru_.left = 0;
+          if (out) out.innerHTML = '<div class="test-photo-hint">' + (res && res.error === 'no_play' ? '今日はもう遊んだよ（また明日）' : res && res.error === 'insufficient_hp' ? 'HPが足りなかったよ。' : '通信に失敗しました。もう一度お試しください。') + '</div>';
+          yuruRender_();
+          return;
+        }
+        yuru_.left = Number(res.playsLeft) || 0;
+        if (res.hp != null) state.hp = Number(res.hp) || 0;
+        claw.classList.remove('is-down');
+        if (!res.caught) {
+          // つかめなかった
+          setTimeout(function () { claw.style.left = '50%'; yuruDone_(res, '<div class="gacha-line">💨 アームがすべって、つかめなかった…</div>'); }, 700);
+          return;
+        }
+        item.classList.add('is-caught');
+        // 穴の方へ運ぶ。運べないときは、とちゅうで落とす
+        var dropX = YURU_HOLE_X_ + (x - YURU_HOLE_X_) * (0.3 + Math.random() * 0.4);
+        setTimeout(function () {
+          claw.style.left = (res.got ? YURU_HOLE_X_ : dropX) + '%';
+          item.style.left = (res.got ? YURU_HOLE_X_ : dropX) + '%';
+        }, 700);
+        setTimeout(function () {
+          claw.classList.add('is-open');
+          item.classList.remove('is-caught');
+          if (res.got) item.classList.add('is-in-hole');
+          setTimeout(function () {
+            claw.classList.remove('is-open'); claw.style.left = '50%';
+            if (res.got) {
+              var label = yuruApplyPrize_(res.prize, res);
+              saveGameState(state);
+              syncPointsNow_(session.id);
+              yuruDone_(res, '<div class="gacha-mp">🎉 ゲット！</div><div class="gacha-line">' + label + ' を手に入れた！</div>');
+            } else {
+              yuruDone_(res, '<div class="gacha-line">😢 つかめたのに…' + (res.arm === 'normal' ? 'アームがユルユルで' : '') + 'とちゅうで落としちゃった！</div>');
+            }
+          }, res.got ? 700 : 500);
+        }, 1700);
+      }).catch(function () {
+        yuru_.busy = false;
+        claw.classList.remove('is-down'); claw.style.left = '50%';
+        if (out) out.innerHTML = '<div class="test-photo-hint">通信に失敗しました。もう一度お試しください。</div>';
+        yuruRender_();
+      });
+    }, 2300);
+  }
+  function yuruDone_(res, html) {
+    var out = document.getElementById('yuruOut');
+    yuru_.busy = false;
+    try { updateGameHud(); } catch (e) { }
+    if (out) out.innerHTML = html + (res.hp != null ? '<div class="test-photo-hint">（アームを強くしたのでHP-' + ({ strong: 20, hard: 100 }[res.arm] || 0) + '）</div>' : '');
+    yuruRender_();
+    // 次に遊ぶときのために、アイテムを並べなおす(先生だけは続けて遊べる)
+    if (yuru_.left > 0) setTimeout(function () { if (!yuru_.busy) { yuruPlaceItems_(); yuruRender_(); } }, 2500);
+  }
+  (function () {
+    var card = document.getElementById('yuruCard');
+    if (!card) return;
+    card.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-yuru-arm]');
+      if (a && !yuru_.busy) { yuru_.arm = a.getAttribute('data-yuru-arm'); yuruRender_(); return; }
+      var p = e.target.closest('[data-yuru-prize]');
+      if (p && !p.disabled) yuruPlay_(p.getAttribute('data-yuru-prize'));
+    });
+  })();
   function renderGacha_() {
     Array.prototype.forEach.call(els.gachaPanel.querySelectorAll('[data-gacha]'), function (card) {
       var kind = card.getAttribute('data-gacha');
@@ -39216,6 +39358,7 @@
     if (session && session.id) {
       // 解いたばかりの答え(理科の正解数など)を先に送ってから、ガチャの条件を確かめる
       ufoRefresh_();
+      yuruRefresh_();
       if (logFlushTimer_) { window.clearTimeout(logFlushTimer_); logFlushTimer_ = null; }
       var loadStatus = function (tries) {
         return apiPost('gachaStatus', { id: session.id }).then(function (res) {

@@ -32,6 +32,7 @@ const { handleSakuzuCorrect } = require('../lib/handlers/sakuzu');
 const { handleTeamBossStatus, handleTeamBossSignup, handleTeamBossStart, handleTeamBossAnswer } = require('../lib/handlers/teamBoss');
 const { handleEarlyBirdBonus } = require('../lib/handlers/earlyBird');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
+const { handleYuruUfoStatus, handleYuruUfoPlay } = require('../lib/handlers/yuruUfo');
 const { handleKenStatus, handleKenClear, handleKenRanking } = require('../lib/handlers/kenken');
 const { handleSurveyStatus, handleSurveySubmit } = require('../lib/handlers/survey');
 const { handleSqrtQuizNext, handleSqrtQuizAnswer, handleSqrtQuizStatus } = require('../lib/handlers/sqrtQuiz');
@@ -163,6 +164,8 @@ const ACTIONS = {
   zeroDragonReward: handleZeroDragonReward,
   zeroDragonUfoStatus: handleZeroDragonUfoStatus,
   zeroDragonUfoPlay: handleZeroDragonUfoPlay,
+  yuruUfoStatus: handleYuruUfoStatus,
+  yuruUfoPlay: handleYuruUfoPlay,
   kenStatus: handleKenStatus,
   kenClear: handleKenClear,
   kenRanking: handleKenRanking,
