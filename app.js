@@ -24595,6 +24595,8 @@
     '🐞【直しました(82)】🌱すばやさの種を、なんでも屋で売れるようにしました（1個50MP）。',
     '🐞【直しました(83)】🎖️レアキャラコレクションで、考えるAKRを倒したのに「0回撃破」と出ていたのを直しました。これからは倒した回数を数えます。',
     '🐞【直しました(84)】理科でためた経験値はむだになっていません（たとえば経験値5から敵をたおして10ふえると、レベルが上がって、あまった5は次のレベルに持ちこされます）。わかりやすいように「あまる経験値は次のLvに持ちこし」と出すようにしました。',
+    '🐞【直しました(85)】🇺🇸アメリカ横断のガチャでドラゴンソードが出たとき「ドラゴンソード（5本）」と出ていたのは、5本出たのではなく、1本出て、持っているのが全部で5本という意味でした。わかりやすいように「ドラゴンソード1本（持っているのは全部で5本）」と出すようにしました。',
+    '🐞【直しました(86)】📊数学ランキングテストは、今月もう出していると、はじめから「提出済み」と出て、ボタンが押せないようにしました（提出は月1回で、MPは1回目に入っています）。'
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -30039,7 +30041,8 @@
     if (p === 'dragonSword') {
       // サーバーでも本数を足すようにした(2026-12-01 バグ報告#117)。多い方に揃える
       state.dragonSwordCount = Math.max((Number(state.dragonSwordCount) || 0) + 1, Number(res.dragonSwordCount) || 0);
-      return '⚔️ ドラゴンソード（' + state.dragonSwordCount + '本）';
+      // 「（5本）」だと5本出たように見えたので、1本出たことと持っている数を分けて出す(2026-12-03 バグ報告#130)
+      return '⚔️ ドラゴンソード1本（持っているのは全部で' + state.dragonSwordCount + '本）';
     }
     if (p === 'seed' && ZERO_DRAGON_SEED_INFO_[res.seedKind]) {
       var si = ZERO_DRAGON_SEED_INFO_[res.seedKind];
@@ -32492,6 +32495,7 @@
     els.penaTestCardTitle.textContent = isMiddle ? '📝 抜き打ちテスト' : '📝 ペナテスト';
     els.penaTestCard.hidden = false;
     els.rankingTestCard.hidden = !isMiddle && !isAdminSession_();
+    refreshRankingDone_();
     // 証明の問題(9/19配布、中2限定)提出：9/26を過ぎたら画面ごと消す。
     els.proofTestCard.hidden = (grade !== '中2' && !isAdminSession_()) || todayKey() > PROOF_TEST_DEADLINE_;
     els.proofTestFileInput.value = '';
@@ -32820,6 +32824,20 @@
 
   var rankingTestSubmitting = false;
 
+  // 今月もう出していたら、はじめから「提出済み」と出してボタンを押せなくする(2026-12-03 バグ報告#131)。先生(00001)は何回でも出せる
+  function setRankingDone_(info) {
+    setRankingTestControlsDisabled(true);
+    els.rankingTestConfirm.hidden = true;
+    els.rankingTestResult.textContent = '✅ 今月のランキングテストは提出済みです' + (info && info.tier && RANKING_TEST_TIER_LABELS_[info.tier] ? '（' + RANKING_TEST_TIER_LABELS_[info.tier] + 'の分のMPはもう入っています）' : '') + '。提出は月1回なので、次は来月です。';
+  }
+  function refreshRankingDone_() {
+    var session = loadSession();
+    if (!session || !session.id || isAdminSession_() || rankingTestSubmitting) return;
+    apiPost('teikiTestStatus', { id: session.id }).then(function (r) {
+      if (r && r.ok && r.ranking && !rankingTestSubmitting) setRankingDone_(r.ranking);
+    }).catch(function () { });
+  }
+
   function renderRankingTierButtons() {
     Array.from(els.rankingTierRow.children).forEach(function (btn) {
       btn.classList.toggle('is-selected', btn.dataset.tier === rankingTestSelectedTier);
@@ -32863,6 +32881,7 @@
     }).then(function (res) {
       rankingTestSubmitting = false;
       setRankingTestControlsDisabled(false);
+      if (!res.ok && res.error === 'already_submitted_this_month') { setRankingDone_(null); return; }
       if (!res.ok) {
         els.rankingTestResult.textContent = res.error === 'already_submitted_this_month'
           ? '今月のランキングテストはすでに提出済みです（提出は月1回までです）。'
@@ -32878,6 +32897,7 @@
       els.rankingTestResult.textContent = res.pointsAwarded > 0
         ? ('✅ 送信完了！ +' + res.pointsAwarded + 'MP獲得しました！')
         : '✅ 送信完了しました！';
+      if (!isAdminSession_()) { setRankingTestControlsDisabled(true); els.rankingTestResult.textContent += '（提出は月1回なので、次は来月です）'; }
       // AI解説を試している生徒(今は00001のみ)は、提出直後にAIが解説・弱点アドバイスを作る。
       if (rankingAiExplainEnabled_ && res.photoId) {
         els.rankingTestResult.textContent += '\n🤖 AIが解説とアドバイスを作っています…（1分ほどかかります）';
