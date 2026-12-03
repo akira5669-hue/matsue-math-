@@ -22150,7 +22150,7 @@
       saveGameState(state);
       syncPointsNow_(session.id);
       try { updateGameHud(); renderUsaCrossingCard_(); } catch (e) { }
-      if (els.feedback) els.feedback.insertAdjacentHTML('beforeend', '<div class="item-gain-banner">🎰 ' + (res.pay === 'hp' ? USA_PAID_GACHA_HP_ + 'HP' : USA_PAID_GACHA_MP_ + 'MP') + 'を払って、ごほうびガチャが1回まわせるようになった！（🇺🇸アメリカ横断のカードの「ガチャをまわす」から）</div>');
+      if (els.feedback) els.feedback.insertAdjacentHTML('beforeend', '<div class="item-gain-banner">🎰 ' + (res.pay === 'hp' ? USA_PAID_GACHA_HP_ + 'HP' : USA_PAID_GACHA_MP_ + 'MP') + 'を払って、ごほうびガチャが1回まわせるようになった！（「🎰ガチャ」のページの「🇺🇸アメリカ横断のごほうびガチャ」から）</div>');
     }).catch(function () {
       if (els.feedback) els.feedback.insertAdjacentHTML('beforeend', '<div class="enemy-quote-banner">😢 通信に失敗した。ガチャは引けなかった。</div>');
     });
@@ -22165,7 +22165,7 @@
     touchUsaRun_();
     return '<div class="item-gain-banner">🎰 ' + (where === 'goal' ? 'ゴール' : where + '州目') + 'のごほうび！「ごほうびガチャ」が' + base + '回まわせる！'
       + (d > 0 ? '<br>👮 交番に届けたメダル' + d + '枚の落とし主から、お礼のメダルが届いた！さらに' + d + '回よけいにまわせる！' : '')
-      + '（🇺🇸アメリカ横断のカードの「ガチャをまわす」から）</div>';
+      + '（「🎰ガチャ」のページの「🇺🇸アメリカ横断のごほうびガチャ」から）</div>';
   }
   const USA_CROSSING_GEM_IDS_ = ['gemRuby', 'gemEmerald', 'gemSapphire'];
   const USA_CROSSING_CHEST_TIERS_ = ['bronze', 'silver', 'gold', 'rainbow'];
@@ -24597,7 +24597,8 @@
     '🐞【直しました(84)】理科でためた経験値はむだになっていません（たとえば経験値5から敵をたおして10ふえると、レベルが上がって、あまった5は次のレベルに持ちこされます）。わかりやすいように「あまる経験値は次のLvに持ちこし」と出すようにしました。',
     '🐞【直しました(85)】🇺🇸アメリカ横断のガチャでドラゴンソードが出たとき「ドラゴンソード（5本）」と出ていたのは、5本出たのではなく、1本出て、持っているのが全部で5本という意味でした。わかりやすいように「ドラゴンソード1本（持っているのは全部で5本）」と出すようにしました。',
     '🐞【直しました(86)】📊数学ランキングテストは、今月もう出していると、はじめから「提出済み」と出て、ボタンが押せないようにしました（提出は月1回で、MPは1回目に入っています）。',
-    '🐞【直しました(87)】🇺🇸アメリカ横断と、ごほうびガチャの長い説明を、1つずつ行を分けて読みやすくしました。'
+    '🐞【直しました(87)】🇺🇸アメリカ横断と、ごほうびガチャの長い説明を、1つずつ行を分けて読みやすくしました。',
+    '🐞【直しました(88)】🇺🇸アメリカ横断の「ごほうびガチャ」を、「🎰ガチャ」のページに引っこししました。アメリカ横断のカードのボタンからも行けます。'
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -24708,6 +24709,7 @@
       t.textContent = (today >= USA_CROSSING_START_
         ? '🇺🇸【12月限定】「アメリカ横断・理科バトル」開催中！'
         : '🇺🇸【予告】12月1日(火)から「アメリカ横断・理科バトル」がスタート！')
+        + (today >= USA_CROSSING_START_ ? '📣「ごほうびガチャ」は「🎰ガチャ」のページに引っこしたよ！（アメリカ横断のカードのボタンからも行けるよ）' : '')
         + '理科の問題に3問正解するごとに1州進み、全50州の制覇をめざそう！1周目は自分の学年の問題、2周目からは下や上の学年の問題もまざるよ。参加は無料。1州進むごとに+1MP（1日のMPの上限とは別にもらえる）。'
         + '50州を制覇すると、1周目はHP+1000と宝石・宝箱がもらえるよ！何周でも挑戦できて、「ごほうびガチャ」は、毎周 1州目・26州目・ゴール（50州目）で1回ずつまわせるよ（ゴールは4周目から3回）！11州目・36州目では、20MPか50HPを払えば1回まわせるよ。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえるよ。周回のごほうびで🔥ソードももらえるよ！10周目＝🔴レッドソード（攻撃力1500・レベル1000から・使うたびにHP-300）、20周目＝🔵ブルーソード（攻撃力2000・レベル1500から・HP-500）、30周目＝🟣パープルソード（攻撃力2500・レベル2000から・HP-700）。ボス戦で何度でも使えるよ！通った州は地図に色がつくよ。'
         + 'まちがえるとHP-5。とちゅうには詐欺や誘惑のわな、道に落ちているガチャのメダルも…！平日は1日1周、土日は1日3周まで。別の端末でも続きから挑戦できます。12月31日まで。';
@@ -30001,9 +30003,13 @@
     var box = document.getElementById('usaGachaBox');
     if (!box) return;
     var laps = Number(state.usaCrossingLaps) || 0;
-    box.hidden = laps < 1 && !state.usaCrossingActive && !isAdminSession_() && !(Number(state.usaMedalSpins) > 0);
+    box.hidden = !usaCrossingCardActive_() || (laps < 1 && !state.usaCrossingActive && !isAdminSession_() && !(Number(state.usaMedalSpins) > 0));
+    // アメリカ横断のカードには、ガチャのページへ行くボタンだけ出す(2026-12-03 先生の指示。ガチャはガチャのページへ)
+    var go = document.getElementById('usaGachaGoBtn');
+    if (go) go.hidden = box.hidden;
     if (box.hidden) return;
     var left = usaGachaLeft_();
+    if (go) go.textContent = left > 0 ? '🎰 ごほうびガチャをまわしに行く（のこり' + left + '回）→「🎰ガチャ」のページ' : '🎰 ごほうびガチャは「🎰ガチャ」のページにあるよ';
     var btn = document.getElementById('usaGachaBtn');
     var info = document.getElementById('usaGachaInfo');
     if (btn) { btn.disabled = left <= 0 || usaGachaBusy_; btn.textContent = isAdminSession_() ? '🎰 ガチャをまわす（🧪先生のテスト：何回でも）' : left > 0 ? '🎰 ガチャをまわす（のこり' + left + '回）' : '🎰 今まわせるガチャはないよ（次の周を達成するとまわせる）'; }
@@ -34302,6 +34308,16 @@
   if (els.usaCrossingStartBtn) els.usaCrossingStartBtn.addEventListener('click', startUsaCrossing_);
   if (els.usaCrossingTestTemptationBtn) els.usaCrossingTestTemptationBtn.addEventListener('click', testUsaCrossingTemptation_);
   (function () { var gb = document.getElementById('usaGachaBtn'); if (gb) gb.addEventListener('click', spinUsaGacha_); })();
+  // アメリカ横断のカードから、ガチャのページのごほうびガチャへ
+  (function () {
+    var go = document.getElementById('usaGachaGoBtn');
+    if (!go) return;
+    go.addEventListener('click', function () {
+      if (els.gachaPanel && els.gachaPanel.hasAttribute('hidden')) toggleGacha();
+      var box = document.getElementById('usaGachaBox');
+      if (box) setTimeout(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    });
+  })();
   if (els.fujiDistributePoolBtn) els.fujiDistributePoolBtn.addEventListener('click', handleFujiDistributePoolClick_);
   if (els.shopPurchaseHistoryBtn) els.shopPurchaseHistoryBtn.addEventListener('click', handleShopPurchaseHistoryClick_);
   if (els.wisdomSeedDistributeBtn) els.wisdomSeedDistributeBtn.addEventListener('click', handleWisdomSeedDistributeClick_);
@@ -39195,6 +39211,7 @@
     });
     els.gachaPanel.removeAttribute('hidden');
     renderGacha_();
+    try { renderUsaGacha_(); } catch (eUg) { }
     var session = loadSession();
     if (session && session.id) {
       // 解いたばかりの答え(理科の正解数など)を先に送ってから、ガチャの条件を確かめる
