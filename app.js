@@ -39168,7 +39168,7 @@
     b.hidden = false;
     var tx = document.getElementById('yuruBannerText');
     if (tx) tx.innerHTML = (started ? '🕹️【13日(日)まで】新しいガチャ「<b>アームユルユルUFOキャッチャー</b>」開催中！' : '🕹️【予告】12月10日(木)〜13日(日)の4日間だけ、新しいガチャ「<b>アームユルユルUFOキャッチャー</b>」が登場！')
-      + '<br>🎰ガチャのページで<b>1日1回無料</b>。床に落ちているアイテム（📕魔法の書・宝箱・鍵・10MP・おにぎり・ステーキ）をねらって、動くUFOを「キャッチ！」で止めよう！<br>ふつうのアームはユルユルで、つかめても穴まで運べるのは5分の1…。<b>💪HP20</b>でアームを強くすると2分の1、<b>🦾HP100</b>の超絶バリカタアームなら10分の9で運べるよ！';
+      + '<br>🎰ガチャのページで<b>1日1回無料</b>。床に落ちているアイテム（📕魔法の書・宝箱・鍵・10MP・おにぎり・ステーキ）をねらって、動くUFOを「キャッチ！」で止めよう！<br>ふつうのアームはユルユルで、つかめても穴まで運べるのは5分の1…。<b>💪HP20</b>の強力アームなら2分の1、<b>🦾HP100</b>の超絶バリカタアームなら10分の9で運べるよ！';
     var btn = document.getElementById('yuruBannerBtn');
     if (btn) btn.hidden = !started;
   }
@@ -39178,7 +39178,7 @@
     var c = document.getElementById('yuruCard');
     if (c) setTimeout(function () { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
   });
-  var YURU_ARM_NAME_ = { normal: 'ふつうのアーム', strong: '💪強くしたアーム', hard: '🦾超絶バリカタアーム' };
+  var YURU_ARM_NAME_ = { normal: 'ふつうのアーム', strong: '💪強力アーム', hard: '🦾超絶バリカタアーム' };
   var YURU_HOLE_X_ = 8;
   var yuru_ = { left: 0, busy: false, arm: 'normal', placed: false, running: false, x: 22, dir: 1, raf: 0, last: 0 };
   function yuruPlaceItems_() {
@@ -39350,7 +39350,7 @@
     var out = document.getElementById('yuruOut');
     yuru_.busy = false;
     try { updateGameHud(); } catch (e) { }
-    if (out) out.innerHTML = html + (res.hp != null ? '<div class="test-photo-hint">（アームを強くしたのでHP-' + ({ strong: 20, hard: 100 }[res.arm] || 0) + '）</div>' : '');
+    if (out) out.innerHTML = html + (res.hp != null ? '<div class="test-photo-hint">（強いアームを使ったのでHP-' + ({ strong: 20, hard: 100 }[res.arm] || 0) + '）</div>' : '');
     yuruRender_();
     // 次に遊ぶときのために、アイテムを並べなおす(先生だけは続けて遊べる)
     if (yuru_.left > 0) setTimeout(function () { if (!yuru_.busy && !yuru_.running) { yuruPlaceItems_(); yuruRender_(); } }, 2500);
