@@ -3024,3 +3024,7 @@ body.notices-folded .world-launch-banner { display: none !important; }
 
 /* 経験値の説明が長いとき、敵の体力バーに重ならないように折り返す(バグ報告#135) */
 .exp-label { max-width: 132px; text-align: right; line-height: 1.35; }
+
+/* 直したバグの一覧はしまえるように(バグ報告#138) */
+.bug-fix-details > summary { cursor: pointer; }
+.bug-fix-hint { margin-left: 8px; font-size: 0.8em; font-weight: 400; color: var(--c-ink-soft); }

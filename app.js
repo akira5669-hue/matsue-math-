@@ -24602,12 +24602,14 @@
     '🐞【直しました(88)】🇺🇸アメリカ横断の「ごほうびガチャ」を、「🎰ガチャ」のページに引っこししました。アメリカ横断のカードのボタンからも行けます。',
     '🐞【直しました(89)】世界制覇のボス戦の途中でログアウトしても、ログインし直せば同じボス（何体目か・与えたダメージ）の続きからできるようにしました。',
     '🐞【直しました(90)】🌱すばやさの種の「購入する」と「売る」を、ドラゴンソードと同じように1つにまとめました。',
-    '🐞【直しました(91)】「この敵をたおすとLvアップ！」の文が敵の体力バーに重ならないように、短くして折り返すようにしました。'
+    '🐞【直しました(91)】「この敵をたおすとLvアップ！」の文が敵の体力バーに重ならないように、短くして折り返すようにしました。',
+    '🐞【直しました(92)】「これまでに直したバグ」の一覧を、ふだんはしまっておけるようにしました（タップで開く／しまう）。新しいものが上に出ます。'
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
     if (!box) return;
-    box.innerHTML = '<p class="survey-label">✅ これまでに直したバグ</p>' + BUG_FIXES_.map(function (t) { return '<p class="test-photo-hint">' + escHtml(t) + '</p>'; }).join('');
+    // 数が多くなったので、ふだんはしまっておき、タップで開く。新しいものを上に(バグ報告#138)
+    box.innerHTML = '<details class="bug-fix-details"><summary class="survey-label">✅ これまでに直したバグ（' + BUG_FIXES_.length + '件）<span class="bug-fix-hint">タップで開く／しまう</span></summary>' + BUG_FIXES_.slice().reverse().map(function (t) { return '<p class="test-photo-hint">' + escHtml(t) + '</p>'; }).join('') + '</details>';
   }
   renderBugFixList_();
 
