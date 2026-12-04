@@ -3028,3 +3028,12 @@ body.notices-folded .world-launch-banner { display: none !important; }
 /* 直したバグの一覧はしまえるように(バグ報告#138) */
 .bug-fix-details > summary { cursor: pointer; }
 .bug-fix-hint { margin-left: 8px; font-size: 0.8em; font-weight: 400; color: var(--c-ink-soft); }
+
+/* ⚔️🐉 ドラゴンソードの演出(2026-12-04) */
+.ds-fx-dark { position: fixed; inset: 0; z-index: 9990; pointer-events: none; background: radial-gradient(circle at center, rgba(127,29,29,.55), rgba(0,0,0,.7)); }
+.ds-fx-sword { position: fixed; left: 50%; top: 50%; z-index: 9995; pointer-events: none; font-size: 90px; line-height: 1; filter: drop-shadow(0 0 18px #fde047) drop-shadow(0 0 36px #f97316); }
+.ds-fx-dragon { position: fixed; left: 50%; top: 45%; z-index: 9996; pointer-events: none; display: flex; flex-direction: column; align-items: center; will-change: transform, opacity; }
+.ds-fx-dragon-emoji { font-size: min(46vw, 220px); line-height: 1; transform: scaleX(-1); filter: drop-shadow(0 0 20px #ef4444) drop-shadow(0 0 40px #f97316); }
+.ds-fx-roar { margin-top: 4px; font-size: 26px; font-weight: 900; color: #fff; white-space: nowrap; text-shadow: 0 0 8px #ef4444, 0 0 16px #ef4444, 0 2px 3px rgba(0,0,0,.6); }
+body.ds-fx-shake { animation: ds-shake .5s linear; }
+@keyframes ds-shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-6px,3px); } 40% { transform: translate(6px,-3px); } 60% { transform: translate(-4px,2px); } 80% { transform: translate(4px,-2px); } }

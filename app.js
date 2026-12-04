@@ -30463,6 +30463,57 @@
       if (box) box.addEventListener('click', function (e) { var b = e.target.closest('[data-zd]'); if (b) zeroDragonChoose_(b.getAttribute('data-zd') === 'fight'); });
     });
   })();
+  // ⚔️🐉 ドラゴンソードの演出(2026-12-04 先生の指示)：剣が光る → 巨大なドラゴンが現れてほえる → 炎をはいてボスに命中 → 飛び去る
+  function playDragonSwordFx_() {
+    try {
+      var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var fire = { emoji: '🔥', dmg: DRAGON_SWORD_DAMAGE_, fx: '#ef4444' };
+      if (reduced) { playSpellFx_(fire, 'hit'); return; }
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var dark = document.createElement('div');
+      dark.className = 'ds-fx-dark';
+      document.body.appendChild(dark);
+      dark.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 3000, easing: 'linear' });
+      var sword = document.createElement('div');
+      sword.className = 'ds-fx-sword';
+      sword.textContent = '⚔️';
+      document.body.appendChild(sword);
+      sword.animate([
+        { transform: 'translate(-50%,-50%) scale(0.3) rotate(-30deg)', opacity: 0 },
+        { transform: 'translate(-50%,-50%) scale(1.4) rotate(0deg)', opacity: 1, offset: 0.5 },
+        { transform: 'translate(-50%,-50%) scale(2.2) rotate(15deg)', opacity: 0 },
+      ], { duration: 700, easing: 'ease-out' });
+      var dragon = document.createElement('div');
+      dragon.className = 'ds-fx-dragon';
+      dragon.innerHTML = '<span class="ds-fx-dragon-emoji">🐉</span><span class="ds-fx-roar">グオオオオッ！！</span>';
+      document.body.appendChild(dragon);
+      dragon.animate([
+        { transform: 'translate(' + (-vw * 0.9) + 'px,-50%) scale(0.6)', opacity: 0, offset: 0 },
+        { transform: 'translate(' + (-vw * 0.9) + 'px,-50%) scale(0.6)', opacity: 0, offset: 0.18 },
+        { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: 0.4 },
+        { transform: 'translate(-50%,-52%) scale(1.2)', opacity: 1, offset: 0.55 },
+        { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: 0.78 },
+        { transform: 'translate(' + (vw * 0.9) + 'px,' + (-vh * 0.4) + 'px) scale(0.5)', opacity: 0, offset: 1 },
+      ], { duration: 3000, easing: 'ease-in-out' });
+      // 画面をゆらす(ほえたとき)
+      window.setTimeout(function () { document.body.classList.add('ds-fx-shake'); window.setTimeout(function () { document.body.classList.remove('ds-fx-shake'); }, 500); }, 1250);
+      // 炎をはく(3発目でボスに命中)
+      [1450, 1600, 1750].forEach(function (t, i) {
+        window.setTimeout(function () {
+          var f = document.createElement('div');
+          f.className = 'spell-fx-orb';
+          f.textContent = '🔥';
+          f.style.setProperty('--fx', '#f97316');
+          f.style.left = (vw / 2) + 'px'; f.style.top = (vh * 0.42) + 'px';
+          document.body.appendChild(f);
+          f.animate([{ transform: 'translate(-50%,-50%) scale(0.6)', opacity: 1 }, { transform: 'translate(-50%,-50%) translate(' + ((i - 1) * 40) + 'px,' + (-vh * 0.3) + 'px) scale(2)', opacity: 0 }], { duration: 500, easing: 'ease-out' });
+          window.setTimeout(function () { if (f.parentNode) f.remove(); }, 520);
+        }, t);
+      });
+      window.setTimeout(function () { playSpellFx_(fire, 'hit'); }, 1950);
+      window.setTimeout(function () { [dark, sword, dragon].forEach(function (el) { if (el.parentNode) el.remove(); }); }, 3100);
+    } catch (e) { }
+  }
   // ⚔️ドラゴンソード：ボス戦で使うと、その場でボスに700ダメージ(必ず当たる)。1回で壊れる。
   function useDragonSword_() {
     if (!state.worldBossActiveStage) return;
@@ -30478,7 +30529,8 @@
     if (session && session.id) syncPointsNow_(session.id);
     updateGameHud();
     if (els.worldPanel && !els.worldPanel.hasAttribute('hidden')) renderWorldPanel();
-    els.feedback.innerHTML = '<span class="fb-result">⚔️🐉 ドラゴンソードの一撃！ボスに' + DRAGON_SWORD_DAMAGE_ + 'ダメージ！剣は砕けた…（残り' + state.dragonSwordCount + '本）</span>';
+    playDragonSwordFx_();
+    els.feedback.innerHTML = '<span class="fb-result">⚔️🐉 ドラゴンソードからドラゴンが現れた！炎の一撃でボスに' + DRAGON_SWORD_DAMAGE_ + 'ダメージ！剣は砕けた…（残り' + state.dragonSwordCount + '本）</span>';
     els.feedback.classList.remove('incorrect');
     els.feedback.classList.add('correct');
   }
