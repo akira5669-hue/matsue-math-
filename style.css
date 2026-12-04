@@ -3021,3 +3021,6 @@ body.notices-folded .world-launch-banner { display: none !important; }
 .yuru-box .ufo-claw.is-moving { transition: none; }
 .yuru-item { cursor: default; }
 #yuruBtn { margin-top: 8px; }
+
+/* 経験値の説明が長いとき、敵の体力バーに重ならないように折り返す(バグ報告#135) */
+.exp-label { max-width: 132px; text-align: right; line-height: 1.35; }

@@ -23029,7 +23029,7 @@
     var expLb = document.getElementById('expLabel');
     // 数は今の経験値だけ(たおす前の分は足さない)。「あと」はバーと同じく今の敵への連続正解の分を引いて数え(バグ報告#55〜#57)、今の敵をたおせばレベルが上がるところまで来ていたらそう出す(バグ報告#21・#27)
     var expRest_ = EXP_PER_LEVEL - ((state.exp + state.scienceExp) % EXP_PER_LEVEL);
-    if (expLb) { var expSum = (Number(state.exp) || 0) + (Number(state.scienceExp) || 0); var enemyExpFull_ = state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!state.rareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10; var expCarry_ = Math.max(0, (expSum % EXP_PER_LEVEL) + enemyExpFull_ - EXP_PER_LEVEL) % EXP_PER_LEVEL; expLb.textContent = '経験値 ' + expSum + (state.level < MAX_LEVEL ? (expPending_ >= expRest_ ? '\nこの敵をたおすとLvアップ！' + (expCarry_ > 0 ? '（あまる経験値' + expCarry_ + 'は次のLvに持ちこし）' : '') : '\n次のLvまであと' + (expRest_ - expPending_)) : ''); }
+    if (expLb) { var expSum = (Number(state.exp) || 0) + (Number(state.scienceExp) || 0); var enemyExpFull_ = state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!state.rareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10; var expCarry_ = Math.max(0, (expSum % EXP_PER_LEVEL) + enemyExpFull_ - EXP_PER_LEVEL) % EXP_PER_LEVEL; expLb.textContent = '経験値 ' + expSum + (state.level < MAX_LEVEL ? (expPending_ >= expRest_ ? '\nこの敵をたおすとLvアップ！' + (expCarry_ > 0 ? String.fromCharCode(10) + '（あまり' + expCarry_ + 'は次のLvへ）' : '') : '\n次のLvまであと' + (expRest_ - expPending_)) : ''); }
     updateUserAvatarBadge();
     updateWorldToggleVisibility();
     updateFujiToggleVisibility();
@@ -24599,7 +24599,10 @@
     '🐞【直しました(85)】🇺🇸アメリカ横断のガチャでドラゴンソードが出たとき「ドラゴンソード（5本）」と出ていたのは、5本出たのではなく、1本出て、持っているのが全部で5本という意味でした。わかりやすいように「ドラゴンソード1本（持っているのは全部で5本）」と出すようにしました。',
     '🐞【直しました(86)】📊数学ランキングテストは、今月もう出していると、はじめから「提出済み」と出て、ボタンが押せないようにしました（提出は月1回で、MPは1回目に入っています）。',
     '🐞【直しました(87)】🇺🇸アメリカ横断と、ごほうびガチャの長い説明を、1つずつ行を分けて読みやすくしました。',
-    '🐞【直しました(88)】🇺🇸アメリカ横断の「ごほうびガチャ」を、「🎰ガチャ」のページに引っこししました。アメリカ横断のカードのボタンからも行けます。'
+    '🐞【直しました(88)】🇺🇸アメリカ横断の「ごほうびガチャ」を、「🎰ガチャ」のページに引っこししました。アメリカ横断のカードのボタンからも行けます。',
+    '🐞【直しました(89)】世界制覇のボス戦の途中でログアウトしても、ログインし直せば同じボス（何体目か・与えたダメージ）の続きからできるようにしました。',
+    '🐞【直しました(90)】🌱すばやさの種の「購入する」と「売る」を、ドラゴンソードと同じように1つにまとめました。',
+    '🐞【直しました(91)】「この敵をたおすとLvアップ！」の文が敵の体力バーに重ならないように、短くして折り返すようにしました。'
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -25054,6 +25057,8 @@
         applyWorldDataForLap_(state.worldLap);
         state.worldBossDefeated = (progress.worldBossDefeated && typeof progress.worldBossDefeated === 'object') ? Object.assign({}, progress.worldBossDefeated) : state.worldBossDefeated;
         state.worldAllies = Array.isArray(progress.worldAllies) ? progress.worldAllies.slice() : state.worldAllies;
+        // ボス戦の途中(何体目か・与えたダメージ)も読みこむ。前はページを開いたときしか読まず、ログアウト→ログインで1体目からになっていた(バグ報告#137)
+        restoreBossResume_(id, state);
         state.speedSeedCount = Number(progress.speedSeedCount) || state.speedSeedCount;
         state.shurikenCount = Number(progress.shurikenCount) || state.shurikenCount;
         state.dragonSwordCount = Number(progress.dragonSwordCount) || state.dragonSwordCount;
@@ -27039,9 +27044,8 @@
     var speedSeedActionHtml = speedSeedCanAfford
       ? `<button type="button" class="gift-redeem-btn" id="buySpeedSeedBtn">購入する</button>`
       : `<span class="gift-insufficient">MP不足</span>`;
-    var speedSeedRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/speed_seed.jpg" alt="すばやさの種"><div class="gift-info"><span class="gift-label">🌱 すばやさの種（所持数: ${state.speedSeedCount || 0}個）</span><span class="gift-cost">${SPEEDSEED_COST_MP}MP</span><span class="shop-item-note">逃げるタイプのレアキャラに間違えて逃げられそうになったとき、自動で1個使われて逃走を防ぐ</span>${difficultyStarsHtml_(1)}</div>${speedSeedActionHtml}</div>`
-      // すばやさの種を売る(バグ報告#127)
-      + `<div class="gift-row"><img class="shop-item-img" src="images/speed_seed.jpg" alt="すばやさの種"><div class="gift-info"><span class="gift-label">🌱 すばやさの種を売る（所持: ${Number(state.speedSeedCount) || 0}個）</span><span class="gift-cost">${SPEED_SEED_SELL_MP_}MP</span>${difficultyStarsHtml_(1)}</div>${(Number(state.speedSeedCount) || 0) > 0 ? '<button type="button" class="gift-redeem-btn" id="sellSpeedSeedBtn">売る</button>' : '<span class="gift-insufficient">未所持</span>'}</div>`;
+    var speedSeedRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/speed_seed.jpg" alt="すばやさの種"><div class="gift-info"><span class="gift-label">🌱 すばやさの種（所持数: ${state.speedSeedCount || 0}個）</span><span class="gift-cost">購入 ${SPEEDSEED_COST_MP}MP／売却 ${SPEED_SEED_SELL_MP_}MP</span><span class="shop-item-note">逃げるタイプのレアキャラに間違えて逃げられそうになったとき、自動で1個使われて逃走を防ぐ</span>${difficultyStarsHtml_(1)}</div><div class="gift-action-group">${speedSeedActionHtml}${(Number(state.speedSeedCount) || 0) > 0 ? '<button type="button" class="gift-redeem-btn" id="sellSpeedSeedBtn">売る</button>' : ''}</div></div>`;
+      // 買う・売るは1行にまとめる(ドラゴンソードと同じ。バグ報告#127・#136)
 
     // 折り紙で作った手裏剣：00001限定プレビュー中。
     // ⚔️ドラゴンソード：700MPで買える・300MPで売れる
