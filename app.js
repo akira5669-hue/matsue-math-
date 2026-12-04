@@ -39168,7 +39168,7 @@
     b.hidden = false;
     var tx = document.getElementById('yuruBannerText');
     if (tx) tx.innerHTML = (started ? '🕹️【13日(日)まで】新しいガチャ「<b>アームユルユルUFOキャッチャー</b>」開催中！' : '🕹️【予告】12月10日(木)〜13日(日)の4日間だけ、新しいガチャ「<b>アームユルユルUFOキャッチャー</b>」が登場！')
-      + '<br>🎰ガチャのページで<b>1日1回無料</b>。床に落ちているアイテム（📕魔法の書・宝箱・鍵・10MP・おにぎり・ステーキ）をえらんでアームを落とそう！<br>ふつうのアームはユルユルで、つかめても穴まで運べるのは5分の1…。<b>💪HP20</b>でアームを強くすると2分の1、<b>🦾HP100</b>の超絶バリカタアームなら10分の9で運べるよ！';
+      + '<br>🎰ガチャのページで<b>1日1回無料</b>。床に落ちているアイテム（📕魔法の書・宝箱・鍵・10MP・おにぎり・ステーキ）をねらって、動くUFOを「キャッチ！」で止めよう！<br>ふつうのアームはユルユルで、つかめても穴まで運べるのは5分の1…。<b>💪HP20</b>でアームを強くすると2分の1、<b>🦾HP100</b>の超絶バリカタアームなら10分の9で運べるよ！';
     var btn = document.getElementById('yuruBannerBtn');
     if (btn) btn.hidden = !started;
   }
@@ -39180,13 +39180,13 @@
   });
   var YURU_ARM_NAME_ = { normal: 'ふつうのアーム', strong: '💪強くしたアーム', hard: '🦾超絶バリカタアーム' };
   var YURU_HOLE_X_ = 8;
-  var yuru_ = { left: 0, busy: false, arm: 'normal', placed: false };
+  var yuru_ = { left: 0, busy: false, arm: 'normal', placed: false, running: false, x: 22, dir: 1, raf: 0, last: 0 };
   function yuruPlaceItems_() {
     var wrap = document.getElementById('yuruItems');
     if (!wrap) return;
     var keys = Object.keys(YURU_PRIZE_);
     wrap.innerHTML = keys.map(function (k, i) {
-      return '<button type="button" class="yuru-item" data-yuru-prize="' + k + '" style="left:' + (24 + i * 10) + '%" title="' + YURU_PRIZE_[k].name + '">' + YURU_PRIZE_[k].e + '</button>';
+      return '<span class="yuru-item" data-yuru-prize="' + k + '" style="left:' + (24 + i * 10) + '%" title="' + YURU_PRIZE_[k].name + '">' + YURU_PRIZE_[k].e + '</span>';
     }).join('');
     var claw = document.getElementById('yuruClaw');
     if (claw) { claw.style.left = '50%'; claw.classList.remove('is-down', 'is-open'); }
@@ -39198,10 +39198,14 @@
     card.hidden = !loadSession() || !yuruOpen_();
     if (card.hidden) return;
     if (!yuru_.placed) yuruPlaceItems_();
-    Array.prototype.forEach.call(card.querySelectorAll('[data-yuru-arm]'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-yuru-arm') === yuru_.arm); b.disabled = yuru_.busy; });
-    Array.prototype.forEach.call(card.querySelectorAll('[data-yuru-prize]'), function (b) { b.disabled = yuru_.busy || yuru_.left <= 0; });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-yuru-arm]'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-yuru-arm') === yuru_.arm); b.disabled = yuru_.busy || yuru_.running; });
+    var btn = document.getElementById('yuruBtn');
+    if (btn) {
+      if (yuru_.running) { btn.disabled = false; btn.textContent = '⬇️ 今だ！キャッチ！'; }
+      else { btn.disabled = yuru_.busy || yuru_.left <= 0; btn.textContent = yuru_.busy ? '…' : yuru_.left > 0 ? '▶ スタート（今日あと' + yuru_.left + '回）' : '今日はもう遊んだよ（また明日）'; }
+    }
     var msg = document.getElementById('yuruMsg');
-    if (msg && !yuru_.busy) msg.textContent = yuru_.left > 0 ? 'アイテムをタップすると、そこにアームを落とすよ（今日あと' + yuru_.left + '回・' + YURU_ARM_NAME_[yuru_.arm] + '）' : '今日はもう遊んだよ（また明日）';
+    if (msg && !yuru_.busy && !yuru_.running) msg.textContent = yuru_.left > 0 ? 'アームをえらんで「スタート」！ほしいアイテムの上で「キャッチ！」を押してね（いまのアーム：' + YURU_ARM_NAME_[yuru_.arm] + '）' : '';
   }
   function yuruRefresh_() {
     var session = loadSession();
@@ -39232,12 +39236,53 @@
     if (p === 'mp10') { if (res.points != null) state.points = Number(res.points) || 0; return '💰 10MP（1日の上限とは別）'; }
     return '🎁';
   }
-  function yuruPlay_(prize) {
+  // UFOが左右に動く(超高速UFOキャッチャーよりゆっくり)。「キャッチ！」で止めたところに一番近いアイテムをねらう
+  function yuruStep_(t) {
+    if (!yuru_.running) return;
+    var dt = yuru_.last ? Math.min(50, t - yuru_.last) : 16;
+    yuru_.last = t;
+    yuru_.x += yuru_.dir * dt * 0.07;
+    if (yuru_.x > 96) { yuru_.x = 96; yuru_.dir = -1; }
+    if (yuru_.x < 22) { yuru_.x = 22; yuru_.dir = 1; }
+    var claw = document.getElementById('yuruClaw');
+    if (claw) claw.style.left = yuru_.x + '%';
+    yuru_.raf = requestAnimationFrame(yuruStep_);
+  }
+  function yuruStart_() {
     var session = loadSession();
-    if (!session || !session.id || yuru_.busy || yuru_.left <= 0) return;
+    if (!session || !session.id || yuru_.busy || yuru_.running || yuru_.left <= 0) return;
     var A = { strong: 20, hard: 100 }[yuru_.arm] || 0;
     if (A && (Number(state.hp) || 0) <= A) { window.alert('HPが足りないよ（' + YURU_ARM_NAME_[yuru_.arm] + 'は、HPが' + A + 'より多いと使える）'); return; }
     if (A && !window.confirm(YURU_ARM_NAME_[yuru_.arm] + 'を使うと、HPが' + A + '減ります。いいですか？')) return;
+    var claw = document.getElementById('yuruClaw'), out = document.getElementById('yuruOut'), msg = document.getElementById('yuruMsg');
+    if (!claw) return;
+    yuruPlaceItems_();
+    if (out) out.innerHTML = '';
+    if (msg) msg.textContent = 'ほしいアイテムの上に来たら「キャッチ！」';
+    claw.classList.remove('is-down', 'is-open');
+    claw.classList.add('is-moving');
+    yuru_.x = 22; yuru_.dir = 1; yuru_.last = 0; yuru_.running = true;
+    claw.style.left = yuru_.x + '%';
+    yuruRender_();
+    yuru_.raf = requestAnimationFrame(yuruStep_);
+  }
+  function yuruStop_() {
+    if (!yuru_.running) return;
+    yuru_.running = false;
+    cancelAnimationFrame(yuru_.raf);
+    var claw = document.getElementById('yuruClaw');
+    if (claw) claw.classList.remove('is-moving');
+    var best = null, bd = 1e9;
+    Array.prototype.forEach.call(document.querySelectorAll('#yuruItems [data-yuru-prize]'), function (it) {
+      var d = Math.abs((parseFloat(it.style.left) || 0) - yuru_.x);
+      if (d < bd) { bd = d; best = it; }
+    });
+    if (!best) { yuruRender_(); return; }
+    yuruPlay_(best.getAttribute('data-yuru-prize'));
+  }
+  function yuruPlay_(prize) {
+    var session = loadSession();
+    if (!session || !session.id || yuru_.busy || yuru_.left <= 0) return;
     var item = document.querySelector('#yuruItems [data-yuru-prize="' + prize + '"]');
     var claw = document.getElementById('yuruClaw'), out = document.getElementById('yuruOut'), msg = document.getElementById('yuruMsg');
     if (!item || !claw) return;
@@ -39247,11 +39292,11 @@
     if (msg) msg.textContent = YURU_ARM_NAME_[yuru_.arm] + 'で「' + YURU_PRIZE_[prize].name + '」をねらう！';
     var x = parseFloat(item.style.left) || 50;
     var req = apiPost('yuruUfoPlay', { id: session.id, arm: yuru_.arm, prize: prize });
-    // アームが横へ動く → 開く → 下りる → 閉じる → 上がる
+    // アイテムの真上に少しよせる → 開く → 下りる → 閉じる → 上がる
     claw.style.left = x + '%';
-    setTimeout(function () { claw.classList.add('is-open'); }, 900);
-    setTimeout(function () { claw.classList.add('is-down'); }, 1200);
-    setTimeout(function () { claw.classList.remove('is-open'); }, 1850);
+    setTimeout(function () { claw.classList.add('is-open'); }, 300);
+    setTimeout(function () { claw.classList.add('is-down'); }, 600);
+    setTimeout(function () { claw.classList.remove('is-open'); }, 1250);
     setTimeout(function () {
       req.then(function (res) {
         if (!res || !res.ok) {
@@ -39299,7 +39344,7 @@
         if (out) out.innerHTML = '<div class="test-photo-hint">通信に失敗しました。もう一度お試しください。</div>';
         yuruRender_();
       });
-    }, 2300);
+    }, 1700);
   }
   function yuruDone_(res, html) {
     var out = document.getElementById('yuruOut');
@@ -39308,7 +39353,7 @@
     if (out) out.innerHTML = html + (res.hp != null ? '<div class="test-photo-hint">（アームを強くしたのでHP-' + ({ strong: 20, hard: 100 }[res.arm] || 0) + '）</div>' : '');
     yuruRender_();
     // 次に遊ぶときのために、アイテムを並べなおす(先生だけは続けて遊べる)
-    if (yuru_.left > 0) setTimeout(function () { if (!yuru_.busy) { yuruPlaceItems_(); yuruRender_(); } }, 2500);
+    if (yuru_.left > 0) setTimeout(function () { if (!yuru_.busy && !yuru_.running) { yuruPlaceItems_(); yuruRender_(); } }, 2500);
   }
   (function () {
     var card = document.getElementById('yuruCard');
@@ -39316,8 +39361,7 @@
     card.addEventListener('click', function (e) {
       var a = e.target.closest('[data-yuru-arm]');
       if (a && !yuru_.busy) { yuru_.arm = a.getAttribute('data-yuru-arm'); yuruRender_(); return; }
-      var p = e.target.closest('[data-yuru-prize]');
-      if (p && !p.disabled) yuruPlay_(p.getAttribute('data-yuru-prize'));
+      if (e.target.closest('#yuruBtn')) { if (yuru_.running) yuruStop_(); else yuruStart_(); }
     });
   })();
   function renderGacha_() {

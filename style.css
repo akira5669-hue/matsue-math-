@@ -3016,3 +3016,8 @@ body.notices-folded .world-launch-banner { display: none !important; }
 .yuru-item.is-caught { bottom: 131px; }
 .yuru-item.is-in-hole { bottom: -30px; opacity: 0; }
 .yuru-arms { margin: 6px 0; }
+
+/* ユルユルUFO：左右に動いている間は、すぐ追いつくように(2026-12-04) */
+.yuru-box .ufo-claw.is-moving { transition: none; }
+.yuru-item { cursor: default; }
+#yuruBtn { margin-top: 8px; }
