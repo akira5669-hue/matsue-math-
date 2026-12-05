@@ -22863,6 +22863,7 @@
     if (els.answer10Toggle) { els.answer10Toggle.hidden = !answer10Visible_(); if (els.answer10Toggle.hidden && els.answer10Panel) els.answer10Panel.setAttribute('hidden', ''); }
     renderAnswer10Banner_();
     renderUsaCrossingBanner_();
+    try { renderTeamBossBanner_(); } catch (eTbb) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
     if (teamBossRefreshBtn_) { try { teamBossRefreshBtn_(); } catch (eTb) { } }
@@ -24722,6 +24723,31 @@
         + 'まちがえるとHP-5。とちゅうには詐欺や誘惑のわな、道に落ちているガチャのメダルも…！平日は1日1周、土日は1日3周まで。別の端末でも続きから挑戦できます。12月31日まで。';
     }
   }
+
+  // 👹チームボス戦の申しこみの告知(2026-12-05 先生の指示：告知を出せば申しこみがふえるはず)。12/31まで全員に出す。
+  // 日付・ボスの数字は lib/handlers/teamBoss.js の TB_START_・TB_TIERS_ と揃えること。
+  function renderTeamBossBanner_() {
+    var b = document.getElementById('teamBossBanner');
+    if (!b) return;
+    var today = todayKey();
+    if (today < '2026-12-01' || today > '2026-12-31') { b.hidden = true; return; }
+    b.hidden = false;
+    var started = today >= '2026-12-26';
+    var t = document.getElementById('teamBossBannerText');
+    if (t) t.textContent = (started
+      ? '👹【開催中】「チームボス戦」は12月31日まで！まだ申しこんでいない人も、今から参加できるよ！'
+      : '👹【参加者ぼしゅう中】12月26日(土)〜31日(木)は「チームボス戦」！今のうちに申しこんでおこう（参加は無料）！')
+      + 'レベルが近い仲間とチームになって、みんなで1体のボスに挑むよ。ボスはレベルで決まる6体（Lv1〜49🐣ひよこ大将・Lv50〜99⛄雪だるまキング・Lv100〜299🎅ブラックサンタ・Lv300〜499🐉年越しドラゴン・Lv500〜999👹大みそか大魔王・Lv1000〜🔔除夜の鐘の魔神）。'
+      + '毎日午前6時30分〜午後10時30分に、1人1日3回、自分の学年の問題に答えて攻撃！武器や魔法の書を使うと大ダメージ！'
+      + 'ボスを倒すと、2000MP〜25000MPを、与えたダメージに合わせてみんなで山分け！'
+      + '仲間が多いほど倒しやすいから、友だちもさそってね！';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#teamBossBannerBtn')) return;
+    var pn = document.getElementById('teamBossPanel'), tgl = document.getElementById('teamBossToggle');
+    if (pn && tgl && pn.hasAttribute('hidden')) tgl.click();
+    if (pn) pn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   // 📐作図にチャレンジ：2026-11-18 先生の指示で、いったん00001だけに公開(11/27の全員公開と告知は取りやめ)。
   // 全員に出すときは SAKUZU_OPEN_ALL_ を true にし、SAKUZU_START_・SAKUZU_BANNER_END_ を決めなおす。
