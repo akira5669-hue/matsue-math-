@@ -24603,7 +24603,8 @@
     '🐞【直しました(89)】世界制覇のボス戦の途中でログアウトしても、ログインし直せば同じボス（何体目か・与えたダメージ）の続きからできるようにしました。',
     '🐞【直しました(90)】🌱すばやさの種の「購入する」と「売る」を、ドラゴンソードと同じように1つにまとめました。',
     '🐞【直しました(91)】「この敵をたおすとLvアップ！」の文が敵の体力バーに重ならないように、短くして折り返すようにしました。',
-    '🐞【直しました(92)】「これまでに直したバグ」の一覧を、ふだんはしまっておけるようにしました（タップで開く／しまう）。新しいものが上に出ます。'
+    '🐞【直しました(92)】「これまでに直したバグ」の一覧を、ふだんはしまっておけるようにしました（タップで開く／しまう）。新しいものが上に出ます。',
+    '🐞【直しました(93)】👹チームボス戦の「参加を申しこんだ人」は、全部のボスを合わせた人数でした。自分のボスに申しこんだ人数（と全体の人数）を出すようにしました。ボスの一覧にも、それぞれの申しこみ人数を出しています。'
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -37818,10 +37819,10 @@
         var b = (d.bosses || [])[t.tier];
         var bar = b ? '<div class="tb-bar"><span style="width:' + Math.max(0, Math.min(100, b.hp / b.max * 100)).toFixed(1) + '%"></span></div><div class="tb-small">HP ' + b.hp + ' / ' + b.max + (b.defeated ? '　🎉 倒した！' : '') + '　ダメージを与えた人 ' + b.hitters + '人</div>' : '';
         return '<div class="tb-tier' + (t.tier === d.tier ? ' tb-mine' : '') + '"><img class="tb-thumb" src="images/tboss_' + t.tier + '.jpg" alt=""><div class="tb-info"><div class="tb-name">' + t.name + (t.tier === d.tier ? '　<span class="tb-you">あなたのボス</span>' : '') + '</div>'
-          + '<div class="tb-small">' + lvText_(t) + '　HP' + (b ? b.max : t.hp) + (b && b.max > t.hp ? '（倒されるたびに+1000）' : '') + '　山分け' + t.mp + 'MP　不正解でHP-' + t.penalty + '</div>' + bar + '</div></div>';
+          + '<div class="tb-small">' + lvText_(t) + '　HP' + (b ? b.max : t.hp) + (b && b.max > t.hp ? '（倒されるたびに+1000）' : '') + '　山分け' + t.mp + 'MP　不正解でHP-' + t.penalty + (d.tierEntries ? '　申しこみ' + (d.tierEntries[t.tier] || 0) + '人' : '') + '</div>' + bar + '</div></div>';
       }).join('') + '</div>';
       h += '<img class="tb-big" src="images/tboss_' + d.tier + '.jpg" alt="' + escHtml(my.name) + '">';
-      h += '<p class="history-summary">あなた：Lv.' + d.level + '（' + my.name + 'と戦う）　参加を申しこんだ人：' + d.entries + '人</p>';
+      h += '<p class="history-summary">あなた：Lv.' + d.level + '（' + my.name + 'と戦う）　' + (d.tierEntries ? my.name + 'に申しこんだ人：' + (d.tierEntries[d.tier] || 0) + '人（全体で' + d.entries + '人）' : '参加を申しこんだ人：' + d.entries + '人') + '</p>';
       if (!d.signedUp) {
         h += d.canSignup ? '<button type="button" class="primary-btn" data-tb="signup">👹 チームボス戦に参加する！</button>' : '<p class="history-summary">参加の申しこみは12月1日からだよ。</p>';
       } else if (st.q && st.att) {
