@@ -32447,7 +32447,14 @@
   function fetchTeikiDone_() {
     var session = loadSession();
     if (!session || !session.id) return;
-    apiPost('teikiTestStatus', { id: session.id }).then(function (r) { if (r && r.ok) { teikiDone_ = r.done || {}; renderTeikiBanner_(); } }).catch(function () { });
+    apiPost('teikiTestStatus', { id: session.id }).then(function (r) {
+      if (r && r.ok) {
+        teikiDone_ = r.done || {}; renderTeikiBanner_();
+        // もう提出した人数と合計MP(2026-12-05 先生の指示で、提出のよびかけを強くする)
+        var cnt = document.getElementById('teikiBannerCount');
+        if (cnt) cnt.textContent = Number(r.submitted) > 0 ? '（もう' + r.submitted + '人が提出して、みんなで合計' + r.submittedMp + 'MPもらっているよ！）' : '';
+      }
+    }).catch(function () { });
   }
   (function () {
     var b = document.getElementById('teikiBannerBtn');
