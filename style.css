@@ -3005,6 +3005,12 @@ body.notices-folded .world-launch-banner { display: none !important; }
 /* 2乗の小さい2を右上に (2026-12-02) */
 .sqrt-quiz-sup { font-size: 0.5em; vertical-align: 0; position: relative; top: -0.85em; margin-left: 0.06em; line-height: 0; }
 
+/* √の形：記号の右上から横線を数字の上へつなげる (2026-12-06) */
+.rt { display: inline-flex; align-items: stretch; line-height: 1; white-space: nowrap; }
+.rt-sign { font-family: "Times New Roman", "Noto Serif", serif; font-weight: 400; font-size: 1.15em; line-height: 1; transform: translateY(0.04em); margin-right: -0.04em; }
+.rt-in { border-top: 0.07em solid currentColor; padding: 0.1em 0.08em 0 0.06em; margin-top: 0.06em; line-height: 0.95; }
+.sqrt-quiz-choice { width: 100%; }
+
 /* アメリカ横断の説明を1行ずつ(2026-12-03 バグ報告#134) */
 .usa-lines { white-space: pre-line; text-align: left; }
 

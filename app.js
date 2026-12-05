@@ -37038,6 +37038,10 @@
     var $ = function (id) { return document.getElementById(id); };
     var st = { busy: false, q: null, t0: 0, timer: null, raf: 0, mode: 'sqrt', today: null };
     var MODE_NAME_ = { sqrt: '√', square: '2乗' };
+    // √の上の横線を数字の上までつなげて、教科書の形にする(2026-12-06 先生の指示)
+    function rootHtml_(s) {
+      return escHtml(s).replace(/√(\d+)/g, '<span class="rt"><span class="rt-sign">√</span><span class="rt-in">$1</span></span>');
+    }
     function visible_() {
       var s = loadSession();
       return !!s && (isAdminSession_() || String(s.grade || '') === '中3');
@@ -37078,8 +37082,8 @@
         applyRes_(res);
         showToday_(res.today);
         st.q = res;
-        $('sqrtQuizQ').innerHTML = '<span class="sqrt-quiz-big">' + escHtml(res.label).replace('²', '<sup class="sqrt-quiz-sup">2</sup>') + '</span> ' + escHtml(res.ask);
-        $('sqrtQuizChoices').innerHTML = res.choices.map(function (c) { return '<button type="button" class="ghost-btn sqrt-quiz-choice" data-sqrt-choice="' + escHtml(c) + '">' + escHtml(c) + '</button>'; }).join('');
+        $('sqrtQuizQ').innerHTML = '<span class="sqrt-quiz-big">' + rootHtml_(res.label).replace('²', '<sup class="sqrt-quiz-sup">2</sup>') + '</span> ' + escHtml(res.ask);
+        $('sqrtQuizChoices').innerHTML = res.choices.map(function (c) { return '<button type="button" class="ghost-btn sqrt-quiz-choice" data-sqrt-choice="' + escHtml(c) + '">' + rootHtml_(c) + '</button>'; }).join('');
         $('sqrtQuizTimerWrap').hidden = false;
         st.t0 = Date.now();
         tick_();
