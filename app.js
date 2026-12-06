@@ -38579,7 +38579,7 @@
     }).catch(function () { dqBusy_ = false; out.innerHTML = gachaResultHtml_('dice', gacha_.today.dice); });
   }
   // 生徒が引けるガチャの種類(2026-11-03〜サイコロ、11-04〜豆知識も。00001は全部試せる。ほかは残しておき、ここに足せば復活する)。gacha.jsのENABLED_KINDSと揃えること。
-  var GACHA_ENABLED_KINDS_ = ['dice', 'trivia', 'pk', 'baseball'];
+  var GACHA_ENABLED_KINDS_ = ['dice', 'trivia', 'pk', 'baseball', 'pitcher'];
   function gachaKindOn_(kind) { return isAdminSession_() || GACHA_ENABLED_KINDS_.indexOf(kind) !== -1; }
   // ---- サッカーPKガチャ(2回勝負：①キック ②キーパー。相手の動きはサーバーで決める) ----
   // 場面はSVGで描く(観客席・ゴール・ネット・キーパー・キッカー・ボール)。蹴った瞬間に
@@ -39193,7 +39193,7 @@
         return '<button type="button" class="ghost-btn pk-btn" data-pt="' + k + '"' + (ptBusy_ || (p.hp && hp <= p.hp) ? ' disabled' : '') + '>' + p.n + (p.hp ? '<br><small>HP-' + p.hp + '・' + p.d + '</small>' : '') + '</button>';
       }).join('') + '</div>';
   }
-  // ピッチャー編は🇺🇸アメリカ横断のカードの中にある(2026-11-22 先生の指示。ガチャの画面からうつした)。00001だけ。
+  // ピッチャー編は🎰ガチャの画面の中(2026-12-07 先生の指示でアメリカ横断の中からもどした。全員)。
   var ptLoaded_ = false;
   function ptRenderUsa_() {
     var card = document.getElementById('usaPitcherBox');
