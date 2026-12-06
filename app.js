@@ -37150,7 +37150,7 @@
     }
     function visible_() {
       var s = loadSession();
-      return !!s && (isAdminSession_() || String(s.grade || '') === '中3');
+      return !!s; // 全学年に公開(2026-12-07 先生の指示。前は中3だけ)
     }
     function refreshBtn_() { tg.hidden = !visible_(); if (tg.hidden) panel.setAttribute('hidden', ''); }
     sqrtRefreshBtn_ = refreshBtn_;
