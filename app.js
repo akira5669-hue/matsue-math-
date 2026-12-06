@@ -39172,9 +39172,16 @@
     return 'bb-go bb-pt-' + ev.pitch + ' bb-p-' + (ev.res === 'walk' ? 'ball' : 'mid') + (ev.res === 'walk' ? '' : ' bb-swing');
   }
   function ptHitCls_(ev) { return ev.contact ? 'bb-r-' + ev.res : ev.res === 'walk' ? 'bb-r-ball' : 'bb-r-k'; }
+  function ptUnlocked_() { return isAdminSession_() || (Number(state.usaCrossingLaps) || 0) >= 1 || !!state.usaCrossingCompleted; }
   function ptRender_(card) {
     var out = card.querySelector('.gacha-out'), ch = card.querySelector('.pt-choices');
     if (out.getAttribute('data-anim')) { ch.innerHTML = ''; return; }
+    // 🇺🇸アメリカ横断を1周(50州)した人だけ遊べる(2026-12-07 先生の指示。サーバーのptPitch_と揃える)
+    if (!ptUnlocked_()) {
+      out.innerHTML = '';
+      ch.innerHTML = '<button type="button" class="primary-btn gacha-btn" disabled>🔒 🇺🇸アメリカ横断を最後（50州）まで行くと遊べるよ</button>';
+      return;
+    }
     var t = gacha_.today.pitcher, st = t && t.result ? t.result : ptNewGame_();
     var last = st.pitches && st.pitches[st.pitches.length - 1];
     var pm = { batter: ptBatter_(last && st.done ? last.ab : st.ab) };
@@ -39220,7 +39227,7 @@
   function ptPlay_(pitch) {
     var session = loadSession();
     var cur = gacha_.today.pitcher;
-    if (!session || !session.id || ptBusy_ || (cur && cur.result && cur.result.done)) return;
+    if (!session || !session.id || ptBusy_ || !ptUnlocked_() || (cur && cur.result && cur.result.done)) return;
     ptBusy_ = true;
     var before = cur && cur.result ? cur.result : ptNewGame_();
     var card = document.getElementById('usaPitcherBox');
