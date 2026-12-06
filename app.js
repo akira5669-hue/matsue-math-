@@ -24607,7 +24607,8 @@
     '🐞【直しました(92)】「これまでに直したバグ」の一覧を、ふだんはしまっておけるようにしました（タップで開く／しまう）。新しいものが上に出ます。',
     '🐞【直しました(93)】👹チームボス戦の「参加を申しこんだ人」は、全部のボスを合わせた人数でした。自分のボスに申しこんだ人数（と全体の人数）を出すようにしました。ボスの一覧にも、それぞれの申しこみ人数を出しています。',
     '🐞【直しました(94)】👹チームボス戦のボスの絵を長押しすると、古いHP（除夜の鐘の魔神なら15000）が書いてある帯が出ていました。絵そのものから帯を切りとりました。正しいHPは名前の下の文を見てね。',
-    '🐞【直しました(95)】📖使い方マニュアルのガチャのところに、🇺🇸アメリカ横断のごほうびガチャの説明を入れました（引ける回数は次の日に持ちこせます・12月31日まで）。'
+    '🐞【直しました(95)】📖使い方マニュアルのガチャのところに、🇺🇸アメリカ横断のごほうびガチャの説明を入れました（引ける回数は次の日に持ちこせます・12月31日まで）。',
+    '🐞【直しました(96)】🇺🇸アメリカ横断で、キーボードで答えているときに、次へ進むつもりでEnterを押すと「参加しますか？」などが勝手に「OK」になってしまうのを直しました。キーボードを使っているときは「1（はい）」か「2（いいえ）」を打って選びます。'
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -29792,10 +29793,25 @@
       tip: '空港で声をかけてくる「白タク」は、高いお金をとられることがある。タクシーは決められた乗り場から乗ろう。',
     },
   };
+  // アメリカ横断のイエス/ノー(バグ報告#143)：キーボードで答えていると、次へ進むつもりのEnterで
+  // ブラウザの確認画面が「OK」になってしまう。直前にキーを使っていたら、1か2を打って選ぶ形にする(Enterだけでは決まらない)。
+  var usaLastKeyTs_ = 0;
+  document.addEventListener('keydown', function () { usaLastKeyTs_ = Date.now(); }, true);
+  function usaConfirm_(msg) {
+    if (Date.now() - usaLastKeyTs_ > 5000) return window.confirm(msg);
+    for (var i = 0; i < 5; i++) {
+      var v = window.prompt(msg + '\n\n⌨️ はい（OK）なら「1」、いいえ（キャンセル）なら「2」を入れてね。', '');
+      if (v === null) return false;
+      v = String(v).trim().replace(/[１２]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+      if (v === '1') return true;
+      if (v === '2') return false;
+    }
+    return false;
+  }
   function checkUsaCrossingTemptation_() {
     const sc = USA_CROSSING_SCAMS_[state.usaCrossingProgress];
     if (sc) {
-      if (window.confirm(sc.q)) {
+      if (usaConfirm_(sc.q)) {
         var scMp = sc.taxi ? 50 : randInt(10, 20);
         state.points = Math.max(0, (Number(state.points) || 0) - scMp);
         saveGameState(state);
@@ -29811,7 +29827,7 @@
     }
     const t = USA_CROSSING_TEMPTATIONS_[state.usaCrossingProgress];
     if (!t) return '';
-    if (window.confirm(t.confirmText)) {
+    if (usaConfirm_(t.confirmText)) {
       state.usaCrossingActive = false;
       state.usaCrossingProgress = 0;
       state.usaCrossingCorrect = 0;
@@ -29836,7 +29852,7 @@
   function usaHomePartyHtml_() {
     var session = loadSession();
     if (!session || !session.id) return '';
-    if (!window.confirm('🏠 13州目で、近所の家のホームパーティーに呼ばれた！\n\n参加しますか？（参加料' + USA_PARTY_MP_ + 'MP。お菓子がもらえてHPが' + USA_PARTY_HP_ + '増える。友達が1人ふえる！）\n\nOK：イエス（参加する）\nキャンセル：ノー（参加しない）')) {
+    if (!usaConfirm_('🏠 13州目で、近所の家のホームパーティーに呼ばれた！\n\n参加しますか？（参加料' + USA_PARTY_MP_ + 'MP。お菓子がもらえてHPが' + USA_PARTY_HP_ + '増える。友達が1人ふえる！）\n\nOK：イエス（参加する）\nキャンセル：ノー（参加しない）')) {
       return '<div class="item-gain-banner">🏠 ホームパーティーには参加せずに、先へ進んだ。</div>';
     }
     if ((Number(state.points) || 0) < USA_PARTY_MP_) return '<div class="enemy-quote-banner">😢 MPが足りなかった（' + USA_PARTY_MP_ + 'MP必要）。ホームパーティーには参加できなかった。</div>';
@@ -29898,7 +29914,7 @@
   function usaRestaurantHtml_() {
     var session = loadSession();
     if (!session || !session.id) return '';
-    if (!window.confirm('🍽️ 26州目で、おいしそうなレストランを見つけた！\n\n入りますか？（食べられるのは1つだけ。どれも' + USA_RESTAURANT_MEAL_MP_ + 'MPで、HPが' + USA_RESTAURANT_HP_ + '増える）\n\nOK：入る\nキャンセル：入らない')) {
+    if (!usaConfirm_('🍽️ 26州目で、おいしそうなレストランを見つけた！\n\n入りますか？（食べられるのは1つだけ。どれも' + USA_RESTAURANT_MEAL_MP_ + 'MPで、HPが' + USA_RESTAURANT_HP_ + '増える）\n\nOK：入る\nキャンセル：入らない')) {
       return '<div class="item-gain-banner">🍽️ レストランには入らずに、先へ進んだ。</div>';
     }
     var menuTxt = USA_RESTAURANT_MENU_.map(function (m, i) { return (i + 1) + '：' + m.e + ' ' + m.n; }).join('\n');
@@ -29907,7 +29923,7 @@
     if (pick === null || !(mi >= 0 && mi < USA_RESTAURANT_MENU_.length)) return '<div class="item-gain-banner">🍽️ 何も注文せずに、レストランを出た。</div>';
     var item = USA_RESTAURANT_MENU_[mi];
     var tip = 0;
-    if (window.confirm('💵 アメリカのレストランでは、お店の人に「チップ」をわたす習慣があるよ。\n\nチップを払いますか？\n\nOK：払う\nキャンセル：払わない')) {
+    if (usaConfirm_('💵 アメリカのレストランでは、お店の人に「チップ」をわたす習慣があるよ。\n\nチップを払いますか？\n\nOK：払う\nキャンセル：払わない')) {
       var tipIn = window.prompt('💵 チップは何MP払う？（1〜100）', '5');
       tip = Math.max(0, Math.min(100, Math.floor(Number(tipIn)) || 0));
     }
@@ -29939,7 +29955,7 @@
   var USA_MEDAL_CHANCE_ = 0.03;
   function usaMedalFindHtml_() {
     if (!state.usaCrossingActive || Math.random() >= USA_MEDAL_CHANCE_) return '';
-    var deliver = window.confirm('🪙 道に「ガチャのメダル」が落ちているのを見つけて、拾った！\n\n交番に届けますか？\n\nOK：交番に届ける\nキャンセル：そのまま持っておく');
+    var deliver = usaConfirm_('🪙 道に「ガチャのメダル」が落ちているのを見つけて、拾った！\n\n交番に届けますか？\n\nOK：交番に届ける\nキャンセル：そのまま持っておく');
     if (deliver) state.usaMedalsDelivered = (Number(state.usaMedalsDelivered) || 0) + 1;
     else state.usaMedalsKept = (Number(state.usaMedalsKept) || 0) + 1;
     touchUsaRun_();
@@ -30013,7 +30029,7 @@
     // 宝石をもらった周だけ、制覇した直後に謎のおばさんが現れて今もらった宝石をねだる。渡しても渡さ
     // なくてもその場で消える(ペナルティなし)が、渡した場合はクリスマス(12/25)に
     // ダイヤの指輪になって返ってくる。
-    var giveToLady = !!gemDef && window.confirm('🧙‍♀️ 制覇した直後、謎のおばさんが現れた。「その' + gemDef.label + 'を、わたしにおくれでないかい？」と頼まれている。渡しますか？（渡しても渡さなくても、おばさんはすぐに消えます）');
+    var giveToLady = !!gemDef && usaConfirm_('🧙‍♀️ 制覇した直後、謎のおばさんが現れた。「その' + gemDef.label + 'を、わたしにおくれでないかい？」と頼まれている。渡しますか？（渡しても渡さなくても、おばさんはすぐに消えます）');
     if (giveToLady) {
       state.gemItems[gemId] = Math.max(0, (Number(state.gemItems[gemId]) || 0) - 1);
       state.usaLadyGiftPending = (Number(state.usaLadyGiftPending) || 0) + 1;
@@ -30098,7 +30114,7 @@
   function usaGachaLadyAsk_(out, session) {
     var g = usaGachaLadyGem_; usaGachaLadyGem_ = null;
     if (!g || !GEM_DEFS_[g]) return;
-    if (!window.confirm('🧙‍♀️ 謎のおばさんが現れた。「その' + GEM_DEFS_[g].label + 'を、わたしにおくれでないかい？」と頼まれている。渡しますか？（渡しても渡さなくても、おばさんはすぐに消えます）')) {
+    if (!usaConfirm_('🧙‍♀️ 謎のおばさんが現れた。「その' + GEM_DEFS_[g].label + 'を、わたしにおくれでないかい？」と頼まれている。渡しますか？（渡しても渡さなくても、おばさんはすぐに消えます）')) {
       if (out) out.innerHTML += '<br>🧙‍♀️ おばさんは消えていった。';
       return;
     }
