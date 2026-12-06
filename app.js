@@ -23019,7 +23019,7 @@
     }
     if (els.shurikenBtn) {
       var shurikenCountForBtn_ = Number(state.shurikenCount) || 0;
-      els.shurikenBtn.hidden = !(isBossFight && isAdminSession_() && shurikenCountForBtn_ > 0);
+      els.shurikenBtn.hidden = !(isBossFight && shurikenCountForBtn_ > 0);
       if (!els.shurikenBtn.hidden) {
         els.shurikenBtn.textContent = '✴️ 手裏剣を投げる（50%で' + SHURIKEN_DAMAGE_ + 'ダメージ・残り' + shurikenCountForBtn_ + '本）';
       }
@@ -27175,7 +27175,7 @@
     // ドラゴンソードは、ゼロドラゴンが出るようになる日(ZERODRAGON_START_)から店に出す。持っている人には売れるように出す
     var dragonSwordRowHtml = !(zeroDragonVisible_() || dsHave_ > 0) ? '' : `<div class="gift-row"><img class="shop-item-img" src="images/dragon_sword.jpg" alt="ドラゴンソード"><div class="gift-info"><span class="gift-label">⚔️ ドラゴンソード（所持数: ${dsHave_}本）</span><span class="gift-cost">購入 ${DRAGON_SWORD_COST_MP_}MP／売却 ${DRAGON_SWORD_SELL_MP_}MP</span><span class="shop-item-note">ボス戦で使うと1撃で${DRAGON_SWORD_DAMAGE_}ダメージ！1回で壊れる。何本でも持てる。ゼロドラゴンを倒すと7回に1回手に入る</span>${difficultyStarsHtml_(1)}</div><div class="gift-action-group">${state.points >= DRAGON_SWORD_COST_MP_ ? '<button type="button" class="gift-redeem-btn" id="buyDragonSwordBtn">購入する</button>' : '<span class="gift-insufficient">MP不足</span>'}${dsHave_ > 0 ? '<button type="button" class="gift-redeem-btn" id="sellDragonSwordBtn">売る</button>' : ''}</div></div>`;
     var shurikenRowHtml = '';
-    if (isAdminSession_()) {
+    if (true) { // 2026-12-07 全員に公開(前は00001だけ)
       var shurikenCanAfford = state.points >= SHURIKEN_COST_MP;
       var shurikenActionHtml = shurikenCanAfford
         ? `<button type="button" class="gift-redeem-btn" id="buyShurikenBtn">購入する</button>`
