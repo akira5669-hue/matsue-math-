@@ -3271,6 +3271,10 @@
   function backfillCategoryRanksFromHistory_(byCategory) {
     if (!Array.isArray(byCategory)) return;
     let changed = false;
+    var lifeSess_ = loadSession();
+    byCategory.forEach(function (c) { catLifetime_[c.category] = Math.max(Number(catLifetime_[c.category]) || 0, Number(c.total) || 0); });
+    catLifetimeFor_ = lifeSess_ && lifeSess_.id;
+    try { if (catLifetimeFor_) localStorage.setItem('catLifetime_' + catLifetimeFor_, JSON.stringify(catLifetime_)); } catch (eLife) { }
     byCategory.forEach(function (c) {
       const thresholds = MATH_CATEGORY_ID_SET_.has(c.category) ? MATH_RANK_THRESHOLDS_
         : (SCIENCE_CATEGORY_ID_SET_.has(c.category) ? SCIENCE_RANK_THRESHOLDS_ : null);
@@ -3285,6 +3289,40 @@
       if (session && session.id) syncPointsNow_(session.id);
     }
   }
+
+  // 🔒 黒帯の単元・500問以上解いた単元は、解いてもMP・HPが増えも減りもしない(2026-12-20〜、先生の指示 2026-12-06)。
+  // まだ黒帯でない単元・解いていない単元に取り組んでもらうため。生涯の問題数は学習記録(history)の数＋その後に解いた数。
+  var REWARD_FREEZE_START_ = '2026-12-20';
+  var REWARD_FREEZE_COUNT_ = 500;
+  var catLifetime_ = {};
+  var catLifetimeFor_ = null;
+  var catLifetimeFetching_ = false;
+  function ensureCatLifetime_() {
+    var s = loadSession();
+    if (!s || !s.id) return;
+    if (catLifetimeFor_ !== s.id) {
+      catLifetime_ = {};
+      try { catLifetime_ = JSON.parse(localStorage.getItem('catLifetime_' + s.id) || '{}') || {}; } catch (eLife) { catLifetime_ = {}; }
+      catLifetimeFor_ = s.id;
+      if (!catLifetimeFetching_) {
+        catLifetimeFetching_ = true;
+        apiPost('history', { id: s.id }).then(function (res) {
+          if (res && res.ok) backfillCategoryRanksFromHistory_(res.byCategory);
+        }).catch(function () { }).then(function () { catLifetimeFetching_ = false; });
+      }
+    }
+  }
+  function catLifetimeCount_(catId) {
+    var local = (state.catStats && state.catStats[catId]) ? Number(state.catStats[catId].total) || 0 : 0;
+    return Math.max(Number(catLifetime_[catId]) || 0, local);
+  }
+  // 期間に関係なく「対象の単元か」だけ(出題範囲の一覧に印を出すのに使う)
+  function isRewardFrozenCategory_(catId) {
+    if (!catId || catId === 'capitalQuizBonus') return false;
+    if (!MATH_CATEGORY_ID_SET_.has(catId) && !SCIENCE_CATEGORY_ID_SET_.has(catId)) return false;
+    return (Number(state.categoryRanks[catId]) || 0) >= 4 || catLifetimeCount_(catId) >= REWARD_FREEZE_COUNT_;
+  }
+  function rewardFreezeActive_() { return todayKey() >= REWARD_FREEZE_START_ || isAdminSession_(); }
 
   /* ---------- 理科の単元 ---------- */
 
@@ -22638,7 +22676,7 @@
       state.correct++;
       state.catStats[catId].correct++;
       clearWrongQuestion(state.current);
-      state.scienceStreak = (state.scienceStreak || 0) + 1;
+      if (!answerFreeze_) state.scienceStreak = (state.scienceStreak || 0) + 1;
       if (state.scienceStreak >= SCIENCE_STREAK_REQUIRED) {
         const today = todayKey();
         if (state.pointsDate !== today) { state.pointsDate = today; state.pointsToday = 0; state.pointsTodayCalc = 0; state.pointsTodayWord = 0; state.pointsTodayScience = 0; state.pointsTodayBonus = 0; state.curseBonusToday = 0; state.pointsTodayNews = 0; state.pointsTodaySakuzu = 0; }
@@ -22864,6 +22902,7 @@
     renderAnswer10Banner_();
     renderUsaCrossingBanner_();
     try { renderTeamBossBanner_(); } catch (eTbb) { }
+    try { renderRewardFreezeBanner_(); } catch (eRfb) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
     if (teamBossRefreshBtn_) { try { teamBossRefreshBtn_(); } catch (eTb) { } }
@@ -23176,7 +23215,39 @@
     }
   }
 
+  // 🔒 黒帯・500問以上の単元(isRewardFrozenCategory_)の問題は、答えてもMP・HPが増えも減りもしない(2026-12-20〜)。
+  // 答える前のMP・HP(と1日のMPのカウント)をおぼえておき、答えたあとに元へもどす。
+  // 連続正解も進まない(10問連続正解のごほうびが出ない)・まちがえても連続正解は切れない。
+  var answerFreeze_ = false;
+  var answerFreezeSyncId_ = null;
+  var ANSWER_FREEZE_KEYS_ = ['points', 'hp', 'pointsDate', 'pointsToday', 'pointsTodayCalc', 'pointsTodayWord', 'pointsTodayScience', 'pointsTodayBonus', 'curseBonusToday', 'pointsTodayNews', 'pointsTodaySakuzu', 'streak', 'scienceStreak', 'wrongStreak', 'streakAboveGrade', 'streakRewardClass', 'streakMinGrade', 'streakClassCounts'];
   function handleAnswer(btn, choiceStr) {
+    ensureCatLifetime_();
+    var catId = state.current && state.current.category;
+    var frozen = !state.trainingActive && !state.answered && rewardFreezeActive_() && isRewardFrozenCategory_(catId);
+    if (!state.answered && catId) catLifetime_[catId] = (Number(catLifetime_[catId]) || 0) + 1;
+    if (!frozen) { handleAnswerInner_(btn, choiceStr); return; }
+    var snap = {};
+    ANSWER_FREEZE_KEYS_.forEach(function (k) { snap[k] = state[k] === undefined ? undefined : JSON.parse(JSON.stringify(state[k])); });
+    answerFreeze_ = true;
+    try {
+      handleAnswerInner_(btn, choiceStr);
+    } finally {
+      answerFreeze_ = false;
+      ANSWER_FREEZE_KEYS_.forEach(function (k) { state[k] = snap[k]; });
+      saveGameState(state);
+      try { updateGameHud(); } catch (eHud) { }
+      if (els.feedback && state.answered) {
+        var note = document.createElement('div');
+        note.className = 'enemy-quote-banner';
+        note.textContent = '🔒 この単元は黒帯（または500問以上）なので、MP・HPは変わらないよ。まだ黒帯になっていない単元にチャレンジしよう！';
+        els.feedback.appendChild(note);
+      }
+      if (answerFreezeSyncId_) { var sid = answerFreezeSyncId_; answerFreezeSyncId_ = null; syncPointsNow_(sid); }
+    }
+  }
+
+  function handleAnswerInner_(btn, choiceStr) {
     if (state.trainingActive) { handleTrainingAnswer_(btn, choiceStr); return; }
     if (state.subject === 'science' && !(state.current && state.current.category === 'capitalQuizBonus')) { handleScienceAnswer(btn, choiceStr); return; }
     if (state.answered) return;
@@ -23224,7 +23295,7 @@
       // 宝箱の色は、連続正解の中でいちばん低い学年の単元で決める(2026-11-10 バグ報告#4：最後の1問だけ中3の単元にすると虹色の宝箱になった)。
       if (state.streak > 0 && state.streakMinGrade) { var g_ = categoryGrade[catId] || ''; if (!g_ || (GRADE_RANK[g_] || 0) < (GRADE_RANK[state.streakMinGrade] || 0)) state.streakMinGrade = g_; }
       state.streakAboveGrade = state.streakAboveGrade && isAboveOwnGrade(catId, ownGrade);
-      state.streak++;
+      if (!answerFreeze_) state.streak++;
       }
       state.wrongStreak = 0;
       // ボス戦は1問正解するごとに累積でダメージを与える(不正解で連続正解数が
@@ -23628,7 +23699,7 @@
           missLineHtml += `<div class="enemy-quote-banner">💥 HPが0になった…なんでも屋で薬草を買うか、ログアウトして再ログイン後に文章題に1問正解するまで、問題に答えられません。</div>`;
         }
         saveGameState(state);
-        if (session && session.id) {
+        if (session && session.id && !answerFreeze_) {
           apiPost('superAkirametalPenalty', { id: session.id }).then(function (res) {
             if (res && res.ok) {
               state.points = Number(res.points) || 0;
@@ -24729,6 +24800,20 @@
 
   // 👹チームボス戦の申しこみの告知(2026-12-05 先生の指示：告知を出せば申しこみがふえるはず)。12/31まで全員に出す。
   // 日付・ボスの数字は lib/handlers/teamBoss.js の TB_START_・TB_TIERS_ と揃えること。
+  // 🔒黒帯・500問以上の単元はMP・HPなしの告知(2026-12-06〜2027-01-31。12/20からは「始まりました」)
+  function renderRewardFreezeBanner_() {
+    var b = document.getElementById('rewardFreezeBanner');
+    if (!b) return;
+    var today = todayKey();
+    if (today > '2027-01-31') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('rewardFreezeBannerText');
+    if (t) t.textContent = (today >= REWARD_FREEZE_START_
+      ? '📢【始まりました】🥋黒帯になった単元と、1つの単元で500問以上解いた単元は、問題を解いてもMP・HPが増えも減りもしなくなりました。'
+      : '📢【大事なお知らせ】12月20日(日)から、🥋黒帯になった単元と、1つの単元で500問以上解いた単元は、問題を解いてもMP・HPが増えも減りもしなくなります。')
+      + '「出題範囲を選ぶ」で🔒の印がついている単元が、MP・HPなしの単元です。'
+      + 'まだ黒帯になっていない単元や、まだ解いていない単元を解こう！いろいろな単元にチャレンジして、黒帯をふやそう！';
+  }
   function renderTeamBossBanner_() {
     var b = document.getElementById('teamBossBanner');
     if (!b) return;
@@ -24850,8 +24935,11 @@
   // 単元別の級バッジを1つ表示するHTML。未達成なら何も表示しない。
   function renderCategoryRankBadge_(catId) {
     var level = Number(state.categoryRanks[catId]) || 0;
-    if (level <= 0) return '';
-    return '<span class="cat-rank-badge">' + (CATEGORY_RANK_LABELS_[level] || '') + '</span>';
+    // 🔒 黒帯・500問以上の単元には「MP・HPなし」の印(12/20より前は「12/20から」)
+    var lockHtml = isRewardFrozenCategory_(catId)
+      ? '<span class="cat-rank-badge cat-freeze-badge">🔒' + (rewardFreezeActive_() ? '' : '12/20から') + 'MP・HPなし</span>' : '';
+    if (level <= 0) return lockHtml;
+    return '<span class="cat-rank-badge">' + (CATEGORY_RANK_LABELS_[level] || '') + '</span>' + lockHtml;
   }
 
   /* ---------- ログイン前チェック(文章題3問連続正解、8/10から) ---------- */
@@ -25360,6 +25448,8 @@
   // fire-and-forgetで応答を見ていなかった各所をこちらに統一する。
   function syncPointsNow_(id) {
     if (!id) return;
+    // 🔒単元の問題を処理している間は送らない(MP・HPを元にもどしてから送る)
+    if (answerFreeze_) { answerFreezeSyncId_ = id; return; }
     apiPost('syncPoints', buildProgressSyncPayload(id)).then(applySyncedPoints_).catch(function () { });
   }
   function debouncedSyncPoints_(id, onResult) {
