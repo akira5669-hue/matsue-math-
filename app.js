@@ -39172,17 +39172,25 @@
     return 'bb-go bb-pt-' + ev.pitch + ' bb-p-' + (ev.res === 'walk' ? 'ball' : 'mid') + (ev.res === 'walk' ? '' : ' bb-swing');
   }
   function ptHitCls_(ev) { return ev.contact ? 'bb-r-' + ev.res : ev.res === 'walk' ? 'bb-r-ball' : 'bb-r-k'; }
-  function ptUnlocked_() { return isAdminSession_() || (Number(state.usaCrossingLaps) || 0) >= 1 || !!state.usaCrossingCompleted; }
+  // 🇺🇸アメリカ横断を1周(50州)するごとに1試合(2026-12-07 先生の指示。サーバーのptStatus_と揃える)。
+  // gacha_.pitcherLeft は、まだ始めていない試合の数(サーバーから)。
+  function ptUnlocked_() { return isAdminSession_() || (Number(state.usaCrossingLaps) || 0) >= 1 || !!state.usaCrossingCompleted || (Number(gacha_.pitcherLaps) || 0) >= 1; }
+  function ptLeft_() { return isAdminSession_() ? 1 : (Number(gacha_.pitcherLeft) || 0); }
   function ptRender_(card) {
     var out = card.querySelector('.gacha-out'), ch = card.querySelector('.pt-choices');
     if (out.getAttribute('data-anim')) { ch.innerHTML = ''; return; }
-    // 🇺🇸アメリカ横断を1周(50州)した人だけ遊べる(2026-12-07 先生の指示。サーバーのptPitch_と揃える)
     if (!ptUnlocked_()) {
       out.innerHTML = '';
-      ch.innerHTML = '<button type="button" class="primary-btn gacha-btn" disabled>🔒 🇺🇸アメリカ横断を最後（50州）まで行くと遊べるよ</button>';
+      ch.innerHTML = '<button type="button" class="primary-btn gacha-btn" disabled>🔒 🇺🇸アメリカ横断を1周（50州）するごとに1回遊べるよ</button>';
       return;
     }
-    var t = gacha_.today.pitcher, st = t && t.result ? t.result : ptNewGame_();
+    var t = gacha_.today.pitcher;
+    if (!(t && t.result) && ptLeft_() <= 0) {
+      out.innerHTML = '';
+      ch.innerHTML = '<button type="button" class="primary-btn gacha-btn" disabled>🔒 遊べる回数がありません（🇺🇸アメリカ横断を1周すると1回遊べるよ）</button>';
+      return;
+    }
+    var st = t && t.result ? t.result : ptNewGame_();
     var last = st.pitches && st.pitches[st.pitches.length - 1];
     var pm = { batter: ptBatter_(last && st.done ? last.ab : st.ab) };
     out.innerHTML = (last ? '<div class="gacha-line">' + ptEvText_(last, st) + '</div>' : '') + ptHistHtml_(st.pitches)
@@ -39190,11 +39198,14 @@
     if (st.done) {
       ch.innerHTML = '<div class="pk-big ' + (st.end === 'lose' ? 'pk-lose' : 'pk-win') + '">' + (PT_END_[st.end] || {}).t + ' ' + st.us + '−' + st.opp + '</div>'
         + '<div class="gacha-mp">' + ((Number(t.mp) || 0) > 0 ? '+' + t.mp + 'MP' : '0MP') + '</div>'
-        + (isAdminSession_() ? '<button type="button" class="ghost-btn" data-gacha-again="pitcher">🔁 もう一度（先生だけ）</button>' : '<div class="test-photo-hint">今日の登板は終わり（また明日）</div>');
+        + (isAdminSession_() ? '<button type="button" class="ghost-btn" data-gacha-again="pitcher">🔁 もう一度（先生だけ）</button>'
+          : ptLeft_() > 0 ? '<button type="button" class="primary-btn" data-pt-next="1">⚾ 次の試合へ（のこり' + ptLeft_() + '回）</button>'
+          : '<div class="test-photo-hint">遊べる回数はおしまい。🇺🇸アメリカ横断を1周すると、また1回遊べるよ！</div>');
       return;
     }
     var hp = Number(state.hp) || 0;
-    ch.innerHTML = '<div class="gacha-line"><b>' + st.ab + '人目 ' + ptBatter_(st.ab) + '（' + st.strikes + 'ストライク）</b>　何を投げる？</div><div class="pk-btns bb-bats">'
+    ch.innerHTML = (!isAdminSession_() && !(t && t.result) ? '<div class="test-photo-hint">遊べる回数：のこり' + ptLeft_() + '回（この試合をふくむ）</div>' : '')
+      + '<div class="gacha-line"><b>' + st.ab + '人目 ' + ptBatter_(st.ab) + '（' + st.strikes + 'ストライク）</b>　何を投げる？</div><div class="pk-btns bb-bats">'
       + Object.keys(PT_PITCH_).map(function (k) {
         var p = PT_PITCH_[k];
         return '<button type="button" class="ghost-btn pk-btn" data-pt="' + k + '"' + (ptBusy_ || (p.hp && hp <= p.hp) ? ' disabled' : '') + '>' + p.n + (p.hp ? '<br><small>HP-' + p.hp + '・' + p.d + '</small>' : '') + '</button>';
@@ -39212,7 +39223,7 @@
     if (ptLoaded_ || !session || !session.id) return;
     ptLoaded_ = true;
     apiPost('gachaStatus', { id: session.id }).then(function (res) {
-      if (res && res.ok && res.today && !ptBusy_) { gacha_.today.pitcher = res.today.pitcher; ptRender_(card); }
+      if (res && res.ok && res.today && !ptBusy_) { gacha_.today.pitcher = res.today.pitcher; gacha_.pitcherLeft = res.pitcherLeft; gacha_.pitcherLaps = res.pitcherLaps; ptRender_(card); }
     }).catch(function () { ptLoaded_ = false; });
   }
   (function () {
@@ -39221,13 +39232,14 @@
     card.addEventListener('click', function (e) {
       var ptb = e.target.closest('[data-pt]');
       if (ptb) { if (!ptb.disabled) ptPlay_(ptb.getAttribute('data-pt')); return; }
+      if (e.target.closest('[data-pt-next]') && !ptBusy_ && ptLeft_() > 0) { delete gacha_.today.pitcher; ptRenderUsa_(); return; }
       if (e.target.closest('[data-gacha-again]') && isAdminSession_() && !ptBusy_) { delete gacha_.today.pitcher; ptRenderUsa_(); }
     });
   })();
   function ptPlay_(pitch) {
     var session = loadSession();
     var cur = gacha_.today.pitcher;
-    if (!session || !session.id || ptBusy_ || !ptUnlocked_() || (cur && cur.result && cur.result.done)) return;
+    if (!session || !session.id || ptBusy_ || !ptUnlocked_() || (cur && cur.result && cur.result.done) || (!(cur && cur.result) && ptLeft_() <= 0)) return;
     ptBusy_ = true;
     var before = cur && cur.result ? cur.result : ptNewGame_();
     var card = document.getElementById('usaPitcherBox');
@@ -39241,6 +39253,7 @@
     apiPost('gachaDraw', { id: session.id, kind: 'pitcher', pitch: pitch }).then(function (res) {
       if (res && typeof res.hp === 'number') { state.hp = res.hp; saveGameState(state); updateGameHud(); }
       if (res && res.ok && res.newTotalPoints != null) { state.points = res.newTotalPoints; saveGameState(state); updateGameHud(); }
+      if (res && typeof res.left === 'number') gacha_.pitcherLeft = res.left;
       if (!(res && res.ok && res.last)) {
         if (res && res.prev) gacha_.today.pitcher = res.prev;
         done(res && res.error === 'insufficient_hp' ? 'HPが足りません（HP' + ((Number(res.need) || 0) + 1) + '以上で投げられるよ）。' : res && res.prev ? '' : 'できませんでした。もう一度お試しください。');
@@ -39650,7 +39663,7 @@
       var loadStatus = function (tries) {
         return apiPost('gachaStatus', { id: session.id }).then(function (res) {
           if (!(res && res.ok)) return;
-          gacha_.today = res.today || {}; gacha_.zukeiCorrect = Number(res.zukeiCorrect) || 0; gacha_.diceUnlock = Number(res.diceUnlock) || 20; gacha_.kokoCorrect = Number(res.kokoCorrect) || 0; gacha_.pkUnlock = Number(res.pkUnlock) || 10; gacha_.sciCorrect = Number(res.sciCorrect) || 0; gacha_.bbUnlock = Number(res.bbUnlock) || 10; gacha_.sakuzuCorrect = Number(res.sakuzuCorrect) || 0; gacha_.bbSakuzuUnlock = Number(res.bbSakuzuUnlock) || 10;
+          gacha_.today = res.today || {}; gacha_.pitcherLeft = res.pitcherLeft; gacha_.pitcherLaps = res.pitcherLaps; gacha_.zukeiCorrect = Number(res.zukeiCorrect) || 0; gacha_.diceUnlock = Number(res.diceUnlock) || 20; gacha_.kokoCorrect = Number(res.kokoCorrect) || 0; gacha_.pkUnlock = Number(res.pkUnlock) || 10; gacha_.sciCorrect = Number(res.sciCorrect) || 0; gacha_.bbUnlock = Number(res.bbUnlock) || 10; gacha_.sakuzuCorrect = Number(res.sakuzuCorrect) || 0; gacha_.bbSakuzuUnlock = Number(res.bbSakuzuUnlock) || 10;
           renderGacha_();
           // 画面では条件を満たしているのに、サーバーの数がまだ足りないとき(最後の答えが届く前)は、少し待ってもう一度(2026-11-28 バグ報告#103)
           var behind = (!gacha_.today.pk && zukei_.kokoCorrectToday >= gacha_.pkUnlock && gacha_.kokoCorrect < gacha_.pkUnlock)
@@ -39688,7 +39701,7 @@
       if (bbsp) { if (!bbBusy_ && !bbsp.disabled) { bbSpike_ = !bbSpike_; renderGacha_(); } return; }
       if (e.target.closest('[data-bbgo]')) { bbThrow_(); return; }
       if (e.target.closest('[data-bbswing]')) { if (bbLive_ && bbLive_.swing) bbLive_.swing(); return; }
-      if (card && e.target.closest('.gacha-btn')) drawGacha_(card.getAttribute('data-gacha'));
+      if (card && card.getAttribute('data-gacha') !== 'pitcher' && e.target.closest('.gacha-btn')) drawGacha_(card.getAttribute('data-gacha'));
     });
     // ほかのボタンで別の画面を開いたら、ガチャは閉じる。
     els.gachaToggle.parentNode.addEventListener('click', function (e) {
