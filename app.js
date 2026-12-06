@@ -39183,7 +39183,7 @@
     if (st.done) {
       ch.innerHTML = '<div class="pk-big ' + (st.end === 'lose' ? 'pk-lose' : 'pk-win') + '">' + (PT_END_[st.end] || {}).t + ' ' + st.us + '−' + st.opp + '</div>'
         + '<div class="gacha-mp">' + ((Number(t.mp) || 0) > 0 ? '+' + t.mp + 'MP' : '0MP') + '</div>'
-        + '<button type="button" class="ghost-btn" data-gacha-again="pitcher">🔁 もう一度（先生だけ）</button>';
+        + (isAdminSession_() ? '<button type="button" class="ghost-btn" data-gacha-again="pitcher">🔁 もう一度（先生だけ）</button>' : '<div class="test-photo-hint">今日の登板は終わり（また明日）</div>');
       return;
     }
     var hp = Number(state.hp) || 0;
@@ -39198,7 +39198,7 @@
   function ptRenderUsa_() {
     var card = document.getElementById('usaPitcherBox');
     if (!card || typeof gacha_ === 'undefined' || !gacha_) return;  // 起動の途中(ガチャの準備前)は何もしない
-    card.hidden = !isAdminSession_();
+    card.hidden = false; // 2026-12-07 全員に公開(前は00001だけ)
     if (card.hidden) return;
     ptRender_(card);
     var session = loadSession();
@@ -39220,7 +39220,7 @@
   function ptPlay_(pitch) {
     var session = loadSession();
     var cur = gacha_.today.pitcher;
-    if (!session || !session.id || ptBusy_ || (cur && cur.result && cur.result.done) || !isAdminSession_()) return;
+    if (!session || !session.id || ptBusy_ || (cur && cur.result && cur.result.done)) return;
     ptBusy_ = true;
     var before = cur && cur.result ? cur.result : ptNewGame_();
     var card = document.getElementById('usaPitcherBox');
