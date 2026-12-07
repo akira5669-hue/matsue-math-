@@ -22812,6 +22812,11 @@
       window.alert('超特訓部屋は算数・数学だけの部屋です。理科は部屋を出てから解いてね。');
       return;
     }
+    // アメリカ横断の途中は理科だけ。算数に切り替えると、10問連続正解のあとで理科に戻される(バグ報告#145)
+    if (state.usaCrossingActive && state.subject === 'science') {
+      window.alert('アメリカ横断の途中は理科だけできます。算数・数学は横断が終わってから解いてね。');
+      return;
+    }
     state.subject = state.subject === 'science' ? 'math' : 'science';
     syncSubjectUi_();
     saveGameState(state);
@@ -34152,6 +34157,8 @@
     sync_();
     setInterval(sync_, 3000);
     b.addEventListener('click', function () {
+      // 開いている間にもう一度押したら閉じる(バグ報告#147)
+      if (els.fujiPanel && !els.fujiPanel.hasAttribute('hidden') && els.usaCrossingCard && !els.usaCrossingCard.hidden) { toggleFuji(); return; }
       if (els.fujiPanel && els.fujiPanel.hasAttribute('hidden')) toggleFuji();
       renderUsaCrossingCard_();
       if (els.usaCrossingCard) setTimeout(function () { els.usaCrossingCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
