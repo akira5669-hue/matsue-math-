@@ -24827,7 +24827,7 @@
     if (t) t.textContent = (started
       ? '👹【開催中】「チームボス戦」は12月31日まで！まだ申しこんでいない人も、今から参加できるよ！'
       : '👹【参加者ぼしゅう中】12月26日(土)〜31日(木)は「チームボス戦」！今のうちに申しこんでおこう（参加は無料）！')
-      + 'レベルが近い仲間とチームになって、みんなで1体のボスに挑むよ。ボスはレベルで決まる6体（Lv1〜49🐣ひよこ大将・Lv50〜99⛄雪だるまキング・Lv100〜299🎅ブラックサンタ・Lv300〜499🐉年越しドラゴン・Lv500〜999👹大みそか大魔王・Lv1000〜🔔除夜の鐘の魔神）。'
+      + 'レベルが近い仲間とチームになって、みんなで1体のボスに挑むよ。ボスはレベルで決まる7体（Lv1〜49🐣ひよこ大将・Lv50〜99⛄雪だるまキング・Lv100〜299🎅ブラックサンタ・Lv300〜499🐉年越しドラゴン・Lv500〜999👹大みそか大魔王・Lv1000〜1999🔔除夜の鐘の魔神・Lv2000〜📿百八煩悩の魔神）。'
       + '毎日午前6時30分〜午後10時30分に、1人1日3回、自分の学年の問題に答えて攻撃！武器や魔法の書を使うと大ダメージ！'
       + 'ボスを倒すと、2000MP〜15000MPを、与えたダメージに合わせてみんなで山分け！'
       + '仲間が多いほど倒しやすいから、友だちもさそってね！';
@@ -37966,6 +37966,13 @@
         h += '<div class="tb-quiz"><p class="tb-name">' + (st.att.n ? '【今日の' + st.att.n + '問目】' : '') + escHtml(weaponByKey_(st.att.weapon).name) + 'で攻撃！ 正解で ' + st.att.dmg + 'ダメージ' + (st.q.tbWrong ? '<br><span class="tb-small">📕 前にまちがえた問題だよ！</span>' : '') + '</p>'
           + '<div class="question-text">' + (st.q.questionHtml || escHtml(st.q.question)) + '</div>'
           + '<div class="tb-choices">' + st.q.choices.map(function (c, i) { return '<button type="button" class="choice-btn" data-tb-ans="' + i + '">' + stepToHtml(String(c)) + '</button>'; }).join('') + '</div></div>';
+      } else if (d.temptNeeded) {
+        // 📿 百八煩悩の魔神の誘い(ボス戦の最初に1回。乗るとHPが半分になる。MPは入らない)
+        h += '<div class="tb-quiz"><p class="tb-name">📿 百八煩悩の魔神があらわれた！</p>'
+          + '<p class="history-summary">「攻撃しないでくれたら、MP20000をあなただけにプレゼントするよ」</p>'
+          + '<p class="tb-small">※誘いに乗ると、自分のHPが半分になる。</p>'
+          + '<button type="button" class="primary-btn" data-tb="tempt-yes">誘いに乗る</button> '
+          + '<button type="button" class="primary-btn" data-tb="tempt-no">乗らない</button></div>';
       } else {
         h += '<p class="history-summary">✅ 参加を申しこみ済み！' + (d.test ? '（先生のテスト：本番とは別のボス。何回でも攻撃できる）' : '') + '</p>';
         if (st.result) h += '<div class="tb-result">' + st.result + '</div>';
@@ -38029,6 +38036,22 @@
         }).catch(function () { st.busy = false; window.alert('通信に失敗しました。'); });
         return;
       }
+      if (act === 'tempt-yes' || act === 'tempt-no') {
+        var accept = act === 'tempt-yes';
+        st.busy = true;
+        apiPost('teamBossTempt', { id: s.id, accept: accept }).then(function (res) {
+          st.busy = false;
+          if (!res || !res.ok) { st.result = '😢 うまくできませんでした。'; load_(); return; }
+          if (accept) {
+            state.hp = Number(res.hp) || 0; saveGameState(state); syncPointsNow_(s.id); try { updateGameHud(); } catch (e8) { }
+            st.result = '🎭 ウソだった！ MPはもらえず、HPが半分になった…';
+          } else {
+            st.result = '😤 誘いには乗らないよ！ ボスに攻撃しよう！';
+          }
+          load_();
+        }).catch(function () { st.busy = false; window.alert('通信に失敗しました。もう一度押してね。'); });
+        return;
+      }
       if (act === 'attack') {
         var w = weaponByKey_(st.weapon);
         if (!owned_(w)) { window.alert(w.name + 'を持っていないよ。'); return; }
@@ -38039,7 +38062,7 @@
         apiPost('teamBossStart', { id: s.id, weapon: w.key }).then(function (res) {
           st.busy = false;
           if (!res || !res.ok) {
-            var m = { not_in_time: '今は攻撃できる時間ではないよ（午前6時30分〜午後10時30分）。', not_event_day: 'チームボス戦は12月26日〜31日だよ。', flame_date: '炎の剣は12月26日から使えるよ。',not_signed_up: '先に「参加する」を押してね。', defeated: '今日のボスはもう倒されたよ！', no_weapon: 'その武器を持っていないよ。', flame_level: w.name + 'はレベル' + (w.flame ? w.flame.minLevel : '') + 'から使えるよ。', flame_hp: w.name + 'は、HPが' + (w.flame ? w.flame.selfHp : '') + 'より多いときに使えるよ。', already_attacked: '今日の3回はもう攻撃したよ。また明日！' };
+            var m = { not_in_time: '今は攻撃できる時間ではないよ（午前6時30分〜午後10時30分）。', not_event_day: 'チームボス戦は12月26日〜31日だよ。', flame_date: '炎の剣は12月26日から使えるよ。',not_signed_up: '先に「参加する」を押してね。', tempt_first: '先に、ボスの誘いにこたえてね。', defeated: '今日のボスはもう倒されたよ！', no_weapon: 'その武器を持っていないよ。', flame_level: w.name + 'はレベル' + (w.flame ? w.flame.minLevel : '') + 'から使えるよ。', flame_hp: w.name + 'は、HPが' + (w.flame ? w.flame.selfHp : '') + 'より多いときに使えるよ。', already_attacked: '今日の3回はもう攻撃したよ。また明日！' };
             st.result = '😢 ' + ((res && m[res.error]) || '攻撃できませんでした。');
             load_();
             return;

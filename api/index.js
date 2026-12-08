@@ -29,7 +29,7 @@ const { handleZukeiStatus, handleZukeiAnswer } = require('../lib/handlers/zukei'
 const { handleBugReportStatus, handleBugReportSubmit, handleBugReportList, handleBugReportImage, handleBugReportDone } = require('../lib/handlers/bugReport');
 const { handleGachaStatus, handleGachaDraw, handleGachaPkKeep, handleGachaDiceQuiz, handleGachaBbQuiz } = require('../lib/handlers/gacha');
 const { handleSakuzuCorrect } = require('../lib/handlers/sakuzu');
-const { handleTeamBossStatus, handleTeamBossSignup, handleTeamBossStart, handleTeamBossAnswer } = require('../lib/handlers/teamBoss');
+const { handleTeamBossStatus, handleTeamBossSignup, handleTeamBossStart, handleTeamBossAnswer, handleTeamBossTempt } = require('../lib/handlers/teamBoss');
 const { handleEarlyBirdBonus } = require('../lib/handlers/earlyBird');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
 const { handleYuruUfoStatus, handleYuruUfoPlay } = require('../lib/handlers/yuruUfo');
@@ -122,6 +122,7 @@ const ACTIONS = {
   teamBossSignup: handleTeamBossSignup,
   teamBossStart: handleTeamBossStart,
   teamBossAnswer: handleTeamBossAnswer,
+  teamBossTempt: handleTeamBossTempt,
   earlyBirdBonus: handleEarlyBirdBonus,
   usaFriends: handleUsaFriends,
   openTreasureChest: handleOpenTreasureChest,
