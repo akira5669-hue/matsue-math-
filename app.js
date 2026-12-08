@@ -22814,11 +22814,6 @@
       window.alert('超特訓部屋は算数・数学だけの部屋です。理科は部屋を出てから解いてね。');
       return;
     }
-    // アメリカ横断の途中は理科だけ。算数に切り替えると、10問連続正解のあとで理科に戻される(バグ報告#145)
-    if (state.usaCrossingActive && state.subject === 'science') {
-      window.alert('アメリカ横断の途中は理科だけできます。算数・数学は横断が終わってから解いてね。');
-      return;
-    }
     state.subject = state.subject === 'science' ? 'math' : 'science';
     syncSubjectUi_();
     saveGameState(state);
@@ -30327,7 +30322,7 @@
     return { active: !!s.usaCrossingActive, progress: Number(s.usaCrossingProgress) || 0, correct: Number(s.usaCrossingCorrect) || 0, updatedAt: Number(s.usaCrossingUpdatedAt) || 0, laps: Number(s.usaCrossingLaps) || 0, lastLapDay: s.usaCrossingLastLapDay || '', lapsOnDay: Number(s.usaCrossingLapsOnDay) || 0, medalsDelivered: Number(s.usaMedalsDelivered) || 0, medalsKept: Number(s.usaMedalsKept) || 0, medalSpins: Number(s.usaMedalSpins) || 0 };
   }
   function touchUsaRun_() { state.usaCrossingUpdatedAt = Date.now(); }
-  // r のほうが新しければ取り入れる(変わったらtrue)。挑戦中なら理科モードにする。
+  // r のほうが新しければ取り入れる(変わったらtrue)。科目は変えない。
   function adoptUsaRun_(r) {
     if (!r) return false;
     var n = usaRunNorm_(r);
@@ -30348,10 +30343,7 @@
     state.usaMedalsDelivered = n.medalsDelivered;
     state.usaMedalsKept = n.medalsKept;
     state.usaCrossingUpdatedAt = n.updatedAt;
-    if (state.usaCrossingActive && state.subject !== 'science' && !(state.trainingActive && state.trainingSuper)) {
-      state.subject = 'science';
-      try { syncSubjectUi_(); updateScienceHud(); nextQuestion(); } catch (e) { }
-    }
+    // 科目はここでは変えない(横断中も算数・数学を解けるようにした。10問連続正解で理科に戻されるバグ#145/#153対応)
     try { renderUsaCrossingCard_(); } catch (e) { }
     return true;
   }
