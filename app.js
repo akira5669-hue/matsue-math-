@@ -20699,7 +20699,7 @@
   // 使えないときの理由(使えるときは'')
   // 炎の剣は2026-12-26から使える(先生の指示。ボス戦だけで使う)
   var FLAME_SWORD_START_ = '2026-12-26';
-  function flameBlock_(s) { return todayKey() < FLAME_SWORD_START_ ? '12月26日からボス戦で使える' : !flameLevelOk_(s) ? 'レベル' + s.minLevel + 'から使える' : !flameHpOk_(s) ? 'HPが' + s.selfHp + 'より多いと使える' : ''; }
+  function flameBlock_(s) { return todayKey() < FLAME_SWORD_START_ ? '12月26日からチームボス戦で使える' : !flameLevelOk_(s) ? 'レベル' + s.minLevel + 'から使える' : !flameHpOk_(s) ? 'HPが' + s.selfHp + 'より多いと使える' : ''; }
   function flameSpec_(s) { return '攻撃力' + s.dmg + '・レベル' + s.minLevel + 'から使える・使うたびに自分のHP-' + s.selfHp; }
   const RARE_BONUS_MP = 10;
   const SMILE_BONUS_MP = 20;
@@ -23017,7 +23017,7 @@
     }
     var fsBox = document.getElementById('flameSwordBtns');
     if (fsBox) {
-      var fsOwned_ = isBossFight ? flameOwned_() : [];
+      var fsOwned_ = []; // 炎の剣は世界一周のボス戦では使わない(チームボス戦だけ)
       fsBox.hidden = !fsOwned_.length;
       fsBox.innerHTML = fsOwned_.map(function (s) {
         var why = flameBlock_(s);
@@ -26125,7 +26125,7 @@
     }
     FLAME_SWORDS_.forEach(function (s) {
       if ((Number(state.usaCrossingLaps) || 0) < s.laps) return;
-      html += '<div class="badge-item badge-earned" title="アメリカ横断' + s.laps + '周目のごほうび。ボス戦で使うとボスのHPを' + s.dmg + 'へらす。レベル' + s.minLevel + '以上で何度でも使えるが、使うたびに自分のHP-' + s.selfHp + '"><span class="badge-icon">' + flameIconHtml_(s) + '</span><span class="badge-name">' + flameName_(s) + '（' + (flameLevelOk_(s) ? '何度でも使える' : 'レベル' + s.minLevel + 'から使える') + '）</span>' + difficultyStarsHtml_(5) + '</div>';
+      html += '<div class="badge-item badge-earned" title="アメリカ横断' + s.laps + '周目のごほうび。12月26日からチームボス戦で使うとボスのHPを' + s.dmg + 'へらす。レベル' + s.minLevel + '以上で何度でも使えるが、使うたびに自分のHP-' + s.selfHp + '"><span class="badge-icon">' + flameIconHtml_(s) + '</span><span class="badge-name">' + flameName_(s) + '（' + (flameLevelOk_(s) ? '何度でも使える' : 'レベル' + s.minLevel + 'から使える') + '）</span>' + difficultyStarsHtml_(5) + '</div>';
     });
     var dragonSwordCount_ = Number(state.dragonSwordCount) || 0;
     if (dragonSwordCount_ > 0) {
@@ -30118,7 +30118,7 @@
     if (rw.seed) usaCrossingSeedReward_();
     FLAME_SWORDS_.forEach(function (s) {
       if (lap !== s.laps) return;
-      html += '<div class="item-gain-banner">' + (s.img ? '<img src="' + s.img + '" alt="' + flameName_(s) + '" style="display:block;width:100%;max-width:320px;margin:0 auto 6px;border-radius:10px;">' : '') + s.mark + '🔥⚔️ ' + lap + '周目のごほうび「' + flameName_(s) + '」を手に入れた！攻撃力' + s.dmg + '（ボスのHPを' + s.dmg + 'へらす）。<b>レベル' + s.minLevel + 'から</b>ボス戦で使えるよ。何度でも使えるけど、使うたびに自分のHPが' + s.selfHp + 'へる。</div>';
+      html += '<div class="item-gain-banner">' + (s.img ? '<img src="' + s.img + '" alt="' + flameName_(s) + '" style="display:block;width:100%;max-width:320px;margin:0 auto 6px;border-radius:10px;">' : '') + s.mark + '🔥⚔️ ' + lap + '周目のごほうび「' + flameName_(s) + '」を手に入れた！攻撃力' + s.dmg + '（ボスのHPを' + s.dmg + 'へらす）。<b>レベル' + s.minLevel + 'から</b>12月26日から、チームボス戦で使えるよ。何度でも使えるけど、使うたびに自分のHPが' + s.selfHp + 'へる。</div>';
     });
     html += usaGachaPointHtml_('goal', lap);
     html += usaMedalsAtTripEnd_(true);
@@ -30677,34 +30677,10 @@
     els.feedback.classList.add('correct');
   }
   (function () { var b = document.getElementById('dragonSwordBtn'); if (b) b.addEventListener('click', useDragonSword_); })();
-  // 🔥炎の剣：ボス戦で使うと、その場でボスにダメージ(必ず当たる)。こわれない。使うたびに自分のHPがへる。
+  // 🔥炎の剣は、2026-12-26からのチームボス戦でだけ使える(先生の指示)。世界一周のボスでは使わない。
+  // (チームボス戦の攻撃はサーバー側の処理。ここでは何もしない)
   function useFlameSword_(s) {
-    if (!state.worldBossActiveStage || !s || !hasFlame_(s)) return;
-    var why = flameBlock_(s);
-    if (why) { window.alert(s.mark + '🔥 ' + flameName_(s) + 'は、' + why + 'よ。'); return; }
-    if (state.worldPendingSword || state.worldPendingSpell || state.worldPendingIceSword || state.worldPendingSkySpear || state.worldPendingRaidenAxe) return;
-    if (!window.confirm(s.mark + '🔥 ' + flameName_(s) + 'を使いますか？ボスに' + s.dmg + 'ダメージ！そのかわり、自分のHPが' + s.selfHp + 'へります。（今のHP ' + state.hp + '）')) return;
-    state.hp = Math.max(0, (Number(state.hp) || 0) - s.selfHp);
-    state.worldBossDamage = (Number(state.worldBossDamage) || 0) + s.dmg;
-    var hitHtml_ = '<span class="fb-result">' + s.mark + '🔥⚔️ ' + flameName_(s) + 'の一撃！ボスに' + s.dmg + 'ダメージ！（自分のHPが' + s.selfHp + 'へった。残りHP: ' + state.hp + '）</span>';
-    // 剣の一撃でボスのHPが0になったら、問題を解かずにその場で撃破する(バグ報告#150)
-    var killStage_ = state.worldBossActiveStage;
-    var killSub_ = killStage_ ? (state.worldBossSubIndex[killStage_] || 0) : 0;
-    var killed_ = killStage_ && worldBossRemainingHp_(killStage_, killSub_) <= 0;
-    var winHtml_ = killed_ ? finishWorldBossWin_(killStage_, killSub_) : '';
-    saveGameState(state);
-    var session = loadSession();
-    if (session && session.id) syncPointsNow_(session.id);
-    updateGameHud();
-    if (els.worldPanel && !els.worldPanel.hasAttribute('hidden')) renderWorldPanel();
-    els.feedback.innerHTML = hitHtml_ + winHtml_;
-    els.feedback.classList.remove('incorrect');
-    els.feedback.classList.add('correct');
-    if (killed_) {
-      // 撃破したら、表示中の問題にはもう答えられないようにして、次へ進むだけにする
-      if (els.choices) Array.from(els.choices.children).forEach(function (b) { b.disabled = true; });
-      if (els.nextBtn) els.nextBtn.disabled = false;
-    }
+    return;
   }
   (function () {
     var box = document.getElementById('flameSwordBtns');
