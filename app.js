@@ -20697,7 +20697,9 @@
   function flameLevelOk_(s) { return (Number(state.level) || 0) >= s.minLevel; }
   function flameHpOk_(s) { return (Number(state.hp) || 0) > s.selfHp; }
   // 使えないときの理由(使えるときは'')
-  function flameBlock_(s) { return !flameLevelOk_(s) ? 'レベル' + s.minLevel + 'から使える' : !flameHpOk_(s) ? 'HPが' + s.selfHp + 'より多いと使える' : ''; }
+  // 炎の剣は2026-12-26から使える(先生の指示。ボス戦だけで使う)
+  var FLAME_SWORD_START_ = '2026-12-26';
+  function flameBlock_(s) { return todayKey() < FLAME_SWORD_START_ ? '12月26日からボス戦で使える' : !flameLevelOk_(s) ? 'レベル' + s.minLevel + 'から使える' : !flameHpOk_(s) ? 'HPが' + s.selfHp + 'より多いと使える' : ''; }
   function flameSpec_(s) { return '攻撃力' + s.dmg + '・レベル' + s.minLevel + 'から使える・使うたびに自分のHP-' + s.selfHp; }
   const RARE_BONUS_MP = 10;
   const SMILE_BONUS_MP = 20;
@@ -30684,14 +30686,25 @@
     if (!window.confirm(s.mark + '🔥 ' + flameName_(s) + 'を使いますか？ボスに' + s.dmg + 'ダメージ！そのかわり、自分のHPが' + s.selfHp + 'へります。（今のHP ' + state.hp + '）')) return;
     state.hp = Math.max(0, (Number(state.hp) || 0) - s.selfHp);
     state.worldBossDamage = (Number(state.worldBossDamage) || 0) + s.dmg;
+    var hitHtml_ = '<span class="fb-result">' + s.mark + '🔥⚔️ ' + flameName_(s) + 'の一撃！ボスに' + s.dmg + 'ダメージ！（自分のHPが' + s.selfHp + 'へった。残りHP: ' + state.hp + '）</span>';
+    // 剣の一撃でボスのHPが0になったら、問題を解かずにその場で撃破する(バグ報告#150)
+    var killStage_ = state.worldBossActiveStage;
+    var killSub_ = killStage_ ? (state.worldBossSubIndex[killStage_] || 0) : 0;
+    var killed_ = killStage_ && worldBossRemainingHp_(killStage_, killSub_) <= 0;
+    var winHtml_ = killed_ ? finishWorldBossWin_(killStage_, killSub_) : '';
     saveGameState(state);
     var session = loadSession();
     if (session && session.id) syncPointsNow_(session.id);
     updateGameHud();
     if (els.worldPanel && !els.worldPanel.hasAttribute('hidden')) renderWorldPanel();
-    els.feedback.innerHTML = '<span class="fb-result">' + s.mark + '🔥⚔️ ' + flameName_(s) + 'の一撃！ボスに' + s.dmg + 'ダメージ！（自分のHPが' + s.selfHp + 'へった。残りHP: ' + state.hp + '）</span>';
+    els.feedback.innerHTML = hitHtml_ + winHtml_;
     els.feedback.classList.remove('incorrect');
     els.feedback.classList.add('correct');
+    if (killed_) {
+      // 撃破したら、表示中の問題にはもう答えられないようにして、次へ進むだけにする
+      if (els.choices) Array.from(els.choices.children).forEach(function (b) { b.disabled = true; });
+      if (els.nextBtn) els.nextBtn.disabled = false;
+    }
   }
   (function () {
     var box = document.getElementById('flameSwordBtns');
@@ -38054,7 +38067,7 @@
         apiPost('teamBossStart', { id: s.id, weapon: w.key }).then(function (res) {
           st.busy = false;
           if (!res || !res.ok) {
-            var m = { not_in_time: '今は攻撃できる時間ではないよ（午前6時30分〜午後10時30分）。', not_event_day: 'チームボス戦は12月26日〜31日だよ。', not_signed_up: '先に「参加する」を押してね。', defeated: '今日のボスはもう倒されたよ！', no_weapon: 'その武器を持っていないよ。', flame_level: w.name + 'はレベル' + (w.flame ? w.flame.minLevel : '') + 'から使えるよ。', flame_hp: w.name + 'は、HPが' + (w.flame ? w.flame.selfHp : '') + 'より多いときに使えるよ。', already_attacked: '今日の3回はもう攻撃したよ。また明日！' };
+            var m = { not_in_time: '今は攻撃できる時間ではないよ（午前6時30分〜午後10時30分）。', not_event_day: 'チームボス戦は12月26日〜31日だよ。', flame_date: '炎の剣は12月26日から使えるよ。',not_signed_up: '先に「参加する」を押してね。', defeated: '今日のボスはもう倒されたよ！', no_weapon: 'その武器を持っていないよ。', flame_level: w.name + 'はレベル' + (w.flame ? w.flame.minLevel : '') + 'から使えるよ。', flame_hp: w.name + 'は、HPが' + (w.flame ? w.flame.selfHp : '') + 'より多いときに使えるよ。', already_attacked: '今日の3回はもう攻撃したよ。また明日！' };
             st.result = '😢 ' + ((res && m[res.error]) || '攻撃できませんでした。');
             load_();
             return;
