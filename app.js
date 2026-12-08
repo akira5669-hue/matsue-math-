@@ -31072,6 +31072,8 @@
   // 無しで自動的に手に入る。戻り値はサイコロの結果を伝える演出用HTML(無ければ'')。
   function rollWorldCountryDice_(oldLevel, newLevel) {
     if (typeof WORLD_DATA === 'undefined' || !Array.isArray(WORLD_DATA) || WORLD_DATA.length === 0) return '';
+    // 今の周の国をすべて制覇したあとは、もう進めないのでサイコロを振らない(次の周をスタートするまで)。バグ報告#152
+    if (isWorldDiceModeActive_() && (Number(state && state.worldCountry) || 0) >= WORLD_DATA.length) return '';
     var lapStart = Math.max(100, (state && Number(state.worldLapStartLevel)) || 100);
     if (!isWorldDiceModeActive_()) {
       state.worldCountry = legacyWorldCountForLevel_(newLevel, lapStart);
@@ -37197,6 +37199,8 @@
       if (!s || !s.id || !st.q || st.busy) return;
       var q = st.q; st.q = null; st.busy = true;
       stopTimer_();
+      // 時間切れのときは、バーを最後まで減らしきる(少しだけ残ることがあったため。バグ報告#151)
+      if (choice === null) $('sqrtQuizTimer').style.width = '0%';
       Array.prototype.forEach.call($('sqrtQuizChoices').querySelectorAll('button'), function (b) { b.disabled = true; if (choice !== null && b.getAttribute('data-sqrt-choice') === choice) b.classList.add('is-selected'); });
       apiPost('sqrtQuizAnswer', { id: s.id, choice: choice }).then(function (res) {
         st.busy = false;
