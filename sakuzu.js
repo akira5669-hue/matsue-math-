@@ -1199,9 +1199,10 @@
         if (st.showAns) { playAnswerVideo_(); return; }
         if (!st.done && !window.confirm('答えの動画を見ると、この図ではMPがもらえません。見ますか？')) return;
         st.showAns = true; st.pick = null; st.protBase = null;
-        var wasDone = st.done; st.done = true;
+        // バグ報告#155：動画を見たあと、その図に何もかけなくなっていた。見たあとも同じ図でかく練習ができるようにする(MPはなし)。
+        var wasDone = st.done;
         $('.sk-hinttext').hidden = false;
-        if (!wasDone) msg('🎬 答えの動画を見たね。答えの図を緑色で出したよ。もう一度見るときは「🎬 答えの動画」。次は「🔄 別の図」でチャレンジしよう。');
+        if (!wasDone) msg('🎬 答えの動画を見たね。答えの図を緑色で出したよ。この図で、かく練習をしてみよう（MPはなし）。もう一度見るときは「🎬 答えの動画」。MPがもらえるのは「🔄 別の図」から。');
         draw();
         playAnswerVideo_();
       }
