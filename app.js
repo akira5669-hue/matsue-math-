@@ -24684,6 +24684,8 @@
     '🐞【直しました(96)】🇺🇸アメリカ横断で、キーボードで答えているときに、次へ進むつもりでEnterを押すと「参加しますか？」などが勝手に「OK」になってしまうのを直しました。キーボードを使っているときは「1（はい）」か「2（いいえ）」を打って選びます。',
     '🐞【直しました(97)】📐作図にチャレンジで、答えの動画を見たあと、その図に何もかけなくなっていました。見たあとも同じ図でかく練習ができるようにしました（MPはもらえません）。',
     '🐞【直しました(98)】🎨アバター作成は新しくないのに「NEW」と書いてありました。消しました。',
+    '🐞【直しました(99)】🌍世界一周の「仲間になったボス」に、ボスの名前ではなく国の名前が出ていました。ボスの名前を出すようにしました（国の名前はかっこの中）。',
+    '🐞【直しました(100)】👹チームボス戦のボタンに「NEW」が付いていなかったので、付けました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -31338,7 +31340,16 @@
     const chips = allies.map(function (code) {
       const country = WORLD_DATA.find(function (c) { return c.code === code; });
       if (!country) return '';
-      return '<span class="world-ally-chip">' + isoToFlagEmoji(country.iso) + ' ' + country.name + '</span>';
+      // バグ報告#159：国の名前だけが出ていて、仲間になったボスの名前が分からなかった。
+      // そのステージで倒したボス(複数体のステージは全部)の名前を出し、国の名前はかっこで添える。
+      var names = worldBossSequenceForStage(country.stage).map(function (sub) {
+        var rt = sub && sub.id ? RARE_TYPES[sub.id] : null;
+        return rt ? rt.name : '';
+      }).filter(Boolean);
+      if (!names.length) names = [country.name + 'の守護者'];
+      return names.map(function (nm) {
+        return '<span class="world-ally-chip">' + isoToFlagEmoji(country.iso) + ' ' + escHtml(nm) + '<small>（' + escHtml(country.name) + '）</small></span>';
+      }).join('');
     }).join('');
     els.worldAllySection.innerHTML = '<p class="world-ally-title">🤝 仲間になったボス</p><div class="world-ally-list">' + chips + '</div>';
   }
