@@ -22492,6 +22492,31 @@
     if (lap <= 9) return [-2, 1];
     return [-2, 2];
   }
+  // ⏱ アメリカ横断の時間制限とまちがえたときのHP(2026-12-10 先生の指示)。lapは挑戦中の周(達成した周+1)。
+  // 20周目〜：1問8秒／23周目〜：7秒・まちがえるとHPがさらに-3／25周目〜：6秒・さらに-5／27周目〜：5秒・さらに-10。
+  // (ふだんの-5(USA_CROSSING_MISS_HP_PENALTY_)に上乗せ。時間切れは不正解と同じ扱い)
+  function usaTimeLimitSec_(lap) { return lap >= 27 ? 5 : lap >= 25 ? 6 : lap >= 23 ? 7 : lap >= 20 ? 8 : 0; }
+  function usaMissHpPenalty_(lap) { return USA_CROSSING_MISS_HP_PENALTY_ + (lap >= 27 ? 10 : lap >= 25 ? 5 : lap >= 23 ? 3 : 0); }
+  function usaCurrentLap_() { return (Number(state.usaCrossingLaps) || 0) + 1; }
+  var usaTimer_ = null;
+  function stopUsaTimer_() { if (usaTimer_) { clearInterval(usaTimer_); usaTimer_ = null; } }
+  function startUsaTimer_(q) {
+    stopUsaTimer_();
+    var sec = usaTimeLimitSec_(usaCurrentLap_());
+    if (!sec || isHpGameOver_()) return; // HPが0で答えられないときは時間を数えない
+    var endAt = Date.now() + sec * 1000;
+    els.feedback.innerHTML = '<div class="usa-timer-text">⏱ <b class="usa-timer-left">' + sec + '</b>秒以内に答えてね（' + usaCurrentLap_() + '周目）</div><div class="sqrt-quiz-timer"><span class="sqrt-quiz-timer-bar usa-timer-bar"></span></div>';
+    var leftEl = els.feedback.querySelector('.usa-timer-left'), barEl = els.feedback.querySelector('.usa-timer-bar');
+    usaTimer_ = setInterval(function () {
+      // 別の問題になった・算数に切りかえた・もう答えたときは止める
+      if (state.current !== q || state.answered || !state.usaCrossingActive || state.subject !== 'science') { stopUsaTimer_(); return; }
+      var left = Math.max(0, endAt - Date.now());
+      if (leftEl) leftEl.textContent = Math.ceil(left / 1000);
+      if (barEl) barEl.style.width = (left / (sec * 10)).toFixed(1) + '%';
+      if (left <= 0) { stopUsaTimer_(); handleScienceAnswer(null, null); }
+    }, 100);
+  }
+
   function pickUsaCrossingQuestion() {
     const session = loadSession();
     const ownGrade = session && session.grade;
@@ -22566,8 +22591,10 @@
         els.choices.appendChild(btn);
       });
       updateScienceHud();
+      startUsaTimer_(q);
       return;
     }
+    stopUsaTimer_();
     // 県庁所在地クイズ(イージーモードで理科を10問解いた後の3問)は、理科モードでもそのまま出す。
     // 答えは算数・数学と同じhandleAnswerで処理する(MP・HP・地図の進み方も同じ)。
     if (state.capitalQuizBonusQueue && state.capitalQuizBonusQueue.length > 0) {
@@ -22640,10 +22667,12 @@
     if (state.answered) return;
     state.answered = true;
     state.total++;
+    stopUsaTimer_();
+    const timedOut_ = choiceStr === null; // ⏱ アメリカ横断の時間切れ(不正解と同じ)
 
     const q = state.current;
     const correctStr = String(q.answer);
-    const isCorrect = choiceStr === correctStr;
+    const isCorrect = !timedOut_ && choiceStr === correctStr;
     const catId = q.category;
 
     Array.from(els.choices.children).forEach(b => {
@@ -22754,8 +22783,10 @@
       if (state.usaCrossingActive) {
         // アメリカ横断中の不正解は州の後退はなし(正解の数もそのまま)、
         // HPのみ通常の-1HPルールとは別の専用ペナルティ(-10)が入る。挑戦自体は終わらない。
-        state.hp = Math.max(0, (Number(state.hp) || 0) - USA_CROSSING_MISS_HP_PENALTY_);
-        winHtml = `<div class="enemy-quote-banner">💥 間違えた！HPが${USA_CROSSING_MISS_HP_PENALTY_}減った（現在地：${state.usaCrossingProgress}/${USA_CROSSING_GOAL_}州）</div>` + usaMedalFindHtml_();
+        // 23周目からは周に応じて上乗せ(usaMissHpPenalty_)。時間切れも同じ。
+        const usaMissHp_ = usaMissHpPenalty_(usaCurrentLap_());
+        state.hp = Math.max(0, (Number(state.hp) || 0) - usaMissHp_);
+        winHtml = `<div class="enemy-quote-banner">💥 ${timedOut_ ? '⏱ 時間切れ！' : '間違えた！'}HPが${usaMissHp_}減った（現在地：${state.usaCrossingProgress}/${USA_CROSSING_GOAL_}州）</div>` + usaMedalFindHtml_();
         if (state.hp <= 0) {
           winHtml += `<div class="enemy-quote-banner">💥 HPが0になった…なんでも屋で薬草を買うか、ログアウトして再ログイン後に文章題に1問正解するまで、問題に答えられません。</div>`;
         }
@@ -30371,7 +30402,7 @@
     if (!usaCrossingCardActive_()) { els.usaCrossingCard.hidden = true; return; }
     els.usaCrossingCard.hidden = false;
     if (els.usaCrossingHint) {
-      els.usaCrossingHint.textContent = usaLines_('12月1日〜31日の12月限定イベント。参加料は無料。「挑戦する」を押すと理科モードに切り替わり、理科単元からランダムに出題される(1周目=自分の学年だけ、2・3周目=1つ下〜自分、4・5周目=自分〜1つ上、6・7周目=前後1つ、8・9周目=2つ下〜1つ上、10周目〜=2つ下〜2つ上)。' + USA_CROSSING_CORRECT_PER_STATE_ + '問正解するたびに1州前進(連続でなくてよい。州が後退することはない)。1州進むたびに、その州の特色が出る。不正解のたびにHPが' + USA_CROSSING_MISS_HP_PENALTY_ + '減る(挑戦自体は終わらない)。15・30・45州目では怪しい取引を持ちかけられ、応じると即座に挑戦終了。5・10・20・25・35・40・48州目では、アメリカでよくある詐欺の手口にであい、だまされると10〜20MP(白タクは50MP)取られる。' + USA_CROSSING_GOAL_ + '州すべて制覇すると、1周目だけHP' + USA_CROSSING_HP_REWARD_ + '。1州進むごとに1MP(1日の上限とは別)。何周でも挑戦できる(ただし平日は1日1周、土日は1日3周まで)。とちゅうで道に落ちているガチャのメダルを拾うことがある(1問ごとに0.1%)。13州目ではホームパーティーに呼ばれる(参加料10MP。お菓子でHP+50。友達が1人ふえ、1周達成するたびに友達1人につき10MPのお祝い・100MPまで)。26州目ではレストランに入れる(どれも10MPでHP+50。チップも払える)。周ごとのごほうび：1周目=宝石(★3のどれか)+銅の宝箱。「ごほうびガチャ」は毎周、1州目・26州目・ゴールで1回ずつ(ゴールは4周目から3回)。11州目・36州目は20MPか50HPを払うと1回。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえる。ガチャに加えて🔥ソード：10周目＝レッドソード(攻撃力1500・レベル1000以上・使うたびにHP-300)、20周目＝ブルーソード(攻撃力2000・レベル1500以上・HP-500)、30周目＝パープルソード(攻撃力2500・レベル2000以上・HP-700)。ボス戦で何度でも使える。宝石をもらうと謎のおばさんが出る。');
+      els.usaCrossingHint.textContent = usaLines_('12月1日〜31日の12月限定イベント。参加料は無料。「挑戦する」を押すと理科モードに切り替わり、理科単元からランダムに出題される(1周目=自分の学年だけ、2・3周目=1つ下〜自分、4・5周目=自分〜1つ上、6・7周目=前後1つ、8・9周目=2つ下〜1つ上、10周目〜=2つ下〜2つ上)。' + USA_CROSSING_CORRECT_PER_STATE_ + '問正解するたびに1州前進(連続でなくてよい。州が後退することはない)。1州進むたびに、その州の特色が出る。不正解のたびにHPが' + USA_CROSSING_MISS_HP_PENALTY_ + '減る(挑戦自体は終わらない)。15・30・45州目では怪しい取引を持ちかけられ、応じると即座に挑戦終了。5・10・20・25・35・40・48州目では、アメリカでよくある詐欺の手口にであい、だまされると10〜20MP(白タクは50MP)取られる。' + USA_CROSSING_GOAL_ + '州すべて制覇すると、1周目だけHP' + USA_CROSSING_HP_REWARD_ + '。1州進むごとに1MP(1日の上限とは別)。何周でも挑戦できる(ただし平日は1日1周、土日は1日3周まで)。とちゅうで道に落ちているガチャのメダルを拾うことがある(1問ごとに0.1%)。⏱20周目からは時間制限あり：20〜22周目は1問8秒、23・24周目は7秒(まちがえるとHPがさらに-3)、25・26周目は6秒(さらに-5)、27周目からは5秒(さらに-10)。時間切れはまちがいと同じ。13州目ではホームパーティーに呼ばれる(参加料10MP。お菓子でHP+50。友達が1人ふえ、1周達成するたびに友達1人につき10MPのお祝い・100MPまで)。26州目ではレストランに入れる(どれも10MPでHP+50。チップも払える)。周ごとのごほうび：1周目=宝石(★3のどれか)+銅の宝箱。「ごほうびガチャ」は毎周、1州目・26州目・ゴールで1回ずつ(ゴールは4周目から3回)。11州目・36州目は20MPか50HPを払うと1回。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえる。ガチャに加えて🔥ソード：10周目＝レッドソード(攻撃力1500・レベル1000以上・使うたびにHP-300)、20周目＝ブルーソード(攻撃力2000・レベル1500以上・HP-500)、30周目＝パープルソード(攻撃力2500・レベル2000以上・HP-700)。ボス戦で何度でも使える。宝石をもらうと謎のおばさんが出る。');
     }
     if (els.usaCrossingStatusText) {
       var lapsDone = Number(state.usaCrossingLaps) || 0;
