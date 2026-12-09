@@ -4,7 +4,7 @@
 //   node --env-file=.env.local scripts/bug-reports.js list          … まだ対応していない報告(status='new')
 //   node --env-file=.env.local scripts/bug-reports.js list all      … 全部(新しい順50件)
 //   node --env-file=.env.local scripts/bug-reports.js img <番号> <保存先フォルダ>   … 画面の写真をjpgで保存
-//   node --env-file=.env.local scripts/bug-reports.js fix <番号> "直した内容" [MP]  … 修正済みにして、報告した生徒にMP(ふつう50、重大なものは100/200/300)とお知らせ
+//   node --env-file=.env.local scripts/bug-reports.js fix <番号> "直した内容" [MP]  … 修正済みにして、報告した生徒にMP(ふつう30(12/13までは50)、重大なものは100/200/300)とお知らせ
 //   node --env-file=.env.local scripts/bug-reports.js notbug <番号> "理由"          … バグではなかった(生徒へのお知らせなし)
 //   rm -f .env.local
 // 状態(status)：new=未対応 / fixed=修正済み / not_bug=バグではない / done=先生が対応済みにした
@@ -15,8 +15,9 @@ const { neon } = require('@neondatabase/serverless');
 const sql = neon(process.env.DATABASE_URL);
 // 本当にバグだった(修正した)報告には、先生の許可なしで報告した生徒にMP(2026-11-10 先生の指示)。
 // 2026-11-14〜 ふつうは50MP。重大な報告のときだけ100・200・300MP(4つ目の引数で指定)。
-const FIX_REWARD_MP_DEFAULT = 50;
-const FIX_REWARD_MP_ALLOWED = [50, 100, 200, 300];
+// 2026-12-14〜 ふつうは30MP(先生の指示)。重大なものは今までどおり100・200・300MP。
+const FIX_REWARD_MP_DEFAULT = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }) >= '2026-12-14' ? 30 : 50;
+const FIX_REWARD_MP_ALLOWED = [30, 50, 100, 200, 300];
 
 async function ensureCols_() {
   await sql.query('ALTER TABLE bug_reports ADD COLUMN IF NOT EXISTS fix_note TEXT, ADD COLUMN IF NOT EXISTS fixed_at TIMESTAMPTZ', []);
@@ -35,7 +36,7 @@ function show_(r) {
   await ensureCols_();
   const [cmd, a1, a2, a3] = process.argv.slice(2);
   const FIX_REWARD_MP = a3 === undefined ? FIX_REWARD_MP_DEFAULT : Number(a3);
-  if (cmd === 'fix' && !FIX_REWARD_MP_ALLOWED.includes(FIX_REWARD_MP)) { console.log('MPは 50・100・200・300 のどれかにしてください。'); return; }
+  if (cmd === 'fix' && !FIX_REWARD_MP_ALLOWED.includes(FIX_REWARD_MP)) { console.log('MPは 30・50・100・200・300 のどれかにしてください(ふつうは' + FIX_REWARD_MP_DEFAULT + ')。'); return; }
   if (cmd === 'list') {
     const rows = await sql.query(
       `SELECT id, ts, student_id, name, grade, level, place, what, detail, status, fix_note, image_base64 IS NOT NULL AS has_image

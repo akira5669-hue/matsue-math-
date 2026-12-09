@@ -38342,6 +38342,9 @@
         st.innerHTML = '🔒 バグ報告は<b>レベル' + res.minLevel + '以上</b>になるとできるよ（今のレベル：' + res.level + '）。それまでに見つけたことは、塾で先生に直接教えてね！';
         form.hidden = true; return;
       }
+      // 2026-12-14〜 1日2件・お礼30MP(先生の指示)。件数はサーバーの値を出す。
+      if ($('bugPerDayText') && res.perDay) $('bugPerDayText').textContent = res.perDay;
+      if ($('bugRewardText')) $('bugRewardText').textContent = (todayKey() >= '2026-12-14' ? 30 : 50) + 'MP';
       var left = res.perDay - res.todayCount;
       st.textContent = left > 0 ? '今日はあと' + left + '件報告できるよ。' : '今日はもう' + res.perDay + '件報告しました。また明日報告できるよ。';
       form.hidden = left <= 0;
