@@ -20377,7 +20377,7 @@
       id: 'zerodragon', name: 'ゼロドラゴン', img: 'images/zerodragon.jpg',
       lines: {
         appear: 'ガオー！われはゼロドラゴン！戦うか、逃げるか、選ぶがよい！まちがえるたびにHP100をもらうぞ！',
-        defeat: 'ぐぬぬ…ミス「ゼロ」で15問とは…おぬし、なかなかやるな！',
+        defeat: 'ぐぬぬ…まさか、われが倒されるとは…おぬし、なかなかやるな！',
         miss: 'ガハハ！連続正解は「ゼロ」からやり直しだ！',
       },
     },
@@ -24717,6 +24717,9 @@
     '🐞【直しました(98)】🎨アバター作成は新しくないのに「NEW」と書いてありました。消しました。',
     '🐞【直しました(99)】🌍世界一周の「仲間になったボス」に、ボスの名前ではなく国の名前が出ていました。ボスの名前を出すようにしました（国の名前はかっこの中）。',
     '🐞【直しました(100)】👹チームボス戦のボタンに「NEW」が付いていなかったので、付けました。',
+    '🐞【直しました(101)】🛒なんでも屋の宝石の説明が「宝箱からだけ」になっていましたが、アメリカ横断のごほうびや都道府県制覇のお祝いでももらえるので、説明を直しました。',
+    '🐞【直しました(102)】🐉ゼロドラゴンを倒したとき、途中でまちがえていても「ミス『ゼロ』で15問」と出ていました。セリフを直しました。',
+    '🐞【直しました(103)】⚡パソコンで買った雷電の斧などの「回数のある道具」が、携帯では0のままになることがありました。ほかの端末で買った回数も出るようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -25608,6 +25611,12 @@
       var sv = Number(sSpellbooks[el]) || 0;
       if (sv > (Number(state.spellbooks[el]) || 0)) { state.spellbooks[el] = sv; changed = true; }
     });
+    // バグ報告#164：パソコンで買った雷電の斧(回数)が、携帯では0のままだった(ログインしたときしかサーバーの数を読まなかった)。
+    // 回数のある道具は、ほかの道具と同じく大きい方にそろえる(古い端末の0でサーバーの数を消さないため)。
+    ['ironWallCharges', 'steelArmorCharges', 'iceSwordCharges', 'skySpearCharges', 'raidenAxeCharges'].forEach(function (k) {
+      var sv = Number(server[k]) || 0;
+      if (sv > (Number(state[k]) || 0)) { state[k] = sv; changed = true; }
+    });
     // 富士登山の山頂到達は一度trueになったら戻らない実績フラグなのでOR、
     // 勇者の剣の所持数はironWallCharges等と同じく大きい方を採用する。
     if (server.fujiSummitReached && !state.fujiSummitReached) { state.fujiSummitReached = true; changed = true; }
@@ -26206,7 +26215,7 @@
       var gemCount = Number((state.gemItems || {})[gemId]) || 0;
       if (gemCount <= 0) return;
       var def = GEM_DEFS_[gemId];
-      html += `<div class="badge-item badge-earned" title="宝箱を開けた時のごく稀なドロップでしか手に入らない激レアアイテム"><span class="badge-icon">${def.emoji}</span><span class="badge-name">${def.label} ×${gemCount}</span>${difficultyStarsHtml_(def.star)}</div>`;
+      html += `<div class="badge-item badge-earned" title="宝箱を開けた時のごく稀なドロップや、アメリカ横断のごほうび・ごほうびガチャ、都道府県制覇のお祝いでしか手に入らない激レアアイテム"><span class="badge-icon">${def.emoji}</span><span class="badge-name">${def.label} ×${gemCount}</span>${difficultyStarsHtml_(def.star)}</div>`;
     });
     var diamondRingCountForItem_ = Number(state.diamondRingCount) || 0;
     if (diamondRingCountForItem_ > 0) {
@@ -27551,10 +27560,10 @@
       if (count <= 0) return '';
       var def = GEM_DEFS_[gemId];
       var sellMp = GEM_SELL_MP_[def.star];
-      return `<div class="gift-row"><span class="shop-item-img shop-item-img-emoji">${def.emoji}</span><div class="gift-info"><span class="gift-label">${def.emoji} ${def.label}（所持: ${count}個）</span><span class="gift-cost">${sellMp}MPで売却</span><span class="shop-item-note">宝箱を開けた時のごく稀なドロップでしか手に入らない激レアアイテム</span>${difficultyStarsHtml_(def.star)}</div><button type="button" class="gift-redeem-btn" data-gem-sell="${gemId}">売却する</button></div>`;
+      return `<div class="gift-row"><span class="shop-item-img shop-item-img-emoji">${def.emoji}</span><div class="gift-info"><span class="gift-label">${def.emoji} ${def.label}（所持: ${count}個）</span><span class="gift-cost">${sellMp}MPで売却</span><span class="shop-item-note">宝箱を開けた時のごく稀なドロップや、アメリカ横断のごほうび・ごほうびガチャ、都道府県制覇のお祝いでしか手に入らない激レアアイテム</span>${difficultyStarsHtml_(def.star)}</div><button type="button" class="gift-redeem-btn" data-gem-sell="${gemId}">売却する</button></div>`;
     }).join('');
     if (!rowsHtml) return '';
-    return `<div class="shop-section-title">💎 宝石（宝箱からのごく稀なドロップのみ）</div>` + rowsHtml;
+    return `<div class="shop-section-title">💎 宝石（宝箱・アメリカ横断・都道府県制覇のごほうびでまれに手に入る）</div>` + rowsHtml;
   }
 
   // 📿金のネックレス(2026-11-13〜、先生の指示。shop.jsと揃える)：敵をたおしたあと、たまに「あやしい商人」が来て
