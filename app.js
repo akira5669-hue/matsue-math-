@@ -592,7 +592,8 @@
 
   function stepToHtml(s) {
     // 分母の単位の²・³(例: N/m²、g/cm³)も分母に入れて、mの右上に付くようにする。
-    const parts = String(s).split(/(√?[\w]+\/√?[\w]+[²³]?)/);
+    // 小数(10.5g/cm³など)は小数点の前から分子に入れる(バグ報告#166)
+    const parts = String(s).split(/(√?(?:\d+\.)?[\w]+\/√?[\w]+[²³]?)/);
     return parts.map((part, i) => {
       if (i % 2 === 1) {
         const slash = part.indexOf('/');
@@ -24072,7 +24073,8 @@
       } else if (state.level >= 100 && Math.random() < WORLD_SENSEI_RANDOM_CHANCE) {
         worldGainedHtml = `<div class="world-gain-banner">${pickWorldSenseiLine()}</div>`;
       }
-      const prevEnemy = wasRareType ? RARE_TYPES[wasRareType] : ENEMIES[(state.enemyIdx - 1 + ENEMIES.length) % ENEMIES.length];
+      // かけちゃん・わるくんなど見た目を差しかえた敵は、倒したときもその名前で出す(バグ報告#160・#165)
+      const prevEnemy = currentEnemyDisplay({ rareType: wasRareType, enemyIdx: (state.enemyIdx - 1 + ENEMIES.length) % ENEMIES.length, current: state.current });
       const nextEnemy = currentEnemyDisplay(state);
       const lvlMsg = leveledUp ? `<span class="level-up-badge">LEVEL UP! Lv.${state.level}</span>` : '';
       const eIcon = (e) => e.img ? `<img src="${e.img}" class="enemy-char-img-sm" alt="">` : e.emoji;
@@ -24720,6 +24722,8 @@
     '🐞【直しました(101)】🛒なんでも屋の宝石の説明が「宝箱からだけ」になっていましたが、アメリカ横断のごほうびや都道府県制覇のお祝いでももらえるので、説明を直しました。',
     '🐞【直しました(102)】🐉ゼロドラゴンを倒したとき、途中でまちがえていても「ミス『ゼロ』で15問」と出ていました。セリフを直しました。',
     '🐞【直しました(103)】⚡パソコンで買った雷電の斧などの「回数のある道具」が、携帯では0のままになることがありました。ほかの端末で買った回数も出るようにしました。',
+    '🐞【直しました(104)】かけちゃん・わるくんを倒したとき、「違うキャラを倒した」と出ていました。ちゃんと「かけちゃん」「わるくん」を倒したと出るようにしました。',
+    '🐞【直しました(105)】理科の密度の解説で「10.5g/cm³」が「10.」と「5g/cm³」に分かれていたのを直しました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
