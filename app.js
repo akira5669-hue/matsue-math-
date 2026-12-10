@@ -22954,6 +22954,7 @@
     // 🍊かずのかんかく(2026-11-10〜、小学生だけ。先生(00001)も確認用に見える)
     var nsSs = loadSession(); var nsTg = document.getElementById('numSenseToggle'); if (nsTg) { nsTg.hidden = !(isAdminSession_() || (nsSs && String(nsSs.grade || '').charAt(0) === '小')); if (nsTg.hidden) { var nsPn = document.getElementById('numSensePanel'); if (nsPn) nsPn.setAttribute('hidden', ''); } }
     // 📰時事問題(2026-11-15〜、中学生だけ。NEWS_OPEN_がfalseの間は先生(00001)だけのプレビュー)
+    var rqTg = document.getElementById('requestToggle'); if (rqTg) { rqTg.hidden = !(isAdminSession_() || (Number(state.level) || 0) >= 500)  /* 💡リクエストはLv500〜(request.jsと揃える) */; if (rqTg.hidden) { var rqPn = document.getElementById('requestPanel'); if (rqPn) rqPn.setAttribute('hidden', ''); } }
     var nwTg = document.getElementById('newsToggle'); if (nwTg) { nwTg.hidden = !newsVisible_(); if (nwTg.hidden) { var nwPn = document.getElementById('newsPanel'); if (nwPn) nwPn.setAttribute('hidden', ''); } }
     // 📰時事問題の告知(11/30まで、時事問題が見える人だけ)
     var nwBn = document.getElementById('newsBanner'); if (nwBn) nwBn.hidden = !(newsVisible_() && todayKey() <= newsBannerEnd_());
@@ -38475,6 +38476,107 @@
       }
       var db = e.target.closest('[data-bug-done]');
       if (db && s) apiPost('bugReportDone', { id: s.id, reportId: db.getAttribute('data-bug-done'), done: db.getAttribute('data-done') === '1' }).then(loadAdmin_).catch(function () {});
+    });
+    tg.parentNode.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (b && b !== tg) panel.setAttribute('hidden', '');
+    });
+  })();
+
+  /* ---------- 💡リクエスト(2026-12-10〜、lib/handlers/request.js) ----------
+     アプリの構成・問題などのリクエストを先生に送る。レベル500以上だけ(ボタンもそれまで出さない。サーバーでも確かめる)。
+     先生(00001)には届いた一覧も出す。返事はscripts/requests.jsからお知らせで届き、ここの「送ったリクエスト」にも出る。 */
+  (function () {
+    var tg = document.getElementById('requestToggle'), panel = document.getElementById('requestPanel');
+    if (!tg || !panel) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var busy = false;
+    var STATUS_LABEL_ = { 'new': '📨 先生が読む前', seen: '👀 先生が読みました', adopted: '🎉 採用！', later: '🤔 いつか考える', declined: '🙏 今回は見送り' };
+    function fmtWhen_(ts) { var d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+    function renderMine_(mine) {
+      var box = $('requestMine');
+      if (!mine || !mine.length) { box.innerHTML = ''; return; }
+      box.innerHTML = '<p class="survey-label">📮 送ったリクエスト</p>' + mine.map(function (r) {
+        return '<div class="bug-item' + (r.status !== 'new' ? ' is-done' : '') + '"><div class="bug-item-head">#' + r.id + '　' + escHtml(fmtWhen_(r.ts)) + '　<b>' + escHtml(r.kind || '') + '</b>　' + (STATUS_LABEL_[r.status] || '') + '</div>'
+          + '<div class="bug-item-body">' + escHtml(r.what || '') + '</div>'
+          + (r.reply ? '<div class="bug-item-claude">💬 先生から：' + escHtml(r.reply) + '</div>' : '') + '</div>';
+      }).join('');
+    }
+    function setStatus_(res) {
+      var form = $('requestForm'), st = $('requestStatus');
+      if (!res || !res.ok) { st.textContent = '読みこめませんでした。もう一度ひらいてね。'; form.hidden = true; return; }
+      if (!res.allowed) {
+        st.innerHTML = '🔒 リクエストは<b>レベル' + res.minLevel + '以上</b>になるとできるよ（今のレベル：' + res.level + '）。';
+        form.hidden = true; return;
+      }
+      var left = res.perDay - res.todayCount;
+      st.textContent = left > 0 ? '今日はあと' + left + '件送れるよ。' : '今日はもう送りました。また明日送れるよ。';
+      form.hidden = left <= 0;
+      var sel = $('requestKind');
+      if (!sel.options.length && res.kinds) sel.innerHTML = res.kinds.map(function (k) { return '<option value="' + escHtml(k) + '">' + escHtml(k) + '</option>'; }).join('');
+      if (res.mine) renderMine_(res.mine);
+    }
+    function load_() {
+      var s = loadSession();
+      if (!s || !s.id) return;
+      apiPost('requestStatus', { id: s.id }).then(setStatus_).catch(function () { setStatus_(null); });
+    }
+    function open_() {
+      if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
+      ['giftPanel', 'shopPanel', 'rankingPanel', 'teamEventPanel', 'prefecturePanel', 'worldPanel', 'halloweenPanel', 'mangaPanel', 'fujiPanel', 'answer10Panel', 'zukeiPanel', 'surveyPanel', 'gachaPanel', 'kenPanel', 'bugPanel',
+        'grantPanel', 'testPhotoPanel', 'weeklyQuizPanel', 'bakuretsuQuizPanel', 'withdrawPanel', 'avatarPanel', 'historyPanel'].forEach(function (pid) {
+        var p = document.getElementById(pid);
+        if (p) p.setAttribute('hidden', '');
+      });
+      panel.removeAttribute('hidden');
+      $('requestResult').innerHTML = '';
+      $('requestStatus').textContent = '読みこみ中…';
+      $('requestAdmin').hidden = !isAdminSession_();
+      load_();
+    }
+    function submit_() {
+      var s = loadSession();
+      if (!s || !s.id || busy) return;
+      var what = $('requestWhat').value.trim();
+      if (what.length < 5) { $('requestResult').innerHTML = '<div class="test-photo-hint">「こうしてほしい」をくわしく書いてね（5文字以上）。</div>'; return; }
+      busy = true;
+      $('requestSubmit').disabled = true;
+      $('requestResult').innerHTML = '<div class="test-photo-hint">送信中…</div>';
+      apiPost('requestSubmit', { id: s.id, kind: $('requestKind').value, what: what, why: $('requestWhy').value.trim() }).then(function (res) {
+        busy = false;
+        $('requestSubmit').disabled = false;
+        if (!res || !res.ok) {
+          var msg = '送信できませんでした。もう一度お試しください。';
+          if (res && res.error === 'level_low') msg = '🔒 リクエストはレベル' + res.minLevel + '以上になるとできるよ。';
+          else if (res && res.error === 'limit') msg = '今日はもう送りました。また明日送れるよ。';
+          $('requestResult').innerHTML = '<div class="test-photo-hint">' + msg + '</div>';
+          return;
+        }
+        $('requestWhat').value = ''; $('requestWhy').value = '';
+        $('requestResult').innerHTML = '<div class="win-banner">💡 先生に送りました！ありがとう！（リクエスト番号 ' + res.requestId + '）</div>';
+        load_();
+      }).catch(function () { busy = false; $('requestSubmit').disabled = false; $('requestResult').innerHTML = '<div class="test-photo-hint">通信に失敗しました。もう一度お試しください。</div>'; });
+    }
+    function loadAdmin_() {
+      var s = loadSession();
+      if (!s || !s.id) return;
+      var list = $('requestAdminList');
+      list.innerHTML = '<p class="test-photo-hint">読みこみ中…</p>';
+      apiPost('requestList', { id: s.id }).then(function (res) {
+        if (!res || !res.ok) { list.innerHTML = '<p class="test-photo-hint">読みこめませんでした。</p>'; return; }
+        if (!res.requests.length) { list.innerHTML = '<p class="test-photo-hint">まだリクエストはありません。</p>'; return; }
+        list.innerHTML = res.requests.map(function (r) {
+          return '<div class="bug-item' + (r.status !== 'new' ? ' is-done' : '') + '"><div class="bug-item-head">#' + r.id + '　' + escHtml(fmtWhen_(r.ts)) + '　' + escHtml(r.name || '') + '（' + escHtml(r.grade || '') + '・ID ' + escHtml(r.studentId) + '・Lv.' + r.level + '）　<b>' + escHtml(r.kind || '') + '</b>　' + (STATUS_LABEL_[r.status] || '') + '</div>'
+            + '<div class="bug-item-body">' + escHtml(r.what || '') + '</div>'
+            + (r.why ? '<div class="bug-item-body bug-item-detail">' + escHtml(r.why) + '</div>' : '')
+            + (r.reply ? '<div class="bug-item-claude">💬 返事：' + escHtml(r.reply) + '</div>' : '') + '</div>';
+        }).join('');
+      }).catch(function () { list.innerHTML = '<p class="test-photo-hint">読みこめませんでした。</p>'; });
+    }
+    tg.addEventListener('click', open_);
+    panel.addEventListener('click', function (e) {
+      if (e.target.closest('#requestSubmit')) { submit_(); return; }
+      if (e.target.closest('#requestAdminReload')) { loadAdmin_(); return; }
     });
     tg.parentNode.addEventListener('click', function (e) {
       var b = e.target.closest('button');

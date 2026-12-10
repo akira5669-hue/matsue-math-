@@ -223,6 +223,7 @@
         <button id="numSenseToggle" class="ghost-btn is-new" type="button" hidden>🍊かずのかんかく<span class="new-badge">NEW</span></button>
         <button id="newsToggle" class="ghost-btn is-new" type="button" hidden>📰時事問題<span class="new-badge">NEW</span></button>
         <button id="bugToggle" class="ghost-btn is-new" type="button">🐞バグ報告<span class="new-badge">NEW</span></button>
+        <button id="requestToggle" class="ghost-btn is-new" type="button" hidden>💡リクエスト<span class="new-badge">NEW</span></button>
         <button id="manualToggle" class="ghost-btn" type="button">📘使い方マニュアル</button>
         <button id="subjectToggle" class="ghost-btn" type="button">🔬理科</button>
         <button id="giftToggle" class="ghost-btn" type="button">MP交換</button>
@@ -1132,6 +1133,27 @@
         <h4 class="history-title">👩‍🏫 先生用：届いた報告</h4>
         <div class="answer10-actions"><button type="button" class="ghost-btn" id="bugAdminReload">一覧を読みこむ</button></div>
         <div id="bugAdminList"></div>
+      </div>
+    </section>
+
+    <section class="weekly-quiz-panel" id="requestPanel" hidden>
+      <h3 class="history-title">💡 リクエスト</h3>
+      <p class="test-photo-hint">「こんな問題がほしい」「この画面をこう変えてほしい」など、アプリへのリクエストを先生に送れるよ！<br>送れるのは<b>レベル500以上</b>の人だけです（1日1件まで）。全部はかなえられないけど、先生がちゃんと読みます。返事はお知らせで届くよ。</p>
+      <p class="test-photo-hint" id="requestStatus"></p>
+      <div id="requestForm" hidden>
+        <div class="survey-q"><p class="survey-label">1. どんなリクエスト？</p><select id="requestKind" class="survey-text"></select></div>
+        <div class="survey-q"><p class="survey-label">2. こうしてほしい <span class="survey-optional">（必ず書いてね）</span></p>
+          <textarea class="survey-text" id="requestWhat" maxlength="1000" rows="3" placeholder="例：中1の理科に、光の屈折の問題を入れてほしい。"></textarea></div>
+        <div class="survey-q"><p class="survey-label">3. 理由や、くわしいこと <span class="survey-optional">（書けたら書いてね）</span></p>
+          <textarea class="survey-text" id="requestWhy" maxlength="1000" rows="3" placeholder="例：学校のテストに出るので練習したい。"></textarea></div>
+        <div class="answer10-actions"><button type="button" class="primary-btn" id="requestSubmit">先生に送る</button></div>
+      </div>
+      <div id="requestResult"></div>
+      <div id="requestMine"></div>
+      <div id="requestAdmin" hidden>
+        <h4 class="history-title">👩‍🏫 先生用：届いたリクエスト</h4>
+        <div class="answer10-actions"><button type="button" class="ghost-btn" id="requestAdminReload">一覧を読みこむ</button></div>
+        <div id="requestAdminList"></div>
       </div>
     </section>
 
