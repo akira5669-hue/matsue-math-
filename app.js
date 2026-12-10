@@ -22954,7 +22954,7 @@
     // 🍊かずのかんかく(2026-11-10〜、小学生だけ。先生(00001)も確認用に見える)
     var nsSs = loadSession(); var nsTg = document.getElementById('numSenseToggle'); if (nsTg) { nsTg.hidden = !(isAdminSession_() || (nsSs && String(nsSs.grade || '').charAt(0) === '小')); if (nsTg.hidden) { var nsPn = document.getElementById('numSensePanel'); if (nsPn) nsPn.setAttribute('hidden', ''); } }
     // 📰時事問題(2026-11-15〜、中学生だけ。NEWS_OPEN_がfalseの間は先生(00001)だけのプレビュー)
-    var rqTg = document.getElementById('requestToggle'); if (rqTg) { rqTg.hidden = !(isAdminSession_() || (Number(state.level) || 0) >= 500)  /* 💡リクエストはLv500〜(request.jsと揃える) */; if (rqTg.hidden) { var rqPn = document.getElementById('requestPanel'); if (rqPn) rqPn.setAttribute('hidden', ''); } }
+    var rqTg = document.getElementById('requestToggle'); if (rqTg) { rqTg.hidden = !(isAdminSession_() || (Number(state.level) || 0) >= 800)  /* 💡リクエストはLv800〜(request.jsと揃える) */; if (rqTg.hidden) { var rqPn = document.getElementById('requestPanel'); if (rqPn) rqPn.setAttribute('hidden', ''); } }
     var nwTg = document.getElementById('newsToggle'); if (nwTg) { nwTg.hidden = !newsVisible_(); if (nwTg.hidden) { var nwPn = document.getElementById('newsPanel'); if (nwPn) nwPn.setAttribute('hidden', ''); } }
     // 📰時事問題の告知(11/30まで、時事問題が見える人だけ)
     var nwBn = document.getElementById('newsBanner'); if (nwBn) nwBn.hidden = !(newsVisible_() && todayKey() <= newsBannerEnd_());
@@ -38484,7 +38484,7 @@
   })();
 
   /* ---------- 💡リクエスト(2026-12-10〜、lib/handlers/request.js) ----------
-     アプリの構成・問題などのリクエストを先生に送る。レベル500以上だけ(ボタンもそれまで出さない。サーバーでも確かめる)。
+     アプリの構成・問題などのリクエストを先生に送る。レベル800以上だけ(2026-12-11〜。ボタンもそれまで出さない。サーバーでも確かめる)。
      先生(00001)には届いた一覧も出す。返事はscripts/requests.jsからお知らせで届き、ここの「送ったリクエスト」にも出る。 */
   (function () {
     var tg = document.getElementById('requestToggle'), panel = document.getElementById('requestPanel');
