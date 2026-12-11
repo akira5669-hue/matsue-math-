@@ -26270,6 +26270,14 @@
         ? `<div class="badge-item badge-earned" title="世界一周のボス戦で、問題に正解すれば1回だけ1000ダメージを与えられる"><span class="badge-icon"><img src="images/yusha_sword.jpg" alt=""></span><span class="badge-name">勇者の剣（未使用）</span>${difficultyStarsHtml_(5)}</div>`
         : `<div class="badge-item badge-earned" title="使用済み。なんでも屋で「刀を研ぐ」となんでも屋で直せる"><span class="badge-icon"><img src="images/yusha_sword.jpg" alt="" style="filter:grayscale(1);"></span><span class="badge-name">勇者の剣（使用済み）</span>${difficultyStarsHtml_(5)}</div>`;
     }
+    // 📖 今持っている魔法の書も冊数で出す(バグ報告#168の要望、2026-12-11)。0冊の書は出さない。
+    try {
+      SPELLBOOKS_.forEach(function (b) {
+        var n = Number((state.spellbooks || {})[b.id]) || 0;
+        if (n <= 0) return;
+        html += `<div class="badge-item badge-earned" title="魔法の書。詠唱すると自分のHPが${b.selfDmg}減り、次の問題に正解すると${b.target}のボスに${b.dmg}ダメージ。チームボス戦ではどのボスにも使える"><span class="badge-icon">${b.emoji}</span><span class="badge-name">魔法の書「${b.label}」 ×${n}</span>${difficultyStarsHtml_(1)}</div>`;
+      });
+    } catch (e) { }
     els.historyItems.innerHTML = html;
   }
 

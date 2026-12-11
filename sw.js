@@ -1,11 +1,11 @@
-const CACHE_NAME = 'seifukazu-quiz-v698';
+const CACHE_NAME = 'seifukazu-quiz-v699';
 // index.html側の?v=...と必ず揃えること(揃っていないとオフライン時に古い
 // app.jsが使われ、HTMLとJSがちぐはぐになる)。
 const ASSETS = [
   './',
   './index.html',
   './style.css?v=20261211a',
-  './app.js?v=20261211e',
+  './app.js?v=20261211f',
   './japan-map-data.js?v=20261128a',
   './avatar-data.js?v=20261022a',
   './world-data.js?v=20261022a',
