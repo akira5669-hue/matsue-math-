@@ -741,6 +741,10 @@ h1 {
   cursor: pointer;
 }
 .settings-bulk-btn:hover { border-color: var(--c-ink-soft); color: var(--c-ink); }
+.settings-fav-actions { flex-wrap: wrap; margin-top: -4px; }
+.settings-fav-btn { border-color: #e0b100; color: #8a6a00; background: #fff8dc; }
+.settings-fav-msg { font-size: 12px; color: #8a6a00; margin: -4px 0 10px; }
+.settings-fav-msg[hidden] { display: none; }
 
 .settings-grid {
   display: grid;

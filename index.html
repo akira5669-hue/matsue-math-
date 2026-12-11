@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261022a" />
+<link rel="stylesheet" href="style.css?v=20261211a" />
 </head>
 <body>
 
@@ -1712,6 +1712,11 @@
           <button type="button" class="settings-bulk-btn" id="selectAllBtn">全て選択</button>
           <button type="button" class="settings-bulk-btn" id="deselectAllBtn">全て解除</button>
         </div>
+        <div class="settings-actions settings-fav-actions">
+          <button type="button" class="settings-bulk-btn settings-fav-btn" id="favSelectBtn">⭐ いつもの単元</button>
+          <button type="button" class="settings-bulk-btn" id="favSaveBtn">今の選択を「いつもの」にする</button>
+        </div>
+        <p class="settings-fav-msg" id="favMsg" hidden></p>
         <div class="settings-grid" id="settingsGrid"></div>
       </div>
     </section>
@@ -1749,7 +1754,7 @@
 <script src="shikoku-data.js?v=20261022a"></script>
 <script src="sakuzu.js?v=20261209a"></script>
 <script src="news-data.js?v=20261123a"></script>
-<script src="app.js?v=20261022a"></script>
+<script src="app.js?v=20261211a"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き

@@ -413,7 +413,7 @@
         worldLap: s.worldLap, worldLapStartLevel: s.worldLapStartLevel, worldCountry: s.worldCountry,
         worldBossDefeated: s.worldBossDefeated, worldAllies: s.worldAllies, treasureItems: s.treasureItems, treasureRev: s.treasureRev, gemItems: s.gemItems,
         mathGodTitleEarned: s.mathGodTitleEarned, cursed: s.cursed, zombified: s.zombified, fujiAltitudeSick: s.fujiAltitudeSick,
-        enabledScience: Array.from(s.enabledScience), subject: s.subject, scienceExp: s.scienceExp,
+        enabledScience: Array.from(s.enabledScience), subject: s.subject, scienceExp: s.scienceExp, favEnabled: s.favEnabled, favEnabledScience: s.favEnabledScience,
         bakuretsuSolved: Array.from(s.bakuretsuSolved), speedSeedCount: s.speedSeedCount, shurikenCount: s.shurikenCount, dragonSwordCount: s.dragonSwordCount, ironWallCharges: s.ironWallCharges, steelArmorCharges: s.steelArmorCharges, iceSwordCharges: s.iceSwordCharges, skySpearCharges: s.skySpearCharges, raidenAxeCharges: s.raidenAxeCharges, usaLadyGiftPending: s.usaLadyGiftPending, diamondRingCount: s.diamondRingCount, usaCrossingCompleted: s.usaCrossingCompleted, usaCrossingRun: usaRunOf_(s), usaGachaUsed: s.usaGachaUsed, capitalQuizCorrectTotal: s.capitalQuizCorrectTotal,
         catStats: s.catStats, categoryRanks: s.categoryRanks,
         fujiSummitReached: s.fujiSummitReached, yushaSwordCount: s.yushaSwordCount, yushaSwordObtained: s.yushaSwordObtained, fujiStation: s.fujiStation, fujiLegStreak: s.fujiLegStreak, fujiTimeAttackStartedAt: s.fujiTimeAttackStartedAt, fujiClimbStartedAt: s.fujiClimbStartedAt, fujiDescentStation: s.fujiDescentStation, fujiDescentLegStreak: s.fujiDescentLegStreak, fujiDescentCompleted: s.fujiDescentCompleted,
@@ -435,7 +435,7 @@
         worldLap: s.worldLap, worldLapStartLevel: s.worldLapStartLevel, worldCountry: s.worldCountry,
         worldBossDefeated: s.worldBossDefeated, worldAllies: s.worldAllies, treasureItems: s.treasureItems, treasureRev: s.treasureRev, gemItems: s.gemItems,
         mathGodTitleEarned: s.mathGodTitleEarned, cursed: s.cursed, enemyIdx: s.enemyIdx, rareType: s.rareType, zombified: s.zombified, fujiAltitudeSick: s.fujiAltitudeSick,
-        enabledScience: Array.from(s.enabledScience), subject: s.subject, scienceExp: s.scienceExp,
+        enabledScience: Array.from(s.enabledScience), subject: s.subject, scienceExp: s.scienceExp, favEnabled: s.favEnabled, favEnabledScience: s.favEnabledScience,
         bakuretsuSolved: Array.from(s.bakuretsuSolved), speedSeedCount: s.speedSeedCount, shurikenCount: s.shurikenCount, dragonSwordCount: s.dragonSwordCount, ironWallCharges: s.ironWallCharges, steelArmorCharges: s.steelArmorCharges, iceSwordCharges: s.iceSwordCharges, skySpearCharges: s.skySpearCharges, raidenAxeCharges: s.raidenAxeCharges, usaLadyGiftPending: s.usaLadyGiftPending, diamondRingCount: s.diamondRingCount, usaCrossingCompleted: s.usaCrossingCompleted, usaCrossingRun: usaRunOf_(s), usaGachaUsed: s.usaGachaUsed, capitalQuizCorrectTotal: s.capitalQuizCorrectTotal,
         catStats: s.catStats, categoryRanks: s.categoryRanks,
         fujiSummitReached: s.fujiSummitReached, yushaSwordCount: s.yushaSwordCount, yushaSwordObtained: s.yushaSwordObtained, fujiStation: s.fujiStation, fujiLegStreak: s.fujiLegStreak, fujiTimeAttackStartedAt: s.fujiTimeAttackStartedAt, fujiClimbStartedAt: s.fujiClimbStartedAt, fujiDescentStation: s.fujiDescentStation, fujiDescentLegStreak: s.fujiDescentLegStreak, fujiDescentCompleted: s.fujiDescentCompleted,
@@ -19011,7 +19011,7 @@
     const s = new Set([n]);
     const out = [n];
     for (const d of [n+1, n-1, n*2, n+2, n-2, n+3, n+4]) {
-      if (d > 0 && !s.has(d)) { s.add(d); out.push(d); }
+      if (d > 1 && !s.has(d)) { s.add(d); out.push(d); } // 「1π」というまちがった書き方の選択肢は出さない
       if (out.length === 4) break;
     }
     return shuffle(out).map(v => `${v}π`);
@@ -19079,6 +19079,10 @@
       choices = buildChoices(ans, [(a+b)*h, ans+h, Math.max(1, ans-a)]);
       steps = [`台形の面積 = (上底+下底) × 高さ ÷ 2 = (${a}+${b}) × ${h} ÷ 2 = ${ans} cm²`];
     }
+    // 選択肢に単位をつける(バグ報告#167：面積はcm²、長さはcm)
+    const unit_ = (pat === 1 || pat === 2) ? ' cm' : ' cm²';
+    answer = `${answer}${unit_}`;
+    choices = choices.map(c => `${c}${unit_}`);
     return { category: 'planeFigure', question, questionHtml, answer, choices, steps };
   }
 
@@ -21162,6 +21166,9 @@
         : ((savedGame && Array.isArray(savedGame.enabledScience) && savedGame.enabledScience.length > 0) ? savedGame.enabledScience : null);
       return savedEnabledSci || defaultEnabledScienceIds((loadSession() || {}).grade);
     })()),
+    // ⭐いつもの単元(リクエスト#1、2026-12-11)。「いつもの」として保存した出題範囲。未保存はnull。
+    favEnabled: (savedProgress && Array.isArray(savedProgress.favEnabled)) ? savedProgress.favEnabled : ((savedGame && Array.isArray(savedGame.favEnabled)) ? savedGame.favEnabled : null),
+    favEnabledScience: (savedProgress && Array.isArray(savedProgress.favEnabledScience)) ? savedProgress.favEnabledScience : ((savedGame && Array.isArray(savedGame.favEnabledScience)) ? savedGame.favEnabledScience : null),
     // 現在の科目('math'または'science')。理科ボタンで切り替える。
     subject: (savedProgress && savedProgress.subject) || (savedGame && savedGame.subject) || 'math',
     // 理科専用の経験値(算数・数学のexpとは別集計)。MPは共通プールを使う。
@@ -24220,6 +24227,35 @@
     }
     renderSettings();
     saveGameState(state);
+  });
+
+  // ⭐いつもの単元(リクエスト#1 渡邊さん、2026-12-11)：よく使う出題範囲を保存しておき、ボタン1つで選び直せる。
+  // 算数・数学と理科は別々に保存する。
+  function showFavMsg_(text) {
+    var m = document.getElementById('favMsg');
+    if (!m) return;
+    m.textContent = text; m.hidden = false;
+    clearTimeout(showFavMsg_.t); showFavMsg_.t = setTimeout(function () { m.hidden = true; }, 3000);
+  }
+  document.getElementById('favSaveBtn').addEventListener('click', () => {
+    const sci = state.subject === 'science';
+    const ids = Array.from(sci ? state.enabledScience : state.enabled);
+    if (ids.length === 0) { showFavMsg_('単元を1つ以上選んでから保存してね。'); return; }
+    if (sci) state.favEnabledScience = ids; else state.favEnabled = ids;
+    saveGameState(state);
+    showFavMsg_('⭐ 今の' + ids.length + '個の単元を「いつもの単元」にしました。');
+  });
+  document.getElementById('favSelectBtn').addEventListener('click', () => {
+    const sci = state.subject === 'science';
+    const fav = sci ? state.favEnabledScience : state.favEnabled;
+    const valid = new Set((sci ? SCIENCE_CATEGORIES.filter(c => !c.adminOnly || isAdminSession_()) : CATEGORIES).map(c => c.id));
+    const ids = (fav || []).filter(id => valid.has(id));
+    if (ids.length === 0) { showFavMsg_('まだ「いつもの単元」がありません。単元を選んで「今の選択を「いつもの」にする」を押してね。'); return; }
+    const set = sci ? state.enabledScience : state.enabled;
+    set.clear(); ids.forEach(id => set.add(id));
+    renderSettings();
+    saveGameState(state);
+    showFavMsg_('⭐ いつもの単元(' + ids.length + '個)を選びました。');
   });
 
   els.nextBtn.addEventListener('click', function () { nextQuestion(); applyHalloweenPrank_(); });
