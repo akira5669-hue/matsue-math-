@@ -21002,6 +21002,8 @@
   const SOUBUSEN_END = '2026-08-31';
   const NATTOMAN_START = '2026-07-31';
   const NATTOMAN_END = '2026-08-31';
+  const NATTOMAN_REVIVAL_START_ = '2026-12-11';
+  const NATTOMAN_REVIVAL_CHANCE_ = 1 / 15;
   // スーパーアキラメタルの出現率：2026-09-20(日)より前は出現なし。
   // 初日から日を追うごとに出現率を下げていき、10月以降(期限なし)は0.5%に落ち着く。
   const SUPERAKIRAMETAL_START = '2026-09-20';
@@ -21079,7 +21081,8 @@
     if (zeroDragonVisible_() && todayKey() < ZERODRAGON_BOOST_END_ && Math.random() < ZERODRAGON_BOOST_CHANCE_) return 'zerodragon';
     const chanceInuda = isWithinInudaWindow() ? RARE_CHANCE_INUDA : 0;
     const chanceSoubusen = isWithinDateWindow(SOUBUSEN_START, SOUBUSEN_END) ? RARE_CHANCE_SOUBUSEN : 0;
-    const chanceNattoman = isWithinDateWindow(NATTOMAN_START, NATTOMAN_END) ? RARE_CHANCE_NATTOMAN : 0;
+    // ナットマン：夏(7/31〜8/31)だけだったが、2026-12-11〜 先生の指示で期限なしで復活。敵15体に1体(約150問に1回)
+    const chanceNattoman = todayKey() >= NATTOMAN_REVIVAL_START_ ? NATTOMAN_REVIVAL_CHANCE_ : isWithinDateWindow(NATTOMAN_START, NATTOMAN_END) ? RARE_CHANCE_NATTOMAN : 0;
     const slices = [
       ['santa', RARE_CHANCE_SANTA],
       ['zombie', RARE_CHANCE_ZOMBIE],
