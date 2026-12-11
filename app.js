@@ -22747,7 +22747,7 @@
         state.level = newLevel;
         const lvlMsg = leveledUp ? `<span class="level-up-badge">LEVEL UP! Lv.${state.level}</span>` : '';
         winHtml = (pointsToAdd > 0
-          ? `<div class="win-banner">${lvlMsg}🎉 ${SCIENCE_STREAK_REQUIRED}問連続正解！ +${pointsToAdd}MP、理科の経験値+${scienceExpThisWin_}${scienceHpGainHtml}！🎉</div>`
+          ? `<div class="win-banner">${lvlMsg}🎉 ${SCIENCE_STREAK_REQUIRED}問連続正解！ +${pointsToAdd}MP（今 ${(Number(state.points) || 0).toLocaleString()}MP）、理科の経験値+${scienceExpThisWin_}${scienceHpGainHtml}！🎉</div>`
           : `<div class="win-banner">${lvlMsg}🎉 ${SCIENCE_STREAK_REQUIRED}問連続正解！ 理科の経験値+${scienceExpThisWin_}${scienceHpGainHtml}！（本日のMP上限に達しています）🎉</div>`) + worldDiceHtml;
       }
       // アメリカ横断・理科バトル中は、正解5問ごとに1州ずつ進む(連続でなくてよい。2026-11-13 先生の指示で5問連続→5問正解)。
@@ -24121,7 +24121,7 @@
       const defeatQuoteHtml = (wasRareType && RARE_TYPES[wasRareType].lines && RARE_TYPES[wasRareType].lines.defeat)
         ? `<div class="enemy-quote-banner">${RARE_TYPES[wasRareType].lines.defeat}</div>` : '';
       const rareNextTag = state.rareType ? `<span class="rare-badge">✨${RARE_TYPES[state.rareType].name}出現！✨</span>` : '';
-      const ptText = pointsToAdd > 0 ? `+${pointsToAdd}MP${bonusTag} ` : '(本日のMP上限に到達) ';
+      const ptText = pointsToAdd > 0 ? `+${pointsToAdd}MP${bonusTag}（今 ${(Number(state.points) || 0).toLocaleString()}MP） ` : '(本日のMP上限に到達) '; // 今のMPも出す(リクエスト#4、2026-12-11)
       winHtml = `<div class="win-banner">${lvlMsg}${rareTagShown_}${eIcon(prevEnemy)} 倒した！ ${ptText}+${expGainedThisWin_}exp${hpBonusHtml}<br>次の敵: ${eIcon(nextEnemy)} ${nextEnemy.name}${rareNextTag}</div>${defeatQuoteHtml}${dragonSwordHtml_}${itemGainedHtml}${doubleGainedHtml}${collectionGainedHtml}${treasureChestGainedHtml}${superAkirametalKeyHtml}${prefectureGainedHtml}${worldDiceHtml}${worldGainedHtml}`;
     }
 
