@@ -597,8 +597,12 @@ h1 {
   color: var(--c-ink);
   transition: border-color 0.12s ease, background 0.12s ease;
 }
-.choice-btn:hover:not(:disabled) {
-  border-color: var(--c-ink-soft);
+/* iPad・スマホでは、さわった後もhoverが残り、次の問題の同じ場所のボタンが選ばれたように見えていた(バグ報告#170)。
+   マウスが使える画面だけhoverの色をつける。 */
+@media (hover: hover) and (pointer: fine) {
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--c-ink-soft);
+  }
 }
 .choice-btn:disabled { cursor: default; }
 .choice-btn.is-correct {
