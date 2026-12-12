@@ -24260,6 +24260,18 @@
     showFavMsg_('⭐ いつもの単元(' + ids.length + '個)を選びました。');
   });
 
+  // ⬆ いちばん上へ戻るボタン(リクエスト#7 早稲田さん、2026-12-12)：下にスクロールしたときだけ出す。
+  (function () {
+    var btn = document.getElementById('toTopBtn');
+    if (!btn) return;
+    var update = function () { btn.hidden = (window.scrollY || document.documentElement.scrollTop || 0) < 400; };
+    window.addEventListener('scroll', update, { passive: true });
+    btn.addEventListener('click', function () {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    });
+    update();
+  })();
+
   els.nextBtn.addEventListener('click', function () { nextQuestion(); applyHalloweenPrank_(); });
   els.resetBtn.addEventListener('click', resetStats);
   els.settingsToggle.addEventListener('click', () => {

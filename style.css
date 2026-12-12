@@ -597,6 +597,30 @@ h1 {
   color: var(--c-ink);
   transition: border-color 0.12s ease, background 0.12s ease;
 }
+/* ⬆ いちばん上へ戻るボタン(リクエスト#7)。下にスクロールしたときだけ右下に出る */
+.to-top-btn {
+  position: fixed;
+  right: 14px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c-line);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--c-ink);
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+.to-top-btn span { font-size: 10px; font-weight: 700; }
+.to-top-btn[hidden] { display: none; }
 /* iPad・スマホでは、さわった後もhoverが残り、次の問題の同じ場所のボタンが選ばれたように見えていた(バグ報告#170)。
    マウスが使える画面だけhoverの色をつける。 */
 @media (hover: hover) and (pointer: fine) {
