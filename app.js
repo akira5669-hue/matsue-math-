@@ -38635,7 +38635,11 @@
       if (prog.bossDefeated) return '';
       if (!cur) return '<button type="button" class="primary-btn" id="skStartBtn">🙏 ' + (prog.n === 0 ? '出発する' : prog.n >= 88 ? 'ボスと戦う' : '続きからめぐる') + '</button>';
       var qh = cur.questionHtml ? cur.questionHtml : escHtml(cur.question);
-      return '<div class="sk-quiz">'
+      // 今何問連続正解か(2026-12-13 先生の指示)
+      var isBoss = prog.n >= 88, need = isBoss ? prog.bossNeed : prog.perTemple, have = isBoss ? prog.bossStreak : prog.streak;
+      var streakHtml = '<div class="sk-streak"><div class="sk-streak-text">🔥 今 <b>' + have + '</b> 問連続正解！　' + (isBoss ? 'アキラメソーダまで' : '次の札所まで') + 'あと <b>' + Math.max(0, need - have) + '</b> 問（' + need + '問連続で' + (isBoss ? '撃破' : '到着') + '）</div>'
+        + '<div class="sk-streak-bar"><span style="width:' + Math.round(Math.min(1, have / need) * 100) + '%"></span></div></div>';
+      return '<div class="sk-quiz">' + streakHtml
         + '<p class="category-tag">' + (cur.isScience_ ? '🔬 ' : '🧮 ') + escHtml(categoryLabel[cur.category] || cur.category) + '</p>'
         + '<h2 class="question">' + qh + '</h2>'
         + '<div class="choices">' + cur.choices.map(function (ch) { var v = String(ch); return '<button type="button" class="choice-btn" data-skv="' + escHtml(v) + '"' + (answered ? ' disabled' : '') + '>' + stepToHtml(v) + '</button>'; }).join('') + '</div>'
