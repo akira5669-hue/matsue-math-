@@ -27230,6 +27230,12 @@
     els.oxygenBanner.hidden = !state.fujiAltitudeSick;
   }
 
+  function shopSectionHtml_(key, title, extraHtml, bodyHtml) {
+    if (!bodyHtml) return '';
+    var closed = false;
+    try { closed = localStorage.getItem('shopSecClosed_' + key) === '1'; } catch (e) { }
+    return '<details class="shop-sec" data-shop-sec="' + key + '"' + (closed ? '' : ' open') + '><summary class="shop-sec-summary">' + title + extraHtml + '<span class="shop-sec-hint">タップで開く／閉じる</span></summary>' + bodyHtml + '</details>';
+  }
   function renderShopList() {
     els.shopSummary.textContent = `現在のMP: ${state.points}`;
     if (els.shopPurchaseHistoryCard) els.shopPurchaseHistoryCard.hidden = !isAdminSession_();
@@ -27451,7 +27457,20 @@
         return '<div class="gift-row shop-festival-row"><div class="gift-info"><span class="gift-label">' + f.emoji + ' ' + f.label + '（HPを' + f.hpGain + '増やす）<span class="shop-sale-badge">今日限り</span></span><span class="gift-cost">' + f.costMp + 'MP</span></div>' + actionHtml + '</div>';
       }).join('');
     }
-    els.shopList.innerHTML = halloweenShopRowHtml_() + festivalRowsHtml + prayerRowHtml + vaccineRowHtml + oxygenRowHtml + sharpenRowHtml + onigiriRowHtml + steakRowHtml + herbRowHtml + bakuHerbRowHtml + chouHerbRowHtml + seimeiMizuRowHtml + speedSeedRowHtml + dragonSwordRowHtml + shurikenRowHtml + ironWallRowHtml + steelArmorRowHtml + iceSwordRowHtml + skySpearRowHtml + raidenAxeRowHtml + wisdomSeedRowHtml + wisdomFruitRowHtml + effortSeedRowHtml + treasureRowsHtml + gemRowsHtml + goldNecklaceShopRowHtml_() + diamondRingRowHtml + spellbookRowsHtml;
+    // 「薬草・アイテム・武器」「宝箱・宝石」「魔法の書」を別々に開け閉めできるようにする。
+    // 宝箱・宝石の見出しには宝箱の合計数も出す(2026-12-12 バグ報告#174の改善案)。
+    // 買うたびに描き直すので、開け閉めの状態はlocalStorageに覚えておく。
+    var itemsSecHtml = halloweenShopRowHtml_() + festivalRowsHtml + prayerRowHtml + vaccineRowHtml + oxygenRowHtml + sharpenRowHtml + onigiriRowHtml + steakRowHtml + herbRowHtml + bakuHerbRowHtml + chouHerbRowHtml + seimeiMizuRowHtml + speedSeedRowHtml + dragonSwordRowHtml + shurikenRowHtml + ironWallRowHtml + steelArmorRowHtml + iceSwordRowHtml + skySpearRowHtml + raidenAxeRowHtml + wisdomSeedRowHtml + wisdomFruitRowHtml + effortSeedRowHtml;
+    var treasureSecHtml = treasureRowsHtml + gemRowsHtml + goldNecklaceShopRowHtml_() + diamondRingRowHtml;
+    var chestSumHtml = isTreasureChestActive_() ? '<span class="shop-sec-count">宝箱 全部で' + treasureChestTotal_() + '個（' + treasureChestMax_() + '個まで）</span>' : '';
+    els.shopList.innerHTML = shopSectionHtml_('items', '🌿 薬草・アイテム・武器', '', itemsSecHtml)
+      + shopSectionHtml_('treasure', '🎁 宝箱・宝石', chestSumHtml, treasureSecHtml)
+      + shopSectionHtml_('spellbook', '📕 魔法の書', '', spellbookRowsHtml);
+    els.shopList.querySelectorAll('details[data-shop-sec]').forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        try { localStorage.setItem('shopSecClosed_' + d.getAttribute('data-shop-sec'), d.open ? '0' : '1'); } catch (e) { }
+      });
+    });
     els.shopList.querySelectorAll('[data-treasure-buy-key]').forEach(function (btn) {
       btn.addEventListener('click', function () { handleBuyTreasureKeyClick(btn.getAttribute('data-treasure-buy-key'), btn); });
     });
