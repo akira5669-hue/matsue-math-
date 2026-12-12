@@ -22233,6 +22233,20 @@
     return '<div class="item-gain-banner">🎰 ' + stateNo + '州目のガチャ屋さんで、' + (pay === 'hp' ? USA_PAID_GACHA_HP_ + 'HP' : USA_PAID_GACHA_MP_ + 'MP') + 'を払った…</div>';
   }
   function usaGachaGranted_(laps) { return 0; }
+  // この周で、もうガチャをもらった(ガチャ屋さんに寄った)州。周が変わるとリセット。強制送還でスタートに戻っても消えない
+  function usaGachaPtKey_() { var ss = loadSession(); return 'usaGachaPts_' + ((ss && ss.id) || ''); }
+  function usaGachaPtClaim_(pt) {
+    var lap = (Number(state.usaCrossingLaps) || 0) + 1, o = null;
+    try { o = JSON.parse(localStorage.getItem(usaGachaPtKey_()) || 'null'); } catch (e) { }
+    if (!o || o.lap !== lap || !Array.isArray(o.pts)) o = { lap: lap, pts: [] };
+    if (o.pts.indexOf(pt) !== -1) return false;
+    o.pts.push(pt);
+    try { localStorage.setItem(usaGachaPtKey_(), JSON.stringify(o)); } catch (e) { }
+    return true;
+  }
+  function usaGachaPtUsedHtml_(pt) {
+    return '<div class="test-photo-hint">🎰 ' + pt + '州目のガチャは、この周ではもうもらったので、今回はなし（日本に送り返されてやり直したときは、同じ州のガチャはもらえません）。</div>';
+  }
   function usaGachaPointHtml_(where, lapNo) {
     var base = where === 'goal' ? (lapNo >= 4 ? 3 : 1) : 1;
     var d = Number(state.usaMedalsDelivered) || 0;
@@ -22875,8 +22889,9 @@
           if (newUsaState) {
             winHtml += `<div class="prefecture-gain-banner">🇺🇸「${newUsaState.name}」を制覇！（${state.usaCrossingProgress}/${USA_CROSSING_GOAL_}）+${USA_CROSSING_STATE_MP_}MP<br><span class="prefecture-trivia">${newUsaState.trivia}</span></div>`;
           }
-          if (USA_GACHA_POINTS_.indexOf(state.usaCrossingProgress) >= 0) winHtml += usaGachaPointHtml_(state.usaCrossingProgress, (Number(state.usaCrossingLaps) || 0) + 1);
-          if (USA_PAID_GACHA_POINTS_.indexOf(state.usaCrossingProgress) >= 0) winHtml += usaPaidGachaHtml_(state.usaCrossingProgress);
+          // 強制送還でスタートに戻されたあと、同じ周で同じ州のガチャをもう一度もらえないようにする(2026-12-13 先生の指示)
+          if (USA_GACHA_POINTS_.indexOf(state.usaCrossingProgress) >= 0) winHtml += usaGachaPtClaim_(state.usaCrossingProgress) ? usaGachaPointHtml_(state.usaCrossingProgress, (Number(state.usaCrossingLaps) || 0) + 1) : usaGachaPtUsedHtml_(state.usaCrossingProgress);
+          if (USA_PAID_GACHA_POINTS_.indexOf(state.usaCrossingProgress) >= 0) winHtml += usaGachaPtClaim_(state.usaCrossingProgress) ? usaPaidGachaHtml_(state.usaCrossingProgress) : usaGachaPtUsedHtml_(state.usaCrossingProgress);
           winHtml += checkUsaCrossingTemptation_();
           if (state.usaCrossingActive && state.usaCrossingProgress === USA_PARTY_STATE_) winHtml += usaHomePartyHtml_();
           if (state.usaCrossingActive && state.usaCrossingProgress === USA_RESTAURANT_STATE_) winHtml += usaRestaurantHtml_();
