@@ -21089,6 +21089,9 @@
     { id: SPECIAL_ITEM_SUTOBOKE_SWORD, icon: '🗡️', name: 'スットボケの剣', desc: '文章題限定のレアキャラ「スットボケAKR」を撃破して手に入れた剣（10分の1の確率）', stars: 3 },
     { id: SPECIAL_ITEM_GOUMAJI_MEDAMAJIKARA, icon: '👀', name: 'ゴーマジの目力', desc: 'ごーまじを撃破して手に入れた特別なアイテム（5分の1の確率）', stars: 4 },
     { id: SPECIAL_ITEM_AKR_STAFF, icon: '<img src="images/akr_staff.jpg" alt="">', name: 'AKRの杖', desc: 'ゾンビAKRを撃破して手に入れた不思議な杖', stars: 1 },
+    // 🪄賢者の杖(2026-12-13 先生の指示)：四国88ヶ所めぐりの結願＋アキラメソーダ撃破で手に入る。
+    // 持っていると「アキラメソーダの呪文」：HPを100使って、レベル×10(最大1000)の攻撃。1月8日からの新しいステージのボスで使う(まだ作っていない)。
+    { id: 'kenjaStaff', icon: '🪄', name: '賢者の杖', desc: '四国88ヶ所めぐりで結願し、最後のボス「アキラメソーダ」を倒して手に入れた杖。「アキラメソーダの呪文」(HP100を使って、レベル×10・最大1000の攻撃)が使える。1月8日からの新しいステージのボスで使える', stars: 4 },
   ];
   // 入手難易度を⭐1〜5で表示する共通ヘルパー(足りない分は☆で埋める)。
   function difficultyStarsHtml_(n) {
@@ -23085,8 +23088,8 @@
     // 🛸UFOキャッチャーは倒した日のうちだけ遊べる、のお知らせ(2026-11-29〜12-06、生徒の問い合わせから)
     var ufoRuleB = document.getElementById('ufoRuleBanner'); if (ufoRuleB) ufoRuleB.hidden = !(zeroDragonVisible_() && todayKey() <= '2026-12-06');
     var szTg = document.getElementById('sakuzuToggle'); if (szTg) { szTg.hidden = !sakuzuVisible_(); var szBd = szTg.querySelector('.new-badge'); if (szBd) szBd.textContent = SAKUZU_OPEN_ALL_ && todayKey() >= SAKUZU_START_ ? 'NEW' : '準備中'; if (szTg.hidden) { var szPn = document.getElementById('sakuzuPanel'); if (szPn) szPn.setAttribute('hidden', ''); } }
-    // 🙏四国88ヶ所めぐり(今は00001だけのプレビュー)
-    var skTg = document.getElementById('shikokuToggle'); if (skTg) { skTg.hidden = !isAdminSession_(); if (skTg.hidden) { var skPn = document.getElementById('shikokuPanel'); if (skPn) skPn.setAttribute('hidden', ''); } }
+    // 🙏四国88ヶ所めぐり(12/26〜1/7。00001はいつでも)
+    var skTg = document.getElementById('shikokuToggle'); if (skTg) { skTg.hidden = !shikokuOpen_(); var skBd = skTg.querySelector('.new-badge'); if (skBd) skBd.textContent = todayKey() >= SHIKOKU_START_ ? 'NEW' : '準備中'; if (skTg.hidden) { var skPn = document.getElementById('shikokuPanel'); if (skPn) skPn.setAttribute('hidden', ''); } }
     // 🍊かずのかんかく(2026-11-10〜、小学生だけ。先生(00001)も確認用に見える)
     var nsSs = loadSession(); var nsTg = document.getElementById('numSenseToggle'); if (nsTg) { nsTg.hidden = !(isAdminSession_() || (nsSs && String(nsSs.grade || '').charAt(0) === '小')); if (nsTg.hidden) { var nsPn = document.getElementById('numSensePanel'); if (nsPn) nsPn.setAttribute('hidden', ''); } }
     // 📰時事問題(2026-11-15〜、中学生だけ。NEWS_OPEN_がfalseの間は先生(00001)だけのプレビュー)
@@ -38573,91 +38576,151 @@
     }
   })();
 
-  /* ---------- 🙏四国88ヶ所めぐり(2027年1月か2月に予定。今は00001だけのプレビュー、2026-11-11〜) ----------
-     生徒の月1アンケートの要望(「四国88カ所巡りをアプリに追加してほしい」)から。札所のデータは shikoku-data.js。
-     ふつうの計算・理科で正解するたびに歩数がたまり、SHIKOKU_PER_TEMPLE_問正解ごとに次の札所に到着(1番→88番)。
-     到着すると札所の名前とトリビアが出る。阿波・土佐・伊予・讃岐の4つの国(道場)ごとの進み具合も見られる。
-     プレビュー中は進み具合をこの端末のlocalStorage(shikoku_<id>)だけに保存し、MPなどの報酬はまだ出さない。
-     本番にするときは：SHIKOKU_OPEN_ALL_をtrue、期間を決める、進み具合をサーバーに保存、報酬(国ごと・結願)を決める。 */
+  /* ---------- 🙏四国88ヶ所めぐり(2026-12-26〜2027-01-07。2026-12-13 先生の指示) ----------
+     自分の学年の算数(数学)と理科がランダムに出る専用の問題で、10問連続正解するごとに次の札所へ(1番→88番)。
+     88番のあとに最後のボス「アキラメソーダ」(30問連続正解で撃破)。倒すと「賢者の杖」。めぐれるのは1回だけ。参加は無料。
+     札所に着くと+1MP(1日の上限とは別)、国(阿波・土佐・伊予・讃岐)をまわりきるとランダムな宝箱。まちがえるとHP-1・連続は0に。
+     進み具合はサーバー(lib/handlers/shikoku.js・shikoku_progress)に保存するので、別の端末でも続きから。札所のデータは shikoku-data.js。 */
+  var SHIKOKU_START_ = '2026-12-26', SHIKOKU_END_ = '2027-01-07';
+  function shikokuOpen_() { if (isAdminSession_()) return true; var t = todayKey(); return t >= SHIKOKU_START_ && t <= SHIKOKU_END_; }
   (function () {
     var tg = document.getElementById('shikokuToggle'), panel = document.getElementById('shikokuPanel');
     if (!tg || !panel || typeof SHIKOKU_TEMPLES === 'undefined') return;
     var $ = function (id) { return document.getElementById(id); };
-    var SHIKOKU_OPEN_ALL_ = false;
-    var SHIKOKU_PER_TEMPLE_ = 10;
-    function visible_() { return isAdminSession_() || SHIKOKU_OPEN_ALL_; }
-    function key_() { var s = loadSession(); return s && s.id ? 'shikoku_' + s.id : ''; }
-    function load_() {
-      var k = key_(); if (!k) return { n: 0, steps: 0 };
-      try { var o = JSON.parse(localStorage.getItem(k) || 'null') || {}; return { n: Math.max(0, Math.min(88, Number(o.n) || 0)), steps: Math.max(0, Number(o.steps) || 0) }; } catch (e) { return { n: 0, steps: 0 }; }
-    }
-    function save_(p) { var k = key_(); if (!k) return; try { localStorage.setItem(k, JSON.stringify(p)); } catch (e) { } }
+    var prog = null, cur = null, answered = false, busy = false, lastFb = '';
+    var BOSS_NAME_ = 'アキラメソーダ';
+    var EXCLUDE_ = ['capitalQuizBonus'];
+    function sid_() { var ss = loadSession(); return ss && ss.id; }
     function toast_(html) {
       var t = document.createElement('div');
       t.className = 'shikoku-toast';
       t.innerHTML = html;
       document.body.appendChild(t);
-      setTimeout(function () { t.classList.add('is-out'); }, 3500);
-      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4200);
+      setTimeout(function () { t.classList.add('is-out'); }, 4500);
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 5200);
     }
-    function arrive_(p) {
-      p.n++; p.steps = 0;
-      var t = SHIKOKU_TEMPLES[p.n - 1], pv = SHIKOKU_PROVINCES[t.pref];
-      var extra = '';
-      if (p.n === 88) extra = '<br>🎊 <b>結願！</b>88ヶ所すべてまわりました！';
-      else if (SHIKOKU_TEMPLES[p.n] && SHIKOKU_TEMPLES[p.n].pref !== t.pref) extra = '<br>🎉 ' + pv.name + '（' + pv.dojo + '）の札所をすべてまわった！';
-      toast_('🙏 ' + t.no + '番 <b>' + t.name + '</b> に到着！（' + t.place + '）<br><small>' + t.trivia + '</small>' + extra);
+    function pickQ_() {
+      var ss = loadSession();
+      var g = (ss && ss.grade && GRADE_RANK[ss.grade]) ? ss.grade : '中1';
+      var math = CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g && EXCLUDE_.indexOf(c.id) === -1; });
+      var sci = SCIENCE_CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g; });
+      for (var k = 0; k < 15; k++) {
+        var pool = (sci.length && (!math.length || Math.random() < 0.5)) ? sci : math;
+        if (!pool.length) break;
+        var c = pool[randInt(0, pool.length - 1)];
+        try {
+          var q = c.gen();
+          if (q && Array.isArray(q.choices) && q.choices.length >= 2 && !q.proofFillSet) { q.category = q.category || c.id; q.isScience_ = pool === sci; return q; }
+        } catch (e) { }
+      }
+      return null;
     }
-    // 進む条件(2026-11-13 先生の指示)：算数・数学で、自分の学年以上の単元を5つ以上オン(文章題を1つ以上ふくむ)。
-    // 自分の学年より下の単元が1つでもオンになっていたら進まない。理科の正解では進まない。
-    // okでないときは、理由(reason)を画面に出す。
-    function cond_() {
-      var sess = loadSession(), g = sess && sess.grade;
-      if (!g || !GRADE_RANK[g]) return isAdminSession_() ? { ok: true } : { ok: false, reason: '学年が分からないので進めません。' };
-      var on = CATEGORIES.filter(function (c) { return state.enabled.has(c.id); });
-      var below = on.filter(function (c) { return !isAtOrAboveOwnGrade(c.id, g); });
-      if (below.length) return { ok: false, reason: '自分の学年より下の単元がオンになっています（' + below.slice(0, 3).map(function (c) { return c.label; }).join('・') + (below.length > 3 ? ' ほか' + (below.length - 3) + '個' : '') + '）。オフにしてね。' };
-      if (on.length < 5) return { ok: false, reason: '自分の学年以上の単元を、あと' + (5 - on.length) + '個オンにしてね（今' + on.length + '個）。' };
-      if (!on.some(function (c) { return WORD_PROBLEM_CATEGORY_IDS.indexOf(c.id) !== -1; })) return { ok: false, reason: '文章題を1つ以上オンにしてね。' };
-      return { ok: true };
+    function statusHtml_() {
+      if (!prog) return '<p class="test-photo-hint">読み込み中…</p>';
+      if (prog.bossDefeated) return '<div class="shikoku-now">🎊 <b>結願！</b>88ヶ所をすべてまわり、最後のボス「' + BOSS_NAME_ + '」も倒しました！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで「アキラメソーダの呪文」が使えるよ）</div>';
+      if (prog.n >= 88) return '<div class="shikoku-now shikoku-boss">🥤 <b>最後のボス「' + BOSS_NAME_ + '」</b>があらわれた！<br>「あきらめろ〜…あきらめて、しゅわしゅわになれ〜…」<br>⚔️ <b>' + prog.bossNeed + '問連続正解</b>で撃破！　今 <b>' + prog.bossStreak + '</b> 問連続（いちばん多かったのは ' + prog.bossBest + ' 問）</div>';
+      var next = SHIKOKU_TEMPLES[prog.n];
+      return '<div class="shikoku-now">' + (prog.n === 0 ? 'まだ出発していません。' : '今いるところ：<b>' + prog.n + '番 ' + SHIKOKU_TEMPLES[prog.n - 1].name + '</b>（' + SHIKOKU_TEMPLES[prog.n - 1].place + '）')
+        + '<br>次の札所：' + next.no + '番 ' + next.name + '　あと <b>' + (prog.perTemple - prog.streak) + '問</b> 連続正解</div>';
     }
-    shikokuOnCorrect_ = function (catId) {
-      if (!visible_()) return;
-      if (!cond_().ok) return;
-      var sess_ = loadSession();
-      if (sess_ && sess_.grade && GRADE_RANK[sess_.grade] && !isAtOrAboveOwnGrade(catId, sess_.grade)) return;
-      var p = load_();
-      if (p.n >= 88) return;
-      p.steps++;
-      if (p.steps >= SHIKOKU_PER_TEMPLE_) arrive_(p);
-      save_(p);
-      if (!panel.hasAttribute('hidden')) render_();
-    };
+    function quizHtml_() {
+      if (!prog) return '';
+      if (!prog.open) return '<p class="test-photo-hint">⛔ 四国88ヶ所めぐりは、12月26日（土）〜1月7日（木）です。</p>';
+      if (prog.bossDefeated) return '';
+      if (!cur) return '<button type="button" class="primary-btn" id="skStartBtn">🙏 ' + (prog.n === 0 ? '出発する' : prog.n >= 88 ? 'ボスと戦う' : '続きからめぐる') + '</button>';
+      var qh = cur.questionHtml ? cur.questionHtml : escHtml(cur.question);
+      return '<div class="sk-quiz">'
+        + '<p class="category-tag">' + (cur.isScience_ ? '🔬 ' : '🧮 ') + escHtml(categoryLabel[cur.category] || cur.category) + '</p>'
+        + '<h2 class="question">' + qh + '</h2>'
+        + '<div class="choices">' + cur.choices.map(function (ch) { var v = String(ch); return '<button type="button" class="choice-btn" data-skv="' + escHtml(v) + '"' + (answered ? ' disabled' : '') + '>' + stepToHtml(v) + '</button>'; }).join('') + '</div>'
+        + '<div class="feedback" id="skFb">' + lastFb + '</div>'
+        + '<button type="button" class="primary-btn" id="skNextBtn"' + (answered && !busy ? '' : ' disabled') + '>次の問題へ</button>'
+        + '</div>';
+    }
     function render_() {
-      var p = load_();
-      var next = SHIKOKU_TEMPLES[p.n];
-      var html = '<div class="shikoku-now">' + (p.n === 0 ? 'まだ出発していません。' : '今いるところ：<b>' + p.n + '番 ' + SHIKOKU_TEMPLES[p.n - 1].name + '</b>（' + SHIKOKU_TEMPLES[p.n - 1].place + '）')
-        + '<br>' + (next ? '次の札所：' + next.no + '番 ' + next.name + '　あと <b>' + (SHIKOKU_PER_TEMPLE_ - p.steps) + '問</b> 正解' : '🎊 結願！88ヶ所すべてまわりました！') + '</div>';
-      var c_ = cond_();
-      html += '<div class="test-photo-hint">' + (c_.ok ? '✅ 今の単元の選び方で進めます。' : '⛔ 今は進みません：' + escHtml(c_.reason)) + '</div>';
-      // 88か所の道(まわったところに色がつく)
+      var html = statusHtml_() + quizHtml_();
+      var n = prog ? prog.n : 0;
       html += '<div class="shikoku-road">' + SHIKOKU_TEMPLES.map(function (t) {
         var pv = SHIKOKU_PROVINCES[t.pref];
-        return '<span class="shikoku-dot' + (t.no <= p.n ? ' is-done' : '') + (t.no === p.n + 1 ? ' is-next' : '') + '" style="--c:' + pv.color + '" title="' + t.no + '番 ' + t.name + '"></span>';
-      }).join('') + '</div>';
-      // 国(道場)ごとの進み具合
+        return '<span class="shikoku-dot' + (t.no <= n ? ' is-done' : '') + (t.no === n + 1 ? ' is-next' : '') + '" style="--c:' + pv.color + '" title="' + t.no + '番 ' + t.name + '"></span>';
+      }).join('') + '<span class="shikoku-dot shikoku-boss-dot' + (prog && prog.bossDefeated ? ' is-done' : '') + '" title="' + BOSS_NAME_ + '">🥤</span></div>';
       html += '<div class="shikoku-provs">' + SHIKOKU_PROVINCES.map(function (pv, i) {
         var all = SHIKOKU_TEMPLES.filter(function (t) { return t.pref === i; });
-        var done = all.filter(function (t) { return t.no <= p.n; }).length;
+        var done = all.filter(function (t) { return t.no <= n; }).length;
         return '<div class="shikoku-prov"><span>' + pv.emoji + ' ' + pv.name + '（' + pv.pref + '）' + pv.dojo + '</span><span class="shikoku-bar"><span style="width:' + Math.round(done / all.length * 100) + '%;background:' + pv.color + '"></span></span><span>' + done + '/' + all.length + '</span></div>';
       }).join('') + '</div>';
-      // まわった札所の一覧(新しい順)
-      var visited = SHIKOKU_TEMPLES.slice(0, p.n).reverse();
+      var visited = SHIKOKU_TEMPLES.slice(0, n).reverse();
       html += '<p class="survey-label">📜 まわった札所</p>' + (visited.length ? visited.map(function (t) {
         return '<div class="shikoku-temple" style="border-left-color:' + SHIKOKU_PROVINCES[t.pref].color + '"><b>' + t.no + '番 ' + t.name + '</b>　<small>' + t.place + '</small><br><small>' + t.trivia + '</small></div>';
-      }).join('') : '<p class="test-photo-hint">まだありません。問題に正解して出発しよう！</p>');
-      if (isAdminSession_()) html += '<div class="shikoku-admin">🧪 先生のテスト用：<button type="button" class="ghost-btn" data-sk="1">次の札所へ進む</button> <button type="button" class="ghost-btn" data-sk="10">10か所進む</button> <button type="button" class="ghost-btn" data-sk="reset">最初にもどす</button></div>';
+      }).join('') : '<p class="test-photo-hint">まだありません。「出発する」を押してスタート！</p>');
+      if (isAdminSession_()) html += '<div class="shikoku-admin">🧪 先生のテスト用（00001の進み具合だけ変わります）：<button type="button" class="ghost-btn" data-sk="next">次の札所の手前へ</button> <button type="button" class="ghost-btn" data-sk="87">87番まで進める</button> <button type="button" class="ghost-btn" data-sk="boss">ボスのあと1問へ</button> <button type="button" class="ghost-btn" data-sk="reset">最初にもどす</button></div>';
       $('shikokuBody').innerHTML = html;
+    }
+    function load_() {
+      var id = sid_(); if (!id) return;
+      apiPost('shikokuStatus', { id: id }).then(function (res) { if (res && res.ok) { prog = res; render_(); } }).catch(function () { });
+    }
+    function newQ_() {
+      cur = pickQ_(); answered = false; lastFb = '';
+      if (!cur) { lastFb = '問題が作れませんでした。'; }
+      render_();
+    }
+    function answer_(v) {
+      if (!cur || answered || busy) return;
+      if ((Number(state.hp) || 0) <= 0) { window.alert('HPが0なので答えられません。なんでも屋で薬草を買って回復してね。'); return; }
+      var id = sid_(); if (!id) return;
+      answered = true; busy = true;
+      var correctStr = String(cur.answer), ok = v === correctStr;
+      try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { }
+      try { logAnswer_({ id: id, category: cur.category, correct: ok }); } catch (e) { }
+      if (!ok) state.hp = Math.max(0, (Number(state.hp) || 0) - 1);
+      var steps = cur.steps && cur.steps.length ? '<div class="steps-box"><div class="steps-label">解説</div>' + cur.steps.map(function (st) { return '<span class="step-line">' + stepToHtml(st) + '</span>'; }).join('') + '</div>' : '';
+      lastFb = (ok ? '<span class="fb-result">正解！</span>' : '<span class="fb-result">不正解。正解は <strong>' + stepToHtml(correctStr) + '</strong> です。HP-1、連続は0にもどった…</span>') + steps;
+      render_();
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-skv]'), function (b) {
+        if (b.getAttribute('data-skv') === correctStr) b.classList.add('is-correct');
+        else if (b.getAttribute('data-skv') === v) b.classList.add('is-incorrect');
+      });
+      apiPost('shikokuAnswer', { id: id, correct: ok }).then(function (res) {
+        busy = false;
+        if (!res || !res.ok) { lastFb += '<div class="enemy-quote-banner">' + (res && res.error === 'closed' ? '四国88ヶ所めぐりの期間ではありません。' : '通信に失敗しました。この問題は数えられていません。') + '</div>'; render_(); return; }
+        prog = Object.assign(prog || {}, res);
+        var extra = '';
+        var td = todayKey();
+        if (res.arrived > 0) {
+          if (state.pointsDate !== td) { state.pointsDate = td; state.pointsToday = 0; state.pointsTodayCalc = 0; state.pointsTodayWord = 0; state.pointsTodayScience = 0; state.pointsTodayBonus = 0; state.curseBonusToday = 0; state.pointsTodayNews = 0; state.pointsTodaySakuzu = 0; }
+          state.points = (Number(state.points) || 0) + 1;
+          state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + 1;
+          var t = SHIKOKU_TEMPLES[res.arrived - 1];
+          extra += '<div class="item-gain-banner">🙏 ' + t.no + '番 <b>' + t.name + '</b> に到着！（' + t.place + '）+1MP<br><small>' + t.trivia + '</small></div>';
+          if (res.provinceDone >= 0) {
+            var pv = SHIKOKU_PROVINCES[res.provinceDone];
+            var tier = USA_CROSSING_CHEST_TIERS_[randInt(0, USA_CROSSING_CHEST_TIERS_.length - 1)];
+            extra += addTreasureChest_(tier)
+              ? '<div class="item-gain-banner">🎉 ' + pv.name + '（' + pv.dojo + '）の札所をすべてまわった！' + TREASURE_TIER_EMOJI_[tier] + ' ' + TREASURE_TIER_LABEL_[tier] + 'の宝箱をゲット！</div>'
+              : '<div class="item-gain-banner">🎉 ' + pv.name + '（' + pv.dojo + '）の札所をすべてまわった！</div>' + treasureChestFullHtml_();
+          }
+          if (res.arrived === 88) extra += '<div class="enemy-quote-banner">🥤 88番 大窪寺に着いたそのとき…最後のボス「' + BOSS_NAME_ + '」があらわれた！<br>「あきらめろ〜…ここまで来ても、どうせ' + prog.bossNeed + '問連続なんて無理だ〜…」</div>';
+        }
+        if (res.bossDefeatedNow) {
+          if (state.items.indexOf('kenjaStaff') === -1) state.items.push('kenjaStaff');
+          extra += '<div class="win-banner">🎊 ' + BOSS_NAME_ + 'を倒した！「あきらめなかった…だと…しゅわ〜…」<br>🙏 <b>結願</b>おめでとう！88ヶ所をすべてまわりきった！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで「アキラメソーダの呪文」が使えるよ）</div>';
+          cur = null;
+        }
+        lastFb += extra;
+        saveGameState(state);
+        syncPointsNow_(id);
+        try { updateGameHud(); } catch (e) { }
+        render_();
+        Array.prototype.forEach.call(panel.querySelectorAll('[data-skv]'), function (b) {
+          if (b.getAttribute('data-skv') === correctStr) b.classList.add('is-correct');
+          else if (b.getAttribute('data-skv') === v) b.classList.add('is-incorrect');
+        });
+      }).catch(function () {
+        busy = false;
+        lastFb += '<div class="enemy-quote-banner">通信に失敗しました。この問題は数えられていません。</div>';
+        render_();
+      });
     }
     tg.addEventListener('click', function () {
       if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
@@ -38668,18 +38731,28 @@
       });
       panel.removeAttribute('hidden');
       render_();
+      load_();
     });
     panel.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-skv]');
+      if (c) { answer_(c.getAttribute('data-skv')); return; }
+      if (e.target.closest('#skStartBtn') || e.target.closest('#skNextBtn')) { if (!busy) newQ_(); return; }
       var b = e.target.closest('[data-sk]');
       if (!b || !isAdminSession_()) return;
-      var v = b.getAttribute('data-sk');
-      if (v === 'reset') { if (!window.confirm('四国88ヶ所めぐりを最初にもどしますか？（テスト用）')) return; save_({ n: 0, steps: 0 }); render_(); return; }
-      var p = load_();
-      for (var i = 0; i < Number(v) && p.n < 88; i++) arrive_(p);
-      save_(p);
-      render_();
+      var v = b.getAttribute('data-sk'), id = sid_();
+      var body = { id: id };
+      if (v === 'reset') { if (!window.confirm('四国88ヶ所めぐりを最初にもどしますか？（00001のテスト用）')) return; body.reset = true; }
+      else if (v === 'next') body.set = prog ? prog.n : 0;
+      else if (v === '87') body.set = 87;
+      else if (v === 'boss') { body.set = 88; body.bossNear = true; }
+      apiPost('shikokuAdmin', body).then(function (res) {
+        if (res && res.ok) {
+          prog = res;
+          if (v === 'next' && prog.n < 88) window.alert('このあと' + prog.perTemple + '問連続正解で、次の札所に着きます。');
+          cur = null; render_();
+        }
+      }).catch(function () { });
     });
-    // ほかのボタンを押したら閉じる
     tg.parentNode.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (b && b !== tg) panel.setAttribute('hidden', '');
