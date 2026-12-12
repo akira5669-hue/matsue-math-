@@ -38589,6 +38589,7 @@
     var $ = function (id) { return document.getElementById(id); };
     var prog = null, cur = null, answered = false, busy = false, lastFb = '';
     var BOSS_NAME_ = 'アキラメソーダ';
+    var BOSS_IMG_ = '<img src="images/akiramesoda.jpg" alt="アキラメソーダ" class="shikoku-boss-img">';
     var EXCLUDE_ = ['capitalQuizBonus'];
     function sid_() { var ss = loadSession(); return ss && ss.id; }
     function toast_(html) {
@@ -38617,8 +38618,13 @@
     }
     function statusHtml_() {
       if (!prog) return '<p class="test-photo-hint">読み込み中…</p>';
+      // まだボスに着いていないあいだは、上に小さくボスの絵を出しておく(最後に待っている…)
+      var teaser = (!prog.bossDefeated && prog.n < 88) ? '<div class="shikoku-teaser"><img src="images/akiramesoda.jpg" alt="アキラメソーダ"><span>88番のあとに、最後のボス「' + BOSS_NAME_ + '」が待っている…！</span></div>' : '';
+      return teaser + statusMain_();
+    }
+    function statusMain_() {
       if (prog.bossDefeated) return '<div class="shikoku-now">🎊 <b>結願！</b>88ヶ所をすべてまわり、最後のボス「' + BOSS_NAME_ + '」も倒しました！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで「アキラメソーダの呪文」が使えるよ）</div>';
-      if (prog.n >= 88) return '<div class="shikoku-now shikoku-boss">🥤 <b>最後のボス「' + BOSS_NAME_ + '」</b>があらわれた！<br>「あきらめろ〜…あきらめて、しゅわしゅわになれ〜…」<br>⚔️ <b>' + prog.bossNeed + '問連続正解</b>で撃破！　今 <b>' + prog.bossStreak + '</b> 問連続（いちばん多かったのは ' + prog.bossBest + ' 問）</div>';
+      if (prog.n >= 88) return '<div class="shikoku-now shikoku-boss">' + BOSS_IMG_ + '🥤 <b>最後のボス「' + BOSS_NAME_ + '」</b>があらわれた！<br>「あきらめろ〜…あきらめて、しゅわしゅわになれ〜…」<br>⚔️ <b>' + prog.bossNeed + '問連続正解</b>で撃破！　今 <b>' + prog.bossStreak + '</b> 問連続（いちばん多かったのは ' + prog.bossBest + ' 問）</div>';
       var next = SHIKOKU_TEMPLES[prog.n];
       return '<div class="shikoku-now">' + (prog.n === 0 ? 'まだ出発していません。' : '今いるところ：<b>' + prog.n + '番 ' + SHIKOKU_TEMPLES[prog.n - 1].name + '</b>（' + SHIKOKU_TEMPLES[prog.n - 1].place + '）')
         + '<br>次の札所：' + next.no + '番 ' + next.name + '　あと <b>' + (prog.perTemple - prog.streak) + '問</b> 連続正解</div>';
@@ -38700,11 +38706,11 @@
               ? '<div class="item-gain-banner">🎉 ' + pv.name + '（' + pv.dojo + '）の札所をすべてまわった！' + TREASURE_TIER_EMOJI_[tier] + ' ' + TREASURE_TIER_LABEL_[tier] + 'の宝箱をゲット！</div>'
               : '<div class="item-gain-banner">🎉 ' + pv.name + '（' + pv.dojo + '）の札所をすべてまわった！</div>' + treasureChestFullHtml_();
           }
-          if (res.arrived === 88) extra += '<div class="enemy-quote-banner">🥤 88番 大窪寺に着いたそのとき…最後のボス「' + BOSS_NAME_ + '」があらわれた！<br>「あきらめろ〜…ここまで来ても、どうせ' + prog.bossNeed + '問連続なんて無理だ〜…」</div>';
+          if (res.arrived === 88) extra += '<div class="enemy-quote-banner">' + BOSS_IMG_ + '🥤 88番 大窪寺に着いたそのとき…最後のボス「' + BOSS_NAME_ + '」があらわれた！<br>「あきらめろ〜…ここまで来ても、どうせ' + prog.bossNeed + '問連続なんて無理だ〜…」</div>';
         }
         if (res.bossDefeatedNow) {
           if (state.items.indexOf('kenjaStaff') === -1) state.items.push('kenjaStaff');
-          extra += '<div class="win-banner">🎊 ' + BOSS_NAME_ + 'を倒した！「あきらめなかった…だと…しゅわ〜…」<br>🙏 <b>結願</b>おめでとう！88ヶ所をすべてまわりきった！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで「アキラメソーダの呪文」が使えるよ）</div>';
+          extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 ' + BOSS_NAME_ + 'を倒した！「あきらめなかった…だと…しゅわ〜…」<br>🙏 <b>結願</b>おめでとう！88ヶ所をすべてまわりきった！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで「アキラメソーダの呪文」が使えるよ）</div>';
           cur = null;
         }
         lastFb += extra;

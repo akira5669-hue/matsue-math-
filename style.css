@@ -3093,3 +3093,6 @@ body.ds-fx-shake { animation: ds-shake .5s linear; }
 .shikoku-boss { background: #fdf2f8; border: 2px solid #db2777; border-radius: 10px; padding: 8px 10px; }
 .shikoku-boss-dot { width: auto; height: auto; border: none; font-size: 14px; line-height: 1; opacity: .5; }
 .shikoku-boss-dot.is-done { background: none; opacity: 1; }
+.shikoku-boss-img { display: block; width: 100%; max-width: 480px; border-radius: 10px; margin: 0 auto 8px; }
+.shikoku-teaser { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #6b21a8; margin: 6px 0; }
+.shikoku-teaser img { width: 96px; border-radius: 6px; flex: none; }
