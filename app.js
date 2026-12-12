@@ -24289,6 +24289,21 @@
     o.connect(g); g.connect(ctx.destination);
     o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + 0.02);
   }
+  // 高さが変わる音(ため・空ぶり)と、ザッという音(命中)
+  function sfxSweep_(ctx, f1, f2, start, dur, type, vol) {
+    var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + start;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfxNoise_(ctx, start, dur, vol) {
+    var len = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    var src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + start;
+    src.buffer = buf; g.gain.setValueAtTime(vol || 0.3, t);
+    src.connect(g); g.connect(ctx.destination); src.start(t);
+  }
   function playSfx_(kind) {
     if (!sfxEnabled_()) return;
     try {
@@ -24298,6 +24313,9 @@
       if (kind === 'correct') { sfxTone_(c, 880, 0, 0.12, 'sine'); sfxTone_(c, 1319, 0.09, 0.2, 'sine'); }
       else if (kind === 'wrong') { sfxTone_(c, 220, 0, 0.18, 'square', 0.08); sfxTone_(c, 165, 0.15, 0.28, 'square', 0.08); }
       else if (kind === 'win') { [523, 659, 784, 1047].forEach(function (f, i) { sfxTone_(c, f, i * 0.09, 0.22, 'triangle', 0.2); }); }
+      else if (kind === 'cast') { sfxSweep_(c, 300, 1200, 0, 0.35, 'sawtooth', 0.07); sfxSweep_(c, 600, 2400, 0.05, 0.3, 'sine', 0.08); }
+      else if (kind === 'hit') { sfxNoise_(c, 0, 0.25, 0.35); sfxSweep_(c, 180, 50, 0, 0.3, 'square', 0.18); sfxTone_(c, 1568, 0.04, 0.12, 'triangle', 0.1); }
+      else if (kind === 'miss') { sfxSweep_(c, 900, 200, 0, 0.35, 'sine', 0.1); }
       else if (kind === 'levelup') { [784, 988, 1175, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.35 + i * 0.07, 0.3, 'sine', 0.16); }); }
     } catch (e) { }
   }
@@ -30687,6 +30705,7 @@
     if (session && session.id) syncPointsNow_(session.id);
     updateGameHud();
     if (els.worldPanel && !els.worldPanel.hasAttribute('hidden')) renderWorldPanel();
+    playSfx_(hit ? 'hit' : 'miss');
     els.feedback.innerHTML = hit
       ? '<span class="fb-result">✴️ 手裏剣が命中！ボスに' + SHURIKEN_DAMAGE_ + 'ダメージ！（残り' + state.shurikenCount + '本）</span>'
       : '<span class="fb-result">💨 手裏剣は外れてしまった…！（残り' + state.shurikenCount + '本）</span>';
@@ -31029,6 +31048,7 @@
   function playSpellFx_(book, phase, opts) {
     try {
       if (!book) return;
+      playSfx_(phase === 'cast' ? 'cast' : phase === 'hit' ? 'hit' : 'miss'); // 🔊ボスへの攻撃の効果音(2026-12-12 先生の指示)
       const fromEl = opts ? (opts.from || null) : els.battlePlayerAvatar;
       const toEl = opts ? (opts.to || null) : els.battleEnemyAvatar;
       if (!toEl || (!opts && !fromEl)) return;
@@ -38283,7 +38303,7 @@
             if (fxB && !res.already) {
               playSpellFx_({ emoji: fxB.emoji, fx: fxB.fx, dmg: res.dmg || att.dmg }, ok ? 'hit' : 'miss', { to: document.querySelector('#teamBossBody .tb-big') });
               setTimeout(load_, ok ? 1200 : 700); // 演出が終わってから画面を書きかえる
-            } else load_();
+            } else { if (!res.already) playSfx_(ok ? 'hit' : 'wrong'); load_(); }
           }).catch(function () {
             if (retry) { setTimeout(function () { send(false); }, 2000); return; }
             st.busy = false; st.q = null; st.att = null; st.result = '😢 通信に失敗しました。'; load_();
