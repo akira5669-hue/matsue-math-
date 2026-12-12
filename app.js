@@ -27368,6 +27368,8 @@
     if (els.shopPurchaseHistoryCard) els.shopPurchaseHistoryCard.hidden = !isAdminSession_();
     if (els.wisdomSeedAdminCard) els.wisdomSeedAdminCard.hidden = !isAdminSession_();
     var trialCard_ = document.getElementById('trialAdminCard'); if (trialCard_) trialCard_.hidden = !isAdminSession_();
+    var ladyCard_ = document.getElementById('usaLadyPreviewCard'); if (ladyCard_) ladyCard_.hidden = !isAdminSession_();
+    var ladyBtn_ = document.getElementById('usaLadyPreviewBtn'); if (ladyBtn_ && !ladyBtn_.dataset.bound) { ladyBtn_.dataset.bound = '1'; ladyBtn_.addEventListener('click', function () { showUsaLadyChristmas_(3, true); }); }
     if (els.wisdomFruitAdminCard) els.wisdomFruitAdminCard.hidden = !isAdminSession_();
     if (els.effortSeedDailyAdminCard) els.effortSeedDailyAdminCard.hidden = !isAdminSession_();
     if (els.effortSeedMonthlyAdminCard) els.effortSeedMonthlyAdminCard.hidden = !isAdminSession_();
@@ -30612,6 +30614,13 @@
   // クリスマス(12/25)になったら、謎のおばさんに渡した宝石の数だけダイヤの
   // 指輪に変える(ログイン/再開のたびに呼ばれる。変換済みなら何もしない)。
   function checkUsaLadyGiftConversion_() {
+    // 先生(00001)には、12/25の場面を前もって1回だけ見せる(見本。指輪はふえない。2026-12-13 先生の指示)
+    try {
+      if (isAdminSession_() && todayKey() < USA_LADY_CHRISTMAS_DATE_ && localStorage.getItem('usaLadyXmasPreviewShown') !== '1') {
+        localStorage.setItem('usaLadyXmasPreviewShown', '1');
+        setTimeout(function () { showUsaLadyChristmas_(3, true); }, 800);
+      }
+    } catch (e) { }
     var pending = Number(state.usaLadyGiftPending) || 0;
     if (pending <= 0 || todayKey() < USA_LADY_CHRISTMAS_DATE_) return;
     state.diamondRingCount = (Number(state.diamondRingCount) || 0) + pending;
@@ -30622,7 +30631,7 @@
     showUsaLadyChristmas_(pending);
   }
   // 🎄12/25〜 宝石を渡した人のところにだけ、謎のおばさんがもう一度あらわれて、ダイヤの指輪をプレゼントしてくれる(2026-12-13 先生の指示)。
-  function showUsaLadyChristmas_(n) {
+  function showUsaLadyChristmas_(n, preview) {
     try {
       var old = document.getElementById('usaLadyXmas'); if (old) old.remove();
       var lines = [
@@ -30636,7 +30645,7 @@
       ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(10,20,50,.82);display:flex;align-items:center;justify-content:center;padding:16px;';
       var box = document.createElement('div');
       box.style.cssText = 'max-width:420px;width:100%;background:linear-gradient(180deg,#fff7ed,#ffffff);border:3px solid #f5b400;border-radius:16px;padding:18px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);';
-      box.innerHTML = '<div style="font-size:15px;font-weight:700;color:#b91c1c;">🎄 クリスマスの夜…</div>'
+      box.innerHTML = (preview ? '<div style="font-size:12px;color:#6b7280;margin-bottom:4px;">【先生だけの見本】12月25日に、宝石を渡した人にはこう出ます（例：指輪3個。指輪はふえません）</div>' : '') + '<div style="font-size:15px;font-weight:700;color:#b91c1c;">🎄 クリスマスの夜…</div>'
         + '<div style="font-size:64px;line-height:1.2;margin:8px 0;">🧙‍♀️</div>'
         + '<p id="usaLadyXmasLine" style="font-size:16px;line-height:1.6;min-height:5em;margin:6px 0 12px;"></p>'
         + '<div id="usaLadyXmasRing" style="display:none;font-size:56px;margin:4px 0;">💍</div>'
