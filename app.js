@@ -20265,6 +20265,23 @@
   ];
 
   const RARE_TYPES = {
+    // 🔬理科だけのレアキャラ(2026-12-12 リクエスト#9・先生の絵)。出るのは理科モードだけ(rollRareTypeには入れない)
+    ensankun: {
+      id: 'ensankun', name: '塩酸君', img: 'images/ensankun.jpg',
+      lines: {
+        appear: 'ヒッヒッヒ…オレは塩酸君！鉄もアルミニウムもとかしてやるぜ！5問連続正解でオレを倒してみろ。1問でもまちがえたら、おまえのHPをとかして逃げるぞ！',
+        defeat: 'うわぁ…中和されたぁ…！オレは酸性だから、青色リトマス紙を赤くするんだぞ…覚えておけよ…',
+        miss: 'ジュワ〜ッ！HPをとかしてやったぜ！あばよ！',
+      },
+    },
+    naohsan: {
+      id: 'naohsan', name: '水酸化ナトリウムさん', img: 'images/naoh_san.jpg',
+      lines: {
+        appear: 'わたしは水酸化ナトリウムさん。強いアルカリ性よ。5問連続正解できるかしら？1問でもまちがえたら、あなたのHPをとかして消えるわよ！',
+        defeat: 'くっ…中和されてしまったわ…。わたしはアルカリ性だから、フェノールフタレイン液を赤くするのよ…',
+        miss: 'ふふっ、HPをとかしてあげたわ。さようなら！',
+      },
+    },
     zombie: {
       id: 'zombie', name: 'ゾンビAKR', img: 'images/zombie_akr.png',
       lines: {
@@ -20641,7 +20658,7 @@
     return WARLORD_IDS[idx];
   }
   const RARE_COLLECTION_THRESHOLD = 5;
-  const RARE_COLLECTIBLE_IDS = ['zombie', 'santa', 'smile', 'nekoda', 'warisu', 'inuda', 'iine', 'nattoman', 'fugoupakkun', 'goumaji', 'angelTears', 'gyoshi', 'superakirametal', 'percentkun', 'marubatsukun'].concat(WARLORD_IDS);
+  const RARE_COLLECTIBLE_IDS = ['zombie', 'santa', 'smile', 'nekoda', 'warisu', 'inuda', 'iine', 'nattoman', 'fugoupakkun', 'goumaji', 'angelTears', 'gyoshi', 'superakirametal', 'percentkun', 'marubatsukun', 'ensankun', 'naohsan'].concat(WARLORD_IDS);
   // レアキャラを追加するたびに個別の確率をそのまま積み上げると、合計出現率が
   // 際限なく膨らんでしまう(実際に42%まで積み上がっていた)。各キャラの相対的な
   // 出現しやすさの比率は保ったまま、合計が約20%になるよう一律スケールする。
@@ -22552,6 +22569,70 @@
   // だけのフラグでよく、永続化は不要)。
   let hanamarukoLastShown_ = false;
 
+  // 🔬理科のレアキャラ「塩酸君」「水酸化ナトリウムさん」(2026-12-12 リクエスト#9。設定は先生から任された)。
+  // 理科モード(アメリカ横断中は出ない)で、5問連続正解の勝負が始まるときに10回に1回出る(どちらが出るかは半々)。
+  // 5問連続正解で撃破：+30MP(1日の上限とは別)・HP+30。1問でもまちがえると、HPを20とかして逃げる。
+  // 同じ日に2体とも倒すと「中和成功」で+50MP。5回倒すとレアキャラ図鑑に入る。
+  const SCI_RARE_IDS_ = ['ensankun', 'naohsan'];
+  const SCI_RARE_CHANCE_ = 1 / 10;
+  const SCI_RARE_BONUS_MP_ = 30;
+  const SCI_RARE_HP_GAIN_ = 30;
+  const SCI_RARE_MISS_HP_ = 20;
+  const SCI_NEUTRAL_BONUS_MP_ = 50;
+  let sciRare_ = null; // 今出ている理科のレアキャラ(ページを開き直すと消える)
+  function sciNeutralKey_() { var ss = loadSession(); return 'sciNeutral_' + ((ss && ss.id) || ''); }
+  function loadSciNeutral_() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(sciNeutralKey_()) || 'null'); } catch (e) { }
+    if (!o || o.date !== todayKey()) o = { date: todayKey(), ensankun: false, naohsan: false, done: false };
+    return o;
+  }
+  function sciRareBannerHtml_(id, lineKey, extra) {
+    var rt = RARE_TYPES[id];
+    return '<img src="' + rt.img + '" class="enemy-char-img-sm" alt=""> <strong>' + rt.name + '</strong>' + (lineKey === 'appear' ? 'があらわれた！' : '') + '「' + rt.lines[lineKey] + '」' + (extra || '');
+  }
+  function showSciRareBanner_() {
+    if (!els.scienceCharBanner || !sciRare_) return;
+    var left = Math.max(0, SCIENCE_STREAK_REQUIRED - (Number(state.scienceStreak) || 0));
+    els.scienceCharBanner.hidden = false;
+    els.scienceCharBanner.innerHTML = sciRareBannerHtml_(sciRare_, 'appear', '<br>⚔️ あと' + left + '問連続正解で撃破！');
+  }
+  // 答えたあとに呼ぶ。勝負に勝った(5問連続正解した)か、まちがえたかで結果を出す
+  function sciRareAfterAnswer_(rareId, isCorrect, streakWon) {
+    if (!rareId) return '';
+    var rt = RARE_TYPES[rareId];
+    if (!isCorrect) {
+      sciRare_ = null;
+      state.hp = Math.max(0, (Number(state.hp) || 0) - SCI_RARE_MISS_HP_);
+      return '<div class="enemy-quote-banner">' + sciRareBannerHtml_(rareId, 'miss') + '<br>💥 HPが' + SCI_RARE_MISS_HP_ + '減った…' + rt.name + 'は逃げていった。</div>';
+    }
+    if (!streakWon) return '';
+    sciRare_ = null;
+    var td = todayKey();
+    if (state.pointsDate !== td) { state.pointsDate = td; state.pointsToday = 0; state.pointsTodayCalc = 0; state.pointsTodayWord = 0; state.pointsTodayScience = 0; state.pointsTodayBonus = 0; state.curseBonusToday = 0; state.pointsTodayNews = 0; state.pointsTodaySakuzu = 0; }
+    var mp = SCI_RARE_BONUS_MP_;
+    var html = '<div class="item-gain-banner">' + sciRareBannerHtml_(rareId, 'defeat') + '<br><span class="rare-badge">🧪レア撃破！+' + SCI_RARE_BONUS_MP_ + 'MP' + (state.zombified ? '' : '・HP+' + SCI_RARE_HP_GAIN_) + '✨</span></div>';
+    if (!state.zombified) state.hp = (Number(state.hp) || 0) + SCI_RARE_HP_GAIN_;
+    var nt = loadSciNeutral_();
+    nt[rareId] = true;
+    if (nt.ensankun && nt.naohsan && !nt.done) {
+      nt.done = true;
+      mp += SCI_NEUTRAL_BONUS_MP_;
+      html += '<div class="item-gain-banner">🧂 <b>中和成功！</b>今日、塩酸君と水酸化ナトリウムさんを両方倒した！<br>塩酸 ＋ 水酸化ナトリウム → 食塩 ＋ 水（HCl ＋ NaOH → NaCl ＋ H₂O）<br>ボーナス +' + SCI_NEUTRAL_BONUS_MP_ + 'MP！</div>';
+    }
+    try { localStorage.setItem(sciNeutralKey_(), JSON.stringify(nt)); } catch (e) { }
+    state.points = (Number(state.points) || 0) + mp;
+    state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + mp;
+    state.rareDefeats[rareId] = (Number(state.rareDefeats[rareId]) || 0) + 1;
+    if (state.rareDefeats[rareId] >= RARE_COLLECTION_THRESHOLD && state.rareCollected.indexOf(rareId) === -1) {
+      state.rareCollected.push(rareId);
+      html += '<div class="item-gain-banner">🎖️ レアキャラ「' + rt.name + '」を' + RARE_COLLECTION_THRESHOLD + '回撃破してコレクションにゲットした！🎖️</div>';
+    } else if (state.rareCollected.indexOf(rareId) === -1) {
+      html += '<div class="test-photo-hint">（' + rt.name + 'を倒したのは' + state.rareDefeats[rareId] + '回目。あと' + (RARE_COLLECTION_THRESHOLD - state.rareDefeats[rareId]) + '回でコレクションにゲット）</div>';
+    }
+    return html;
+  }
+
   function updateScienceHud() {
     const streak = state.scienceStreak || 0;
     // 敵の残りHPとして出す(正解するたびに減る。算数・数学の敵と同じ向き。バグ報告#33)
@@ -22636,7 +22717,10 @@
     const q = mistakeQ || pickScienceGenerator().gen();
     state.current = q;
     state.answered = false;
-    if (els.scienceCharBanner) {
+    if (!sciRare_ && (Number(state.scienceStreak) || 0) === 0 && Math.random() < SCI_RARE_CHANCE_) sciRare_ = SCI_RARE_IDS_[randInt(0, SCI_RARE_IDS_.length - 1)];
+    if (sciRare_ && els.scienceCharBanner) {
+      showSciRareBanner_();
+    } else if (els.scienceCharBanner) {
       if (mistakeQ) {
         const line = HANAMARUKO_LINES_[randInt(0, HANAMARUKO_LINES_.length - 1)];
         els.scienceCharBanner.hidden = false;
@@ -22684,6 +22768,8 @@
     const isCorrect = !timedOut_ && choiceStr === correctStr;
     playSfx_(isCorrect ? 'correct' : 'wrong'); // 🔊効果音(リクエスト#8)
     const catId = q.category;
+    const sciRareNow_ = state.usaCrossingActive ? null : sciRare_; // 🔬理科のレアキャラ
+    let sciStreakWon_ = false;
 
     Array.from(els.choices.children).forEach(b => {
       b.disabled = true;
@@ -22733,6 +22819,7 @@
         state.pointsTodayScience = (Number(state.pointsTodayScience) || 0) + pointsToAdd;
         state.scienceExp += scienceExpThisWin_;
         state.scienceStreak = 0;
+        sciStreakWon_ = true;
         // シルバーウィーク理科サービスデイ(〜2026-09-24)：期間中は5問連続正解でHPも
         // +1増える(ゾンビ化中はどんな形でもHPが増えないので対象外)。食塩水の濃度の
         // キャンペーン中は、サービスデイ終了後でもこの単元だけHP+2がもらえる。
@@ -22811,6 +22898,11 @@
           winHtml = `<div class="enemy-quote-banner">💥 HPが0になった…なんでも屋で薬草を買うか、ログアウトして再ログイン後に文章題に1問正解するまで、問題に答えられません。</div>`;
         }
       }
+    }
+    if (sciRareNow_) {
+      winHtml += sciRareAfterAnswer_(sciRareNow_, isCorrect, sciStreakWon_);
+      if (sciRare_) showSciRareBanner_();
+      else if (els.scienceCharBanner) { els.scienceCharBanner.hidden = true; els.scienceCharBanner.innerHTML = ''; }
     }
     // ゾンビ化中は科目を問わず、正解・不正解にかかわらず1問答えるたびにHPが減る。
     if (state.zombified) {
