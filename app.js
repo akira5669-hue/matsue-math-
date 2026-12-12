@@ -38763,6 +38763,16 @@
       var b = e.target.closest('button');
       if (b && b !== tg) panel.setAttribute('hidden', '');
     });
+    // 先生(00001)には、次にアプリを開いたとき1回だけ、四国88ヶ所めぐりの画面を自動で開いて見せる(2026-12-13 先生の指示)
+    setTimeout(function () {
+      try {
+        if (!isAdminSession_() || localStorage.getItem('shikokuPreviewOpened2') === '1') return;
+        localStorage.setItem('shikokuPreviewOpened2', '1');
+        tg.hidden = false;
+        if (panel.hasAttribute('hidden')) tg.click();
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) { }
+    }, 2500);
   })();
 
   // 新レアキャラのテストボタン(00001だけ)：押すと、今の敵をそのレアキャラにする
