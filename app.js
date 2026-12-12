@@ -22578,20 +22578,20 @@
   let hanamarukoLastShown_ = false;
 
   // 🔬理科のレアキャラ「塩酸君」「水酸化ナトリウムさん」(2026-12-12 リクエスト#9。設定は先生から任された)。
-  // 理科モード(アメリカ横断中は出ない)で、5問連続正解の勝負が始まるときに10回に1回出る(どちらが出るかは半々)。
+  // 理科モード(アメリカ横断中は出ない)で、1問ごとに、それぞれ100分の1で出る。
   // 5問連続正解で撃破：+10MP(1日の上限とは別)・HP+30。1問でもまちがえると、HPを20とかして逃げる。
   // 同じ日に2体とも倒すと「中和成功」で+50MP。5回倒すとレアキャラ図鑑に入る。
-  // 👑硫酸王ガルファス(2026-12-12 追加)：理科のレアキャラが出るときの10回に1回。10問連続正解で撃破：+10MP・HP+100。まちがえるとHP-50で逃げる
+  // 👑硫酸王ガルファス(2026-12-12 追加)：1問ごとに100分の1で出る。10問連続正解で撃破：+15MP・HP+100。まちがえるとHP-50で逃げる
   const SCI_RARE_IDS_ = ['ensankun', 'naohsan'];
   const SCI_RARE_SPEC_ = {
     ensankun: { need: 5, mp: 10, hp: 30, miss: 20 },
     naohsan: { need: 5, mp: 10, hp: 30, miss: 20 },
-    garufasu: { need: 10, mp: 10, hp: 100, miss: 50 },  // MPは3体とも+10(1日の上限とは別。2026-12-12 先生の指示)
+    garufasu: { need: 10, mp: 15, hp: 100, miss: 50 },  // MPは塩酸君・NaOHさん+10、ガルファス+15(1日の上限とは別。2026-12-12 先生の指示)
   };
-  const GARUFASU_SHARE_ = 0.1;
+  // 出る割合は3体とも同じ(1問ごとに3体それぞれ100分の1。2026-12-12 先生の指示)
   let sciRareHits_ = 0; // 理科のレアキャラが出てから続けて正解した数
-  function pickSciRare_() { return Math.random() < GARUFASU_SHARE_ ? 'garufasu' : SCI_RARE_IDS_[randInt(0, SCI_RARE_IDS_.length - 1)]; }
-  const SCI_RARE_CHANCE_ = 1 / 10;
+  function pickSciRare_() { return SCI_RARE_IDS_.concat(['garufasu'])[randInt(0, 2)]; }
+  const SCI_RARE_CHANCE_ = 3 / 100; // 1問ごと。どれか1体が出る確率(1体あたり100問に1回)
   const SCI_NEUTRAL_BONUS_MP_ = 50;
   let sciRare_ = null; // 今出ている理科のレアキャラ(ページを開き直すと消える)
   function sciNeutralKey_() { var ss = loadSession(); return 'sciNeutral_' + ((ss && ss.id) || ''); }
@@ -22733,7 +22733,7 @@
     const q = mistakeQ || pickScienceGenerator().gen();
     state.current = q;
     state.answered = false;
-    if (!sciRare_ && (Number(state.scienceStreak) || 0) === 0 && Math.random() < SCI_RARE_CHANCE_) { sciRare_ = pickSciRare_(); sciRareHits_ = 0; }
+    if (!sciRare_ && Math.random() < SCI_RARE_CHANCE_) { sciRare_ = pickSciRare_(); sciRareHits_ = 0; }
     if (sciRare_ && els.scienceCharBanner) {
       showSciRareBanner_();
     } else if (els.scienceCharBanner) {
