@@ -1717,6 +1717,9 @@
           <button type="button" class="settings-bulk-btn" id="favSaveBtn">今の選択を「いつもの」にする</button>
         </div>
         <p class="settings-fav-msg" id="favMsg" hidden></p>
+        <div class="settings-actions">
+          <button type="button" class="settings-bulk-btn" id="sfxToggleBtn" aria-pressed="false">🔇 効果音：オフ</button>
+        </div>
         <div class="settings-grid" id="settingsGrid"></div>
       </div>
     </section>
@@ -1756,7 +1759,7 @@
 <script src="news-data.js?v=20261123a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261212c"></script>
+<script src="app.js?v=20261212d"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き

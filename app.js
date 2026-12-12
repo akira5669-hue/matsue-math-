@@ -22682,6 +22682,7 @@
     const q = state.current;
     const correctStr = String(q.answer);
     const isCorrect = !timedOut_ && choiceStr === correctStr;
+    playSfx_(isCorrect ? 'correct' : 'wrong'); // 🔊効果音(リクエスト#8)
     const catId = q.category;
 
     Array.from(els.choices.children).forEach(b => {
@@ -23300,6 +23301,7 @@
 
     const correctStr = String(state.current.answer);
     const isCorrect = choiceStr === correctStr;
+    playSfx_(isCorrect ? 'correct' : 'wrong'); // 🔊効果音(リクエスト#8)
     const catId = state.current.category;
     // 同じ単元を1日90問解いたら、その単元はその日は出題対象から外す(DAILY_CATEGORY_COMPLETE_AT)。
     // state.enabled(生徒が選んでいる単元)自体は変更しない。翌日に日付が変わればまた解けるように
@@ -24270,6 +24272,57 @@
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
     });
     update();
+  })();
+
+  // 🔊 効果音(リクエスト#8 冨田さん、2026-12-12 先生の指示：オン・オフできる、最初はオフ)。
+  // 音のファイルは使わず、Web Audioでその場で鳴らす。設定は端末ごと(localStorage)。
+  var SFX_KEY_ = 'sfxEnabled';
+  var sfxCtx_ = null;
+  function sfxEnabled_() { try { return localStorage.getItem(SFX_KEY_) === '1'; } catch (e) { return false; } }
+  function sfxTone_(ctx, freq, start, dur, type, vol) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, ctx.currentTime + start);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime + start);
+    g.gain.exponentialRampToValueAtTime(vol || 0.18, ctx.currentTime + start + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + 0.02);
+  }
+  function playSfx_(kind) {
+    if (!sfxEnabled_()) return;
+    try {
+      if (!sfxCtx_) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; sfxCtx_ = new AC(); }
+      var c = sfxCtx_;
+      if (c.state === 'suspended') c.resume();
+      if (kind === 'correct') { sfxTone_(c, 880, 0, 0.12, 'sine'); sfxTone_(c, 1319, 0.09, 0.2, 'sine'); }
+      else if (kind === 'wrong') { sfxTone_(c, 220, 0, 0.18, 'square', 0.08); sfxTone_(c, 165, 0.15, 0.28, 'square', 0.08); }
+      else if (kind === 'win') { [523, 659, 784, 1047].forEach(function (f, i) { sfxTone_(c, f, i * 0.09, 0.22, 'triangle', 0.2); }); }
+      else if (kind === 'levelup') { [784, 988, 1175, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.35 + i * 0.07, 0.3, 'sine', 0.16); }); }
+    } catch (e) { }
+  }
+  // 敵を倒した・レベルアップは、答えたあとに出るバナーを見て鳴らす(算数・理科・イベントどれでも同じに鳴る)
+  (function () {
+    if (!els.feedback || !window.MutationObserver) return;
+    var lastQ_ = null, wonFor_ = null, lvFor_ = null;
+    new MutationObserver(function () {
+      if (!sfxEnabled_() || !state.answered) return;
+      var q = state.current;
+      if (q !== lastQ_) { lastQ_ = q; wonFor_ = null; lvFor_ = null; }
+      if (wonFor_ !== q && els.feedback.querySelector('.win-banner')) { wonFor_ = q; playSfx_('win'); }
+      if (lvFor_ !== q && els.feedback.querySelector('.level-up-badge')) { lvFor_ = q; playSfx_('levelup'); }
+    }).observe(els.feedback, { childList: true, subtree: true });
+  })();
+  (function () {
+    var b = document.getElementById('sfxToggleBtn');
+    if (!b) return;
+    var paint = function () { var on = sfxEnabled_(); b.textContent = on ? '🔊 効果音：オン' : '🔇 効果音：オフ'; b.setAttribute('aria-pressed', String(on)); };
+    b.addEventListener('click', function () {
+      try { localStorage.setItem(SFX_KEY_, sfxEnabled_() ? '0' : '1'); } catch (e) { }
+      paint();
+      playSfx_('correct'); // オンにしたら試しに鳴らす(ボタンを押したときに鳴らすと、iPhoneでも音が出るようになる)
+    });
+    paint();
   })();
 
   els.nextBtn.addEventListener('click', function () { nextQuestion(); applyHalloweenPrank_(); });
