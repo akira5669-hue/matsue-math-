@@ -30619,7 +30619,48 @@
     saveGameState(state);
     var session = loadSession();
     if (session && session.id) syncPointsNow_(session.id);
-    window.alert('💍 クリスマスの贈り物！謎のおばさんに渡した宝石が、ダイヤの指輪' + pending + '個になって返ってきた！なんでも屋で' + DIAMOND_RING_SELL_MP_ + 'MPに交換できます。');
+    showUsaLadyChristmas_(pending);
+  }
+  // 🎄12/25〜 宝石を渡した人のところにだけ、謎のおばさんがもう一度あらわれて、ダイヤの指輪をプレゼントしてくれる(2026-12-13 先生の指示)。
+  function showUsaLadyChristmas_(n) {
+    try {
+      var old = document.getElementById('usaLadyXmas'); if (old) old.remove();
+      var lines = [
+        '🧙‍♀️「メリークリスマス…。おぼえているかい？アメリカで、宝石をくれたね。」',
+        '🧙‍♀️「あのときの宝石、ずっと大切にみがいていたんだよ。やさしいおまえさんに、お礼をしなくちゃね。」',
+        '🧙‍♀️「さあ、受けとっておくれ。ダイヤの指輪' + n + '個だよ。」',
+      ];
+      var ov = document.createElement('div');
+      ov.id = 'usaLadyXmas';
+      ov.setAttribute('role', 'dialog');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(10,20,50,.82);display:flex;align-items:center;justify-content:center;padding:16px;';
+      var box = document.createElement('div');
+      box.style.cssText = 'max-width:420px;width:100%;background:linear-gradient(180deg,#fff7ed,#ffffff);border:3px solid #f5b400;border-radius:16px;padding:18px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);';
+      box.innerHTML = '<div style="font-size:15px;font-weight:700;color:#b91c1c;">🎄 クリスマスの夜…</div>'
+        + '<div style="font-size:64px;line-height:1.2;margin:8px 0;">🧙‍♀️</div>'
+        + '<p id="usaLadyXmasLine" style="font-size:16px;line-height:1.6;min-height:5em;margin:6px 0 12px;"></p>'
+        + '<div id="usaLadyXmasRing" style="display:none;font-size:56px;margin:4px 0;">💍</div>'
+        + '<button type="button" id="usaLadyXmasBtn" class="gift-redeem-btn" style="font-size:16px;padding:8px 22px;">つぎへ</button>';
+      ov.appendChild(box);
+      document.body.appendChild(ov);
+      var i = 0;
+      var lineEl = box.querySelector('#usaLadyXmasLine'), btn = box.querySelector('#usaLadyXmasBtn'), ring = box.querySelector('#usaLadyXmasRing');
+      var show = function () {
+        if (i < lines.length) { lineEl.textContent = lines[i]; if (i === lines.length - 1) { ring.style.display = 'block'; btn.textContent = '受けとる'; } return; }
+        if (i === lines.length) {
+          ring.style.display = 'block';
+          lineEl.innerHTML = '💍 <b>ダイヤの指輪を' + n + '個もらった！</b><br>なんでも屋で、1個' + DIAMOND_RING_SELL_MP_ + 'MPに交換できるよ。<br><span style="color:#6b7280;font-size:13px;">おばさんは、にっこり笑って雪の中に消えていった…</span>';
+          btn.textContent = 'とじる';
+          try { playSfx_('win'); } catch (e) { }
+          return;
+        }
+        ov.remove();
+      };
+      btn.addEventListener('click', function () { i++; show(); });
+      show();
+    } catch (e) {
+      window.alert('💍 クリスマスの贈り物！謎のおばさんがあらわれて、ダイヤの指輪を' + n + '個プレゼントしてくれた！なんでも屋で' + DIAMOND_RING_SELL_MP_ + 'MPに交換できます。');
+    }
   }
 
   // アメリカ横断の挑戦中の状態(別の端末でも続きから。2026-11-16〜)。
