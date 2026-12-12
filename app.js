@@ -20282,6 +20282,14 @@
         miss: 'ふふっ、HPをとかしてあげたわ。さようなら！',
       },
     },
+    garufasu: {
+      id: 'garufasu', name: '硫酸王ガルファス', img: 'images/garufasu.jpg',
+      lines: {
+        appear: 'フハハハ！我こそは硫酸の帝王、硫酸王ガルファス！塩酸君などとは格がちがうぞ。10問連続正解できなければ、きさまのHPをドロドロにとかしてくれるわ！',
+        defeat: 'ば、ばかな…この我が中和されるとは…！覚えておけ、濃い硫酸をうすめるときは、水に少しずつ硫酸を入れるのだぞ…',
+        miss: 'フハハハ！HPをたっぷりとかしてやったわ！さらばだ！',
+      },
+    },
     zombie: {
       id: 'zombie', name: 'ゾンビAKR', img: 'images/zombie_akr.png',
       lines: {
@@ -20658,7 +20666,7 @@
     return WARLORD_IDS[idx];
   }
   const RARE_COLLECTION_THRESHOLD = 5;
-  const RARE_COLLECTIBLE_IDS = ['zombie', 'santa', 'smile', 'nekoda', 'warisu', 'inuda', 'iine', 'nattoman', 'fugoupakkun', 'goumaji', 'angelTears', 'gyoshi', 'superakirametal', 'percentkun', 'marubatsukun', 'ensankun', 'naohsan'].concat(WARLORD_IDS);
+  const RARE_COLLECTIBLE_IDS = ['zombie', 'santa', 'smile', 'nekoda', 'warisu', 'inuda', 'iine', 'nattoman', 'fugoupakkun', 'goumaji', 'angelTears', 'gyoshi', 'superakirametal', 'percentkun', 'marubatsukun', 'ensankun', 'naohsan', 'garufasu'].concat(WARLORD_IDS);
   // レアキャラを追加するたびに個別の確率をそのまま積み上げると、合計出現率が
   // 際限なく膨らんでしまう(実際に42%まで積み上がっていた)。各キャラの相対的な
   // 出現しやすさの比率は保ったまま、合計が約20%になるよう一律スケールする。
@@ -22573,11 +22581,17 @@
   // 理科モード(アメリカ横断中は出ない)で、5問連続正解の勝負が始まるときに10回に1回出る(どちらが出るかは半々)。
   // 5問連続正解で撃破：+30MP(1日の上限とは別)・HP+30。1問でもまちがえると、HPを20とかして逃げる。
   // 同じ日に2体とも倒すと「中和成功」で+50MP。5回倒すとレアキャラ図鑑に入る。
+  // 👑硫酸王ガルファス(2026-12-12 追加)：理科のレアキャラが出るときの10回に1回。10問連続正解で撃破：+100MP・HP+100。まちがえるとHP-50で逃げる
   const SCI_RARE_IDS_ = ['ensankun', 'naohsan'];
+  const SCI_RARE_SPEC_ = {
+    ensankun: { need: 5, mp: 30, hp: 30, miss: 20 },
+    naohsan: { need: 5, mp: 30, hp: 30, miss: 20 },
+    garufasu: { need: 10, mp: 100, hp: 100, miss: 50 },
+  };
+  const GARUFASU_SHARE_ = 0.1;
+  let sciRareHits_ = 0; // 理科のレアキャラが出てから続けて正解した数
+  function pickSciRare_() { return Math.random() < GARUFASU_SHARE_ ? 'garufasu' : SCI_RARE_IDS_[randInt(0, SCI_RARE_IDS_.length - 1)]; }
   const SCI_RARE_CHANCE_ = 1 / 10;
-  const SCI_RARE_BONUS_MP_ = 30;
-  const SCI_RARE_HP_GAIN_ = 30;
-  const SCI_RARE_MISS_HP_ = 20;
   const SCI_NEUTRAL_BONUS_MP_ = 50;
   let sciRare_ = null; // 今出ている理科のレアキャラ(ページを開き直すと消える)
   function sciNeutralKey_() { var ss = loadSession(); return 'sciNeutral_' + ((ss && ss.id) || ''); }
@@ -22593,28 +22607,30 @@
   }
   function showSciRareBanner_() {
     if (!els.scienceCharBanner || !sciRare_) return;
-    var left = Math.max(0, SCIENCE_STREAK_REQUIRED - (Number(state.scienceStreak) || 0));
+    var left = Math.max(0, SCI_RARE_SPEC_[sciRare_].need - sciRareHits_);
     els.scienceCharBanner.hidden = false;
     els.scienceCharBanner.innerHTML = sciRareBannerHtml_(sciRare_, 'appear', '<br>⚔️ あと' + left + '問連続正解で撃破！');
   }
   // 答えたあとに呼ぶ。勝負に勝った(5問連続正解した)か、まちがえたかで結果を出す
-  function sciRareAfterAnswer_(rareId, isCorrect, streakWon) {
+  function sciRareAfterAnswer_(rareId, isCorrect) {
     if (!rareId) return '';
     var rt = RARE_TYPES[rareId];
+    var sp = SCI_RARE_SPEC_[rareId];
     if (!isCorrect) {
-      sciRare_ = null;
-      state.hp = Math.max(0, (Number(state.hp) || 0) - SCI_RARE_MISS_HP_);
-      return '<div class="enemy-quote-banner">' + sciRareBannerHtml_(rareId, 'miss') + '<br>💥 HPが' + SCI_RARE_MISS_HP_ + '減った…' + rt.name + 'は逃げていった。</div>';
+      sciRare_ = null; sciRareHits_ = 0;
+      state.hp = Math.max(0, (Number(state.hp) || 0) - sp.miss);
+      return '<div class="enemy-quote-banner">' + sciRareBannerHtml_(rareId, 'miss') + '<br>💥 HPが' + sp.miss + '減った…' + rt.name + 'は逃げていった。</div>';
     }
-    if (!streakWon) return '';
-    sciRare_ = null;
+    sciRareHits_++;
+    if (sciRareHits_ < sp.need) return '';
+    sciRare_ = null; sciRareHits_ = 0;
     var td = todayKey();
     if (state.pointsDate !== td) { state.pointsDate = td; state.pointsToday = 0; state.pointsTodayCalc = 0; state.pointsTodayWord = 0; state.pointsTodayScience = 0; state.pointsTodayBonus = 0; state.curseBonusToday = 0; state.pointsTodayNews = 0; state.pointsTodaySakuzu = 0; }
-    var mp = SCI_RARE_BONUS_MP_;
-    var html = '<div class="item-gain-banner">' + sciRareBannerHtml_(rareId, 'defeat') + '<br><span class="rare-badge">🧪レア撃破！+' + SCI_RARE_BONUS_MP_ + 'MP' + (state.zombified ? '' : '・HP+' + SCI_RARE_HP_GAIN_) + '✨</span></div>';
-    if (!state.zombified) state.hp = (Number(state.hp) || 0) + SCI_RARE_HP_GAIN_;
+    var mp = sp.mp;
+    var html = '<div class="item-gain-banner">' + sciRareBannerHtml_(rareId, 'defeat') + '<br><span class="rare-badge">' + (rareId === 'garufasu' ? '👑超レア撃破！' : '🧪レア撃破！') + '+' + sp.mp + 'MP' + (state.zombified ? '' : '・HP+' + sp.hp) + '✨</span></div>';
+    if (!state.zombified) state.hp = (Number(state.hp) || 0) + sp.hp;
     var nt = loadSciNeutral_();
-    nt[rareId] = true;
+    if (rareId !== 'garufasu') nt[rareId] = true;
     if (nt.ensankun && nt.naohsan && !nt.done) {
       nt.done = true;
       mp += SCI_NEUTRAL_BONUS_MP_;
@@ -22717,7 +22733,7 @@
     const q = mistakeQ || pickScienceGenerator().gen();
     state.current = q;
     state.answered = false;
-    if (!sciRare_ && (Number(state.scienceStreak) || 0) === 0 && Math.random() < SCI_RARE_CHANCE_) sciRare_ = SCI_RARE_IDS_[randInt(0, SCI_RARE_IDS_.length - 1)];
+    if (!sciRare_ && (Number(state.scienceStreak) || 0) === 0 && Math.random() < SCI_RARE_CHANCE_) { sciRare_ = pickSciRare_(); sciRareHits_ = 0; }
     if (sciRare_ && els.scienceCharBanner) {
       showSciRareBanner_();
     } else if (els.scienceCharBanner) {
@@ -22900,7 +22916,7 @@
       }
     }
     if (sciRareNow_) {
-      winHtml += sciRareAfterAnswer_(sciRareNow_, isCorrect, sciStreakWon_);
+      winHtml += sciRareAfterAnswer_(sciRareNow_, isCorrect);
       if (sciRare_) showSciRareBanner_();
       else if (els.scienceCharBanner) { els.scienceCharBanner.hidden = true; els.scienceCharBanner.innerHTML = ''; }
     }
