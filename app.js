@@ -20944,7 +20944,7 @@
   // 同じく10問連続正解で敵を倒す通常ルールのままだが、勝利時の報酬だけ特別扱いにする
   // 単元グループ。MPは学年に関わらず固定40(2026-11-14〜。1日の文章題上限40に合わせた。バグ報告#51)、経験値は通常どおり+10、さらにおまけで
   // 新ステータス「HP」も+10稼げる。
-  const WORD_PROBLEM_CATEGORY_IDS = ['propApplyRanking1', 'decWordProblem5', 'fracWordProblem6', 'timesWordProblem4', 'eqWordProblem1', 'eqWordProblemAdv1', 'simulEqWordProblem2', 'simulEqWordProblemAdv2', 'quadEqWordProblem3'];
+  const WORD_PROBLEM_CATEGORY_IDS = ['propApplyRanking1', 'decWordProblem5', 'fracWordProblem6', 'timesWordProblem4', 'eqWordProblem1', 'eqWordProblemAdv1', 'simulEqWordProblem2', 'simulEqWordProblemAdv2', 'quadEqWordProblem3', 'quartileBoxplot2']; // 箱ひげ図はバグ報告#169で文章題に(2026-12-12 先生のOK);
   const WORD_PROBLEM_FIXED_MP = 40;
   // 約数と倍数：中学入試レベル(小5)は、文章題グループには入れず(HPは付与しない)、
   // 勝利報酬のMPだけ学年に関わらず固定20とする。
@@ -20955,7 +20955,7 @@
     return (String(grade || '').charAt(0) === '中') ? WORD_PROBLEM_HP_GAIN_MIDDLE : WORD_PROBLEM_HP_GAIN;
   }
   // 文章題ではないが、同じように❤️HPが貯まる単元(MPは通常どおりの計算式のまま)。
-  const HP_ONLY_CATEGORY_IDS = ['planeFigureComposite1', 'unitRateWordProblem5', 'coneDevelopment1', 'circleSector6', 'speedApp5', 'decWordProblem4', 'divWordProblem4', 'sumDiffWordProblem4', 'percentWordProblemAdvanced5', 'speedFrac6', 'figureArea5', 'angleApplication2', 'angleApplicationFig2', 'quartileBoxplot2', 'workMeetingPassage6', 'mathSummary456', 'diffFocus4', 'roundEstimateWordProblem4', 'functionTable4', 'volumeRect5', 'figureAreaInverse5', 'baseAmountPercent5', 'patternRelation6', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2', 'decTimes4', 'decDivRound4'];
+  const HP_ONLY_CATEGORY_IDS = ['planeFigureComposite1', 'unitRateWordProblem5', 'coneDevelopment1', 'circleSector6', 'speedApp5', 'decWordProblem4', 'divWordProblem4', 'sumDiffWordProblem4', 'percentWordProblemAdvanced5', 'speedFrac6', 'figureArea5', 'angleApplication2', 'angleApplicationFig2', 'workMeetingPassage6', 'mathSummary456', 'diffFocus4', 'roundEstimateWordProblem4', 'functionTable4', 'volumeRect5', 'figureAreaInverse5', 'baseAmountPercent5', 'patternRelation6', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2', 'decTimes4', 'decDivRound4'];
   // 連続正解の報酬の種類(2026-11-10 バグ報告#3：ふつうの計算を9問のあと文章題を1問解くと、10問目の文章題の
   // 報酬(50MP・HP)がもらえてしまった)。連続正解の間ずっと同じ種類のときだけ、その種類の特別報酬にする。
   function streakRewardClass_(catId) {
