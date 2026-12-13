@@ -317,6 +317,14 @@
     return (s.categoryDailyCounts[catId] || 0) >= dailyCategoryCompleteAt_();
   }
 
+  // 💡リクエスト#13：この1問でちょうど今日のコンプリートになったとき、解説のところに知らせる
+  function categoryJustCompleteHtml_(s, catId) {
+    if (!isDailyCategoryLimitActive() || !s.categoryDailyCounts) return '';
+    if ((s.categoryDailyCounts[catId] || 0) !== dailyCategoryCompleteAt_()) return '';
+    var lb = (typeof categoryLabel !== 'undefined' && categoryLabel[catId]) || '';
+    return '<div class="cat-just-complete">🌟 この単元' + (lb ? '「' + escHtml(lb) + '」' : '') + 'は、今日はコンプリート！<br>次の問題からは、ほかの単元が出るよ。（明日になると、また解けるよ）</div>';
+  }
+
   // 🙏四国88ヶ所めぐり：正解したときに呼ぶ(中身は四国88ヶ所めぐりのところで入れる)
   var shikokuOnCorrect_ = function () { };
 
@@ -24295,7 +24303,7 @@
       (isCorrect
         ? `<span class="fb-result">正解！${streakHtml}</span>`
         : `<span class="fb-result">不正解。正解は <strong>${stepToHtml(correctStr)}</strong> です。</span>`)
-      + missLineHtml + sutobokeHtml + winHtml + missionHtml + stepsHtml;
+      + categoryJustCompleteHtml_(state, catId) + missLineHtml + sutobokeHtml + winHtml + missionHtml + stepsHtml;
     els.feedback.classList.add(isCorrect ? 'correct' : 'incorrect');
     halloweenAfterAnswer_();
 
@@ -32428,7 +32436,7 @@
     els.feedback.innerHTML = (isCorrect
       ? '<span class="fb-result">正解！</span>'
       : '<span class="fb-result">不正解。正解は <strong>' + stepToHtml(correctStr) + '</strong> です。</span>')
-      + resultHtml + (worldDiceHtml || '') + stepsHtml;
+      + (isScience ? '' : categoryJustCompleteHtml_(state, catId)) + resultHtml + (worldDiceHtml || '') + stepsHtml;
     els.feedback.classList.add(isCorrect ? 'correct' : 'incorrect');
     els.nextBtn.disabled = false;
     showNextWorldDiceRoll_();
