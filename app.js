@@ -32449,6 +32449,7 @@
   // 作品を増やすときは images/manga/ に画像を置いて、ここに1行足す(新しいものを上に)。
   // free: true の作品は無料公開。MP・HPを払わずに誰でも読めて、1日1作品の数にも入らない。
   var MANGA_LIST_ = [
+    { id: 'm032', title: '中2 理科 季節風と偏西風', img: 'images/manga/m032.jpg', free: true },
     { id: 'm031', title: '中2 理科 天気と前線', img: 'images/manga/m031.jpg', free: true },
     { id: 'm030', title: '中2 理科 電流', img: 'images/manga/m030.jpg', free: true },
     { id: 'm029', title: '中3 理科 天体', img: 'images/manga/m029.jpg', free: true },
