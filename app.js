@@ -39370,7 +39370,8 @@
     k: { t: '空振り三振…', out: true },
     strike: { t: '空振りストライク！', out: false },
     ball: { t: 'ボール！', out: false },
-    walk: { t: 'フォアボール！', out: false }
+    walk: { t: 'フォアボール！', out: false },
+    foul: { t: 'ファール！', out: false }
   };
   var bbBusy_ = false;
   function bbDone_(r) { return !r || !r.ab || !!r.done; }
@@ -39383,10 +39384,11 @@
     else if (ev.res === 'strike') t = (ev.swing === 't' && !ev.sw ? '見のがしストライク！' : ev.pitch === 'ball' ? 'ボール球を振ってしまった！空振りストライク' : '空振りストライク！') + '（' + st.strikes + 'ストライク）';
     else if (ev.res === 'k') t = ev.swing === 't' && !ev.sw ? '見のがし三振…' : ev.pitch === 'ball' ? 'ボール球を振って、空振り三振…' : '空振り三振…';
     else if (ev.res === 'hr') t = who + 'の' + (ev.runs >= 4 ? '満塁' : '') + 'ホームラン！！！';
+    else if (ev.res === 'foul') t = 'カキーン！…おしい、ファール！（' + st.balls + 'ボール' + st.strikes + 'ストライク）もう1球！';
     else t = (ev.contact ? who + 'の' : '') + info.t + (ev.runs ? ev.runs + '点入った！' : '');
     if (st.win) t += ' サヨナラ勝ち！！';
     else if (st.done) t += ' ゲームセット';
-    else if (ev.res === 'walk' || (ev.contact && !info.out)) t += ' 次のバッター ' + bbBatter_(st.ab) + ' がバッターボックスへ！';
+    else if (ev.res === 'walk' || (ev.contact && !info.out && ev.res !== 'foul')) t += ' 次のバッター ' + bbBatter_(st.ab) + ' がバッターボックスへ！';
     return t;
   }
   function bbHistHtml_(list, onlyAb) {
@@ -39478,7 +39480,7 @@
     var last = r.pitches && r.pitches[r.pitches.length - 1];
     // 最後の球を投げる前のようす(同じ打席のカウント)を作って、最後の場面を出す
     var before = { ab: last ? last.ab : r.ab, balls: 0, strikes: 0, bases: r.bases, home: r.home, away: r.away };
-    (r.pitches || []).slice(0, -1).forEach(function (p) { if (last && p.ab === last.ab) { if (p.res === 'ball') before.balls++; if (p.res === 'strike') before.strikes++; } });
+    (r.pitches || []).slice(0, -1).forEach(function (p) { if (last && p.ab === last.ab) { if (p.res === 'ball') before.balls++; if (p.res === 'strike' || (p.res === 'foul' && before.strikes < 2)) before.strikes++; } });
     return bbHistHtml_(r.pitches)
       + bbSceneHtml_(before, last ? bbPitchCls_(last) + ' ' + bbHitCls_(last, r) : '', true)
       + '<div class="pk-big ' + (r.win ? 'pk-win' : 'pk-lose') + '">' + (r.win ? '🎆 ' + BB_HOME_TEAM_ + 'のサヨナラ勝ち！！ ' + r.home + '−' + r.away : r.home === r.away ? '😮 ゲームセット… 同点で引き分け ' + r.home + '−' + r.away : '😣 ゲームセット… ' + BB_AWAY_TEAM_ + 'の勝ち ' + r.home + '−' + r.away) + '</div>'
