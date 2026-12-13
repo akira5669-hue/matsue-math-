@@ -3106,3 +3106,15 @@ body.ds-fx-shake { animation: ds-shake .5s linear; }
 
 /* 💡リクエスト#13：単元がその日コンプリートになったお知らせ */
 .cat-just-complete { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: #fff7d6; border: 2px solid #f5b301; color: #7a4f00; font-weight: 700; }
+
+/* 📱 タブレット・スマホで重くならないように(リクエスト#10「タブレットだとガチャなどが重い」2026-12-13)。
+   box-shadowを動かし続けるアニメーションは、毎フレーム画面をかき直すので重い。タッチの端末では光り方を止めて、光は残す。 */
+@media (hover: none) and (pointer: coarse) {
+  .eye-catch-frame, .gift-row-new, .weekly-quiz-panel.has-special { animation: none; box-shadow: 0 0 10px rgba(251, 191, 36, 0.85); }
+  .new-badge { animation: none; }
+  .badge-item.badge-tier-gold { animation: none; }
+}
+/* ガチャガチャマシン：影をfilterでつけると、ゆれるたびに全体をかき直して重い。影は本体のbox-shadowにする */
+.gm { filter: none; }
+.gm-body { box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25); }
+.gm.is-spinning, .gm-spark, .gm-lights i { will-change: transform, opacity; }
