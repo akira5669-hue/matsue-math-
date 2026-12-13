@@ -40450,6 +40450,7 @@
   var existingSession = loadSession();
   if (existingSession) {
     showApp(existingSession.name, !!existingSession.guest);
+    document.documentElement.classList.remove('has-session'); // バグ報告#179(index.htmlの<head>を参照)
     if (existingSession.id) {
       apiPost('getPoints', { id: existingSession.id, keyGrantV1: true, keyGrantV2: true }).then(function (res) {
         if (res && res.error === 'trial_expired') {
