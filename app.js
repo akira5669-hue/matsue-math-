@@ -24333,6 +24333,7 @@
     if (state.answered) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
+        if (Date.now() - usaDialogClosedAt_ < 1500) return; // アメリカ横断の確認画面を閉じた直後のEnter(バグ報告#178)
         if (!els.nextBtn.disabled) { nextQuestion(); applyHalloweenPrank_(); }
       }
       return;
@@ -30218,10 +30219,18 @@
   // ブラウザの確認画面が「OK」になってしまう。直前にキーを使っていたら、1か2を打って選ぶ形にする(Enterだけでは決まらない)。
   var usaLastKeyTs_ = 0;
   document.addEventListener('keydown', function () { usaLastKeyTs_ = Date.now(); }, true);
+  // 確認画面が出ている間は⏱の時間が止まっていることを見せる。閉じた直後のEnterで次の問題へ進まないようにする(バグ報告#178)
+  var usaDialogClosedAt_ = 0;
   function usaConfirm_(msg) {
+    var tEl = els.feedback && els.feedback.querySelector('.usa-timer-text');
+    if (tEl) tEl.innerHTML = '⏸ 時間は止まっているよ';
+    try { return usaConfirmAsk_(msg); } finally { usaDialogClosedAt_ = Date.now(); }
+  }
+  function usaConfirmAsk_(msg) {
     if (Date.now() - usaLastKeyTs_ > 5000) return window.confirm(msg);
-    for (var i = 0; i < 5; i++) {
-      var v = window.prompt(msg + '\n\n⌨️ はい（OK）なら「1」、いいえ（キャンセル）なら「2」を入れてね。', '');
+    // 何も入れずにOKを押したときは、キャンセルにしないで、もう一度聞く(バグ報告#176)
+    for (var i = 0; i < 30; i++) {
+      var v = window.prompt(msg + '\n\n⌨️ はい（OK）なら「1」、いいえ（キャンセル）なら「2」を入れてね。' + (i > 0 ? '\n（1か2を入れてからOKを押してね）' : ''), '');
       if (v === null) return false;
       v = String(v).trim().replace(/[１２]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
       if (v === '1') return true;
@@ -32526,6 +32535,14 @@
     }).catch(function () { btn.disabled = false; window.alert('通信に失敗しました。もう一度お試しください。'); });
   }
 
+  function updateMangaNewBadge_() {
+    if (!els.mangaToggle) return;
+    var seen = ''; try { seen = localStorage.getItem('mangaSeenTop') || ''; } catch (e) { }
+    var isNew = !!MANGA_LIST_[0] && seen !== MANGA_LIST_[0].id;
+    var bd = els.mangaToggle.querySelector('.new-badge'); if (bd) bd.hidden = !isNew;
+    els.mangaToggle.classList.toggle('is-new', isNew);
+    els.mangaToggle.classList.toggle('eye-catch-frame', isNew);
+  }
   function toggleManga() {
     if (!els.mangaPanel) return;
     if (!els.mangaPanel.hasAttribute('hidden')) { els.mangaPanel.setAttribute('hidden', ''); return; }
@@ -32533,6 +32550,9 @@
       if (els[k]) els[k].setAttribute('hidden', '');
     });
     els.mangaPanel.removeAttribute('hidden');
+    // 📖 NEWは、いちばん新しい作品が出てから一度開くまでだけ出す(バグ報告#175)
+    try { localStorage.setItem('mangaSeenTop', MANGA_LIST_[0].id); } catch (e) { }
+    updateMangaNewBadge_();
     els.mangaViewer.hidden = true;
     els.mangaAdminCard.hidden = !isAdminSession_();
     fetchMangaStatus_();
@@ -34536,6 +34556,7 @@
     });
   })();
   if (els.mangaToggle) els.mangaToggle.addEventListener('click', toggleManga);
+  updateMangaNewBadge_();
   // ---- 計算パズル(KenKen型)の問題づくり ----
   // n×nのマスに1〜nを、たて・よこの列で同じ数が出ないように入れる。太線の囲み(ブロック)ごとに、
   // 左上の「12＋」などの通りになるようにする。答えが1通りに決まる問題だけを出す。
