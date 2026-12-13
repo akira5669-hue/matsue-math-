@@ -21098,8 +21098,8 @@
     { id: SPECIAL_ITEM_GOUMAJI_MEDAMAJIKARA, icon: '👀', name: 'ゴーマジの目力', desc: 'ごーまじを撃破して手に入れた特別なアイテム（5分の1の確率）', stars: 4 },
     { id: SPECIAL_ITEM_AKR_STAFF, icon: '<img src="images/akr_staff.jpg" alt="">', name: 'AKRの杖', desc: 'ゾンビAKRを撃破して手に入れた不思議な杖', stars: 1 },
     // 🪄賢者の杖(2026-12-13 先生の指示)：四国88ヶ所めぐりの結願＋アキラメソーダ撃破で手に入る。
-    // 持っていると「アキラメソーダの呪文」：HPを100使って、レベル×10(最大1000)の攻撃。1月8日からの新しいステージのボスで使う(まだ作っていない)。
-    { id: 'kenjaStaff', icon: '🪄', name: '賢者の杖', desc: '四国88ヶ所めぐりで結願し、最後のボス「アキラメソーダ」を倒して手に入れた杖。「アキラメソーダの呪文」(HP100を使って、レベル×10・最大1000の攻撃)が使える。1月8日からの新しいステージのボスで使える', stars: 4 },
+    // 持っていると呪文「アキラメルーラ」：HPを100使って、レベル×10(最大1000)の攻撃。1月8日からの新しいステージのボスで使う(まだ作っていない)。
+    { id: 'kenjaStaff', icon: '🪄', name: '賢者の杖', desc: '四国88ヶ所めぐりで結願し、最後のボス「アキラメソーダ」を倒して手に入れた杖。呪文「アキラメルーラ」(HP100を使って、レベル×10・最大1000の攻撃)が使える。1月8日からの新しいステージのボスで使える', stars: 4 },
   ];
   // 入手難易度を⭐1〜5で表示する共通ヘルパー(足りない分は☆で埋める)。
   function difficultyStarsHtml_(n) {
@@ -38654,7 +38654,7 @@
       return teaser + statusMain_();
     }
     function statusMain_() {
-      if (prog.bossDefeated) return '<div class="shikoku-now">🎊 <b>結願！</b>88ヶ所をすべてまわり、最後のボス「' + BOSS_NAME_ + '」も倒しました！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで「アキラメソーダの呪文」が使えるよ）</div>';
+      if (prog.bossDefeated) return '<div class="shikoku-now">🎊 <b>結願！</b>88ヶ所をすべてまわり、最後のボス「' + BOSS_NAME_ + '」も倒しました！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで呪文「アキラメルーラ」が使えるよ）</div>';
       if (prog.n >= 88) return '<div class="shikoku-now shikoku-boss">' + BOSS_IMG_ + '🥤 <b>最後のボス「' + BOSS_NAME_ + '」</b>があらわれた！<br>「あきらめろ〜…あきらめて、しゅわしゅわになれ〜…」<br>⚔️ <b>' + prog.bossNeed + '問連続正解</b>で撃破！　今 <b>' + prog.bossStreak + '</b> 問連続（いちばん多かったのは ' + prog.bossBest + ' 問）</div>';
       var next = SHIKOKU_TEMPLES[prog.n];
       return '<div class="shikoku-now">' + (prog.n === 0 ? 'まだ出発していません。' : '今いるところ：<b>' + prog.n + '番 ' + SHIKOKU_TEMPLES[prog.n - 1].name + '</b>（' + SHIKOKU_TEMPLES[prog.n - 1].place + '）')
@@ -38745,7 +38745,7 @@
         }
         if (res.bossDefeatedNow) {
           if (state.items.indexOf('kenjaStaff') === -1) state.items.push('kenjaStaff');
-          extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 ' + BOSS_NAME_ + 'を倒した！「あきらめなかった…だと…しゅわ〜…」<br>🙏 <b>結願</b>おめでとう！88ヶ所をすべてまわりきった！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで「アキラメソーダの呪文」が使えるよ）</div>';
+          extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 ' + BOSS_NAME_ + 'を倒した！「あきらめなかった…だと…しゅわ〜…」<br>🙏 <b>結願</b>おめでとう！88ヶ所をすべてまわりきった！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで呪文「アキラメルーラ」が使えるよ）</div>';
           cur = null;
         }
         lastFb += extra;
