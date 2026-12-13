@@ -24264,7 +24264,9 @@
       const defeatQuoteHtml = (wasRareType && RARE_TYPES[wasRareType].lines && RARE_TYPES[wasRareType].lines.defeat)
         ? `<div class="enemy-quote-banner">${RARE_TYPES[wasRareType].lines.defeat}</div>` : '';
       const rareNextTag = state.rareType ? `<span class="rare-badge">✨${RARE_TYPES[state.rareType].name}出現！✨</span>` : '';
-      const ptText = pointsToAdd > 0 ? `+${pointsToAdd}MP${bonusTag}（今 ${(Number(state.points) || 0).toLocaleString()}MP） ` : '(本日のMP上限に到達) '; // 今のMPも出す(リクエスト#4、2026-12-11)
+      // 1日のMP上限で、ほんとうは10MPのところが5MPだけ入ったときは、そう書く(バグ報告#180)
+      const capCutTag_ = (!state.cursed && pointsToAdd > 0 && pointsToAdd < basePoints && wasRareType !== 'kotsukotsugame') ? '（今日のMP上限まで）' : '';
+      const ptText = pointsToAdd > 0 ? `+${pointsToAdd}MP${capCutTag_}${bonusTag}（今 ${(Number(state.points) || 0).toLocaleString()}MP） ` : '(本日のMP上限に到達) '; // 今のMPも出す(リクエスト#4、2026-12-11)
       winHtml = `<div class="win-banner">${lvlMsg}${rareTagShown_}${eIcon(prevEnemy)} 倒した！ ${ptText}+${expGainedThisWin_}exp${hpBonusHtml}<br>次の敵: ${eIcon(nextEnemy)} ${nextEnemy.name}${rareNextTag}</div>${defeatQuoteHtml}${dragonSwordHtml_}${itemGainedHtml}${doubleGainedHtml}${collectionGainedHtml}${treasureChestGainedHtml}${superAkirametalKeyHtml}${prefectureGainedHtml}${worldDiceHtml}${worldGainedHtml}`;
     }
 
