@@ -24459,6 +24459,11 @@
       else if (kind === 'cast') { sfxSweep_(c, 300, 1200, 0, 0.35, 'sawtooth', 0.07); sfxSweep_(c, 600, 2400, 0.05, 0.3, 'sine', 0.08); }
       else if (kind === 'hit') { sfxNoise_(c, 0, 0.25, 0.35); sfxSweep_(c, 180, 50, 0, 0.3, 'square', 0.18); sfxTone_(c, 1568, 0.04, 0.12, 'triangle', 0.1); }
       else if (kind === 'miss') { sfxSweep_(c, 900, 200, 0, 0.35, 'sine', 0.1); }
+      // 🎰ガチャ・宝箱の効果音(リクエスト#15、2026-12-14)
+      else if (kind === 'spin') { for (var k = 0; k < 9; k++) { sfxNoise_(c, k * 0.13, 0.05, 0.18); sfxTone_(c, k % 2 ? 660 : 520, k * 0.13, 0.05, 'square', 0.05); } }
+      else if (kind === 'reveal') { [659, 880, 1175].forEach(function (f, i) { sfxTone_(c, f, i * 0.08, 0.25, 'triangle', 0.18); }); }
+      else if (kind === 'jackpot') { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { sfxTone_(c, f, i * 0.08, 0.3, 'triangle', 0.2); }); sfxTone_(c, 2093, 0.5, 0.6, 'sine', 0.12); }
+      else if (kind === 'chest') { sfxSweep_(c, 120, 260, 0, 0.35, 'sawtooth', 0.06); [784, 988, 1319, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.3 + i * 0.07, 0.35, 'sine', 0.16); }); }
       else if (kind === 'levelup') { [784, 988, 1175, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.35 + i * 0.07, 0.3, 'sine', 0.16); }); }
     } catch (e) { }
   }
@@ -27832,6 +27837,7 @@
       renderShopList();
       renderItems();
       var mpNote = granted < reward.mp ? `+${granted}MP（本日のMP上限のため一部のみ）` : `+${granted}MP`;
+      try { playSfx_(Array.isArray(res.gemsWon) && res.gemsWon.length > 0 ? 'jackpot' : 'chest'); } catch (e) { } // 🔊(リクエスト#15)
       window.alert(`🎁 ${label}の宝箱を開けた！ ${mpNote}・+${reward.hp}HP・${label}の指輪をゲット！`);
       // 宝石は宝箱を開けた時だけ、ごく稀に追加でもらえる激レアアイテム。
       if (Array.isArray(res.gemsWon) && res.gemsWon.length > 0) {
@@ -30581,6 +30587,7 @@
     if (cap) { cap.className = 'gm-cap'; cap.textContent = ''; cap.style.removeProperty('--c'); }
     if (mach) { mach.classList.remove('is-spinning'); void mach.offsetWidth; mach.classList.add('is-spinning'); }
     if (out) out.innerHTML = 'ガチャ…ガチャ…';
+    try { playSfx_('spin'); } catch (e) { } // 🔊(リクエスト#15)
     var started = Date.now();
     // 周を達成した直後でもサーバーが最新の周数を知っているように、先に同期してからまわす
     apiPost('syncPoints', buildProgressSyncPayload(session.id)).then(applySyncedPoints_).catch(function () { }).then(function () {
@@ -30609,6 +30616,7 @@
           var icon = { chestRainbow: '🌈', chestGold: '🥇', chestSilver: '🥈', key: '🗝️', gem5: '💎', gem4: '💎', gem3: '💎', dragonSword: '⚔️', seed: '🌱', onigiri: '🍙', steak: '🥩' }[res.prize] || '🎁';
           if (cap) { cap.textContent = icon; cap.classList.add('is-open'); }
           if (out) out.innerHTML = (rare ? '🎉 <b>大当たり！</b> ' : '') + '<b>' + label + '</b> が出た！';
+          try { playSfx_(rare ? 'jackpot' : 'reveal'); } catch (e) { }
           usaGachaBusy_ = false;
           renderUsaGacha_();
           // 宝石を見せてから、おばさんが現れる
@@ -40265,6 +40273,7 @@
     var out = card.querySelector('.gacha-out');
     out.setAttribute('data-anim', '1');
     renderGacha_();
+    try { playSfx_('spin'); } catch (e) { } // 🔊(リクエスト#15)
     // くるくる回る演出(約1.2秒)。その間にサーバーへ問い合わせる。
     var frames = kind === 'dice' ? ['⚀⚃', '⚁⚄', '⚂⚅', '⚃⚀', '⚄⚁', '⚅⚂'] : kind === 'omikuji' ? ['⛩️', '🎋', '⛩️', '🎋'] : ['❓', '❔'];
     var fi = 0;
@@ -40275,6 +40284,7 @@
         clearInterval(timer);
         out.removeAttribute('data-anim');
         out.innerHTML = html;
+        try { playSfx_('reveal'); } catch (e) { } // 🔊(リクエスト#15)
         gacha_.busy = false;
         renderGacha_();
       }, Math.max(0, 1200 - (Date.now() - started)));
