@@ -3118,3 +3118,5 @@ body.ds-fx-shake { animation: ds-shake .5s linear; }
 .gm { filter: none; }
 .gm-body { box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25); }
 .gm.is-spinning, .gm-spark, .gm-lights i { will-change: transform, opacity; }
+
+#settingsDailyLimitNote { white-space: pre-line; }

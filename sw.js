@@ -4,8 +4,8 @@ const CACHE_NAME = 'seifukazu-quiz-v733';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=20261213f',
-  './app.js?v=20261213s',
+  './style.css?v=20261214a',
+  './app.js?v=20261214a',
   './japan-map-data.js?v=20261128a',
   './avatar-data.js?v=20261022a',
   './world-data.js?v=20261022a',

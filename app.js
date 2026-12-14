@@ -22006,6 +22006,8 @@
     if (state.subject === 'science') {
       els.settingsGrid.classList.add('settings-grid-single');
       els.settingsDailyLimitNote.textContent = '🔬理科の出題単元を選べます。チェックした単元からランダムに出題します。';
+      // アメリカ横断の挑戦中は、選んだ単元ではなく横断の問題が出る(バグ報告#184)
+      if (state.usaCrossingActive) els.settingsDailyLimitNote.textContent += '\n🇺🇸 ただし、アメリカ横断の挑戦中は、選んだ単元ではなく、アメリカ横断の問題（学年の範囲からランダム）が出ます。選んだ単元は、アメリカ横断が終わると出ます。';
       els.settingsGrid.innerHTML = SCIENCE_CATEGORIES.filter(c => !c.adminOnly || isAdminSession_()).map(c => {
         const cs = state.catStats[c.id];
         const acc = cs && cs.total >= 3
@@ -24450,7 +24452,7 @@
     try {
       if (!sfxCtx_) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; sfxCtx_ = new AC(); }
       var c = sfxCtx_;
-      if (c.state === 'suspended') c.resume();
+      if (c.state !== 'running') c.resume(); // 確認画面のあと(iPhoneは'interrupted'になる)も鳴らす(バグ報告#183)
       if (kind === 'correct') { sfxTone_(c, 880, 0, 0.12, 'sine'); sfxTone_(c, 1319, 0.09, 0.2, 'sine'); }
       else if (kind === 'wrong') { sfxTone_(c, 220, 0, 0.18, 'square', 0.08); sfxTone_(c, 165, 0.15, 0.28, 'square', 0.08); }
       else if (kind === 'win') { [523, 659, 784, 1047].forEach(function (f, i) { sfxTone_(c, f, i * 0.09, 0.22, 'triangle', 0.2); }); }
@@ -25100,7 +25102,7 @@
         + (today >= USA_CROSSING_START_ ? '📣【お知らせ】上の学年の問題は10周目から出るよ！（9周目までは自分の学年と下の学年だけ。2つ上の学年はどの周も出ません）' : '')
         + (today >= USA_CROSSING_START_ ? '📣「ごほうびガチャ」は「🎰ガチャ」のページに引っこしたよ！（アメリカ横断のカードのボタンからも行けるよ）' : '')
         + '理科の問題に3問正解するごとに1州進み、全50州の制覇をめざそう！1周目は自分の学年の問題、2周目からは下の学年、10周目からは1つ上の学年の問題もまざるよ。参加は無料。1州進むごとに+1MP（1日のMPの上限とは別にもらえる）。'
-        + '50州を制覇すると、1周目はHP+1000と宝石・宝箱がもらえるよ！何周でも挑戦できて、「ごほうびガチャ」は、毎周 1州目・26州目・ゴール（50州目）で1回ずつまわせるよ（ゴールは4周目から3回）！11州目・36州目では、20MPか50HPを払えば1回まわせるよ。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえるよ。周回のごほうびで🔥ソードももらえるよ！10周目＝🔴レッドソード（攻撃力1500・レベル1000から・使うたびにHP-300）、20周目＝🔵ブルーソード（攻撃力2000・レベル1500から・HP-500）、30周目＝🟣パープルソード（攻撃力2500・レベル2000から・HP-700）。ボス戦で何度でも使えるよ！通った州は地図に色がつくよ。'
+        + '50州を制覇すると、1周目はHP+1000と宝石・宝箱がもらえるよ！何周でも挑戦できて、「ごほうびガチャ」は、毎周 1州目・26州目・ゴール（50州目）で1回ずつまわせるよ（ゴールは4周目から3回）！11州目・36州目では、20MPか50HPを払えば1回まわせるよ。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえるよ。周回のごほうびで🔥ソードももらえるよ！10周目＝🔴レッドソード（攻撃力1500・レベル1000から・使うたびにHP-150）、20周目＝🔵ブルーソード（攻撃力2000・レベル1500から・HP-200）、30周目＝🟣パープルソード（攻撃力2500・レベル2000から・HP-250）。ボス戦で何度でも使えるよ！通った州は地図に色がつくよ。'
         + 'まちがえるとHP-5。とちゅうには詐欺や誘惑のわな、道に落ちているガチャのメダルも…！平日は1日1周、土日は1日3周まで。別の端末でも続きから挑戦できます。12月24日まで（ごほうびガチャも24日まで。のこった回数は25日から引けなくなるよ）。';
     }
   }
@@ -30234,7 +30236,9 @@
   function usaConfirm_(msg) {
     var tEl = els.feedback && els.feedback.querySelector('.usa-timer-text');
     if (tEl) tEl.innerHTML = '⏸ 時間は止まっているよ';
-    try { return usaConfirmAsk_(msg); } finally { usaDialogClosedAt_ = Date.now(); }
+    var yes = false;
+    try { yes = usaConfirmAsk_(msg); } finally { usaDialogClosedAt_ = Date.now(); }
+    return yes;
   }
   function usaConfirmAsk_(msg) {
     if (Date.now() - usaLastKeyTs_ > 5000) return window.confirm(msg);
@@ -30261,8 +30265,10 @@
             if (res && res.ok) { state.points = Number(res.points) || 0; saveGameState(state); updateGameHud(); }
           }).catch(function () { });
         }
+        try { playSfx_('wrong'); } catch (e) { } // 🔊(バグ報告#183)
         return `<div class="enemy-quote-banner">😱 だまされた！${sc.fall}${scMp}MP取られた（残りMP: ${state.points}）<br>🕵️ ${sc.tip}</div>`;
       }
+      try { playSfx_('correct'); } catch (e) { } // 🔊(バグ報告#183)
       return `<div class="item-gain-banner">🙅 ことわって、その場をはなれた。正解！<br>🕵️ ${sc.tip}</div>`;
     }
     const t = USA_CROSSING_TEMPTATIONS_[state.usaCrossingProgress];
@@ -30505,7 +30511,7 @@
     var btn = document.getElementById('usaGachaBtn');
     var info = document.getElementById('usaGachaInfo');
     if (btn) { btn.disabled = left <= 0 || usaGachaBusy_; btn.textContent = isAdminSession_() ? '🎰 ガチャをまわす（🧪先生のテスト：何回でも）' : left > 0 ? '🎰 ガチャをまわす（のこり' + left + '回）' : '🎰 今まわせるガチャはないよ（次の周を達成するとまわせる）'; }
-    if (info) info.textContent = usaLines_('毎周、1州目・26州目・ゴール（50州目）で1回ずつガチャがまわせるよ（ゴールは4周目から3回）。11州目・36州目では、20MPか50HPを払うと1回まわせるよ。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえるよ。' + ((Number(state.usaMedalsDelivered) || 0) > 0 ? '（今、届けたメダル' + state.usaMedalsDelivered + '枚）' : '') + '出るもの：💎宝石（★3〜★5）、🌈虹色・🥇金・🥈銀の宝箱、⚔️ドラゴンソード、🌱種や実、🗝️鍵、🥩ステーキ、🍙おにぎり。🔥ガチャとは別に、10周目で「レッドソード」（攻撃力1500・レベル1000から・HP-300）、20周目で「ブルーソード」（攻撃力2000・レベル1500から・HP-500）、30周目で「パープルソード」（攻撃力2500・レベル2000から・HP-700）がもらえるよ！');
+    if (info) info.textContent = usaLines_('毎周、1州目・26州目・ゴール（50州目）で1回ずつガチャがまわせるよ（ゴールは4周目から3回）。11州目・36州目では、20MPか50HPを払うと1回まわせるよ。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえるよ。' + ((Number(state.usaMedalsDelivered) || 0) > 0 ? '（今、届けたメダル' + state.usaMedalsDelivered + '枚）' : '') + '出るもの：💎宝石（★3〜★5）、🌈虹色・🥇金・🥈銀の宝箱、⚔️ドラゴンソード、🌱種や実、🗝️鍵、🥩ステーキ、🍙おにぎり。🔥ガチャとは別に、10周目で「レッドソード」（攻撃力1500・レベル1000から・HP-150）、20周目で「ブルーソード」（攻撃力2000・レベル1500から・HP-200）、30周目で「パープルソード」（攻撃力2500・レベル2000から・HP-250）がもらえるよ！');
   }
   function applyUsaGachaPrize_(res) {
     state.treasureItems = state.treasureItems || {};
@@ -30763,7 +30769,7 @@
     if (!usaCrossingCardActive_()) { els.usaCrossingCard.hidden = true; return; }
     els.usaCrossingCard.hidden = false;
     if (els.usaCrossingHint) {
-      els.usaCrossingHint.textContent = usaLines_('12月1日〜24日のイベント(ごほうびガチャも24日まで)。参加料は無料。「挑戦する」を押すと理科モードに切り替わり、理科単元からランダムに出題される(1周目=自分の学年だけ、2〜7周目=1つ下〜自分、8・9周目=2つ下〜自分、10周目〜=2つ下〜1つ上。9周目までは上の学年なし。2つ上の学年は出ない)。' + USA_CROSSING_CORRECT_PER_STATE_ + '問正解するたびに1州前進(連続でなくてよい。州が後退することはない)。1州進むたびに、その州の特色が出る。不正解のたびにHPが' + USA_CROSSING_MISS_HP_PENALTY_ + '減る(挑戦自体は終わらない)。15・30・45州目では怪しい取引を持ちかけられ、応じると即座に挑戦終了。5・10・20・25・35・40・48州目では、アメリカでよくある詐欺の手口にであい、だまされると10〜20MP(白タクは50MP)取られる。' + USA_CROSSING_GOAL_ + '州すべて制覇すると、1周目だけHP' + USA_CROSSING_HP_REWARD_ + '。1州進むごとに1MP(1日の上限とは別)。何周でも挑戦できる(ただし平日は1日1周、土日は1日3周まで)。とちゅうで道に落ちているガチャのメダルを拾うことがある(1問ごとに0.1%)。⏱20周目からは時間制限あり：20〜22周目は1問8秒、23・24周目は7秒(まちがえるとHPがさらに-3)、25・26周目は6秒(さらに-5)、27周目からは5秒(さらに-10)。時間切れはまちがいと同じ。13州目ではホームパーティーに呼ばれる(参加料10MP。お菓子でHP+50。友達が1人ふえ、1周達成するたびに友達1人につき10MPのお祝い・100MPまで)。26州目ではレストランに入れる(どれも10MPでHP+50。チップも払える)。周ごとのごほうび：1周目=宝石(★3のどれか)+銅の宝箱。「ごほうびガチャ」は毎周、1州目・26州目・ゴールで1回ずつ(ゴールは4周目から3回)。11州目・36州目は20MPか50HPを払うと1回。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえる。ガチャに加えて🔥ソード：10周目＝レッドソード(攻撃力1500・レベル1000以上・使うたびにHP-300)、20周目＝ブルーソード(攻撃力2000・レベル1500以上・HP-500)、30周目＝パープルソード(攻撃力2500・レベル2000以上・HP-700)。ボス戦で何度でも使える。宝石をもらうと謎のおばさんが出る。');
+      els.usaCrossingHint.textContent = usaLines_('12月1日〜24日のイベント(ごほうびガチャも24日まで)。参加料は無料。「挑戦する」を押すと理科モードに切り替わり、理科単元からランダムに出題される(1周目=自分の学年だけ、2〜7周目=1つ下〜自分、8・9周目=2つ下〜自分、10周目〜=2つ下〜1つ上。9周目までは上の学年なし。2つ上の学年は出ない)。' + USA_CROSSING_CORRECT_PER_STATE_ + '問正解するたびに1州前進(連続でなくてよい。州が後退することはない)。1州進むたびに、その州の特色が出る。不正解のたびにHPが' + USA_CROSSING_MISS_HP_PENALTY_ + '減る(挑戦自体は終わらない)。15・30・45州目では怪しい取引を持ちかけられ、応じると即座に挑戦終了。5・10・20・25・35・40・48州目では、アメリカでよくある詐欺の手口にであい、だまされると10〜20MP(白タクは50MP)取られる。' + USA_CROSSING_GOAL_ + '州すべて制覇すると、1周目だけHP' + USA_CROSSING_HP_REWARD_ + '。1州進むごとに1MP(1日の上限とは別)。何周でも挑戦できる(ただし平日は1日1周、土日は1日3周まで)。とちゅうで道に落ちているガチャのメダルを拾うことがある(1問ごとに0.1%)。⏱20周目からは時間制限あり：20〜22周目は1問8秒、23・24周目は7秒(まちがえるとHPがさらに-3)、25・26周目は6秒(さらに-5)、27周目からは5秒(さらに-10)。時間切れはまちがいと同じ。13州目ではホームパーティーに呼ばれる(参加料10MP。お菓子でHP+50。友達が1人ふえ、1周達成するたびに友達1人につき10MPのお祝い・100MPまで)。26州目ではレストランに入れる(どれも10MPでHP+50。チップも払える)。周ごとのごほうび：1周目=宝石(★3のどれか)+銅の宝箱。「ごほうびガチャ」は毎周、1州目・26州目・ゴールで1回ずつ(ゴールは4周目から3回)。11州目・36州目は20MPか50HPを払うと1回。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえる。ガチャに加えて🔥ソード：10周目＝レッドソード(攻撃力1500・レベル1000以上・使うたびにHP-150)、20周目＝ブルーソード(攻撃力2000・レベル1500以上・HP-200)、30周目＝パープルソード(攻撃力2500・レベル2000以上・HP-250)。ボス戦で何度でも使える。宝石をもらうと謎のおばさんが出る。');
     }
     if (els.usaCrossingStatusText) {
       var lapsDone = Number(state.usaCrossingLaps) || 0;
@@ -38585,7 +38591,17 @@
       saveGameState(state);
       updateGameHud();
       syncPointsNow_(s.id);
+      paintMpNow_();
       return '🪙 +1MP！（今日の作図のMP ' + (got + 1) + '/' + SAKUZU_MP_DAILY_ + '）';
+    }
+    // 開いたときから、今日の作図のMPが何MPかを出す(バグ報告#182：1問解くまで分からなかった)
+    function paintMpNow_() {
+      var body = document.getElementById('sakuzuBody');
+      if (!body || !body.parentNode) return;
+      var el = document.getElementById('sakuzuMpNow');
+      if (!el) { el = document.createElement('p'); el.id = 'sakuzuMpNow'; el.className = 'test-photo-hint'; body.parentNode.insertBefore(el, body); }
+      var got = state.pointsDate === todayKey() ? (Number(state.pointsTodaySakuzu) || 0) : 0;
+      el.textContent = '🪙 今日の作図のMP：' + Math.min(got, SAKUZU_MP_DAILY_) + ' / ' + SAKUZU_MP_DAILY_ + 'MP' + (got >= SAKUZU_MP_DAILY_ ? '（今日の分はぜんぶもらったよ。また明日！）' : '（1問正解で+1MP）');
     }
     tg.addEventListener('click', function () {
       if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
@@ -38596,6 +38612,7 @@
       });
       panel.removeAttribute('hidden');
       if (!mounted) { window.Sakuzu.mount(document.getElementById('sakuzuBody'), { onCorrect: giveMp_ }); mounted = true; }
+      paintMpNow_();
     });
     // ほかの画面(ショップなど)を開いたら、作図は閉じる。ほかの画面のボタンは作図を閉じるのを知らないので、
     // 「ほかの画面が開いた」ことを見て閉じる(バグ報告#84)
