@@ -7,7 +7,7 @@ const { handleLog, handleLogBatch, handleHistory } = require('../lib/handlers/lo
 const { handleSyncPoints, handleSaveAvatar } = require('../lib/handlers/sync');
 const {
   handleRanking, handleRankingGrade, handleRankingToday, handleRankingPoints, handleRankingHp, handleChallengeRanking,
-  handleRankingGem, handleRankingItem, handleRankingWorld,
+  handleRankingGem, handleRankingItem, handleRankingWorld, handleRankingUsa,
   handleHyakuMasuRanking, handleHyakuMasuHistory,
 } = require('../lib/handlers/ranking');
 const { handleGiftCatalog, handleRedeemGift, handleGrantItems } = require('../lib/handlers/gifts');
@@ -65,6 +65,7 @@ const ACTIONS = {
   rankingGem: handleRankingGem,
   rankingItem: handleRankingItem,
   rankingWorld: handleRankingWorld,
+  rankingUsa: handleRankingUsa,
   challengeRanking: handleChallengeRanking,
   hyakuMasuRanking: handleHyakuMasuRanking,
   hyakuMasuHistory: handleHyakuMasuHistory,
