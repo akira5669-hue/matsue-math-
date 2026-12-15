@@ -18548,7 +18548,8 @@
           a: 'BC は共通',
           w: ['AC=DB', '∠BAC=∠CDB', 'AB=BC'],
           s: ['①AB=DC（仮定）', '②∠ABC=∠DCB（仮定）', '③BC は共通', '①②③より2組の辺とその間の角がそれぞれ等しいから △ABC≡△DCB'],
-          svg: '<svg width="118" height="90" viewBox="0 0 118 90" style="display:block;margin:0 auto 8px"><rect x="8" y="12" width="96" height="64" fill="none" stroke="#1c2127" stroke-width="1.5"/><line x1="8" y1="76" x2="104" y2="12" stroke="#1c2127" stroke-width="1.5"/><text x="1" y="12" font-size="11" font-weight="bold" fill="#1c2127">A</text><text x="1" y="86" font-size="11" font-weight="bold" fill="#1c2127">B</text><text x="106" y="86" font-size="11" font-weight="bold" fill="#1c2127">C</text><text x="106" y="12" font-size="11" font-weight="bold" fill="#1c2127">D</text></svg>',
+          // 図は△ABCと△DCBが両方見えるように、AB・DC・BCと対角線AC・DBをかく(前は長方形に対角線BDだけで、ACがなかった。バグ報告#191)
+          svg: '<svg width="118" height="90" viewBox="0 0 118 90" style="display:block;margin:0 auto 8px"><path d="M24,14 L10,76 L108,76 L94,14" fill="none" stroke="#1c2127" stroke-width="1.5"/><line x1="24" y1="14" x2="108" y2="76" stroke="#1c2127" stroke-width="1.5"/><line x1="94" y1="14" x2="10" y2="76" stroke="#1c2127" stroke-width="1.5"/><text x="16" y="12" font-size="11" font-weight="bold" fill="#1c2127">A</text><text x="1" y="86" font-size="11" font-weight="bold" fill="#1c2127">B</text><text x="106" y="86" font-size="11" font-weight="bold" fill="#1c2127">C</text><text x="96" y="12" font-size="11" font-weight="bold" fill="#1c2127">D</text></svg>',
         },
         {
           q: '△ABM ≡ △DCM の証明。AM=DM、BM=CMが仮定から分かる。図から分かるのは何か？',
@@ -18569,7 +18570,7 @@
           a: 'BC は共通',
           w: ['∠ABC=∠DCB', 'AB=BC', '∠BAC=∠CDB'],
           s: ['①AB=DC（仮定）', '②AC=DB（仮定）', '③BC は共通', '①②③より3組の辺がそれぞれ等しいから △ABC≡△DCB'],
-          svg: '<svg width="118" height="90" viewBox="0 0 118 90" style="display:block;margin:0 auto 8px"><path d="M14,14 L104,14 L104,76 L14,76 Z" fill="none" stroke="#1c2127" stroke-width="1.5" stroke-opacity="0"/><line x1="14" y1="14" x2="104" y2="76" stroke="#1c2127" stroke-width="1.5"/><line x1="104" y1="14" x2="14" y2="76" stroke="#1c2127" stroke-width="1.5"/><line x1="14" y1="14" x2="14" y2="76" stroke="#1c2127" stroke-width="1.5"/><line x1="104" y1="14" x2="104" y2="76" stroke="#1c2127" stroke-width="1.5"/><text x="6" y="12" font-size="11" font-weight="bold" fill="#1c2127">A</text><text x="6" y="86" font-size="11" font-weight="bold" fill="#1c2127">B</text><text x="106" y="86" font-size="11" font-weight="bold" fill="#1c2127">C</text><text x="106" y="12" font-size="11" font-weight="bold" fill="#1c2127">D</text></svg>',
+          svg: '<svg width="118" height="90" viewBox="0 0 118 90" style="display:block;margin:0 auto 8px"><path d="M14,14 L104,14 L104,76 L14,76 Z" fill="none" stroke="#1c2127" stroke-width="1.5" stroke-opacity="0"/><line x1="14" y1="14" x2="104" y2="76" stroke="#1c2127" stroke-width="1.5"/><line x1="104" y1="14" x2="14" y2="76" stroke="#1c2127" stroke-width="1.5"/><line x1="14" y1="14" x2="14" y2="76" stroke="#1c2127" stroke-width="1.5"/><line x1="104" y1="14" x2="104" y2="76" stroke="#1c2127" stroke-width="1.5"/><line x1="14" y1="76" x2="104" y2="76" stroke="#1c2127" stroke-width="1.5"/><text x="6" y="12" font-size="11" font-weight="bold" fill="#1c2127">A</text><text x="6" y="86" font-size="11" font-weight="bold" fill="#1c2127">B</text><text x="106" y="86" font-size="11" font-weight="bold" fill="#1c2127">C</text><text x="106" y="12" font-size="11" font-weight="bold" fill="#1c2127">D</text></svg>',
         },
         {
           q: '△ACM ≡ △BDM の証明。線分ABの中点をM、∠CAM=∠DBMが仮定から分かる。AM=BM（中点）であることに加えて、証明に使える図から分かることは何か？',
@@ -25001,6 +25002,28 @@
     '🐞【直しました(103)】⚡パソコンで買った雷電の斧などの「回数のある道具」が、携帯では0のままになることがありました。ほかの端末で買った回数も出るようにしました。',
     '🐞【直しました(104)】かけちゃん・わるくんを倒したとき、「違うキャラを倒した」と出ていました。ちゃんと「かけちゃん」「わるくん」を倒したと出るようにしました。',
     '🐞【直しました(105)】理科の密度の解説で「10.5g/cm³」が「10.」と「5g/cm³」に分かれていたのを直しました。',
+    // (106)〜(123)は12/10〜12/15に直したのに、ここに書きわすれていた分(バグ報告#196)
+    '🐞【直しました(106)】平面図形（中1）の図がある問題で、選択肢に単位（cm・cm²）がついていなかったのを直しました。「1π」というまちがった書き方の選択肢も出ないようにしました。',
+    '🐞【直しました(107)】中2の「四分位範囲と箱ひげ図」が文章題に入っていなかったのを直しました。ボス戦などの「文章題を1つ以上」の条件に数えられます。',
+    '🐞【直しました(108)】iPadやスマホで、前の問題でさわった選択肢の枠が、次の問題にも残って「選ばれている」ように見えていたのを直しました。',
+    '🐞【直しました(109)】🛒なんでも屋の「薬草・アイテム・武器」「宝箱・宝石」「魔法の書」を、それぞれタップで開けたり閉じたりできるようにしました。宝箱を全部でいくつ持っているかも出ます。',
+    '🐞【直しました(110)】4コマ漫画が新しくないのに「NEW」と出ていました。新しい作品が出てから一度開くまでだけ出るようにしました。',
+    '🐞【直しました(111)】🇺🇸アメリカ横断の1・2を入れる画面で、何も入れずにOKを押すとキャンセルになっていたのを直しました。もう一度聞きます。',
+    '🐞【直しました(112)】⚾野球ガチャにファールを足しました。バットに当たった球の10回に1回くらいがファールになります。',
+    '🐞【直しました(113)】🇺🇸アメリカ横断で、詐欺などの画面が出ている間も時間が進んでいたのを直しました。画面が出ている間は時間が止まります。',
+    '🐞【直しました(114)】ホームから開いたときに、ログイン画面が一瞬出てしまうのを直しました。',
+    '🐞【直しました(115)】計算の1日のMP上限で10MPより少なくなったとき、「+5MP（今日のMP上限まで）」のように、上限でへったことが分かるようにしました。',
+    '🐞【直しました(116)】🛒なんでも屋の説明に残っていた、前の「宝箱イベントデー」のことを消しました。',
+    '🐞【直しました(117)】📐作図にチャレンジを開いたときから「今日の作図のMP」が分かるようにしました（前は1問解くまで出ませんでした）。',
+    '🐞【直しました(118)】🇺🇸アメリカ横断の詐欺の画面のあとに、効果音が鳴らなかったのを直しました。',
+    '🐞【直しました(119)】🇺🇸アメリカ横断の挑戦中は、選んだ単元ではなくアメリカ横断の問題が出ます。わかりにくかったので、理科の単元を選ぶ画面にそのことを書きました。',
+    '🐞【直しました(120)】お知らせ・アメリカ横断の説明・使い方マニュアルに残っていた、ソードを使ったときに減るHPを、今の値（レッド150・ブルー200・パープル250）に直しました。',
+    '🐞【直しました(121)】🇺🇸アメリカ横断のガチャ屋さんで通信が切れると、MPかHPを払ったのにガチャが回せないことがありました。自動で送り直すようにしました（2回払うことはありません）。',
+    '🐞【直しました(122)】学習記録で、考えるAKRを倒したのに「0回撃破」と出ていたのを直しました。',
+    '🐞【直しました(123)】「これまでに直したバグ」に、12月10日〜15日に直したバグが書かれていなかったので、書き足しました。',
+    '🐞【直しました(124)】💥爆裂想像力クイズで、ログアウトしてまたログインすると、解いた問題をまた解けて、HPももらえていたのを直しました。',
+    '🐞【直しました(125)】「三角形の合同（中2）」で、図にACの線がなく、△ABCが見えない問題がありました。図を直しました（似た問題で、BCの線がない図も直しました）。',
+    '🐞【直しました(126)】⚾野球ガチャの説明に、ファールのことを書き足しました（ファールはストライクに数えます。2ストライクのあとのファールは数えず、もう1球）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -25536,6 +25559,8 @@
         adoptUsaRun_(progress.usaCrossingRun);
         state.capitalQuizCorrectTotal = Number(progress.capitalQuizCorrectTotal) || state.capitalQuizCorrectTotal;
         state.capitalQuizEasyCorrectTotal = Number(progress.capitalQuizEasyCorrectTotal) || state.capitalQuizEasyCorrectTotal;
+        // 爆裂想像力クイズの正解ずみの問題も読みこむ。読みこんでいなかったので、ログアウト→ログインで全部の問題をもう一度解けてHPももらえた(バグ報告#190)
+        if (Array.isArray(progress.bakuretsuSolved)) progress.bakuretsuSolved.forEach(function (qid) { state.bakuretsuSolved.add(qid); });
         state.spellbooks = (progress.spellbooks && typeof progress.spellbooks === 'object') ? Object.assign({}, progress.spellbooks) : state.spellbooks;
         // 富士登山関連の永続フィールドがここで復元されておらず、ログアウト(セッション
         // クリア→リロード)直後は一時的にゲスト扱いの初期値(0/false/null)で状態が
