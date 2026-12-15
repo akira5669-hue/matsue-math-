@@ -22230,7 +22230,15 @@
     var pay = String(pick || '').trim() === '1' ? 'mp' : String(pick || '').trim() === '2' ? 'hp' : '';
     if (!pay) return '<div class="test-photo-hint">🎰 ' + stateNo + '州目のガチャ屋さんは、通りすぎた。</div>';
     if ((pay === 'mp' && !canMp) || (pay === 'hp' && !canHp)) return '<div class="enemy-quote-banner">😢 ' + (pay === 'mp' ? 'MP' : 'HP') + 'が足りなかった。ガチャ屋さんを通りすぎた。</div>';
-    apiPost('usaPaidGacha', { id: session.id, pay: pay }).then(function (res) {
+    // バグ報告#188：通信に失敗したら同じtokenで3回まで送り直す(サーバーがtokenで二重払いを防ぐ)。
+    var payToken = session.id + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    var sendPaid = function (tries) {
+      return apiPost('usaPaidGacha', { id: session.id, pay: pay, token: payToken }).catch(function (e) {
+        if (tries <= 1) throw e;
+        return new Promise(function (r) { setTimeout(r, 2000); }).then(function () { return sendPaid(tries - 1); });
+      });
+    };
+    sendPaid(4).then(function (res) {
       if (!res || !res.ok) {
         if (els.feedback) els.feedback.insertAdjacentHTML('beforeend', '<div class="enemy-quote-banner">😢 ' + (res && res.error === 'insufficient_points' ? 'MPが足りなかった。' : res && res.error === 'insufficient_hp' ? 'HPが足りなかった。' : '通信に失敗した。') + 'ガチャは引けなかった。</div>');
         return;
@@ -22242,8 +22250,8 @@
       syncPointsNow_(session.id);
       try { updateGameHud(); renderUsaCrossingCard_(); } catch (e) { }
       if (els.feedback) els.feedback.insertAdjacentHTML('beforeend', '<div class="item-gain-banner">🎰 ' + (res.pay === 'hp' ? USA_PAID_GACHA_HP_ + 'HP' : USA_PAID_GACHA_MP_ + 'MP') + 'を払って、ごほうびガチャが1回まわせるようになった！（「🎰ガチャ」のページの「🇺🇸アメリカ横断のごほうびガチャ」から）</div>');
-    }).catch(function () {
-      if (els.feedback) els.feedback.insertAdjacentHTML('beforeend', '<div class="enemy-quote-banner">😢 通信に失敗した。ガチャは引けなかった。</div>');
+    }, function () {
+      if (els.feedback) els.feedback.insertAdjacentHTML('beforeend', '<div class="enemy-quote-banner">😢 通信に失敗した。ガチャは引けなかった（MPかHPが減っていたら、バグ報告で教えてね）。</div>');
     });
     return '<div class="item-gain-banner">🎰 ' + stateNo + '州目のガチャ屋さんで、' + (pay === 'hp' ? USA_PAID_GACHA_HP_ + 'HP' : USA_PAID_GACHA_MP_ + 'MP') + 'を払った…</div>';
   }
@@ -26698,7 +26706,9 @@
       const rt = RARE_TYPES[id];
       const collected = state.rareCollected.indexOf(id) !== -1;
       // 考えるAKRは前は回数を数えていなかったので、ゲットしていれば少なくとも1回とする(バグ報告#128)
-      const defeatCount = id === 'thinker' && collected ? Math.max(1, Number(state.rareDefeats[id]) || 0) : (state.rareDefeats[id] || 0);
+      // レベル100(とレベル1000)をこえていれば、そこで出た考えるAKRは倒しているので、その回数より少なくは出さない(バグ報告#189)
+      const thinkerMin_ = (Number(state.level) || 0) > 1000 ? 2 : (Number(state.level) || 0) > 100 ? 1 : 0;
+      const defeatCount = id === 'thinker' ? Math.max(collected ? 1 : 0, thinkerMin_, Number(state.rareDefeats[id]) || 0) : (state.rareDefeats[id] || 0);
       const tierCls = collected ? rareTierClassFor(defeatCount) : '';
       const cls = 'badge-item' + (collected ? ' badge-earned' : ' badge-locked') + (tierCls ? ' ' + tierCls : '');
       // まだゲットしていないキャラの絵は、長押しで拡大・保存できないようにする(2026-11-10 バグ報告#6)。
