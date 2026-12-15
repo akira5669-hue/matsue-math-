@@ -34130,6 +34130,7 @@
       updateStats();
       updateGameHud();
       els.weeklyQuizBody.hidden = true;
+      try { playSfx_(res.correct ? 'correct' : 'wrong'); } catch (e) { } // 🔊効果音(リクエスト#19)
       els.weeklyQuizResult.textContent = res.correct
         ? '🎉 正解！ +' + res.pointsDelta + 'MP獲得しました！'
         : '😢 不正解…（正解は「' + weeklyQuizChoices[res.correctIndex] + '」でした） ' + res.pointsDelta + 'MP';
@@ -34236,6 +34237,7 @@
     var q = bakuretsuQuizCurrent;
     Array.from(els.bakuretsuQuizChoiceRow.children).forEach(function (btn) { btn.disabled = true; });
     var isCorrect = idx === q.correctIndex;
+    try { playSfx_(isCorrect ? 'correct' : 'wrong'); } catch (e) { } // 🔊効果音(リクエスト#19)
     if (isCorrect) {
       var alreadySolved = state.bakuretsuSolved.has(q.id);
       state.bakuretsuSolved.add(q.id);
@@ -37252,6 +37254,7 @@
     if (zukei_.mode === 'koko') zukei_.kokoAnsweredToday++; else zukei_.answeredToday++;
     if (ok) { if (zukei_.mode === 'koko') zukei_.kokoCorrectToday++; else zukei_.correctToday++; }
     renderZukei_();
+    try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { } // 🔊効果音(リクエスト#19)
     els.zukeiResult.innerHTML = ok
       ? '<div class="win-banner">⭕ 正解！ HP+1</div><div class="test-photo-hint">' + q.explain + '</div>'
       : '<div class="test-photo-hint">❌ ざんねん！' + (hpChange < 0 ? ' HP-1。' : '') + '緑の答えが正解だよ。<br>' + q.explain + '</div>';
@@ -37687,6 +37690,7 @@
         applyRes_(res);
         showToday_(res.today);
         Array.prototype.forEach.call($('sqrtQuizChoices').querySelectorAll('button'), function (b) { if (b.getAttribute('data-sqrt-choice') === res.answer) b.classList.add('is-correct'); });
+        try { playSfx_(res.correct ? 'correct' : 'wrong'); } catch (e) { } // 🔊効果音(リクエスト#19)
         $('sqrtQuizMsg').innerHTML = res.correct
           ? '⭕ 正解！ ' + escHtml(q.label) + ' = ' + escHtml(res.answer) + (res.added ? '　<b>+' + res.added + 'MP</b>' : '（今日のMPは上限）')
           : (res.timeout ? '⏰ 時間切れ…' : '❌ ざんねん…') + ' 答えは ' + escHtml(res.answer) + '　<b>HP-' + res.hpLost + '</b>';
@@ -38188,6 +38192,7 @@
       });
       var u = nsUnit_();
       var mpLine = !ok ? '' : add > 0 ? '　+' + add + u : mpToday_() >= NS_MP_DAILY_ ? '（今日の' + u + 'は' + NS_MP_DAILY_ + u + 'までもらったよ）' : '（今日の計算のMP上限のためMPなし）';
+      try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { } // 🔊効果音(リクエスト#19)
       var fb = $('nsFb');
       fb.className = 'ns-fb ' + (ok ? 'ns-ok' : 'ns-ng');
       fb.innerHTML = '<div class="ns-fb-head">' + (ok ? '⭕ 正解！' + mpLine : '❌ ざんねん！') + '</div><div class="ns-expl">' + ns.q.expl + '</div>'
@@ -38335,6 +38340,7 @@
         else if (b === btn) b.classList.add('is-incorrect');
       });
       var mpLine = !ok ? '' : add > 0 ? '　+' + add + 'MP' : '（今日のMPは' + NEWS_MP_DAILY_ + 'MPまでもらったよ）';
+      try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { } // 🔊効果音(リクエスト#19)
       var fb = $('newsFb');
       fb.className = 'ns-fb ' + (ok ? 'ns-ok' : 'ns-ng');
       fb.innerHTML = '<div class="ns-fb-head">' + (ok ? '⭕ 正解！' + mpLine : '❌ ざんねん！正解は「' + escHtml(x.a) + '」') + '</div><div class="ns-expl">' + escHtml(x.e) + '</div>'
@@ -38909,6 +38915,7 @@
     if (!tg || !panel) return;
     var $ = function (id) { return document.getElementById(id); };
     var busy = false;
+    var BUG_MAX_IMAGES_ = 3;
     function setStatus_(res) {
       var form = $('bugForm'), st = $('bugStatus');
       if (!res || !res.ok) { st.textContent = '読みこめませんでした。もう一度ひらいてね。'; form.hidden = true; return; }
@@ -38948,9 +38955,12 @@
       busy = true;
       $('bugSubmit').disabled = true;
       $('bugResult').innerHTML = '<div class="test-photo-hint">送信中…</div>';
-      var file = $('bugFile').files && $('bugFile').files[0];
-      (file ? compressImageFileToBase64(file, 1600, 0.8) : Promise.resolve('')).then(function (b64) {
-        return apiPost('bugReportSubmit', { id: s.id, place: $('bugPlace').value, what: what, detail: $('bugDetail').value.trim(), imageBase64: b64 });
+      // 写真は3枚まで(リクエスト#18)。1枚のときは今までどおり、2枚以上は送る大きさをおさえるため少し小さくする。
+      var files = Array.prototype.slice.call(($('bugFile').files) || [], 0, BUG_MAX_IMAGES_);
+      var dim = files.length > 1 ? 1280 : 1600, q = files.length > 1 ? 0.7 : 0.8;
+      Promise.all(files.map(function (f) { return compressImageFileToBase64(f, dim, q); })).then(function (list) {
+        list = list.filter(Boolean);
+        return apiPost('bugReportSubmit', { id: s.id, place: $('bugPlace').value, what: what, detail: $('bugDetail').value.trim(), imageBase64: list[0] || '', extraImages: list.slice(1) });
       }).then(function (res) {
         busy = false;
         $('bugSubmit').disabled = false;
@@ -38962,7 +38972,7 @@
           $('bugResult').innerHTML = '<div class="test-photo-hint">' + msg + '</div>';
           return;
         }
-        $('bugWhat').value = ''; $('bugDetail').value = ''; $('bugFile').value = '';
+        $('bugWhat').value = ''; $('bugDetail').value = ''; $('bugFile').value = ''; $('bugFileNote').textContent = '';
         $('bugResult').innerHTML = '<div class="win-banner">🐞 先生に報告しました！ありがとう！（報告番号 ' + res.reportId + '）</div>';
         setStatus_({ ok: true, allowed: true, perDay: res.perDay, todayCount: res.todayCount, places: [] });
       }).catch(function () { busy = false; $('bugSubmit').disabled = false; $('bugResult').innerHTML = '<div class="test-photo-hint">通信に失敗しました。もう一度お試しください。</div>'; });
@@ -38983,13 +38993,18 @@
           return '<div class="bug-item' + (done ? ' is-done' : '') + '"><div class="bug-item-head">#' + r.id + '　' + escHtml(when) + '　' + escHtml(r.name || '') + '（' + escHtml(r.grade || '') + '・ID ' + escHtml(r.studentId) + '・Lv.' + r.level + '）　<b>' + escHtml(r.place || '') + '</b></div>'
             + '<div class="bug-item-body">' + escHtml(r.what || '') + '</div>'
             + (r.detail ? '<div class="bug-item-body bug-item-detail">' + escHtml(r.detail) + '</div>' : '') + claude
-            + '<div class="bug-item-actions">' + (r.hasImage ? '<button type="button" class="ghost-btn" data-bug-img="' + r.id + '">画面の写真を見る</button>' : '')
+            + '<div class="bug-item-actions">' + (r.hasImage ? '<button type="button" class="ghost-btn" data-bug-img="' + r.id + '">画面の写真を見る' + (r.imageCount > 1 ? '（' + r.imageCount + '枚）' : '') + '</button>' : '')
             + '<button type="button" class="' + (done ? 'ghost-btn' : 'primary-btn') + '" data-bug-done="' + r.id + '" data-done="' + (done ? '0' : '1') + '">' + (done ? '✅ 対応済み（もどす）' : '対応済みにする') + '</button></div>'
             + '<div id="bugImg' + r.id + '"></div></div>';
         }).join('');
       }).catch(function () { list.innerHTML = '<p class="test-photo-hint">読みこめませんでした。</p>'; });
     }
     tg.addEventListener('click', open_);
+    // 選んだ写真の枚数を出す。4枚以上選んだら、はじめの3枚だけ送ることを知らせる。
+    if ($('bugFile')) $('bugFile').addEventListener('change', function () {
+      var n = ($('bugFile').files || []).length;
+      $('bugFileNote').textContent = !n ? '' : n > BUG_MAX_IMAGES_ ? '📷 ' + n + '枚選んだけど、送れるのは' + BUG_MAX_IMAGES_ + '枚まで。はじめの' + BUG_MAX_IMAGES_ + '枚を送るよ。' : '📷 ' + n + '枚選んだよ。';
+    });
     panel.addEventListener('click', function (e) {
       if (e.target.closest('#bugSubmit')) { submit_(); return; }
       if (e.target.closest('#bugAdminReload')) { loadAdmin_(); return; }
@@ -38999,7 +39014,8 @@
         var rid = ib.getAttribute('data-bug-img'), box = $('bugImg' + rid);
         box.textContent = '読みこみ中…';
         apiPost('bugReportImage', { id: s.id, reportId: rid }).then(function (res) {
-          box.innerHTML = res && res.ok ? '<img class="bug-img" src="data:' + res.mimeType + ';base64,' + res.imageBase64 + '" alt="画面の写真">' : '読みこめませんでした。';
+          var imgs_ = res && res.ok ? [res.imageBase64].concat(res.extraImages || []) : [];
+          box.innerHTML = res && res.ok ? imgs_.map(function (b, i) { return (imgs_.length > 1 ? '<div class="test-photo-hint">' + (i + 1) + '枚目</div>' : '') + '<img class="bug-img" src="data:' + res.mimeType + ';base64,' + b + '" alt="画面の写真">'; }).join('') : '読みこめませんでした。';
         }).catch(function () { box.textContent = '読みこめませんでした。'; });
         return;
       }
