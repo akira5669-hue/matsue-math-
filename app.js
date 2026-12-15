@@ -23686,6 +23686,11 @@
         state.rareType = assignRareType(state);
         saveGameState(state);
       }
+      // レアキャラが逃げたあと、次に何のキャラが出るかを書く(バグ報告#193、2026-12-16 先生の指示)
+      if (santaFled || nekodaFled || warisuFled || inudaFled || iineFled || soubusenFled || nattomanFled || fugoupakkunFled || goumajiFled || percentkunFled) {
+        const nextEnemy_ = currentEnemyDisplay(state);
+        if (nextEnemy_ && nextEnemy_.name) missLineHtml += `<div class="enemy-quote-banner">👉 次の相手は「${escHtml(nextEnemy_.name)}」！</div>`;
+      }
       // ボン・ミスコの呪い：通常の敵「ボンミスコ」との対決で不正解になると呪いをかけ
       // られる。呪われている間は間違えた問題ばかり出題され(nextQuestion側)、10問連続
       // 正解のMP報酬も上限5に制限される(handleAnswerのisCorrect側)。なんでも屋で
