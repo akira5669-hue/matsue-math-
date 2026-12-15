@@ -25236,8 +25236,8 @@
       var superOn = superTrainingPeriod_();
       els.trainingBanner.hidden = false;
       if (els.trainingBannerText) {
-        els.trainingBannerText.innerHTML = (superOn ? '🔥【12月28日(月)まで】<b>超特訓部屋</b>、解禁中！' : '🔥【予告】12月24日(木)〜28日(月)の5日間だけ、<b>超特訓部屋</b>が解禁！')
-          + '<br><b>超特訓部屋でHPを溜めて、👹ボスを倒せ！</b>（チームボス戦は12月26日〜31日）'
+        els.trainingBannerText.innerHTML = '<span style="font-size:1.25em"><b>🔥超特訓部屋は、12月24日(木)〜28日(月)に解禁！<br>HPを溜めて、👹ボスを倒せ！</b></span>'
+          + '<br>' + (superOn ? '【12月28日(月)まで】ただいま解禁中！' : '【予告】12月24日(木)から5日間だけ入れるよ。') + '（チームボス戦は12月26日〜31日）'
           + '<br>入るのは無料（<b>レベル' + SUPER_TRAINING_MIN_LEVEL_ + '以上</b>）。自分の学年の算数・数学の問題が出るよ（前にまちがえた問題も）。正解でHP+' + SUPER_TRAINING_HP_GAIN_ + '・経験値+1、まちがえるとHP-' + SUPER_TRAINING_HP_LOSS_ + '。'
           + '超特訓で増やせるHPは<b>1日' + SUPER_TRAINING_DAILY_HP_MAX_ + 'まで</b>。HPが2000以上でも入れて、2000をこえて増やせるよ。部屋の中ではMPは増えず、キャラも倒せません。';
       }
