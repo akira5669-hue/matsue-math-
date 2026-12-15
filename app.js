@@ -40105,7 +40105,11 @@
   };
   // 生徒が遊べるのは12月10日〜13日だけ(先生00001はいつでも)。lib/handlers/yuruUfo.js と揃える
   var YURU_START_ = '2026-12-10', YURU_END_ = '2026-12-13';
-  function yuruOpen_() { var t = todayKey(); return isAdminSession_() || (t >= YURU_START_ && t <= YURU_END_); }
+  // 🥋 2027-01-08〜：算数・数学の単元を1つ黒帯にするごとに1回(リクエスト#17、2026-12-16 先生の指示。回数はサーバーが学習記録から数える)
+  var YURU_BB_FROM_ = '2027-01-08';
+  function yuruBbMode_() { return !isAdminSession_() && todayKey() >= YURU_BB_FROM_ && !(todayKey() >= YURU_START_ && todayKey() <= YURU_END_); }
+  function yuruOpen_() { var t = todayKey(); return isAdminSession_() || (t >= YURU_START_ && t <= YURU_END_) || t >= YURU_BB_FROM_; }
+  function yuruMathIds_() { return CATEGORIES.map(function (c) { return c.id; }); }
   // 告知バナー：今日から13日まで(10日より前は予告)
   function renderYuruBanner_() {
     var b = document.getElementById('yuruBanner');
@@ -40128,7 +40132,7 @@
   });
   var YURU_ARM_NAME_ = { normal: 'ふつうのアーム', strong: '💪強力アーム', hard: '🦾超絶バリカタアーム' };
   var YURU_HOLE_X_ = 8;
-  var yuru_ = { left: 0, busy: false, arm: 'normal', placed: false, running: false, x: 22, dir: 1, raf: 0, last: 0 };
+  var yuru_ = { left: 0, earned: 0, busy: false, arm: 'normal', placed: false, running: false, x: 22, dir: 1, raf: 0, last: 0 };
   function yuruPlaceItems_() {
     var wrap = document.getElementById('yuruItems');
     if (!wrap) return;
@@ -40150,16 +40154,17 @@
     var btn = document.getElementById('yuruBtn');
     if (btn) {
       if (yuru_.running) { btn.disabled = false; btn.textContent = '⬇️ 今だ！キャッチ！'; }
-      else { btn.disabled = yuru_.busy || yuru_.left <= 0; btn.textContent = yuru_.busy ? '…' : yuru_.left > 0 ? '▶ スタート（今日あと' + yuru_.left + '回）' : '今日はもう遊んだよ（また明日）'; }
+      else { btn.disabled = yuru_.busy || yuru_.left <= 0; btn.textContent = yuru_.busy ? '…' : yuruBbMode_() ? (yuru_.left > 0 ? '▶ スタート（あと' + yuru_.left + '回）' : '🥋 単元を黒帯にすると遊べるよ') : yuru_.left > 0 ? '▶ スタート（今日あと' + yuru_.left + '回）' : '今日はもう遊んだよ（また明日）'; }
     }
     var msg = document.getElementById('yuruMsg');
-    if (msg && !yuru_.busy && !yuru_.running) msg.textContent = yuru_.left > 0 ? 'アームをえらんで「スタート」！ほしいアイテムの上で「キャッチ！」を押してね（いまのアーム：' + YURU_ARM_NAME_[yuru_.arm] + '）' : '';
+    if (msg && !yuru_.busy && !yuru_.running && yuruBbMode_() && yuru_.left <= 0) msg.textContent = '1月8日からあとに、算数・数学の単元を1つ黒帯（累計100問以上・正答率80%以上）にするごとに1回遊べるよ。（1月8日からあとに黒帯にした数：' + yuru_.earned + '）';
+    else if (msg && !yuru_.busy && !yuru_.running) msg.textContent = yuru_.left > 0 ? 'アームをえらんで「スタート」！ほしいアイテムの上で「キャッチ！」を押してね（いまのアーム：' + YURU_ARM_NAME_[yuru_.arm] + '）' : '';
   }
   function yuruRefresh_() {
     var session = loadSession();
     if (!session || !session.id) return;
     yuruRender_();
-    apiPost('yuruUfoStatus', { id: session.id }).then(function (res) { if (res && res.ok) { yuru_.left = Number(res.playsLeft) || 0; yuruRender_(); } }).catch(function () { });
+    apiPost('yuruUfoStatus', { id: session.id, mathIds: yuruMathIds_() }).then(function (res) { if (res && res.ok) { yuru_.left = Number(res.playsLeft) || 0; yuru_.earned = Number(res.bbEarned) || 0; yuruRender_(); } }).catch(function () { });
   }
   function yuruApplyPrize_(p, res) {
     state.treasureItems = state.treasureItems || {};
@@ -40239,7 +40244,7 @@
     if (out) out.innerHTML = '';
     if (msg) msg.textContent = YURU_ARM_NAME_[yuru_.arm] + 'で「' + YURU_PRIZE_[prize].name + '」をねらう！';
     var x = parseFloat(item.style.left) || 50;
-    var req = apiPost('yuruUfoPlay', { id: session.id, arm: yuru_.arm, prize: prize });
+    var req = apiPost('yuruUfoPlay', { id: session.id, arm: yuru_.arm, prize: prize, mathIds: yuruMathIds_() });
     // アイテムの真上に少しよせる → 開く → 下りる → 閉じる → 上がる
     claw.style.left = x + '%';
     setTimeout(function () { claw.classList.add('is-open'); }, 300);
@@ -40251,7 +40256,7 @@
           yuru_.busy = false;
           claw.classList.remove('is-down'); claw.style.left = '50%';
           if (res && res.error === 'no_play') yuru_.left = 0;
-          if (out) out.innerHTML = '<div class="test-photo-hint">' + (res && res.error === 'no_play' ? '今日はもう遊んだよ（また明日）' : res && res.error === 'closed' ? '遊べるのは12月10日〜13日だけだよ。' : res && res.error === 'insufficient_hp' ? 'HPが足りなかったよ。' : '通信に失敗しました。もう一度お試しください。') + '</div>';
+          if (out) out.innerHTML = '<div class="test-photo-hint">' + (res && res.error === 'no_play' ? (yuruBbMode_() ? '遊べる回数がないよ。単元を黒帯にすると1回遊べるよ。' : '今日はもう遊んだよ（また明日）') : res && res.error === 'closed' ? '今は遊べないよ。' : res && res.error === 'insufficient_hp' ? 'HPが足りなかったよ。' : '通信に失敗しました。もう一度お試しください。') + '</div>';
           yuruRender_();
           return;
         }
