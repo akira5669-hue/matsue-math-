@@ -25229,15 +25229,15 @@
     if (!els.trainingBanner) return;
     var today = todayKey();
     if (typeof TRAINING_OPEN_ALL_END_ !== 'string') { els.trainingBanner.hidden = true; return; }
-    // 🔥超特訓部屋の解禁(12/24〜28)の告知。それまでは予告(2026-12-16 先生の指示)
+    // 🔥超特訓部屋の解禁(12/23〜27)の告知。それまでは予告(2026-12-16 先生の指示)
     if (today > TRAINING_OPEN_ALL_END_) {
       // SUPER_TRAINING_* はこの関数より後ろで決めているので、読みこみの途中(まだundefined)は出さない
       if (typeof SUPER_TRAINING_END_ !== 'string' || today > SUPER_TRAINING_END_ || !loadSession()) { els.trainingBanner.hidden = true; return; }
       var superOn = superTrainingPeriod_();
       els.trainingBanner.hidden = false;
       if (els.trainingBannerText) {
-        els.trainingBannerText.innerHTML = '<span style="font-size:1.25em"><b>🔥超特訓部屋は、12月24日(木)〜28日(月)に解禁！<br>HPを溜めて、👹ボスを倒せ！</b></span>'
-          + '<br>' + (superOn ? '【12月28日(月)まで】ただいま解禁中！' : '【予告】12月24日(木)から5日間だけ入れるよ。') + '（チームボス戦は12月26日〜31日）'
+        els.trainingBannerText.innerHTML = '<span style="font-size:1.25em"><b>🔥超特訓部屋は、12月23日(水)〜27日(日)に解禁！<br>HPを溜めて、👹ボスを倒せ！</b></span>'
+          + '<br>' + (superOn ? '【12月27日(日)まで】ただいま解禁中！' : '【予告】12月23日(水)から5日間だけ入れるよ。') + '（チームボス戦は12月26日〜31日）'
           + '<br>入るのは無料（<b>レベル' + SUPER_TRAINING_MIN_LEVEL_ + '以上</b>）。自分の学年の算数・数学の問題が出るよ（前にまちがえた問題も）。正解でHP+' + SUPER_TRAINING_HP_GAIN_ + '・経験値+1、まちがえるとHP-' + SUPER_TRAINING_HP_LOSS_ + '。'
           + '超特訓で増やせるHPは<b>1日' + SUPER_TRAINING_DAILY_HP_MAX_ + 'まで</b>。HPが2000以上でも入れて、2000をこえて増やせるよ。部屋の中ではMPは増えず、キャラも倒せません。';
       }
@@ -32270,9 +32270,9 @@
   var SUPER_TRAINING_DAILY_HP_MAX_ = 1000;
   var SUPER_TRAINING_WRONG_RATE_ = 0.3;
   var SUPER_TRAINING_MIN_LEVEL_ = 100;
-  // 1回目は11/16〜30。2回目は12/24〜28(チームボス戦の前にHPを溜める。2026-12-16 先生の指示・リクエスト#20)
-  var SUPER_TRAINING_START_ = '2026-12-24';
-  var SUPER_TRAINING_END_ = '2026-12-28';
+  // 1回目は11/16〜30。2回目は12/23〜27(12-16 先生の指示で24〜28から変更)(チームボス戦の前にHPを溜める。2026-12-16 先生の指示・リクエスト#20)
+  var SUPER_TRAINING_START_ = '2026-12-23';
+  var SUPER_TRAINING_END_ = '2026-12-27';
   function superTrainingPeriod_() { var t = todayKey(); return t >= SUPER_TRAINING_START_ && t <= SUPER_TRAINING_END_; }
   function superTrainingVisible_() {
     if (isAdminSession_()) return true;
