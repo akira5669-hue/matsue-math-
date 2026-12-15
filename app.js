@@ -25392,8 +25392,15 @@
     if (typeof earlyBirdCheck_ === 'function') earlyBirdCheck_(); // 🌅 早起きボーナス(ログインしたとき)
   }
 
+  const GUEST_START_HP_ = 20;
   function showApp(name, isGuest) {
     els.loginCard.hidden = true;
+    // ゲスト(ID無し)はなんでも屋も再ログイン回復も使えないので、HPが0のときは20入れておく。
+    if (isGuest && (Number(state.hp) || 0) <= 0) {
+      state.hp = GUEST_START_HP_;
+      saveGameState(state);
+      setTimeout(function () { try { updateGameHud(); } catch (e) { } }, 0);
+    }
     els.appMain.hidden = false;
     renderUserGreeting(name);
     els.historyToggle.hidden = !!isGuest;
