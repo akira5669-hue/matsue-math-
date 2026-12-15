@@ -25228,7 +25228,25 @@
     renderZukeiBanner_();
     if (!els.trainingBanner) return;
     var today = todayKey();
-    if (today > TRAINING_OPEN_ALL_END_) { els.trainingBanner.hidden = true; return; }
+    if (typeof TRAINING_OPEN_ALL_END_ !== 'string') { els.trainingBanner.hidden = true; return; }
+    // 🔥超特訓部屋の解禁(12/24〜28)の告知。それまでは予告(2026-12-16 先生の指示)
+    if (today > TRAINING_OPEN_ALL_END_) {
+      // SUPER_TRAINING_* はこの関数より後ろで決めているので、読みこみの途中(まだundefined)は出さない
+      if (typeof SUPER_TRAINING_END_ !== 'string' || today > SUPER_TRAINING_END_ || !loadSession()) { els.trainingBanner.hidden = true; return; }
+      var superOn = superTrainingPeriod_();
+      els.trainingBanner.hidden = false;
+      if (els.trainingBannerText) {
+        els.trainingBannerText.innerHTML = (superOn ? '🔥【12月28日(月)まで】<b>超特訓部屋</b>、解禁中！' : '🔥【予告】12月24日(木)〜28日(月)の5日間だけ、<b>超特訓部屋</b>が解禁！')
+          + '<br><b>超特訓部屋でHPを溜めて、👹ボスを倒せ！</b>（チームボス戦は12月26日〜31日）'
+          + '<br>入るのは無料（<b>レベル' + SUPER_TRAINING_MIN_LEVEL_ + '以上</b>）。自分の学年の算数・数学の問題が出るよ（前にまちがえた問題も）。正解でHP+' + SUPER_TRAINING_HP_GAIN_ + '・経験値+1、まちがえるとHP-' + SUPER_TRAINING_HP_LOSS_ + '。'
+          + '超特訓で増やせるHPは<b>1日' + SUPER_TRAINING_DAILY_HP_MAX_ + 'まで</b>。HPが2000以上でも入れて、2000をこえて増やせるよ。部屋の中ではMPは増えず、キャラも倒せません。';
+      }
+      if (els.trainingBannerBtn) {
+        els.trainingBannerBtn.textContent = '🔥超特訓部屋に入る';
+        els.trainingBannerBtn.hidden = !superOn || !superTrainingVisible_() || !!state.trainingActive;
+      }
+      return;
+    }
     var during = today >= TRAINING_OPEN_ALL_START_;
     els.trainingBanner.hidden = false;
     if (els.trainingBannerText) {
@@ -32252,8 +32270,9 @@
   var SUPER_TRAINING_DAILY_HP_MAX_ = 1000;
   var SUPER_TRAINING_WRONG_RATE_ = 0.3;
   var SUPER_TRAINING_MIN_LEVEL_ = 100;
-  var SUPER_TRAINING_START_ = '2026-11-16';
-  var SUPER_TRAINING_END_ = '2026-11-30';
+  // 1回目は11/16〜30。2回目は12/24〜28(チームボス戦の前にHPを溜める。2026-12-16 先生の指示・リクエスト#20)
+  var SUPER_TRAINING_START_ = '2026-12-24';
+  var SUPER_TRAINING_END_ = '2026-12-28';
   function superTrainingPeriod_() { var t = todayKey(); return t >= SUPER_TRAINING_START_ && t <= SUPER_TRAINING_END_; }
   function superTrainingVisible_() {
     if (isAdminSession_()) return true;
@@ -34612,7 +34631,7 @@
   if (els.trainingToggle) els.trainingToggle.addEventListener('click', function () { if (state.trainingActive) exitTrainingRoom_(); else enterTrainingRoom_(); });
   if (els.superTrainingToggle) els.superTrainingToggle.addEventListener('click', function () { if (state.trainingActive) exitTrainingRoom_(); else enterSuperTrainingRoom_(); });
   if (els.trainingExitBtn) els.trainingExitBtn.addEventListener('click', exitTrainingRoom_);
-  if (els.trainingBannerBtn) els.trainingBannerBtn.addEventListener('click', enterTrainingRoom_);
+  if (els.trainingBannerBtn) els.trainingBannerBtn.addEventListener('click', function () { if (superTrainingPeriod_()) enterSuperTrainingRoom_(); else enterTrainingRoom_(); });
   els.prefectureToggle.addEventListener('click', togglePrefecture);
   els.avatarToggle.addEventListener('click', toggleAvatar);
   els.worldToggle.addEventListener('click', toggleWorld);
@@ -40105,10 +40124,10 @@
   };
   // 生徒が遊べるのは12月10日〜13日だけ(先生00001はいつでも)。lib/handlers/yuruUfo.js と揃える
   var YURU_START_ = '2026-12-10', YURU_END_ = '2026-12-13';
-  // 🥋 2027-01-08〜：算数・数学の単元を1つ黒帯にするごとに1回(リクエスト#17、2026-12-16 先生の指示。回数はサーバーが学習記録から数える)
-  var YURU_BB_FROM_ = '2027-01-08';
-  function yuruBbMode_() { return !isAdminSession_() && todayKey() >= YURU_BB_FROM_ && !(todayKey() >= YURU_START_ && todayKey() <= YURU_END_); }
-  function yuruOpen_() { var t = todayKey(); return isAdminSession_() || (t >= YURU_START_ && t <= YURU_END_) || t >= YURU_BB_FROM_; }
+  // 🥋 2027-01-08〜01-20だけ：算数・数学の単元を1つ黒帯にするごとに1回(リクエスト#17、2026-12-16 先生の指示。回数はサーバーが学習記録から数える)
+  var YURU_BB_FROM_ = '2027-01-08', YURU_BB_TO_ = '2027-01-20';
+  function yuruBbMode_() { var t = todayKey(); return !isAdminSession_() && t >= YURU_BB_FROM_ && t <= YURU_BB_TO_; }
+  function yuruOpen_() { var t = todayKey(); return isAdminSession_() || (t >= YURU_START_ && t <= YURU_END_) || (t >= YURU_BB_FROM_ && t <= YURU_BB_TO_); }
   function yuruMathIds_() { return CATEGORIES.map(function (c) { return c.id; }); }
   // 告知バナー：今日から13日まで(10日より前は予告)
   function renderYuruBanner_() {
@@ -40157,7 +40176,7 @@
       else { btn.disabled = yuru_.busy || yuru_.left <= 0; btn.textContent = yuru_.busy ? '…' : yuruBbMode_() ? (yuru_.left > 0 ? '▶ スタート（あと' + yuru_.left + '回）' : '🥋 単元を黒帯にすると遊べるよ') : yuru_.left > 0 ? '▶ スタート（今日あと' + yuru_.left + '回）' : '今日はもう遊んだよ（また明日）'; }
     }
     var msg = document.getElementById('yuruMsg');
-    if (msg && !yuru_.busy && !yuru_.running && yuruBbMode_() && yuru_.left <= 0) msg.textContent = '1月8日からあとに、算数・数学の単元を1つ黒帯（累計100問以上・正答率80%以上）にするごとに1回遊べるよ。（1月8日からあとに黒帯にした数：' + yuru_.earned + '）';
+    if (msg && !yuru_.busy && !yuru_.running && yuruBbMode_() && yuru_.left <= 0) msg.textContent = '1月8日〜20日のあいだ、算数・数学の単元を1つ黒帯（累計100問以上・正答率80%以上）にするごとに1回遊べるよ。（1月8日からあとに黒帯にした数：' + yuru_.earned + '）';
     else if (msg && !yuru_.busy && !yuru_.running) msg.textContent = yuru_.left > 0 ? 'アームをえらんで「スタート」！ほしいアイテムの上で「キャッチ！」を押してね（いまのアーム：' + YURU_ARM_NAME_[yuru_.arm] + '）' : '';
   }
   function yuruRefresh_() {
