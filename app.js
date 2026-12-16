@@ -25511,6 +25511,7 @@
         if (res.error === 'not_found') msg = 'そのIDは登録されていません。先生に確認してください。';
         else if (res.error === 'trial_expired') msg = '体験期間が終わりました。続けて使いたいときは、先生に聞いてください。';
         else if (res.error === 'no_password') msg = 'パスワードが未設定です。下の「パスワードを忘れた方はこちら」から新しいパスワードを設定してください。';
+        else if (res.error === 'unclaimed') msg = 'このIDは、まだ登録されていません。上の「はじめての人」から、名前・学年・パスワードを入れて登録してください。';
         else if (res.error === 'wrong_password') {
           msg = 'パスワードが違います。';
           if (res.attemptsRemaining !== undefined) msg += `（あと${res.attemptsRemaining}回間違えるとロックされます）`;
@@ -26166,24 +26167,30 @@
     ev.preventDefault();
     if (registerNameDup_) { showRegisterNameDup_(true); return; }
     hideFieldError(els.registerError);
+    var claimEl_ = document.getElementById('registerClaimId');
+    var claimId = claimEl_ ? claimEl_.value.trim() : '';
     var name = els.registerName.value.trim();
     var grade = els.registerGrade.value;
     var guardian = els.registerGuardian.value.trim();
     var pw = els.registerPassword.value;
     var pwConfirm = els.registerPasswordConfirm.value;
+    if (!claimId) { showFieldError(els.registerError, '先生からもらったIDを入力してください。'); return; }
     if (!name) { showFieldError(els.registerError, 'お名前を入力してください。'); return; }
     if (!grade) { showFieldError(els.registerError, '在籍学年を選択してください。'); return; }
     if (!/^[A-Za-z0-9]{4}$/.test(pw)) { showFieldError(els.registerError, 'パスワードは英数字4桁で入力してください。'); return; }
     if (pw !== pwConfirm) { showFieldError(els.registerError, 'パスワードが一致しません。'); return; }
 
     els.registerSubmit.disabled = true;
-    apiPost('register', { name: name, grade: grade, guardian: guardian, password: pw }).then(function (res) {
+    apiPost('register', { claimId: claimId, name: name, grade: grade, guardian: guardian, password: pw }).then(function (res) {
       els.registerSubmit.disabled = false;
       if (!res.ok) {
         if (res.error === 'duplicate_name') {
           showRegisterNameDup_(true);
           return;
         }
+        if (res.error === 'claim_not_found') { showFieldError(els.registerError, 'そのIDは見つかりませんでした。先生からもらったIDをもう一度確かめてください。'); return; }
+        if (res.error === 'claim_used') { showFieldError(els.registerError, 'そのIDは、もう登録ずみです。「ログイン」から入ってください。わからないときは齋藤先生に連絡してください。'); return; }
+        if (res.error === 'invalid_grade') { showFieldError(els.registerError, '在籍学年を選択してください。'); return; }
         if (res.error === 'register_closed') { showFieldError(els.registerError, '新規登録はできなくなりました。IDを忘れた場合や新しく登録が必要な場合は、齋藤先生に連絡してください。'); return; }
         var msg = '登録に失敗しました。もう一度お試しください。';
         if (res.error === 'missing_fields') msg = 'お名前とパスワードを入力してください。';
@@ -26238,6 +26245,7 @@
       if (!res.ok) {
         var msg = '再設定に失敗しました。もう一度お試しください。';
         if (res.error === 'not_found') msg = 'そのIDは見つかりませんでした。ご確認ください。';
+        else if (res.error === 'unclaimed') msg = 'このIDは、まだ登録されていません。ログイン画面の「はじめての人」から登録してください。';
         else if (res.error === 'password_already_set') msg = 'まだ先生による確認が済んでいません。教室の先生に「パスワードを忘れた」とお伝えください。';
         else if (res.error === 'invalid_password') msg = 'パスワードは英数字4桁で入力してください。';
         else if (res.error === 'missing_fields') msg = '入力に不足があります。ご確認ください。';

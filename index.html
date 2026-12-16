@@ -46,12 +46,12 @@
     <p class="login-hint" id="loginGateNotice" hidden>📢 8月10日から、ログイン時に文章題を3問連続正解する必要があります（達成で+5MP）。</p>
     <div class="login-tabs" role="tablist">
       <button type="button" class="login-tab is-active" id="tabLogin" role="tab" aria-selected="true">ログイン</button>
-      <button type="button" class="login-tab" id="tabRegister" role="tab" aria-selected="false" hidden>新規登録</button>
+      <button type="button" class="login-tab" id="tabRegister" role="tab" aria-selected="false">はじめての人</button>
     </div>
 
     <form id="loginForm" class="login-form">
       <p class="login-hint">発行されたIDと、設定したパスワードを入力してください。生徒本人・保護者どちらでもログインできます。</p>
-      <p class="login-notice">📢 <b>IDを忘れた場合</b>や、<b>新しく登録が必要な場合</b>は、<b>齋藤先生</b>に連絡してください。（アプリからの新規登録はできなくなりました。新しくIDを作らずに、今までのIDを使ってください）</p>
+      <p class="login-notice">📢 <b>IDを忘れた場合</b>や、<b>新しく登録が必要な場合</b>は、<b>齋藤先生</b>に連絡してください。（自分で新しいIDを作ることはできません。今までのIDを使ってください。<b>先生から新しいIDをもらった人</b>は、上の「はじめての人」から登録してね）</p>
 
       <label class="login-label" for="loginId">生徒ID</label>
       <input class="login-input" id="loginId" name="id" type="text" autocomplete="username" required />
@@ -65,7 +65,10 @@
     </form>
 
     <form id="registerForm" class="login-form" hidden>
-      <p class="login-hint">生徒本人・保護者の方どちらでも登録できます。お名前（漢字）と、これから使うパスワード（英数字4桁）を決めて入力してください。IDは登録後に自動で発行されます。</p>
+      <p class="login-hint"><b>先生からIDをもらった人</b>は、ここで登録してね。もらったIDと、お名前（漢字）・学年・これから使うパスワード（英数字4桁）を入力してください。生徒本人・保護者の方どちらでも登録できます。</p>
+
+      <label class="login-label" for="registerClaimId">先生からもらったID</label>
+      <input class="login-input" id="registerClaimId" name="claimId" type="text" inputmode="numeric" autocomplete="username" placeholder="例：00027" required />
 
       <label class="login-label" for="registerName">お子様のお名前（漢字）</label>
       <input class="login-input" id="registerName" name="name" type="text" autocomplete="name" placeholder="例：松江 太郎" required />
@@ -94,7 +97,7 @@
 
       <p class="login-error" id="registerError" hidden></p>
 
-      <button class="primary-btn" id="registerSubmit" type="submit">新規登録してはじめる</button>
+      <button class="primary-btn" id="registerSubmit" type="submit">登録してはじめる</button>
     </form>
 
     <button type="button" class="guest-link" id="guestStartBtn">ID無しで今すぐ始める</button>
@@ -1768,7 +1771,7 @@
 <script src="news-data.js?v=20261214a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261216h"></script>
+<script src="app.js?v=20261216i"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
