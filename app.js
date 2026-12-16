@@ -25876,7 +25876,7 @@
       + '毎日午前6時30分〜午後10時30分に、1人1日3回、自分の学年の問題に答えて攻撃！武器や魔法の書を使うと大ダメージ！'
       + 'ボスを倒すと、2000MP〜15000MPを、与えたダメージに合わせてみんなで山分け！'
       + '⚠️まちがえるとHPが減り、HPが0になると、MPが半分になるか1000減る（どちらか少ないほう）。HPが少ない人は、ボス戦までに薬草や超特訓部屋でHPを増やしておこう！'
-      + '⏱Lv500以上のボスは時間制限あり（計算は50秒、中2の連立方程式・中3の二次方程式は1分30秒、文章題や図形は3分以内）。'
+      + '⏱Lv500以上のボスは時間制限あり（計算は50秒、中2の連立方程式・中3の二次方程式は1分30秒、文章題や図形は4分以内）。'
       + '仲間が多いほど倒しやすいから、友だちもさそってね！';
   }
   document.addEventListener('click', function (e) {
@@ -39220,7 +39220,7 @@
       return null;
     }
     // ⏱ 時間制限(2026-12-17 先生の指示)：Lv500以上のボス(大みそか大魔王・除夜の鐘の魔神・百八煩悩の魔神)は、
-    // 計算は50秒・文章題や図形は3分以内に答える。時間切れは不正解と同じ(HPが減る)。ほかの画面に行っても時間は進む。
+    // 計算は50秒・文章題や図形は4分以内(2026-12-17 3分→4分)に答える。時間切れは不正解と同じ(HPが減る)。ほかの画面に行っても時間は進む。
     var tbTimer_ = null;
     function tbLimitSec_(q) {
       var lab = String(categoryLabel[q.category] || '');
@@ -39231,7 +39231,7 @@
         || String(q.question || '').replace(/<[^>]*>/g, '').length > 40;
       // 中2の連立方程式・中3の二次方程式は1分30秒(2026-12-17 先生の指示)
       if (!isLong && (q.category === 'simul' || q.category === 'quadratic')) return 90;
-      return isLong ? 180 : 50;
+      return isLong ? 240 : 50;
     }
     function stopTbTimer_() { if (tbTimer_) { clearInterval(tbTimer_); tbTimer_ = null; } st.deadline = 0; }
     function startTbTimer_(s) {
@@ -39258,7 +39258,7 @@
         + '<li>📖 <b>魔法の書</b>も使える！ どの書もどのボスに効く。ダメージは100＋書のダメージ（聖光爆発・暗黒崩壊なら400）。詠唱すると自分のHPが10減る。</li>'
         + '<li><b>不正解</b>だと、自分のHPが減る（レベル帯で決まる）。</li>'
         + '<li>💀 <b>HPが0になると、MPが半分になるか1000減る（どちらか少ないほう）。</b> HPが少ない人は、ボス戦までに🌿薬草や超特訓部屋でHPを増やしておこう！</li>'
-        + '<li>⏱ <b>Lv500以上のボス</b>（大みそか大魔王・除夜の鐘の魔神・百八煩悩の魔神）は時間制限あり！ <b>計算は50秒</b>（中2の連立方程式・中3の二次方程式は<b>1分30秒</b>）、<b>文章題や図形は3分</b>以内に答えよう。時間切れは不正解と同じ。</li>'
+        + '<li>⏱ <b>Lv500以上のボス</b>（大みそか大魔王・除夜の鐘の魔神・百八煩悩の魔神）は時間制限あり！ <b>計算は50秒</b>（中2の連立方程式・中3の二次方程式は<b>1分30秒</b>）、<b>文章題や図形は4分</b>以内に答えよう。時間切れは不正解と同じ。</li>'
         + '<li>ボスを倒したら、<b>その日そのボスに与えたダメージの多さ</b>に合わせてMPを分ける！ たくさんダメージを与えた人ほど、たくさんもらえる（1問正解で1000ダメージの人は、3問正解で300ダメージの人より多い）。</li>'
         + '<li>ボスは毎日6時30分に満タンで出るよ。<b>倒すと、次の日のボスはHPが1000ふえる</b>（倒せなかった日はふえない）。</li>'
         + '<li>攻撃のボタンを押したら、1回分を使うよ（問題を見てからやめても、その1回はもどらない）。</li></ul>';
@@ -39274,7 +39274,7 @@
         h += d.canSignup ? '<button type="button" class="primary-btn" data-tb="signup">👹 チームボス戦に参加する！</button>' : '<p class="history-summary">参加の申しこみは12月1日からだよ。</p>';
       } else if (st.q && st.att) {
         h += '<div class="tb-quiz"><p class="tb-name">' + (st.att.n ? '【今日の' + st.att.n + '問目】' : '') + escHtml(weaponByKey_(st.att.weapon).name) + 'で攻撃！ 正解で ' + st.att.dmg + 'ダメージ' + (st.q.tbWrong ? '<br><span class="tb-small">📕 前にまちがえた問題だよ！</span>' : '') + '</p>'
-          + (st.deadline ? '<div class="usa-timer-text">⏱ のこり <b class="tb-timer-left">' + Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000)) + '</b>秒（' + (st.limitSec >= 180 ? '文章題・図形は3分' : st.limitSec === 90 ? '連立方程式・二次方程式は1分30秒' : '計算は50秒') + '以内に答えてね）</div>' : '')
+          + (st.deadline ? '<div class="usa-timer-text">⏱ のこり <b class="tb-timer-left">' + Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000)) + '</b>秒（' + (st.limitSec >= 240 ? '文章題・図形は4分' : st.limitSec === 90 ? '連立方程式・二次方程式は1分30秒' : '計算は50秒') + '以内に答えてね）</div>' : '')
           + '<div class="question-text">' + (st.q.questionHtml || escHtml(st.q.question)) + '</div>'
           + '<div class="tb-choices">' + st.q.choices.map(function (c, i) { return '<button type="button" class="choice-btn" data-tb-ans="' + i + '">' + stepToHtml(String(c)) + '</button>'; }).join('') + '</div></div>';
       } else if (d.temptNeeded) {
