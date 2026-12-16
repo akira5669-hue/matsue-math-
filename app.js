@@ -22054,6 +22054,7 @@
     // (挑戦中か・何州目か・次の州までの正解数)を端末とサーバーの両方に保存し、別の端末でも
     // 続きから始められる(先生の指示)。新しいほう(usaCrossingUpdatedAt)を採用する。
     usaCrossingActive: usaRunFrom_(savedProgress, savedGame).active,
+    usaCrossingPaused: usaRunFrom_(savedProgress, savedGame).paused, // ⏸ お休み中(進んだ州・正解の数はそのまま)
     usaCrossingProgress: usaRunFrom_(savedProgress, savedGame).progress,
     usaCrossingCorrect: usaRunFrom_(savedProgress, savedGame).correct, // 次の州までの正解数(5問で1州)
     usaCrossingUpdatedAt: usaRunFrom_(savedProgress, savedGame).updatedAt,
@@ -22162,6 +22163,7 @@
     usaCrossingHint: document.getElementById('usaCrossingHint'),
     usaCrossingStatusText: document.getElementById('usaCrossingStatusText'),
     usaCrossingStartBtn: document.getElementById('usaCrossingStartBtn'),
+    usaCrossingPauseBtn: document.getElementById('usaCrossingPauseBtn'),
     usaCrossingTestTemptationBtn: document.getElementById('usaCrossingTestTemptationBtn'),
     usaCrossingStateList: document.getElementById('usaCrossingStateList'),
     usaMapWrap: document.getElementById('usaMapWrap'),
@@ -30878,7 +30880,42 @@
   function usaCrossingLapDoneToday_() {
     return !isAdminSession_() && state.usaCrossingLastLapDay === todayKey() && (Number(state.usaCrossingLapsOnDay) || 1) >= usaLapLimitToday_();
   }
+  // ⏸ アメリカ横断のお休み・再開(2026-12-17 先生の指示)。お休み中はふつうの理科(選んだ単元)が出る。進んだ州・正解の数・メダルはそのまま。
+  // 時間制限の問題をお休みでとばせないように、理科の問題に答えてから切りかえる。
+  function usaNeedAnswerFirst_() {
+    if (state.subject === 'science' && !state.answered && state.current) { window.alert('今の問題に答えてから、切りかえてね。'); return true; }
+    return false;
+  }
+  function pauseUsaCrossing_() {
+    if (!state.usaCrossingActive || usaNeedAnswerFirst_()) return;
+    state.usaCrossingActive = false;
+    state.usaCrossingPaused = true;
+    stopUsaTimer_();
+    touchUsaRun_();
+    saveGameState(state);
+    var session = loadSession();
+    if (session && session.id) syncPointsNow_(session.id);
+    renderUsaCrossingCard_();
+    updateGameHud();
+    if (state.subject === 'science') nextQuestion();
+    window.alert('⏸ アメリカ横断をお休みにしました。理科はふつうの問題（選んだ単元）になります。\n進んだ州（' + (Number(state.usaCrossingProgress) || 0) + '/' + USA_CROSSING_GOAL_ + '州）はそのまま。再開するときは「アメリカ横断を再開する」を押してね。');
+  }
+  function resumeUsaCrossing_() {
+    if (!usaCrossingCardActive_() || state.usaCrossingActive || !state.usaCrossingPaused || usaNeedAnswerFirst_()) return;
+    state.usaCrossingActive = true;
+    state.usaCrossingPaused = false;
+    touchUsaRun_();
+    if (state.subject !== 'science') { state.subject = 'science'; syncSubjectUi_(); }
+    saveGameState(state);
+    var session = loadSession();
+    if (session && session.id) syncPointsNow_(session.id);
+    if (els.fujiPanel) els.fujiPanel.hidden = true;
+    updateGameHud();
+    renderUsaCrossingCard_();
+    nextQuestion();
+  }
   function startUsaCrossing_() {
+    if (state.usaCrossingPaused && !state.usaCrossingActive) { resumeUsaCrossing_(); return; }
     if (!usaCrossingCardActive_() || state.usaCrossingActive) return;
     if (usaCrossingLapDoneToday_()) { window.alert('🇺🇸 ' + usaLapLimitText_() + '今日の分はもう達成したので、明日また挑戦してね！'); return; }
     if (USA_CROSSING_ENTRY_FEE_MP > 0 && (Number(state.points) || 0) < USA_CROSSING_ENTRY_FEE_MP) {
@@ -30901,6 +30938,7 @@
       }
       state.points = res.points;
       state.usaCrossingActive = true;
+      state.usaCrossingPaused = false;
       state.usaCrossingProgress = 0;
       state.usaCrossingCorrect = 0;
       touchUsaRun_();
@@ -31478,6 +31516,7 @@
     r = (r && typeof r === 'object') ? r : {};
     return {
       active: !!r.active,
+      paused: !r.active && !!r.paused,
       progress: Math.max(0, Math.min(50, Math.floor(Number(r.progress)) || 0)),
       correct: Math.max(0, Math.min(4, Math.floor(Number(r.correct)) || 0)),
       updatedAt: Math.max(0, Number(r.updatedAt) || 0),
@@ -31494,7 +31533,7 @@
     return a.updatedAt >= b.updatedAt ? a : b;
   }
   function usaRunOf_(s) {
-    return { active: !!s.usaCrossingActive, progress: Number(s.usaCrossingProgress) || 0, correct: Number(s.usaCrossingCorrect) || 0, updatedAt: Number(s.usaCrossingUpdatedAt) || 0, laps: Number(s.usaCrossingLaps) || 0, lastLapDay: s.usaCrossingLastLapDay || '', lapsOnDay: Number(s.usaCrossingLapsOnDay) || 0, medalsDelivered: Number(s.usaMedalsDelivered) || 0, medalsKept: Number(s.usaMedalsKept) || 0, medalSpins: Number(s.usaMedalSpins) || 0 };
+    return { active: !!s.usaCrossingActive, paused: !s.usaCrossingActive && !!s.usaCrossingPaused, progress: Number(s.usaCrossingProgress) || 0, correct: Number(s.usaCrossingCorrect) || 0, updatedAt: Number(s.usaCrossingUpdatedAt) || 0, laps: Number(s.usaCrossingLaps) || 0, lastLapDay: s.usaCrossingLastLapDay || '', lapsOnDay: Number(s.usaCrossingLapsOnDay) || 0, medalsDelivered: Number(s.usaMedalsDelivered) || 0, medalsKept: Number(s.usaMedalsKept) || 0, medalSpins: Number(s.usaMedalSpins) || 0 };
   }
   function touchUsaRun_() { state.usaCrossingUpdatedAt = Date.now(); }
   // r のほうが新しければ取り入れる(変わったらtrue)。科目は変えない。
@@ -31513,6 +31552,7 @@
       return lapsUp;
     }
     state.usaCrossingActive = n.active;
+    state.usaCrossingPaused = n.paused;
     state.usaCrossingProgress = n.progress;
     state.usaCrossingCorrect = n.correct;
     state.usaMedalsDelivered = n.medalsDelivered;
@@ -31548,6 +31588,8 @@
       var lapsDone = Number(state.usaCrossingLaps) || 0;
       els.usaCrossingStatusText.textContent = state.usaCrossingActive
         ? (lapsDone + 1) + '周目に挑戦中です。下の問題に答えて進めましょう！（現在地：' + (Number(state.usaCrossingProgress) || 0) + '/' + USA_CROSSING_GOAL_ + '州）'
+        : state.usaCrossingPaused
+        ? '⏸ ' + (lapsDone + 1) + '周目をお休み中です（現在地：' + (Number(state.usaCrossingProgress) || 0) + '/' + USA_CROSSING_GOAL_ + '州）。理科はふつうの問題が出ます。'
         : lapsDone > 0 && usaCrossingLapDoneToday_()
         ? '✅ ' + lapsDone + '周達成！ ' + usaLapLimitText_() + (lapsDone + 1) + '周目は明日から挑戦できます。'
         : lapsDone > 0
@@ -31558,11 +31600,14 @@
       // 今日の分を走り終えたら、ボタンを消さずに「次の周は明日から」と出す(ボタンが無いと気づかれなかった。バグ報告#125)
       var lapDone_ = usaCrossingLapDoneToday_();
       els.usaCrossingStartBtn.hidden = !!state.usaCrossingActive;
-      els.usaCrossingStartBtn.disabled = lapDone_;
-      els.usaCrossingStartBtn.textContent = lapDone_
+      els.usaCrossingStartBtn.disabled = lapDone_ && !state.usaCrossingPaused;
+      els.usaCrossingStartBtn.textContent = state.usaCrossingPaused
+        ? '▶ アメリカ横断を再開する（' + ((Number(state.usaCrossingLaps) || 0) + 1) + '周目・' + (Number(state.usaCrossingProgress) || 0) + '/' + USA_CROSSING_GOAL_ + '州から）'
+        : lapDone_
         ? '⏰ ' + ((Number(state.usaCrossingLaps) || 0) + 1) + '周目は明日から（平日は1日1周・土日は1日3周）'
         : '🇺🇸 アメリカ横断に挑戦する（無料）';
     }
+    if (els.usaCrossingPauseBtn) els.usaCrossingPauseBtn.hidden = !state.usaCrossingActive;
     // テスト用ボタンは先生(00001)だけ
     if (els.usaCrossingTestTemptationBtn) els.usaCrossingTestTemptationBtn.hidden = !isAdminSession_();
     renderUsaGacha_();
@@ -35704,6 +35749,7 @@
   if (els.capitalQuizModeToggle) els.capitalQuizModeToggle.addEventListener('click', capitalQuizToggleMode_);
   if (els.fujiDescentStartBtn) els.fujiDescentStartBtn.addEventListener('click', startFujiDescent_);
   if (els.usaCrossingStartBtn) els.usaCrossingStartBtn.addEventListener('click', startUsaCrossing_);
+  if (els.usaCrossingPauseBtn) els.usaCrossingPauseBtn.addEventListener('click', pauseUsaCrossing_);
   if (els.usaCrossingTestTemptationBtn) els.usaCrossingTestTemptationBtn.addEventListener('click', testUsaCrossingTemptation_);
   (function () { var gb = document.getElementById('usaGachaBtn'); if (gb) gb.addEventListener('click', spinUsaGacha_); })();
   // アメリカ横断のカードから、ガチャのページのごほうびガチャへ
