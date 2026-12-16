@@ -2924,8 +2924,11 @@
     { id: 'sectorApply1', label: 'おうぎ形の応用（中1）', gen: genSectorApply1, addedDate: '2026-12-16', newBadgeDays: 14 },
     { id: 'sectorApply2', label: 'おうぎ形の応用その2（中1）', gen: genSectorApply2, addedDate: '2026-12-16', newBadgeDays: 14 },
     { id: 'solidFigure', label: '空間図形（中1）',                gen: genSolidFigure },
+    { id: 'spaceRelation1', label: '空間図形（直線や平面の位置関係）（中1）', gen: genSpaceRelation1, addedDate: '2026-12-16', newBadgeDays: 14 },
+    { id: 'projection1', label: '投影図（中1）', gen: genProjection1, addedDate: '2026-12-16', newBadgeDays: 14 },
     { id: 'coneDevelopment1', label: '空間図形（円錐の展開図・中心角）（中1）', gen: genConeDevelopment1, defaultOff: true , addedDate: '2026-08-08' },
     { id: 'construction', label: '作図（中1）',                    gen: genConstruction },
+    { id: 'dataAnalysis1', label: 'データの分析と活用（中1）', gen: genDataAnalysis1, addedDate: '2026-12-16', newBadgeDays: 14 },
 
     // ---------- 中2 ----------
     { id: 'simul',      label: '連立方程式（中2）',               gen: genSimul },
@@ -19335,6 +19338,228 @@
     }
     const question = desc + 'の' + (askPerim ? '周の長さは何cmですか。' : '面積は何cm²ですか。') + '（円周率はπとする）';
     return { category: 'sectorApply2', question, questionHtml: fig + '<span style="display:block">' + question + '</span>', answer, choices: buildChoicesFromList(answer, wrongs), steps };
+  }
+
+  /* ---------- 空間図形（直線や平面の位置関係）（中1）(2026-12-16 先生の指示) ---------- */
+  // 直方体・三角柱・正四角錐の頂点に3Dの座標をつけて、平行・交わる・ねじれ・垂直を計算で決める(答えをまちがえないように)。
+  const SR_SOLIDS_ = {
+    cuboid: { name: '直方体', P: { A: [0, 0, 2], B: [3, 0, 2], C: [3, 2, 2], D: [0, 2, 2], E: [0, 0, 0], F: [3, 0, 0], G: [3, 2, 0], H: [0, 2, 0] },
+      edges: ['AB', 'BC', 'DC', 'AD', 'EF', 'FG', 'HG', 'EH', 'AE', 'BF', 'CG', 'DH'], faces: ['ABCD', 'EFGH', 'ABFE', 'BFGC', 'DHGC', 'AEHD'],
+      pos: { A: [35, 62], B: [125, 62], C: [168, 24], D: [78, 24], E: [35, 142], F: [125, 142], G: [168, 104], H: [78, 104] }, hidden: ['DH', 'HG', 'EH'], lab: { A: [-10, 0], B: [9, 14], C: [10, -3], D: [-6, -6], E: [-10, 10], F: [8, 12], G: [11, 6], H: [9, -5] } },
+    prism: { name: '三角柱', P: { A: [1, 2, 2], B: [0, 0, 2], C: [3, 0, 2], D: [1, 2, 0], E: [0, 0, 0], F: [3, 0, 0] },
+      edges: ['AB', 'BC', 'AC', 'DE', 'EF', 'DF', 'AD', 'BE', 'CF'], faces: ['ABC', 'DEF', 'ABED', 'BEFC', 'ADFC'],
+      pos: { A: [118, 18], B: [40, 42], C: [165, 62], D: [118, 98], E: [40, 122], F: [165, 142] }, hidden: ['AD', 'DE', 'DF'], lab: { A: [0, -6], B: [-10, 0], C: [10, 4], D: [-9, -5], E: [-10, 8], F: [9, 10] } },
+    pyramid: { name: '正四角錐', P: { O: [1, 1, 2], A: [0, 0, 0], B: [2, 0, 0], C: [2, 2, 0], D: [0, 2, 0] },
+      edges: ['OA', 'OB', 'OC', 'OD', 'AB', 'BC', 'DC', 'AD'], faces: ['OAB', 'OBC', 'OCD', 'ODA', 'ABCD'],
+      pos: { O: [100, 20], A: [35, 122], B: [110, 146], C: [170, 110], D: [92, 92] }, hidden: ['OD', 'AD', 'DC'], lab: { O: [0, -7], A: [-10, 4], B: [2, 15], C: [11, 4], D: [-10, -4] } }
+  };
+  function genSpaceRelation1() {
+    const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const zero = v => v[0] === 0 && v[1] === 0 && v[2] === 0;
+    for (let tries = 0; tries < 60; tries++) {
+      const key = ['cuboid', 'cuboid', 'prism', 'pyramid'][randInt(0, 3)], S = SR_SOLIDS_[key], P = S.P;
+      const dir = e => sub3(P[e[1]], P[e[0]]);
+      const nrm = f => cross(sub3(P[f[1]], P[f[0]]), sub3(P[f[2]], P[f[0]]));
+      const onPl = (f, pt) => dot(nrm(f), sub3(P[pt], P[f[0]])) === 0;
+      const par = (a, b) => zero(cross(dir(a), dir(b)));
+      const copl = (a, b) => dot(cross(dir(a), dir(b)), sub3(P[b[0]], P[a[0]])) === 0;
+      const rel = {
+        EE: { '平行な直線': (a, b) => par(a, b), '交わる直線': (a, b) => !par(a, b) && copl(a, b), 'ねじれの位置にある直線': (a, b) => !copl(a, b), '垂直に交わる直線': (a, b) => !par(a, b) && copl(a, b) && dot(dir(a), dir(b)) === 0 },
+        EF: { '平行な平面': (e, f) => dot(nrm(f), dir(e)) === 0 && !onPl(f, e[0]), '交わる平面': (e, f) => dot(nrm(f), dir(e)) !== 0, '垂直な平面': (e, f) => zero(cross(nrm(f), dir(e))) },
+        FE: { '上にある直線': (f, e) => onPl(f, e[0]) && onPl(f, e[1]), '平行な直線': (f, e) => dot(nrm(f), dir(e)) === 0 && !onPl(f, e[0]), '交わる直線': (f, e) => dot(nrm(f), dir(e)) !== 0, '垂直な直線': (f, e) => zero(cross(nrm(f), dir(e))) },
+        FF: { '平行な平面': (f, g) => zero(cross(nrm(f), nrm(g))), '交わる平面': (f, g) => !zero(cross(nrm(f), nrm(g))), '垂直な平面': (f, g) => dot(nrm(f), nrm(g)) === 0 }
+      };
+      const kind = ['EE', 'EE', 'EE', 'EF', 'FE', 'FE', 'FF'][randInt(0, 6)];
+      const subj = kind[0] === 'E' ? S.edges[randInt(0, S.edges.length - 1)] : S.faces[randInt(0, S.faces.length - 1)];
+      const pool = (kind[1] === 'E' ? S.edges : S.faces).filter(x => x !== subj);
+      const names = Object.keys(rel[kind]);
+      const rname = names[randInt(0, names.length - 1)];
+      if (key === 'pyramid' && /垂直/.test(rname)) continue; // 正四角錐の垂直は中1では出さない
+      const pick = r => pool.filter(x => rel[kind][r](subj, x));
+      const ans = pick(rname);
+      if (!ans.length) continue;
+      const fmt = arr => arr.slice().sort((a, b) => pool.indexOf(a) - pool.indexOf(b)).map(x => (kind[1] === 'E' ? '' : '平面') + x).join('、');
+      const answer = fmt(ans);
+      const others = pool.filter(x => ans.indexOf(x) < 0);
+      const cands = [];
+      if (ans.length >= 2) cands.push(fmt(ans.filter((_, i) => i !== randInt(0, ans.length - 1))));
+      if (others.length) cands.push(fmt(ans.concat([others[randInt(0, others.length - 1)]])));
+      if (others.length) { const r2 = ans.slice(); r2[randInt(0, r2.length - 1)] = others[randInt(0, others.length - 1)]; cands.push(fmt(r2)); }
+      names.filter(n => n !== rname).forEach(n => { const a2 = pick(n); if (a2.length) cands.push(fmt(a2)); });
+      if (others.length >= 2) cands.push(fmt(ans.concat(shuffle(others).slice(0, 2))));
+      if (ans.length >= 2 && others.length) cands.push(fmt(ans.slice(1).concat([others[randInt(0, others.length - 1)]])));
+      const wr = shuffle(cands).filter((c, i, a) => c && c !== answer && a.indexOf(c) === i);
+      if (wr.length < 3) continue;
+      // 図
+      const pos = S.pos;
+      let svg = '<svg width="210" height="165" viewBox="0 0 210 165" style="display:block;margin:0 auto 8px">';
+      S.edges.forEach(e => { const p = pos[e[0]], q = pos[e[1]], h = S.hidden.indexOf(e) >= 0; svg += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="#1c2127" stroke-width="1.5"' + (h ? ' stroke-dasharray="4,3"' : '') + '/>'; });
+      Object.keys(pos).forEach(k => { const p = pos[k], o = S.lab[k]; svg += '<text x="' + (p[0] + o[0]) + '" y="' + (p[1] + o[1] + 4) + '" font-size="13" text-anchor="middle">' + k + '</text>'; });
+      svg += '</svg>';
+      const subjName = (kind[0] === 'E' ? '直線' : '平面') + subj;
+      const question = '右の図の' + S.name + 'で、' + (rname === '上にある直線' ? subjName + '上にある直線' : subjName + 'と' + rname) + 'をすべて答えなさい。' + (kind[1] === 'E' ? '（辺をのばした直線で考える）' : '');
+      const steps = [];
+      if (kind === 'EE') steps.push('同じ平面上にあって交わらない → 平行', '同じ平面上にあって交わる → 交わる（直線はのばして考える）', '平行でなく交わらない → ねじれの位置');
+      else if (kind === 'FF') steps.push('2つの平面が交わらないとき平行。平面はどこまでも広がっていると考える');
+      else steps.push('直線と平面：平面上にある／交わる／平行（出あわない）の3つ', '平面と垂直な直線は、交わる点を通る平面上の2本の直線と垂直');
+      steps.push('答え：' + answer);
+      return { category: 'spaceRelation1', question, questionHtml: svg + '<span style="display:block">' + question + '</span>', answer, choices: shuffle([answer].concat(wr.slice(0, 3))), steps };
+    }
+    return { category: 'spaceRelation1', question: '直方体で、直線ABと平行な直線をすべて答えなさい。', answer: 'DC、EF、HG', choices: shuffle(['DC、EF、HG', 'DC、EF', 'AD、BC', 'DC、HG']), steps: ['直線ABと平行：DC、EF、HG'] };
+  }
+
+  /* ---------- 投影図（中1）(2026-12-16 先生の指示) ---------- */
+  const PJ_SOLIDS_ = [
+    { n: '円錐', el: 'tri', pl: 'circleDot', elT: '三角形', plT: '中心に点がある円', W: 60 },
+    { n: '円柱', el: 'rectT', pl: 'circle', elT: '長方形', plT: '円', W: 60 },
+    { n: '球', el: 'circle', pl: 'circle', elT: '円', plT: '円', W: 60 },
+    { n: '三角柱', el: 'rectT', pl: 'tri', elT: '長方形', plT: '三角形', W: 60 },
+    { n: '立方体', el: 'sq', pl: 'sq', elT: '正方形', plT: '正方形', W: 50 },
+    { n: '正四角錐', el: 'tri', pl: 'sqDiag', elT: '三角形', plT: '対角線が入った正方形', W: 50 },
+    { n: '正三角錐', el: 'tri', pl: 'triCenter', elT: '三角形', plT: '頂点と中心を結んだ三角形', W: 60 },
+    { n: '直方体', el: 'rectW', pl: 'rectW', elT: '長方形', plT: '長方形', W: 80 }
+  ];
+  function genProjection1() {
+    const L = 'fill="none" stroke="#1c2127" stroke-width="1.5"';
+    const S = PJ_SOLIDS_[randInt(0, PJ_SOLIDS_.length - 1)];
+    const x1 = 80 - S.W / 2, x2 = 80 + S.W / 2;
+    const elev = { tri: '<polygon points="' + x1 + ',75 ' + x2 + ',75 80,15" ' + L + '/>', rectT: '<rect x="' + x1 + '" y="15" width="' + S.W + '" height="60" ' + L + '/>', circle: '<circle cx="80" cy="45" r="30" ' + L + '/>', sq: '<rect x="' + x1 + '" y="25" width="50" height="50" ' + L + '/>', rectW: '<rect x="' + x1 + '" y="40" width="80" height="35" ' + L + '/>' };
+    const plan = { circle: '<circle cx="80" cy="128" r="30" ' + L + '/>', circleDot: '<circle cx="80" cy="128" r="30" ' + L + '/><circle cx="80" cy="128" r="2.5" fill="#1c2127"/>', tri: '<polygon points="' + x1 + ',150 ' + x2 + ',150 80,100" ' + L + '/>', triCenter: '<polygon points="' + x1 + ',150 ' + x2 + ',150 80,100" ' + L + '/><path d="M' + x1 + ',150 L80,133 L' + x2 + ',150 M80,100 L80,133" ' + L + '/>', sq: '<rect x="' + x1 + '" y="103" width="50" height="50" ' + L + '/>', sqDiag: '<rect x="' + x1 + '" y="103" width="50" height="50" ' + L + '/><path d="M' + x1 + ',103 L' + x2 + ',153 M' + x2 + ',103 L' + x1 + ',153" ' + L + '/>', rectW: '<rect x="' + x1 + '" y="110" width="80" height="35" ' + L + '/>' };
+    const guide = '<line x1="' + x1 + '" y1="75" x2="' + x1 + '" y2="' + (S.pl === 'tri' || S.pl === 'triCenter' ? 150 : 128) + '" stroke="#1c2127" stroke-width="1" stroke-dasharray="3,3"/><line x1="' + x2 + '" y1="75" x2="' + x2 + '" y2="' + (S.pl === 'tri' || S.pl === 'triCenter' ? 150 : 128) + '" stroke="#1c2127" stroke-width="1" stroke-dasharray="3,3"/>';
+    const fig = '<svg width="200" height="170" viewBox="0 0 200 170" style="display:block;margin:0 auto 8px">' + guide + '<rect x="' + (x1 - 2) + '" y="80" width="' + (S.W + 4) + '" height="10" fill="#fff"/>' + elev[S.el] + plan[S.pl] + '<line x1="20" y1="88" x2="140" y2="88" stroke="#1c2127" stroke-width="1.5"/><text x="148" y="48" font-size="11">立面図</text><text x="148" y="132" font-size="11">平面図</text></svg>';
+    const others = PJ_SOLIDS_.filter(x => x !== S);
+    const pat = randInt(0, 3);
+    let question, answer, wrongs, html = null, steps;
+    if (pat === 0 || pat === 1) {
+      question = '右の投影図は、どの立体を表したものですか。';
+      html = fig + '<span style="display:block">' + question + '</span>';
+      answer = S.n;
+      wrongs = shuffle(others.filter(x => x.el === S.el || x.pl === S.pl)).concat(shuffle(others)).map(x => x.n);
+      steps = ['立面図（正面から見た図）は' + S.elT + '、平面図（真上から見た図）は' + S.plT, 'この2つになる立体は' + S.n];
+    } else if (pat === 2) {
+      const top = Math.random() < 0.5;
+      question = S.n + 'を' + (top ? '真上から見た図（平面図）' : '真正面から見た図（立面図）') + 'はどんな形ですか。';
+      answer = top ? S.plT : S.elT;
+      const all = top ? ['円', '中心に点がある円', '三角形', '正方形', '対角線が入った正方形', '頂点と中心を結んだ三角形', '長方形'] : ['三角形', '長方形', '正方形', '円'];
+      wrongs = shuffle(all.filter(x => x !== answer));
+      steps = [S.n + 'の立面図は' + S.elT + '、平面図は' + S.plT];
+    } else {
+      question = '立面図が' + S.elT + '、平面図が' + S.plT + 'になる立体は何ですか。';
+      answer = S.n;
+      wrongs = shuffle(others.filter(x => x.el === S.el || x.pl === S.pl)).concat(shuffle(others)).map(x => x.n);
+      steps = ['立面図＝正面から見た図、平面図＝真上から見た図', '立面図が' + S.elT + '、平面図が' + S.plT + ' → ' + S.n];
+    }
+    const out = { category: 'projection1', question, answer, choices: buildChoicesFromList(answer, wrongs.filter((x, i, a) => a.indexOf(x) === i)), steps };
+    if (html) out.questionHtml = html;
+    return out;
+  }
+
+  /* ---------- データの分析と活用（中1）(2026-12-16 先生の指示) ---------- */
+  function genDataAnalysis1() {
+    const TB = 'style="border-collapse:collapse;margin:6px auto;font-size:0.88em"', TD = 'style="border:1px solid #888;padding:2px 5px;text-align:center;white-space:nowrap"';
+    const tbl = (head, rows) => '<table ' + TB + '><tr>' + head.map(h => '<th ' + TD + '>' + h + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td ' + TD + '>' + c + '</td>').join('') + '</tr>').join('') + '</table>';
+    const f2 = x => (Math.round(x * 100) / 100).toFixed(2);
+    // 山の形の度数(合計N)
+    const makeFreq = (k, N) => {
+      for (;;) { const w = []; for (let i = 0; i < k; i++) w.push(1 + Math.random() * 3 * (1 - Math.abs(i - (k - 1) / 2) / k)); const s = w.reduce((a, b) => a + b, 0); const f = w.map(x => Math.max(0, Math.round(x / s * N))); const d = N - f.reduce((a, b) => a + b, 0); f[Math.floor(k / 2)] += d; if (f.every(x => x >= 0) && f.some(x => x > 0)) return f; }
+    };
+    const sets = [{ u: 'kg', t: '体重', s: [34, 36, 38, 40], w: [6, 5, 4] }, { u: '分', t: '通学時間', s: [5, 0, 4], w: [4, 5] }, { u: 'm', t: 'ハンドボール投げの記録', s: [10, 12, 8], w: [5, 4] }, { u: '点', t: '数学のテストの得点', s: [40, 30, 50], w: [10] }, { u: 'cm', t: '身長', s: [140, 145, 150], w: [5] }];
+    const D = sets[randInt(0, sets.length - 1)], st = D.s[randInt(0, D.s.length - 1)], w = D.w[randInt(0, D.w.length - 1)], k = randInt(5, 6);
+    const N = [20, 25, 50][randInt(0, 2)], f = makeFreq(k, N);
+    const cls = f.map((_, i) => [st + i * w, st + (i + 1) * w]);
+    const cum = f.reduce((a, x) => (a.push((a.length ? a[a.length - 1] : 0) + x), a), []);
+    const clsT = i => cls[i][0] + D.u + '以上' + cls[i][1] + D.u + '未満';
+    const pat = randInt(0, 9);
+    let question, html, answer, wrongs, steps;
+    const near = (v, fmt) => [v + 1, v - 1, v + 2, v - 2, v + 3].filter(x => x >= 0).map(fmt || String);
+    if (pat === 0) {
+      // 生のデータから度数
+      const vals = []; f.forEach((c, i) => { for (let j = 0; j < c; j++) vals.push(cls[i][0] + randInt(0, w - 1)); });
+      const show = shuffle(vals).slice(0, N > 25 ? 25 : N); // 25個まで
+      const i = randInt(0, k - 1), cnt = show.filter(v => v >= cls[i][0] && v < cls[i][1]).length;
+      question = '上は、' + N + '人のうち' + show.length + '人の' + D.t + 'のデータ（単位：' + D.u + '）です。' + clsT(i) + 'の階級の度数は何人ですか。';
+      html = '<div style="border:1px solid #888;padding:6px;margin:6px 0;line-height:1.6">' + show.join('、') + '</div>' + question;
+      answer = String(cnt); wrongs = near(cnt).concat([String(show.filter(v => v >= cls[i][0] && v <= cls[i][1]).length)]);
+      steps = [cls[i][0] + '以上（' + cls[i][0] + 'をふくむ）、' + cls[i][1] + '未満（' + cls[i][1] + 'はふくまない）を数える', '答え：' + cnt + '人'];
+    } else if (pat === 1) {
+      question = '右の度数分布表の階級の幅は何' + D.u + 'ですか。';
+      html = tbl(['階級(' + D.u + ')', '度数(人)'], cls.map((c, i) => [c[0] + '〜' + c[1], f[i]]).concat([['合計', N]])) + question;
+      answer = String(w); wrongs = [String(k), String(w * 2), String(cls[k - 1][1] - cls[0][0]), String(w + 1), String(st)];
+      steps = ['階級の幅 = 区間の幅 = ' + cls[0][1] + '−' + cls[0][0] + ' = ' + w + D.u];
+    } else if (pat === 2) {
+      const i = randInt(1, k - 2);
+      question = D.t + 'が' + cls[i][1] + D.u + '未満の人は何人ですか。';
+      html = tbl(['階級(' + D.u + ')', '度数(人)'], cls.map((c, j) => [c[0] + '〜' + c[1], f[j]]).concat([['合計', N]])) + question;
+      answer = String(cum[i]); wrongs = [String(cum[i - 1]), String(cum[i + 1]), String(N - cum[i]), String(cum[i] + 1), String(f[i])];
+      steps = [cls[i][1] + D.u + '未満 = 最初の階級から' + clsT(i) + 'の階級までの度数の合計（累積度数）', f.slice(0, i + 1).join('+') + ' = ' + cum[i] + '人'];
+    } else if (pat === 3) {
+      let r; do { r = randInt(1, N); } while (f[cum.findIndex(c => c >= r)] === 0);
+      const i = cum.findIndex(c => c >= r);
+      question = D.t + 'の値が小さいほうから' + r + '番目の人は、どの階級に入っていますか。';
+      html = tbl(['階級(' + D.u + ')', '度数(人)'], cls.map((c, j) => [c[0] + '〜' + c[1], f[j]]).concat([['合計', N]])) + question;
+      answer = clsT(i); wrongs = cls.map((_, j) => clsT(j)).filter(x => x !== answer).sort((a, b) => Math.abs(cls.findIndex((_, j) => clsT(j) === a) - i) - Math.abs(cls.findIndex((_, j) => clsT(j) === b) - i));
+      steps = ['累積度数：' + cum.join('、'), r + '番目は、累積度数がはじめて' + r + '以上になる階級 → ' + answer];
+    } else if (pat === 4) {
+      const i = randInt(0, k - 1);
+      question = clsT(i) + 'の階級の相対度数を求めなさい。（小数第2位まで）';
+      html = tbl(['階級(' + D.u + ')', '度数(人)'], cls.map((c, j) => [c[0] + '〜' + c[1], f[j]]).concat([['合計', N]])) + question;
+      answer = f2(f[i] / N); wrongs = [f2(cum[i] / N), f2((f[i] + 1) / N), f2(Math.max(0, f[i] - 1) / N), f2(f[i] / 100), f2(1 - f[i] / N)];
+      steps = ['相対度数 = その階級の度数 ÷ 度数の合計', f[i] + '÷' + N + ' = ' + answer];
+    } else if (pat === 5) {
+      const i = randInt(1, k - 2);
+      question = clsT(i) + 'の階級の累積相対度数を求めなさい。（小数第2位まで）';
+      html = tbl(['階級(' + D.u + ')', '度数(人)', '累積度数(人)'], cls.map((c, j) => [c[0] + '〜' + c[1], f[j], cum[j]]).concat([['合計', N, '']])) + question;
+      answer = f2(cum[i] / N); wrongs = [f2(f[i] / N), f2(cum[i - 1] / N), f2(cum[i + 1] / N), f2(1 - cum[i] / N)];
+      steps = ['累積相対度数 = その階級の累積度数 ÷ 度数の合計', cum[i] + '÷' + N + ' = ' + answer];
+    } else if (pat === 6) {
+      const i = randInt(1, k - 2), more = N - cum[i - 1];
+      question = D.t + 'が' + cls[i][0] + D.u + '以上の人は、全体の何%ですか。';
+      html = tbl(['階級(' + D.u + ')', '度数(人)'], cls.map((c, j) => [c[0] + '〜' + c[1], f[j]]).concat([['合計', N]])) + question;
+      answer = Math.round(more / N * 100) + '%'; wrongs = [Math.round(cum[i - 1] / N * 100) + '%', Math.round(f[i] / N * 100) + '%', Math.round((more - f[i]) / N * 100) + '%', more + '%'];
+      steps = [cls[i][0] + D.u + '以上の人 = ' + f.slice(i).join('+') + ' = ' + more + '人', more + '÷' + N + '×100 = ' + answer];
+    } else if (pat === 7) {
+      // 代表値(平均値・中央値・最頻値・範囲)
+      let v, n;
+      for (;;) {
+        n = [10, 11, 12, 15, 20][randInt(0, 4)]; v = []; for (let j = 0; j < n; j++) v.push(randInt(1, 18));
+        v[randInt(0, n - 1)] = v[0]; const s = v.reduce((a, b) => a + b, 0);
+        const cnt = {}; v.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; }); const mx = Math.max.apply(null, Object.values(cnt));
+        if (Object.values(cnt).filter(c => c === mx).length === 1 && Math.round(s * 10 / n) === s * 10 / n) break;
+      }
+      const sv = v.slice().sort((a, b) => a - b), s = v.reduce((a, b) => a + b, 0);
+      const mean = s / n, med = n % 2 ? sv[(n - 1) / 2] : (sv[n / 2 - 1] + sv[n / 2]) / 2;
+      const cnt = {}; v.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; }); const mode = Number(Object.keys(cnt).reduce((a, b) => (cnt[a] >= cnt[b] ? a : b)));
+      const range = sv[n - 1] - sv[0], which = randInt(0, 3), nm = ['平均値', '中央値', '最頻値', '範囲'][which];
+      question = n + '人の生徒が持っている筆記用具の本数を調べました。このデータの' + nm + 'を求めなさい。';
+      html = '<div style="border:1px solid #888;padding:6px;margin:6px 0">' + v.join('、') + '（単位：本）</div>' + question;
+      const vals = [mean, med, mode, range];
+      answer = String(vals[which]);
+      wrongs = vals.filter((x, j) => j !== which).map(String).concat([String(vals[which] + 1), String(Math.max(0, vals[which] - 1)), String(vals[which] + 0.5)]);
+      steps = ['小さい順：' + sv.join('、'), which === 0 ? '平均値 = 合計÷個数 = ' + s + '÷' + n + ' = ' + mean : which === 1 ? '中央値 = ' + (n % 2 ? 'まん中（' + (n + 1) / 2 + '番目）の値' : (n / 2) + '番目と' + (n / 2 + 1) + '番目の平均') + ' = ' + med : which === 2 ? '最頻値 = いちばん多く出てくる値 = ' + mode + '（' + cnt[mode] + '回）' : '範囲 = 最大値 − 最小値 = ' + sv[n - 1] + '−' + sv[0] + ' = ' + range];
+    } else if (pat === 8) {
+      // 相対度数と確率
+      const p = randInt(35, 62) / 100, ns = [50, 100, 500, 1000, 1500, 2000];
+      const cnts = ns.map((m, j) => Math.round(m * (p + (j < 2 ? (Math.random() - 0.5) * 0.12 : j < 4 ? (Math.random() - 0.5) * 0.02 : 0))));
+      const j = randInt(2, 5), ask = Math.random() < 0.5;
+      const rf = cnts.map((c, i) => f2(c / ns[i]));
+      question = ask ? '表の「？」にあてはまる相対度数を、小数第2位までの値で求めなさい。' : 'この表から、王冠を投げて表が出る確率は、どのくらいといえますか。';
+      html = '瓶の王冠をくり返し投げて、表が出た回数を調べました。' + tbl(['投げた回数'].concat(ns), [['表が出た回数'].concat(cnts), ['相対度数'].concat(rf.map((r, i) => (ask && i === j ? '？' : r)))]) + question;
+      answer = ask ? rf[j] : rf[5];
+      wrongs = ask ? [f2(cnts[j] / ns[j] + 0.01), f2(cnts[j] / ns[j] - 0.01), rf[0], f2(1 - cnts[j] / ns[j])] : [rf[0], rf[1], f2(1 - p), '0.50'];
+      steps = ask ? ['相対度数 = 表が出た回数 ÷ 投げた回数', cnts[j] + '÷' + ns[j] + ' = ' + (cnts[j] / ns[j]).toFixed(4) + '… → ' + rf[j]] : ['投げた回数が多くなるほど、相対度数はある値に近づく', 'いちばん多く投げたときの相対度数 ' + rf[5] + ' が確率と考えられる'];
+    } else {
+      // コインAとBの比較
+      let a, b, na, nb;
+      do { na = [800, 1000, 1200, 1500][randInt(0, 3)]; nb = [800, 1000, 1200, 1500].filter(x => x !== na)[randInt(0, 2)]; a = Math.round(na * randInt(44, 56) / 100); b = Math.round(nb * randInt(44, 56) / 100); } while (Math.abs(a / na - b / nb) < 0.01);
+      question = 'コインAとBでは、どちらのほうが表が出やすいといえますか。';
+      html = tbl(['', '表の出た回数', '裏の出た回数', '合計'], [['コインA', a, na - a, na], ['コインB', b, nb - b, nb]]) + question;
+      answer = a / na > b / nb ? 'コインA' : 'コインB';
+      wrongs = [answer === 'コインA' ? 'コインB' : 'コインA', 'どちらも同じ', 'この表からはわからない'];
+      steps = ['回数の合計がちがうので、相対度数でくらべる', 'A：' + a + '÷' + na + ' = ' + (a / na).toFixed(3) + '…', 'B：' + b + '÷' + nb + ' = ' + (b / nb).toFixed(3) + '…', '相対度数が大きい' + answer + 'のほうが表が出やすい'];
+    }
+    return { category: 'dataAnalysis1', question, questionHtml: html, answer, choices: buildChoicesFromList(answer, wrongs.filter((x, i, ar) => x !== answer && ar.indexOf(x) === i)), steps };
   }
 
   /* ---------- 円錐の展開図・中心角（中1） ---------- */
