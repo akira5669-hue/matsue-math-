@@ -2922,6 +2922,7 @@
     { id: 'planeFigure', label: '平面図形（中1）',                gen: genPlaneFigure },
     { id: 'planeFigureComposite1', label: '平面図形の複合図形（中1）', gen: genPlaneFigureComposite1, defaultOff: true , addedDate: '2026-08-03' },
     { id: 'sectorApply1', label: 'おうぎ形の応用（中1）', gen: genSectorApply1, addedDate: '2026-12-16', newBadgeDays: 14 },
+    { id: 'sectorApply2', label: 'おうぎ形の応用その2（中1）', gen: genSectorApply2, addedDate: '2026-12-16', newBadgeDays: 14 },
     { id: 'solidFigure', label: '空間図形（中1）',                gen: genSolidFigure },
     { id: 'coneDevelopment1', label: '空間図形（円錐の展開図・中心角）（中1）', gen: genConeDevelopment1, defaultOff: true , addedDate: '2026-08-08' },
     { id: 'construction', label: '作図（中1）',                    gen: genConstruction },
@@ -19209,6 +19210,131 @@
     }
     const question = desc + 'の' + (askPerim ? '周の長さは何cmですか。' : '面積は何cm²ですか。') + '（円周率はπとする）';
     return { category: 'sectorApply1', question, questionHtml: fig + '<span style="display:block">' + question + '</span>', answer, choices: shuffle(buildChoicesFromList(answer, wrongs)), steps };
+  }
+
+  /* ---------- おうぎ形の応用その2（中1）(2026-12-16 先生の指示：教科書の「プラスα」の図) ---------- */
+  // 7つの図のどれかで、影をつけた部分の周の長さか面積。πの係数は分数(例：8/3π)になることもある。
+  function genSectorApply2() {
+    const toFr = x => { for (let d = 1; d <= 72; d++) { const n = Math.round(x * d); if (Math.abs(x * d - n) < 1e-9) return [n, d]; } return [Math.round(x), 1]; };
+    const piS = k => { const f = toFr(k); return (f[1] === 1 ? (f[0] === 1 ? '' : String(f[0])) : f[0] + '/' + f[1]) + 'π'; };
+    const fm = (c, k) => (c === 0 ? piS(k) : k > 0 ? c + '+' + piS(k) : c + '−' + piS(-k));
+    const fp = (k, c) => piS(k) + '−' + c;
+    const pick = arr => arr[randInt(0, arr.length - 1)];
+    const pat = randInt(0, 6), askPerim = Math.random() < 0.5;
+    const SH = 'fill="#b9bec4" stroke="#1c2127" stroke-width="1.5"', LN = 'fill="none" stroke="#1c2127" stroke-width="1.5"';
+    const T = (x, y, t, a) => '<text x="' + x + '" y="' + y + '" font-size="11" text-anchor="' + (a || 'middle') + '">' + t + '</text>';
+    const svgWrap = inner => '<svg width="200" height="160" viewBox="0 0 200 160" style="display:block;margin:0 auto 8px">' + inner + '</svg>';
+    const P = n => Number(n.toFixed(1));
+    let fig, desc, answer, wrongs, steps;
+    if (pat === 0) {
+      // おうぎ形から、同じ中心の小さいおうぎ形を取りのぞいた形(中心角はいろいろ)
+      const th = pick([45, 60, 90, 120, 135, 150]), R = randInt(4, 12), r = randInt(Math.max(1, Math.ceil(R / 4)), R - 2); // 細すぎ・小さすぎの図にならないように
+      const cx = th > 90 ? 110 : 40, cy = 140, Ro = th > 90 ? 80 : 120, ri = Ro * r / R, rad = th * Math.PI / 180;
+      const ox = P(cx + Ro * Math.cos(rad)), oy = P(cy - Ro * Math.sin(rad)), ix = P(cx + ri * Math.cos(rad)), iy = P(cy - ri * Math.sin(rad));
+      fig = svgWrap('<path d="M' + P(cx + ri) + ',' + cy + ' L' + (cx + Ro) + ',' + cy + ' A' + Ro + ',' + Ro + ' 0 0 0 ' + ox + ',' + oy + ' L' + ix + ',' + iy + ' A' + P(ri) + ',' + P(ri) + ' 0 0 1 ' + P(cx + ri) + ',' + cy + ' Z" ' + SH + '/>'
+        + '<path d="M' + P(cx + ri) + ',' + cy + ' L' + cx + ',' + cy + ' L' + ix + ',' + iy + '" ' + LN + ' stroke-dasharray="3,3"/>' + T(cx + 4, cy - 6, th + '°', 'start') + T(P(cx + Ro / 2), cy + 14, '半径' + R + 'cm'));
+      desc = '半径' + R + 'cm、中心角' + th + '°のおうぎ形から、同じ中心で半径' + r + 'cmのおうぎ形を取りのぞいた右の図で、影をつけた部分';
+      const kO = R * th / 180, kI = r * th / 180;
+      if (askPerim) {
+        answer = fm(2 * (R - r), kO + kI);
+        wrongs = [piS(kO + kI), fm(R - r, kO + kI), fm(2 * (R - r), kO), fm(2 * (R - r), 2 * (kO + kI)), fm(2 * R, kO + kI)];
+        steps = ['大きい弧 = 2π×' + R + '×' + th + '/360 = ' + piS(kO) + ' cm', '小さい弧 = 2π×' + r + '×' + th + '/360 = ' + piS(kI) + ' cm', 'まっすぐな部分 = (' + R + '−' + r + ')×2 = ' + (2 * (R - r)) + ' cm', '周 = ' + answer + ' (cm)'];
+      } else {
+        const kA = (R * R - r * r) * th / 360;
+        answer = piS(kA);
+        wrongs = [piS(kA * 2), piS(kA / 2), piS((R - r) * (R - r) * th / 360), piS(R * R * th / 360), piS(R * R - r * r)];
+        steps = ['大きいおうぎ形 = π×' + R + '²×' + th + '/360 = ' + piS(R * R * th / 360) + ' cm²', '小さいおうぎ形 = π×' + r + '²×' + th + '/360 = ' + piS(r * r * th / 360) + ' cm²', '影の部分 = 大 − 小 = ' + answer + ' (cm²)'];
+      }
+    } else if (pat === 1) {
+      // 長方形 − 半円(長方形の横 = 半円の直径、たて = 半径)
+      const d = 4 * randInt(1, 5);
+      fig = svgWrap('<path d="M20,130 L20,50 L180,50 L180,130 A80,80 0 0 0 20,130 Z" ' + SH + '/><rect x="20" y="50" width="160" height="80" ' + LN + '/><circle cx="100" cy="130" r="2" fill="#1c2127"/>' + T(100, 146, d + 'cm'));
+      desc = '横' + d + 'cm、たて' + (d / 2) + 'cmの長方形の中に、下の辺を直径とする半円をかいた右の図で、影をつけた部分';
+      if (askPerim) {
+        answer = fm(2 * d, d / 2);
+        wrongs = [fm(3 * d, d / 2), fm(d, d / 2), fm(2 * d, d), piS(d / 2), fm(2 * d, d / 4)];
+        steps = ['半円の弧 = 2π×' + (d / 2) + '÷2 = ' + piS(d / 2) + ' cm', '周 = 上の辺 + 左右の辺 + 半円の弧 = ' + d + '+' + (d / 2) + '+' + (d / 2) + '+' + piS(d / 2) + ' = ' + answer + ' (cm)'];
+      } else {
+        answer = fm(d * d / 2, -(d * d / 8));
+        wrongs = [fm(d * d / 2, -(d * d / 4)), fm(d * d, -(d * d / 8)), fm(d * d / 2, -(d * d / 16)), piS(d * d / 8)];
+        steps = ['長方形 = ' + d + '×' + (d / 2) + ' = ' + (d * d / 2) + ' cm²', '半円 = π×' + (d / 2) + '²÷2 = ' + piS(d * d / 8) + ' cm²', '影の部分 = 長方形 − 半円 = ' + answer + ' (cm²)'];
+      }
+    } else if (pat === 2) {
+      // 大きい半円 − 小さい半円2つ(直径を2つに分けた)
+      let d1 = 2 * randInt(2, 6), d2 = 2 * randInt(1, 5); if (d1 === d2) d2 = d1 - 2;
+      const D = d1 + d2, sc = 170 / D, xj = P(15 + d1 * sc);
+      fig = svgWrap('<path d="M15,130 A85,85 0 0 1 185,130 A' + P(d2 * sc / 2) + ',' + P(d2 * sc / 2) + ' 0 0 0 ' + xj + ',130 A' + P(d1 * sc / 2) + ',' + P(d1 * sc / 2) + ' 0 0 0 15,130 Z" ' + SH + '/><line x1="15" y1="130" x2="185" y2="130" ' + LN + '/>'
+        + T(P(15 + d1 * sc / 2), 146, d1 + 'cm') + T(P(xj + d2 * sc / 2), 146, d2 + 'cm'));
+      desc = '直径' + D + 'cmの半円の中に、直径' + d1 + 'cmと直径' + d2 + 'cmの半円をかいた右の図で、影をつけた部分';
+      if (askPerim) {
+        answer = piS(D);
+        wrongs = [piS(D / 2), piS(2 * D), fm(D, D), fm(D, D / 2)];
+        steps = ['弧の長さ = 直径×π÷2', '大 = ' + piS(D / 2) + '、中 = ' + piS(d1 / 2) + '、小 = ' + piS(d2 / 2), '周 = ' + piS(D / 2) + '+' + piS(d1 / 2) + '+' + piS(d2 / 2) + ' = ' + answer + ' (cm)'];
+      } else {
+        answer = piS(d1 * d2 / 4);
+        wrongs = [piS(d1 * d2 / 2), piS(d1 * d2), piS(d1 * d2 / 8), piS((D * D - d1 * d1 - d2 * d2) / 2)];
+        steps = ['半円の面積 = π×半径²÷2', '大 = π×' + (D / 2) + '²÷2 = ' + piS(D * D / 8) + '、中 = ' + piS(d1 * d1 / 8) + '、小 = ' + piS(d2 * d2 / 8), '影の部分 = 大 − 中 − 小 = ' + answer + ' (cm²)'];
+      }
+    } else if (pat === 3) {
+      // 4分の1の円 − 半径を直径とする半円
+      const R = 4 * randInt(1, 5);
+      fig = svgWrap('<path d="M40,140 L165,140 A62.5,62.5 0 0 1 165,15 A125,125 0 0 0 40,140 Z" ' + SH + '/><line x1="165" y1="15" x2="165" y2="140" ' + LN + '/><circle cx="165" cy="77.5" r="2" fill="#1c2127"/><path d="M157,140 L157,132 L165,132" ' + LN + '/>' + T(102, 155, R + 'cm'));
+      desc = '半径' + R + 'cm、中心角90°のおうぎ形の中に、たての半径を直径とする半円をかいた右の図で、影をつけた部分';
+      if (askPerim) {
+        answer = fm(R, R);
+        wrongs = [fm(2 * R, R), piS(R), fm(R, R / 2), fm(R, 2 * R), fm(2 * R, R / 2)];
+        steps = ['おうぎ形の弧 = 2π×' + R + '×90/360 = ' + piS(R / 2) + ' cm', '半円の弧 = 2π×' + (R / 2) + '÷2 = ' + piS(R / 2) + ' cm', '周 = 下の半径 + 2つの弧 = ' + R + '+' + piS(R / 2) + '+' + piS(R / 2) + ' = ' + answer + ' (cm)'];
+      } else {
+        answer = piS(R * R / 8);
+        wrongs = [piS(R * R / 4), piS(R * R / 16), piS(R * R / 2), piS(3 * R * R / 16)];
+        steps = ['おうぎ形 = π×' + R + '²×90/360 = ' + piS(R * R / 4) + ' cm²', '半円 = π×' + (R / 2) + '²÷2 = ' + piS(R * R / 8) + ' cm²', '影の部分 = ' + piS(R * R / 4) + '−' + piS(R * R / 8) + ' = ' + answer + ' (cm²)'];
+      }
+    } else if (pat === 4) {
+      // S字の形：直径2dの半円(上・下)から直径dの半円(上・下)を取りのぞく
+      const d = 2 * randInt(2, 6);
+      fig = svgWrap('<path d="M10,78 A60,60 0 0 1 130,78 L70,78 A30,30 0 0 0 10,78 Z" ' + SH + '/><path d="M70,78 A60,60 0 0 0 190,78 A30,30 0 0 1 130,78 Z" ' + SH + '/><line x1="10" y1="78" x2="190" y2="78" ' + LN + '/>'
+        + ['40', '70', '130', '160'].map(x => '<circle cx="' + x + '" cy="78" r="2" fill="#1c2127"/>').join('') + T(40, 94, d + 'cm'));
+      desc = '直線の上に、直径' + (2 * d) + 'cmの半円を上と下に1つずつ、直径' + d + 'cmの半円を上と下に1つずつかいた右の図(点は半円の中心やはし)で、影をつけた部分';
+      if (askPerim) {
+        answer = piS(3 * d);
+        wrongs = [piS(2 * d), piS(4 * d), fm(2 * d, 3 * d), piS(3 * d / 2)];
+        steps = ['大きい半円の弧 = 2π×' + d + '÷2 = ' + piS(d) + '、2つで ' + piS(2 * d), '小さい半円の弧 = 2π×' + (d / 2) + '÷2 = ' + piS(d / 2) + '、2つで ' + piS(d), 'まん中のまっすぐな部分は、上と下の影がくっついているので周に入らない', '周 = ' + piS(2 * d) + '+' + piS(d) + ' = ' + answer + ' (cm)'];
+      } else {
+        answer = piS(3 * d * d / 4);
+        wrongs = [piS(d * d), piS(3 * d * d / 8), piS(d * d / 2), piS(3 * d * d / 2)];
+        steps = ['大きい半円 = π×' + d + '²÷2 = ' + piS(d * d / 2) + ' cm²', '小さい半円 = π×' + (d / 2) + '²÷2 = ' + piS(d * d / 8) + ' cm²', '影の部分 = (大 − 小)×2 = ' + answer + ' (cm²)'];
+      }
+    } else if (pat === 5) {
+      // 正方形の中の葉っぱの形
+      const a = 2 * randInt(2, 7);
+      fig = svgWrap('<path d="M40,140 A120,120 0 0 1 160,20 A120,120 0 0 1 40,140 Z" ' + SH + '/><rect x="40" y="20" width="120" height="120" ' + LN + '/>' + T(100, 155, a + 'cm'));
+      desc = '1辺が' + a + 'cmの正方形の中に、左上と右下の頂点を中心とする半径' + a + 'cmのおうぎ形を2つかいた右の図で、影をつけた部分';
+      if (askPerim) {
+        answer = piS(a);
+        wrongs = [piS(a / 2), piS(2 * a), fm(2 * a, a), fm(4 * a, a)];
+        steps = ['弧1本 = 2π×' + a + '×90/360 = ' + piS(a / 2) + ' cm', '周 = 弧2本 = ' + answer + ' (cm)'];
+      } else {
+        answer = fp(a * a / 2, a * a);
+        wrongs = [fp(a * a / 4, a * a / 2), fp(a * a, a * a), piS(a * a / 2), fm(a * a, -(a * a / 4))];
+        steps = ['おうぎ形1つ = π×' + a + '²×90/360 = ' + piS(a * a / 4) + ' cm²', '影の部分 = おうぎ形×2 − 正方形 = ' + piS(a * a / 2) + '−' + (a * a) + ' (cm²)'];
+      }
+    } else {
+      // 半円 − 半分の大きさの半円(左はしをそろえる)
+      const d = randInt(1, 6) * 2;
+      fig = svgWrap('<path d="M15,130 A85,85 0 0 1 185,130 L100,130 A42.5,42.5 0 0 0 15,130 Z" ' + SH + '/><line x1="15" y1="130" x2="100" y2="130" ' + LN + '/><circle cx="57.5" cy="130" r="2" fill="#1c2127"/><circle cx="100" cy="130" r="2" fill="#1c2127"/>' + T(57.5, 146, d + 'cm'));
+      desc = '直径' + (2 * d) + 'cmの半円の中に、左はしをそろえて直径' + d + 'cmの半円をかいた右の図で、影をつけた部分';
+      if (askPerim) {
+        answer = fm(d, 3 * d / 2);
+        wrongs = [piS(3 * d / 2), fm(2 * d, 3 * d / 2), fm(d, d), fm(d, 3 * d)];
+        steps = ['大きい半円の弧 = 2π×' + d + '÷2 = ' + piS(d) + ' cm', '小さい半円の弧 = 2π×' + (d / 2) + '÷2 = ' + piS(d / 2) + ' cm', '周 = 2つの弧 + 右側のまっすぐな部分' + d + 'cm = ' + answer + ' (cm)'];
+      } else {
+        answer = piS(3 * d * d / 8);
+        wrongs = [piS(d * d / 2), piS(3 * d * d / 4), piS(d * d / 4), piS(3 * d * d / 16)];
+        steps = ['大きい半円 = π×' + d + '²÷2 = ' + piS(d * d / 2) + ' cm²', '小さい半円 = π×' + (d / 2) + '²÷2 = ' + piS(d * d / 8) + ' cm²', '影の部分 = 大 − 小 = ' + answer + ' (cm²)'];
+      }
+    }
+    const question = desc + 'の' + (askPerim ? '周の長さは何cmですか。' : '面積は何cm²ですか。') + '（円周率はπとする）';
+    return { category: 'sectorApply2', question, questionHtml: fig + '<span style="display:block">' + question + '</span>', answer, choices: buildChoicesFromList(answer, wrongs), steps };
   }
 
   /* ---------- 円錐の展開図・中心角（中1） ---------- */
