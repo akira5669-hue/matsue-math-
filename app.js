@@ -22228,7 +22228,8 @@
     var head = '🎰 ' + stateNo + '州目にガチャ屋さんがある！\n\n' + USA_PAID_GACHA_MP_ + 'MPか' + USA_PAID_GACHA_HP_ + 'HPを払うと、ごほうびガチャが1回まわせるよ。\n（今：' + mp + 'MP・HP' + hp + '）';
     if (!canMp && !canHp) return '<div class="enemy-quote-banner">🎰 ' + stateNo + '州目にガチャ屋さんがあったけど、MPもHPも足りなかった…（' + USA_PAID_GACHA_MP_ + 'MPか、HPが' + USA_PAID_GACHA_HP_ + 'より多いと引ける）</div>';
     var pick = window.prompt(head + '\n\n1：' + USA_PAID_GACHA_MP_ + 'MPを払う' + (canMp ? '' : '（MPが足りない）') + '\n2：' + USA_PAID_GACHA_HP_ + 'HPを払う' + (canHp ? '' : '（HPが足りない）') + '\n\n番号を入れてね（引かないときは「キャンセル」）', canMp ? '1' : '2');
-    var pay = String(pick || '').trim() === '1' ? 'mp' : String(pick || '').trim() === '2' ? 'hp' : '';
+    var pickN = String(pick || '').trim().replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); // 全角数字もOK(バグ報告#198)
+    var pay = pickN === '1' ? 'mp' : pickN === '2' ? 'hp' : '';
     if (!pay) return '<div class="test-photo-hint">🎰 ' + stateNo + '州目のガチャ屋さんは、通りすぎた。</div>';
     if ((pay === 'mp' && !canMp) || (pay === 'hp' && !canHp)) return '<div class="enemy-quote-banner">😢 ' + (pay === 'mp' ? 'MP' : 'HP') + 'が足りなかった。ガチャ屋さんを通りすぎた。</div>';
     // バグ報告#188：通信に失敗したら同じtokenで3回まで送り直す(サーバーがtokenで二重払いを防ぐ)。
@@ -23018,6 +23019,7 @@
   let proofFillAll_ = [], proofFillQueue_ = [];
   function nextQuestion() {
     if (ensureNotHpGameOver_()) return;
+    if (necklaceOfferPending_()) return; // あやしい商人：買う・ことわるを選ぶまで次へ進めない(バグ報告#197)
     if (state.subject === 'science') { nextScienceQuestion(); return; }
     const fujiTimeoutHtml = checkFujiRescueConditions_();
     if (fujiTimeoutHtml) {
@@ -25029,6 +25031,9 @@
     '🐞【直しました(124)】💥爆裂想像力クイズで、ログアウトしてまたログインすると、解いた問題をまた解けて、HPももらえていたのを直しました。',
     '🐞【直しました(125)】「三角形の合同（中2）」で、図にACの線がなく、△ABCが見えない問題がありました。図を直しました（似た問題で、BCの線がない図も直しました）。',
     '🐞【直しました(126)】⚾野球ガチャの説明に、ファールのことを書き足しました（ファールはストライクに数えます。2ストライクのあとのファールは数えず、もう1球）。',
+    '🐞【直しました(128)】💥爆裂想像力クイズで最後の問題のあと「結果を見る」を押しても、結果がわかりにくかったのを直しました。全問クリアの結果が大きく出ます。',
+    '🐞【直しました(129)】🇺🇸アメリカ横断のガチャ屋さん・レストランで、全角の数字（１・２など）を入れても選べるようにしました。',
+    '🐞【直しました(130)】🇺🇸アメリカ横断であやしい商人が来たとき、「買う」か「ことわる」を選ぶまで次の問題へ進まないようにしました。',
     '🐞【直しました(127)】レアキャラが逃げたあと、次に何のキャラが出るかを書くようにしました。',
   ];
   function renderBugFixList_() {
@@ -27953,6 +27958,15 @@
   const GOLD_NECKLACE_SELL_MP_ = 50;
   const GOLD_NECKLACE_CLAIM_MP_ = 500;
   const NECKLACE_SELLER_CHANCE_ = 1 / 10;
+  function necklaceOfferPending_() {
+    var box = document.getElementById('necklaceOffer');
+    if (!box || !box.querySelector('[data-necklace]:not([disabled])')) return false;
+    var note = box.querySelector('.necklace-wait-note');
+    if (!note) { note = document.createElement('div'); note.className = 'necklace-wait-note'; note.style.fontWeight = 'bold'; note.style.color = '#c0392b'; note.style.marginTop = '6px'; box.appendChild(note); }
+    note.textContent = '👆 先に「買う」か「ことわる」を選んでね。';
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
+    return true;
+  }
   function necklaceOfferHtml_() {
     if (!state.usaCrossingActive) return '';
     var sess = loadSession();
@@ -30445,13 +30459,13 @@
     }
     var menuTxt = USA_RESTAURANT_MENU_.map(function (m, i) { return (i + 1) + '：' + m.e + ' ' + m.n; }).join('\n');
     var pick = window.prompt('🍽️ メニュー（どれも' + USA_RESTAURANT_MEAL_MP_ + 'MP）\n' + menuTxt + '\n\n食べられるのは1つだけ。食べたいものの番号（1〜4）を1つ入れてね。', '1');
-    var mi = Math.floor(Number(pick)) - 1;
+    var mi = Math.floor(Number(String(pick == null ? '' : pick).trim().replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }))) - 1; // 全角数字もOK(バグ報告#198)
     if (pick === null || !(mi >= 0 && mi < USA_RESTAURANT_MENU_.length)) return '<div class="item-gain-banner">🍽️ 何も注文せずに、レストランを出た。</div>';
     var item = USA_RESTAURANT_MENU_[mi];
     var tip = 0;
     if (usaConfirm_('💵 アメリカのレストランでは、お店の人に「チップ」をわたす習慣があるよ。\n\nチップを払いますか？\n\nOK：払う\nキャンセル：払わない')) {
       var tipIn = window.prompt('💵 チップは何MP払う？（1〜100）', '5');
-      tip = Math.max(0, Math.min(100, Math.floor(Number(tipIn)) || 0));
+      tip = Math.max(0, Math.min(100, Math.floor(Number(String(tipIn == null ? '' : tipIn).trim().replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }))) || 0)); // 全角数字もOK(バグ報告#198)
     }
     var cost = USA_RESTAURANT_MEAL_MP_ + tip;
     if ((Number(state.points) || 0) < cost) return '<div class="enemy-quote-banner">😢 MPが足りなかった（' + cost + 'MP必要）。何も食べずにレストランを出た。</div>';
@@ -34243,7 +34257,9 @@
       bakuretsuQuizCurrent = null;
       els.bakuretsuQuizBody.hidden = true;
       els.bakuretsuQuizUnavailable.hidden = false;
-      els.bakuretsuQuizUnavailableText.textContent = '今ある問題は全部クリア済みです！また新しい問題が追加されるのを待っててね🔥';
+      // 「結果を見る」を押したとき、結果がはっきり見えるようにする(バグ報告#199)
+      els.bakuretsuQuizUnavailableText.innerHTML = '<b style="font-size:1.2em">🎉 結果：全' + BAKURETSU_QUIZ_QUESTIONS_.length + '問クリア！</b><br>1問正解するごとに+1HPもらったよ（合計' + BAKURETSU_QUIZ_QUESTIONS_.length + 'HP）。<br>また新しい問題が追加されるのを待っててね🔥';
+      try { els.bakuretsuQuizPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
       return;
     }
     bakuretsuQuizCurrent = next;
