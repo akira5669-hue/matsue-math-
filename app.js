@@ -25011,6 +25011,14 @@
     // 入力らん(アンケートなど)に文字を打っているときは、数字キー・Enterで問題を進めない(バグ報告#49：アンケートに数字を書いたら問題に答えてしまった)
     const tg = e.target;
     if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable)) return;
+    // あやしい商人が来ているときは、キーボードの1・2で「買う」「ことわる」(はい・いいえ)を選べる(バグ報告#205：キーボードだとEnterを押しても進まず、固まったように見えた)
+    const nkBox = document.getElementById('necklaceOffer');
+    const nkBtns = nkBox ? Array.from(nkBox.querySelectorAll('[data-necklace]:not([disabled])')) : [];
+    if (nkBtns.length && state.answered) {
+      const ni = { '1': 0, '2': 1 }[e.key];
+      if (ni !== undefined && nkBtns[ni]) { e.preventDefault(); nkBtns[ni].click(); return; }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); necklaceOfferPending_(); return; }
+    }
     if (state.answered) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -25689,6 +25697,7 @@
     '🐞【直しました(124)】💥爆裂想像力クイズで、ログアウトしてまたログインすると、解いた問題をまた解けて、HPももらえていたのを直しました。',
     '🐞【直しました(125)】「三角形の合同（中2）」で、図にACの線がなく、△ABCが見えない問題がありました。図を直しました（似た問題で、BCの線がない図も直しました）。',
     '🐞【直しました(126)】⚾野球ガチャの説明に、ファールのことを書き足しました（ファールはストライクに数えます。2ストライクのあとのファールは数えず、もう1球）。',
+    '🐞【直しました(136)】🕴️あやしい商人が来たとき、キーボードの1・2でも「買う」「ことわる」を選べるようにしました（Enterだけでは進まず、固まったように見えていました）。',
     '🐞【直しました(135)】🇺🇸アメリカ横断で、2台の端末を使うと1日の周の上限（平日1周・土日3周）をこえてしまうことがありました。アプリとサーバーの両方で確認するようにしました。',
     '🐞【直しました(134)】ランキングのあだ名「聖なるの〇〇」「蒼きの〇〇」を「聖なる〇〇」「蒼き〇〇」にしました。',
     '🐞【直しました(133)】🔟アンサー10で、2(2+3) のように「×」をはぶいた式も正しい式として答え合わせできるようにしました。',
@@ -28626,7 +28635,7 @@
     if (!box || !box.querySelector('[data-necklace]:not([disabled])')) return false;
     var note = box.querySelector('.necklace-wait-note');
     if (!note) { note = document.createElement('div'); note.className = 'necklace-wait-note'; note.style.fontWeight = 'bold'; note.style.color = '#c0392b'; note.style.marginTop = '6px'; box.appendChild(note); }
-    note.textContent = '👆 先に「買う」か「ことわる」を選んでね。';
+    note.textContent = '👆 先に「買う」か「ことわる」を選んでね。（キーボードなら 1＝' + (box.querySelector('[data-necklace="yes"]') ? 'はい' : '買う') + '、2＝' + (box.querySelector('[data-necklace="yes"]') ? 'いいえ' : 'ことわる') + '）';
     try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
     return true;
   }
