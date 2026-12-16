@@ -2945,6 +2945,7 @@
     { id: 'parallelogramProofFill2', label: '平行四辺形を使った合同の証明（穴埋め）（中2）', gen: genParallelogramProofFill2, addedDate: '2026-10-19', newBadgeDays: 14 },
     { id: 'parallelogramCondition2', label: '平行四辺形の性質や条件（中2）', gen: genParallelogramCondition2, defaultOff: true , addedDate: '2026-08-12' },
     { id: 'probability', label: '確率（中2）',                     gen: genProbability },
+    { id: 'probabilityApply2', label: '確率の応用（中2）', gen: genProbabilityApply2, addedDate: '2026-12-16', newBadgeDays: 14 },
     { id: 'quartileBoxplot2', label: '四分位範囲と箱ひげ図（中2）', gen: genQuartileBoxplot2, defaultOff: true , addedDate: '2026-08-12' },
     { id: 'polyCalc2',  label: '式の計算（中2）',                  gen: genPolyCalc2 , addedDate: '2026-08-02' },
 
@@ -20078,6 +20079,136 @@
       return { category: 'probability', question, answer, choices: buildChoicesFromList(answer, candidates10), steps };
     }
     return { category: 'probability', question, answer, choices, steps };
+  }
+
+  /* ---------- 確率の応用（中2）(2026-12-16 先生の指示：活用問題・定期テスト得点UP問題) ---------- */
+  // すべての場合を書き出して数えるので、答えの数えまちがいがない。
+  function genProbabilityApply2() {
+    const F = (c, n) => (c === 0 ? '0' : c === n ? '1' : frac(c, n));
+    const okP = x => { if (x === '0' || x === '1') return true; const m = /^(\d+)\/(\d+)$/.exec(x); return !!m && Number(m[1]) > 0 && Number(m[1]) < Number(m[2]) && gcdFn(Number(m[1]), Number(m[2])) === 1; };
+    const R = (q, c, n, steps, extra, html) => {
+      const ans = F(c, n);
+      const w = (extra || []).concat([F(Math.min(n, c + 1), n), F(Math.max(0, c - 1), n), F(n - c, n), F(Math.min(n, c * 2), n), F(c, n * 2), '1/2', '1/3', '1/4', '1/6', '2/3', '1/9']).filter((x, i, a) => okP(x) && x !== ans && a.indexOf(x) === i);
+      const o = { category: 'probabilityApply2', question: q, answer: ans, choices: shuffle([ans].concat(w.slice(0, 3))), steps: steps.concat(['確率 = ' + c + '/' + n + (ans !== c + '/' + n ? ' = ' + ans : '')]) };
+      if (html) o.questionHtml = html;
+      return o;
+    };
+    const pick = a => a[randInt(0, a.length - 1)];
+    const dice = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) dice.push([a, b]);
+    const pat = randInt(0, 11);
+    if (pat === 0) {
+      // カードを同時に3枚
+      const n = randInt(5, 6), cards = []; for (let i = 1; i <= n; i++) cards.push(i);
+      const sets = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) sets.push([cards[i], cards[j], cards[k]]);
+      const head = '数を1つずつ記入した' + n + '枚のカード' + cards.map(c => '[' + c + ']').join('、') + 'が箱に入っています。この箱から3枚のカードを同時に取り出すとき、';
+      const t = randInt(0, 2);
+      if (t === 0) { const c = sets.filter(s => (s[0] + s[1] + s[2]) % 3 === 0); return R(head + 'その3枚のカードに書かれた数の和が3の倍数である確率を求めなさい。', c.length, sets.length, ['3枚の取り出し方は全部で' + sets.length + '通り', '和が3の倍数：' + c.map(s => '{' + s.join(',') + '}').join(' ') + '（' + c.length + '通り）']); }
+      if (t === 1) { const c = sets.filter(s => s[1] % 2 === 0); return R(head + 'その3枚のカードに書かれた数のうち2番目に大きい数が偶数である確率を求めなさい。', c.length, sets.length, ['3枚の取り出し方は全部で' + sets.length + '通り', '小さい順に並べてまん中の数が偶数：' + c.length + '通り']); }
+      const c = sets.filter(s => s.indexOf(n) >= 0); return R(head + '[' + n + ']のカードがふくまれる確率を求めなさい。', c.length, sets.length, ['3枚の取り出し方は全部で' + sets.length + '通り', '[' + n + ']をふくむ：残り' + (n - 1) + '枚から2枚 = ' + c.length + '通り']);
+    }
+    if (pat === 1) {
+      // さいころ2回、aとb
+      const types = [
+        () => { const k = randInt(4, 10); return ['a+b=' + k + 'が成り立つ確率', p => p[0] + p[1] === k]; },
+        () => { const k = pick([4, 6, 8, 12]); return ['ab=' + k + 'が成り立つ確率', p => p[0] * p[1] === k]; },
+        () => { const k = randInt(5, 11); return ['2a+b=' + k + 'が成り立つ確率', p => 2 * p[0] + p[1] === k]; },
+        () => ['a/bの値が整数になる確率', p => p[0] % p[1] === 0],
+        () => { const k = randInt(1, 3); return ['a−b=' + k + 'が成り立つ確率', p => p[0] - p[1] === k]; },
+        () => ['a+bが4の倍数になる確率', p => (p[0] + p[1]) % 4 === 0]
+      ];
+      const [txt, fn] = pick(types)(), c = dice.filter(fn);
+      return R('さいころを2回投げて、1回目に出た目の数をa、2回目に出た目の数をbとします。' + txt + 'を求めなさい。', c.length, 36, ['(a, b) の組は全部で36通り', 'あてはまる組：' + (c.length ? c.map(p => '(' + p.join(',') + ')').join(' ') : 'なし') + '（' + c.length + '通り）']);
+    }
+    if (pat === 2) {
+      // 目のかたよったさいころ(1が1つ、2が2つ、3が3つ)
+      const faces = [1, 2, 2, 3, 3, 3], prs = []; faces.forEach(a => faces.forEach(b => prs.push([a, b])));
+      const t = pick([['積が奇数', p => (p[0] * p[1]) % 2 === 1], ['和が奇数', p => (p[0] + p[1]) % 2 === 1], ['和が4', p => p[0] + p[1] === 4], ['積が6以上', p => p[0] * p[1] >= 6], ['和が偶数', p => (p[0] + p[1]) % 2 === 0]]);
+      const c = prs.filter(t[1]).length;
+      return R('1の目が1つ、2の目が2つ、3の目が3つある正六面体のさいころが2つあります。この2つのさいころを投げるとき、出た目の数の' + t[0] + 'となる確率を求めなさい。', c, 36, ['6つの面を、1、2a、2b、3a、3b、3c と区別して考えると、全部で6×6 = 36通り', 'あてはまるのは' + c + '通り']);
+    }
+    if (pat === 3) {
+      // くじ(3人のあたりやすさ)
+      const n = randInt(4, 6), w = randInt(1, n - 2), who = randInt(0, 2), nm = 'ABC'[who];
+      if (Math.random() < 0.3) return { category: 'probabilityApply2', question: n + '本のうち' + w + '本のあたりくじが入っているくじがあります。A、B、Cの3人がこの順に1本ずつくじをひくとき、3人のあたりやすさにちがいはありますか。', answer: '3人とも' + F(w, n) + 'で、ちがいはない', choices: shuffle(['3人とも' + F(w, n) + 'で、ちがいはない', 'Aがいちばんあたりやすい', 'Cがいちばんあたりやすい', 'Bだけあたりやすさがちがう']), steps: ['A、B、Cのあたる確率はどれも ' + F(w, n), 'ひく順番によってあたりやすさにちがいはない'] };
+      let tot = 0, hit = 0; const tk = []; for (let i = 0; i < n; i++) tk.push(i < w);
+      const rec = (u, seq) => { if (seq.length === 3) { tot++; if (seq[who]) hit++; return; } for (let i = 0; i < n; i++) if (!u[i]) { u[i] = 1; rec(u, seq.concat([tk[i]])); u[i] = 0; } };
+      rec([], []);
+      return R(n + '本のうち' + w + '本のあたりくじが入っているくじがあります。A、B、Cの3人がこの順に1本ずつくじをひくとき、' + nm + 'のあたる確率を求めなさい。', hit * n / tot, n, ['樹形図でひき方を全部書き出すと' + tot + '通り、' + nm + 'があたるのは' + hit + '通り', 'どの順番でもあたる確率は同じ']);
+    }
+    if (pat === 4) {
+      // 座標平面
+      const c0 = randInt(1, 4);
+      if (Math.random() < 0.5) { const c = dice.filter(p => p[1] === p[0] + c0).length; return R('さいころを2回投げて、1回目に出た目の数をx座標、2回目に出た目の数をy座標とする点Pを考えます。点Pが直線 y=x+' + c0 + ' 上にある確率を求めなさい。', c, 36, ['点Pは全部で36通り', 'y=x+' + c0 + ' 上：' + dice.filter(p => p[1] === p[0] + c0).map(p => '(' + p.join(',') + ')').join(' ') + '（' + c + '通り）']); }
+      const ax = randInt(4, 6), d2 = (x1, y1, x2, y2) => (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2);
+      const ok = dice.filter(p => { const po = d2(p[0], p[1], 0, 0), pa = d2(p[0], p[1], ax, 0), oa = ax * ax; return po === pa || pa === oa || po === oa; });
+      return R('さいころを2回投げて、1回目に出た目の数をx座標、2回目に出た目の数をy座標とする点Pを考えます。原点をOとし、x軸上にx座標が' + ax + 'となる点Aをとるとき、△POAが二等辺三角形になる確率を求めなさい。', ok.length, 36, ['PO=PA（Pが線分OAの垂直二等分線 x=' + (ax / 2) + ' 上）、AO=AP、OP=OA の場合を調べる', 'あてはまる点：' + ok.map(p => '(' + p.join(',') + ')').join(' ') + '（' + ok.length + '通り）']);
+    }
+    if (pat === 5) {
+      // 正方形の頂点を動く点
+      const V = ['A', 'B', 'C', 'D'], fig = '<svg width="140" height="130" viewBox="0 0 140 130" style="display:block;margin:0 auto 8px"><rect x="30" y="20" width="80" height="80" fill="none" stroke="#1c2127" stroke-width="1.5"/><circle cx="30" cy="20" r="3" fill="#1c2127"/><text x="20" y="16" font-size="12">A</text><text x="116" y="16" font-size="12">D</text><text x="18" y="114" font-size="12">B</text><text x="114" y="114" font-size="12">C</text><text x="36" y="34" font-size="11">P</text><path d="M40,35 L40,85 M45,90 L95,90 M100,85 L100,35 M95,30 L48,30" stroke="#1c2127" stroke-width="1" stroke-dasharray="3,2" fill="none" marker-end=""/></svg>';
+      const head = '右の図のように、正方形ABCDの頂点Aの位置に点Pがあります。さいころを1回投げるごとに、出た目の数だけ点Pを左回り（A→B→C→D→A…）に頂点の上を進めます。';
+      const t = randInt(0, 2);
+      if (t === 0) { const tg = pick(V), c = [1, 2, 3, 4, 5, 6].filter(x => V[x % 4] === tg).length; return R(head + 'さいころを1回投げるとき、点Pが頂点' + tg + 'にある確率を求めなさい。', c, 6, ['4つ進むと1周してAにもどる', '頂点' + tg + 'になる目：' + [1, 2, 3, 4, 5, 6].filter(x => V[x % 4] === tg).join('、') + '（' + c + '通り）'], [], fig + '<span style="display:block">' + head + 'さいころを1回投げるとき、点Pが頂点' + tg + 'にある確率を求めなさい。</span>'); }
+      if (t === 1) { const r1 = randInt(1, 6), r2 = randInt(1, 6), ans = V[(r1 + r2) % 4], q = head + 'さいころを2回投げたとき、1回目に' + r1 + '、2回目に' + r2 + 'の目が出ました。点Pはどの頂点の上にありますか。'; return { category: 'probabilityApply2', question: q, questionHtml: fig + '<span style="display:block">' + q + '</span>', answer: '頂点' + ans, choices: shuffle(V.map(v => '頂点' + v)), steps: ['合計 ' + r1 + '+' + r2 + ' = ' + (r1 + r2) + ' 進む', (r1 + r2) + '÷4 = ' + Math.floor((r1 + r2) / 4) + ' あまり ' + ((r1 + r2) % 4) + ' → Aから' + ((r1 + r2) % 4) + 'つ進んだ頂点' + ans] }; }
+      const tg = pick(V), c = dice.filter(p => V[(p[0] + p[1]) % 4] === tg).length, q = head + 'さいころを2回投げるとき、点Pが頂点' + tg + 'にある確率を求めなさい。';
+      return R(q, c, 36, ['2回の目の和だけ進む。和を4でわったあまりで頂点が決まる', '頂点' + tg + 'になる（和を4でわったあまりが' + V.indexOf(tg) + '）のは' + c + '通り'], [], fig + '<span style="display:block">' + q + '</span>');
+    }
+    if (pat === 6) {
+      // トランプ52枚
+      const s = pick(['スペード', 'ハート', 'ダイヤ', 'クラブ']), r = randInt(2, 10), t = randInt(0, 2), head = 'ジョーカーを除く52枚のトランプのカードをよくきって、そこから1枚ひくとき、';
+      if (t === 0) return R(head + r + 'のカードをひく確率を求めなさい。', 4, 52, [r + 'のカードは各マークに1枚ずつで4枚']);
+      if (t === 1) return R(head + s + 'のカード、または、' + r + 'のカードをひく確率を求めなさい。', 16, 52, [s + '13枚 + ' + s + '以外の' + r + 'が3枚 = 16枚（' + s + 'の' + r + 'を2回数えない）'], [F(17, 52)]);
+      return R(head + 'ジョーカーをひく確率を求めなさい。', 0, 52, ['ジョーカーは除いてある → 決して起こらない → 0'], ['1/52', '1/53']);
+    }
+    if (pat === 7) {
+      // じゃんけん
+      const n = Math.random() < 0.7 ? 3 : 2, ppl = 'ABC'.slice(0, n).split(''), hands = [];
+      const rec = a => { if (a.length === n) { hands.push(a); return; } for (let h = 0; h < 3; h++) rec(a.concat([h])); }; rec([]);
+      const beats = (x, y) => (x + 1) % 3 === y; // 0グー 1チョキ 2パー：グーはチョキに勝つ
+      const res = hs => { const kinds = hs.filter((h, i, a) => a.indexOf(h) === i); if (kinds.length !== 2) return null; const [x, y] = kinds; const w = beats(x, y) ? x : y; return hs.map(h => h === w); };
+      const N = hands.length, t = randInt(0, 3), head = ppl.join('、') + 'の' + n + '人がじゃんけんを1回だけするとき、';
+      if (t === 0) return { category: 'probabilityApply2', question: head + n + '人のグー、チョキ、パーの出し方は、全部で何通りありますか。', answer: String(N), choices: buildChoicesFromList(String(N), [String(n * 3), String(N * 2), String(9), String(6), String(N - 3)].filter(x => x !== String(N))), steps: ['1人3通りずつなので 3' + (n === 3 ? '×3×3 = 27' : '×3 = 9') + '通り'] };
+      if (t === 1) { const c = hands.filter(h => { const r = res(h); return r && r[0] && r.filter(Boolean).length === 1; }).length; return R(head + 'Aだけが勝つ確率を求めなさい。', c, N, ['全部で' + N + '通り', 'Aだけが勝つのは、Aがグー・チョキ・パーのどれかで' + (n === 3 ? '残り2人がAに負ける手' : 'Bが負ける手') + ' → ' + c + '通り']); }
+      if (t === 2) { const c = hands.filter(h => !res(h)).length; return R(head + 'あいこになる確率を求めなさい。', c, N, ['全部で' + N + '通り', 'あいこ：' + (n === 3 ? '全員同じ手3通り + 全員ちがう手6通り' : '同じ手3通り') + ' = ' + c + '通り']); }
+      const c = hands.filter(h => { const r = res(h); return r && r[0]; }).length; return R(head + 'Aが勝つ（Aをふくむ勝った人がいる）確率を求めなさい。', c, N, ['全部で' + N + '通り', 'Aが勝ちに入るのは' + c + '通り']);
+    }
+    if (pat === 8) {
+      // 大小のさいころ(定期テスト)
+      const k = randInt(8, 10), m = pick([2, 3]);
+      const t = pick([['出た目の数の和が' + k + '以上になる確率', p => p[0] + p[1] >= k], ['出た目の数の積が' + m + 'の倍数になる確率', p => (p[0] * p[1]) % m === 0], ['少なくとも一方は奇数の目が出る確率', p => p[0] % 2 === 1 || p[1] % 2 === 1], ['少なくとも一方は偶数の目が出る確率', p => p[0] % 2 === 0 || p[1] % 2 === 0], ['出た目の数の和が' + k + '以下になる確率', p => p[0] + p[1] <= k]]);
+      const c = dice.filter(t[1]).length;
+      return R('大小2つのさいころを投げるとき、' + t[0] + 'を求めなさい。', c, 36, [/少なくとも/.test(t[0]) ? '「少なくとも一方は〜」= 1 −（両方とも〜でない確率）' : '表をかいて数える', 'あてはまるのは' + c + '通り（全部で36通り）']);
+    }
+    if (pat === 9) {
+      // 硬貨の合計金額
+      const [x, y] = pick([[10, 50], [10, 100], [50, 100]]), coins = [x, x, y, y], outs = [];
+      for (let m = 0; m < 16; m++) { let s = 0; coins.forEach((c, i) => { if (m & (1 << i)) s += c; }); outs.push(s); }
+      const vals = outs.filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b), th = vals[randInt(1, vals.length - 2)], up = Math.random() < 0.5;
+      const c = outs.filter(v => (up ? v >= th : v <= th)).length;
+      return R(x + '円、' + y + '円の硬貨が2枚ずつあります。この4枚を同時に投げるとき、表が出た硬貨の合計金額が' + th + '円' + (up ? '以上' : '以下') + 'になる確率を求めなさい。', c, 16, ['4枚の表・裏の出方は 2×2×2×2 = 16通り（同じ金額の硬貨も区別する）', th + '円' + (up ? '以上' : '以下') + 'になるのは' + c + '通り']);
+    }
+    if (pat === 10) {
+      // 袋から同時に2個(色)
+      const r = randInt(2, 4), w = randInt(1, 3), b = 1, balls = [];
+      for (let i = 0; i < r; i++) balls.push('赤'); for (let i = 0; i < w; i++) balls.push('白'); balls.push('黒');
+      const prs = []; for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) prs.push([balls[i], balls[j]]);
+      const N = prs.length, cnt = f => prs.filter(f).length;
+      const opts = [['ア', '取り出した2個の球がともに赤球である', p => p[0] === '赤' && p[1] === '赤'], ['イ', '取り出した2個の球がともに白球である', p => p[0] === '白' && p[1] === '白'], ['ウ', '取り出した2個の球に黒球がふくまれる', p => p[0] === '黒' || p[1] === '黒'], ['エ', '取り出した2個の球の色が異なる', p => p[0] !== p[1]], ['オ', '取り出した2個の球が赤球と黒球である', p => p.indexOf('赤') >= 0 && p.indexOf('黒') >= 0]];
+      const head = '袋の中に、赤球' + r + '個、白球' + w + '個、黒球' + b + '個の合計' + balls.length + '個の球が入っています。この袋の中から同時に2個の球を取り出すとき、';
+      const cs = opts.map(o => cnt(o[2])), pairs = [];
+      for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (cs[i] === cs[j]) pairs.push(opts[i][0] + 'と' + opts[j][0]);
+      if (pairs.length === 1 && Math.random() < 0.5) {
+        const all = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) all.push(opts[i][0] + 'と' + opts[j][0]);
+        const q = head + '次のア〜オの中から確率が同じであるものを2つ選びなさい。';
+        return { category: 'probabilityApply2', question: q, questionHtml: q + '<br>' + opts.map(o => o[0] + '　' + o[1] + '。').join('<br>'), answer: pairs[0], choices: shuffle([pairs[0]].concat(shuffle(all.filter(x => x !== pairs[0])).slice(0, 3))), steps: ['2個の取り出し方は全部で' + N + '通り', opts.map((o, i) => o[0] + '：' + cs[i] + '通り').join('、'), '同じ数になるのは ' + pairs[0]] };
+      }
+      const c = cnt(p => p.indexOf('赤') >= 0 && p.indexOf('白') >= 0);
+      return R(head + '取り出した2個の球が赤球と白球である確率を求めなさい。', c, N, ['2個の取り出し方は全部で ' + balls.length + '×' + (balls.length - 1) + '÷2 = ' + N + '通り', '赤と白：' + r + '×' + w + ' = ' + c + '通り']);
+    }
+    // 数直線の上を動く点
+    const n = randInt(2, 5), outs = []; for (let m = 0; m < (1 << n); m++) { let p = 0; for (let i = 0; i < n; i++) p += (m & (1 << i)) ? 1 : -1; outs.push(p); }
+    const cand = outs.filter((v, i, a) => a.indexOf(v) === i), k = pick(cand), c = outs.filter(v => v === k).length;
+    return R('数直線の原点に点Pがあります。硬貨を1枚投げて、表が出ると点Pは正の方向に1だけ進み、裏が出ると負の方向に1だけ進みます。硬貨を' + n + '回投げたとき、点Pが' + (k === 0 ? '原点' : k) + 'の位置にある確率を求めなさい。', c, 1 << n, ['表・裏の出方は全部で 2' + '×2'.repeat(n - 1) + ' = ' + (1 << n) + '通り', '表の回数を□回とすると、位置は □ −（' + n + '−□）= ' + k + ' → 表が' + (n + k) / 2 + '回', '表が' + (n + k) / 2 + '回になる出方は' + c + '通り']);
   }
 
   /* ---------- 四分位範囲と箱ひげ図（中2） ---------- */
