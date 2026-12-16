@@ -19852,7 +19852,107 @@
   const PROBABILITY_BALL_COLORS_ = ['赤', '白', '青', '黄', '黒'];
   const PROBABILITY_SUM_COUNTS_ = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
 
+  // 確率の類題(2026-12-16 先生の指示：教科書の確認問題・必答問題)。数えまちがいがないよう、全部の場合を数えて求める。
+  function genProbabilityPlus_() {
+    const F = (c, n) => (c === 0 ? '0' : c === n ? '1' : frac(c, n));
+    const wr = (c, n, extra) => (extra || []).concat([F(Math.min(n, c + 1), n), F(Math.max(0, c - 1), n), F(n - c, n), F(c, n + 1), F(c, 2 * n), F(Math.min(c * 2, n), n)]);
+    const okP = x => { if (x === '0' || x === '1') return true; const m = /^(\d+)\/(\d+)$/.exec(x); return !!m && Number(m[1]) > 0 && Number(m[1]) < Number(m[2]) && gcdFn(Number(m[1]), Number(m[2])) === 1; }; // 0〜1の約分された分数だけ
+    const R = (q, c, n, steps, extra) => ({ category: 'probability', question: q, answer: F(c, n), choices: shuffle([F(c, n)].concat(wr(c, n, extra).concat(['1/' + n, '1', '0', '1/2', '1/3', '1/4', '2/3', '3/4', '1/6']).filter((x, i, a) => okP(x) && x !== F(c, n) && a.indexOf(x) === i).slice(0, 3))), steps: steps.concat(['確率 = ' + c + '/' + n + (F(c, n) !== c + '/' + n ? ' = ' + F(c, n) : '')]) });
+    const Rn = (q, v, steps, w) => ({ category: 'probability', question: q, answer: String(v), choices: buildChoicesFromList(String(v), w.map(String).filter(x => x !== String(v))), steps });
+    const pick = a => a[randInt(0, a.length - 1)];
+    const pat = randInt(0, 9);
+    if (pat === 0) {
+      // トランプ
+      const jk = Math.random() < 0.5, n = jk ? 53 : 52, head = (jk ? '1枚のジョーカーをふくむ1組53枚' : 'ジョーカーをのぞく1組52枚') + 'のトランプをよくきって1枚ひくとき、';
+      const suits = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ranks = ['エース', 'ジャック', 'クイーン', 'キング'], t = randInt(0, 4);
+      if (t === 0) { const s = pick(suits); return R(head + s + 'のカードをひく確率を求めなさい。', 13, n, [s + 'は13枚、全部で' + n + '枚'], ['1/4']); }
+      if (t === 1) { const r = pick(ranks); return R(head + r + 'のカードをひく確率を求めなさい。', 4, n, [r + 'は各マークに1枚ずつで4枚、全部で' + n + '枚'], ['1/13']); }
+      if (t === 2) { const s = pick(suits); return R(head + s + 'でないカードをひく確率を求めなさい。', n - 13, n, [s + 'でないカード = ' + n + '−13 = ' + (n - 13) + '枚'], ['3/4']); }
+      if (t === 3) return R(head + '絵札（ジャック・クイーン・キング）をひく確率を求めなさい。', 12, n, ['絵札は3種類×4マーク = 12枚']);
+      return R(head + '白紙のカードをひく確率を求めなさい。', 0, n, ['白紙のカードは入っていない → 0通り（決して起こらないことの確率は0）'], ['1/' + n]);
+    }
+    if (pat === 1 || pat === 2) {
+      // カードを2枚(3枚)ならべて整数を作る
+      let cards; const dup = pat === 2 && Math.random() < 0.4;
+      if (dup) { const b = shuffle([1, 2, 3, 4, 5, 6, 7]).slice(0, 4).sort((a, c) => a - c); cards = b.concat([b[3]]); }
+      else { cards = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4).sort((a, c) => a - c); }
+      const three = !dup && Math.random() < 0.25;
+      const outs = [];
+      cards.forEach((a, i) => cards.forEach((b, j) => { if (i === j) return; if (three) cards.forEach((c, k) => { if (k !== i && k !== j) outs.push(a * 100 + b * 10 + c); }); else outs.push(a * 10 + b); }));
+      const N = outs.length, head = cards.map(c => '[' + c + ']').join('、') + 'の' + cards.length + '枚のカードをよくきって、続けて' + (three ? 3 : 2) + '枚取り出し、取り出した順に左から右に並べて' + (three ? 3 : 2) + 'けたの整数をつくります。';
+      const t = dup ? randInt(1, 3) : randInt(0, 3);
+      if (t === 0) return Rn(head + 'できる整数は、全部で何通りありますか。', N, [three ? '百の位' + cards.length + '通り × 十の位' + (cards.length - 1) + '通り × 一の位' + (cards.length - 2) + '通り = ' + N + '通り' : '十の位' + cards.length + '通り × 一の位' + (cards.length - 1) + '通り = ' + N + '通り'], [cards.length * cards.length, N / 2, N + cards.length, cards.length * 2, 24]);
+      if (t === 1) { const c = outs.filter(x => x % 2 === 1).length; return R(head + 'できた整数が奇数になる確率を求めなさい。', c, N, ['全部で' + N + '通り（同じ数字のカードも別のカードとして数える）', '一の位が奇数になるのは' + c + '通り']); }
+      if (t === 2) { const c = outs.filter(x => x % 3 === 0).length; if (!c) return null; return R(head + 'できた整数が3の倍数になる確率を求めなさい。', c, N, ['各位の数の和が3の倍数なら3の倍数', '3の倍数：' + outs.filter(x => x % 3 === 0).filter((x, i, a) => a.indexOf(x) === i).join('、') + '（' + c + '通り）']); }
+      const sorted = outs.slice().sort((a, b) => a - b), X = sorted[Math.floor(N * (0.55 + Math.random() * 0.3))] - 1, c = outs.filter(x => x > X).length;
+      return R(head + 'できた整数が' + X + 'より大きくなる確率を求めなさい。', c, N, ['全部で' + N + '通り', X + 'より大きい：' + outs.filter(x => x > X).sort((a, b) => a - b).join('、') + '（' + c + '通り）']);
+    }
+    if (pat === 3) {
+      // 委員長と副委員長
+      const n = randInt(4, 7), ppl = 'ABCDEFG'.slice(0, n).split(''), who = pick(ppl);
+      const head = ppl.join('、') + 'の' + n + '人から、くじびきで委員長と副委員長を1人ずつ選びます。';
+      if (Math.random() < 0.5) return Rn(head + '委員長と副委員長の選び方は何通りありますか。', n * (n - 1), ['委員長' + n + '通り × 副委員長' + (n - 1) + '通り = ' + n * (n - 1) + '通り'], [n * (n - 1) / 2, n * n, n * 2, (n - 1) * (n - 2)]);
+      const vice = Math.random() < 0.4;
+      return R(head + who + 'が' + (vice ? '副委員長' : '委員長') + 'に選ばれる確率を求めなさい。', n - 1, n * (n - 1), ['選び方は全部で' + n * (n - 1) + '通り', who + 'が' + (vice ? '副委員長' : '委員長') + 'になるのは、もう1人の選び方の' + (n - 1) + '通り'], ['1/' + (n - 1), F(2, n)]);
+    }
+    if (pat === 4) {
+      // 2つを選ぶ(公民館)
+      const halls = shuffle(['東', '西', '南', '北', '中央', '駅前']).slice(0, randInt(4, 6)), n = halls.length, N = n * (n - 1) / 2;
+      const head = 'ある町の' + halls.join('、') + 'の' + n + 'つの公民館のうち、くじびきで2つを選んで会場にします。';
+      if (Math.random() < 0.5) { const h = pick(halls); return R(head + h + '公民館が選ばれる確率を求めなさい。', n - 1, N, ['2つの選び方は全部で ' + n + '×' + (n - 1) + '÷2 = ' + N + '通り', h + 'がふくまれるのは' + (n - 1) + '通り'], ['1/' + n]); }
+      const [a, b] = shuffle(halls).slice(0, 2), c = (n - 2) * (n - 3) / 2;
+      return R(head + a + '公民館と' + b + '公民館のどちらも選ばれない確率を求めなさい。', c, N, ['全部で' + N + '通り', a + 'と' + b + '以外の' + (n - 2) + 'つから2つ選ぶ：' + c + '通り']);
+    }
+    if (pat === 5 || pat === 6) {
+      // 大小2つのさいころ
+      const all = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) all.push([a, b]);
+      const isP = x => [2, 3, 5, 7, 11].indexOf(x) >= 0;
+      const s = randInt(4, 10), t = randInt(2, 4), m = randInt(4, 5);
+      const types = [
+        ['出た目の数の和が' + s + 'になる確率', p => p[0] + p[1] === s],
+        ['出た目の数の和が' + s + 'にならない確率', p => p[0] + p[1] !== s],
+        ['出た目の数の積が奇数になる確率', p => (p[0] * p[1]) % 2 === 1],
+        ['出た目の数の積が偶数になる確率', p => (p[0] * p[1]) % 2 === 0],
+        ['少なくとも一方は' + t + 'より大きい目が出る確率', p => p[0] > t || p[1] > t],
+        ['出た目の数の和が素数になる確率', p => isP(p[0] + p[1])],
+        ['少なくとも一方は' + m + 'か' + (m + 1) + 'の目が出る確率', p => p[0] >= m || p[1] >= m],
+        ['小の出る目の数が大の出る目の数の約数になる確率', p => p[0] % p[1] === 0],
+        ['2つとも同じ目が出る確率', p => p[0] === p[1]]
+      ];
+      const [txt, fn] = pick(types), c = all.filter(fn).length;
+      const hint = /少なくとも/.test(txt) ? ['「少なくとも一方は〜」は、「両方とも〜でない」場合を全体からひく', '両方とも〜でない：' + (36 - c) + '通り → 36−' + (36 - c) + ' = ' + c + '通り'] : /ならない/.test(txt) ? ['（起こらない確率）= 1 −（起こる確率）', '和が' + s + 'になるのは' + (36 - c) + '通り → ならないのは' + c + '通り'] : ['大小を（大,小）で表すと全部で36通り', 'あてはまるのは' + c + '通り（表に書き出して数える）'];
+      return R('大小2つのさいころを投げるとき、' + txt + 'を求めなさい。', c, 36, hint, c <= 21 ? [F(c, 21)] : []);
+    }
+    if (pat === 7) {
+      // くじびき(ひく順番とあたりやすさ)
+      const n = randInt(4, 7), w = randInt(1, Math.min(3, n - 2)), k = n >= 5 && Math.random() < 0.5 ? 3 : 2, ppl = 'ABC'.slice(0, k).split(''), who = randInt(0, k - 1);
+      const head = n + '本のうち' + w + '本のあたりくじが入っているくじがあります。' + ppl.join('、') + 'の' + k + '人がこの順に1本ずつくじをひくとき（ひいたくじはもどさない）、';
+      if (Math.random() < 0.25) return { category: 'probability', question: head + 'くじをひく順番によって、あたりやすさにちがいはありますか。', answer: 'ない（どの順番でも同じ）', choices: shuffle(['ない（どの順番でも同じ）', '先にひくほうがあたりやすい', 'あとにひくほうがあたりやすい', 'くじの本数によってちがう']), steps: ['どの人があたる確率も ' + F(w, n) + ' で同じ', 'だから、ひく順番によってあたりやすさにちがいはない'] };
+      // 全部の順番を数える
+      let tot = 0, hit = 0;
+      const tickets = []; for (let i = 0; i < n; i++) tickets.push(i < w);
+      const rec = (used, depth, seq) => { if (depth === k) { tot++; if (seq[who]) hit++; return; } for (let i = 0; i < n; i++) if (!used[i]) { used[i] = true; rec(used, depth + 1, seq.concat([tickets[i]])); used[i] = false; } };
+      rec([], 0, []);
+      return R(head + ppl[who] + 'のあたる確率を求めなさい。', hit * n / tot, n, ['ひき方は全部で' + tot + '通り（くじを1本ずつ区別する）', ppl[who] + 'があたるのは' + hit + '通り', '※どの順番でひいても、あたる確率は ' + w + '/' + n + ' と同じになる'], [F(w, n - 1), F(w - 1 || 1, n - 1)]);
+    }
+    if (pat === 8) {
+      // 赤球と黒球に数字(同時に2個)
+      const r = randInt(2, 4), b = randInt(3, 4), balls = [];
+      for (let i = 1; i <= r; i++) balls.push(['赤', i]); for (let i = 1; i <= b; i++) balls.push(['黒', i]);
+      const pairs = []; for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) pairs.push([balls[i], balls[j]]);
+      const N = pairs.length, same = Math.random() < 0.5, c = pairs.filter(p => (same ? p[0][0] === p[1][0] : p[0][1] === p[1][1])).length;
+      return R('袋の中に、1〜' + r + 'の数字が書かれた' + r + '個の赤球と、1〜' + b + 'の数字が書かれた' + b + '個の黒球が入っています。この袋から球を同時に2個取り出すとき、2個が' + (same ? '同じ色' : '同じ数字') + 'である確率を求めなさい。', c, N, ['2個の取り出し方は全部で ' + balls.length + '×' + (balls.length - 1) + '÷2 = ' + N + '通り', (same ? '赤どうし' + r * (r - 1) / 2 + '通り + 黒どうし' + b * (b - 1) / 2 + '通り' : '赤と黒で同じ数字：' + Math.min(r, b) + '通り') + ' = ' + c + '通り']);
+    }
+    // 赤球・白球・青球から1個
+    const rd = randInt(2, 6), wh = randInt(2, 6), bl = randInt(1, 4), N = rd + wh + bl, t = randInt(0, 3);
+    const head = '赤球' + rd + '個、白球' + wh + '個、青球' + bl + '個が入っている箱の中から球を1個取り出すとき、';
+    if (t === 0) return Rn(head + '起こりうる場合は全部で何通りありますか。', N, ['球を1個ずつ区別すると ' + rd + '+' + wh + '+' + bl + ' = ' + N + '通り'], [3, N - 1, N + 1, rd * wh * bl]);
+    if (t === 1) { const [nm, v] = pick([['赤球', rd], ['白球', wh], ['青球', bl]]); return R(head + nm + 'を取り出す確率を求めなさい。', v, N, ['全部で' + N + '通り、' + nm + 'は' + v + '通り'], ['1/3']); }
+    if (t === 2) return R(head + '赤球または白球または青球を取り出す確率を求めなさい。', N, N, ['どの球を取り出しても、赤・白・青のどれか → 必ず起こる', '必ず起こることの確率は1']);
+    return R(head + '黒球を取り出す確率を求めなさい。', 0, N, ['黒球は入っていない → 決して起こらないことの確率は0'], ['1/' + N]);
+  }
   function genProbability() {
+    if (Math.random() < 0.6) { const qp = genProbabilityPlus_(); if (qp) return qp; } // 類題(2026-12-16)を6割で出す
     const pat = randInt(0, 10);
     let question, answer, choices, steps;
     if (pat === 0) {
