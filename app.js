@@ -39217,6 +39217,33 @@
       }
       return null;
     }
+    // ⏱ 時間制限(2026-12-17 先生の指示)：Lv500以上のボス(大みそか大魔王・除夜の鐘の魔神・百八煩悩の魔神)は、
+    // 計算は50秒・文章題や図形は3分以内に答える。時間切れは不正解と同じ(HPが減る)。ほかの画面に行っても時間は進む。
+    var tbTimer_ = null;
+    function tbLimitSec_(q) {
+      var lab = String(categoryLabel[q.category] || '');
+      var html = String(q.questionHtml || '');
+      var isLong = WORD_PROBLEM_CATEGORY_IDS.indexOf(q.category) !== -1
+        || /<svg|<img|<table|<canvas/i.test(html)
+        || /文章題|図形|おうぎ形|角|三角形|四角形|円|面積|体積|証明|作図|投影|空間|立体|平行|合同|相似|三平方|速さ|割合|グラフ|データ|確率|箱ひげ|関数/.test(lab)
+        || String(q.question || '').replace(/<[^>]*>/g, '').length > 40;
+      return isLong ? 180 : 50;
+    }
+    function stopTbTimer_() { if (tbTimer_) { clearInterval(tbTimer_); tbTimer_ = null; } st.deadline = 0; }
+    function startTbTimer_(s) {
+      stopTbTimer_();
+      var my = st.data && st.data.tiers && st.data.tiers[st.data.tier];
+      if (!my || !(Number(my.minLv) >= 500) || !st.q) return;
+      st.limitSec = tbLimitSec_(st.q);
+      st.deadline = Date.now() + st.limitSec * 1000;
+      var q0 = st.q;
+      tbTimer_ = setInterval(function () {
+        if (st.q !== q0 || !st.att) { stopTbTimer_(); return; }
+        var left = Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000));
+        var el = body.querySelector('.tb-timer-left'); if (el) el.textContent = left;
+        if (left <= 0 && !st.busy) submitTb_(s, false, true);
+      }, 250);
+    }
     function render_() {
       var d = st.data;
       if (!d) { body.innerHTML = '<p class="history-summary">読み込み中…</p>'; return; }
@@ -39226,6 +39253,7 @@
         + '<li>⚔️ <b>1日3回攻撃できる！</b> 1回ごとに武器を選べるよ。たとえば🔴レッドソード（1500）で3回とも正解すると、1日に<b>4500ダメージ</b>！</li>' // 3回攻撃できることを書く(バグ報告#171、2026-12-12)
         + '<li>📖 <b>魔法の書</b>も使える！ どの書もどのボスに効く。ダメージは100＋書のダメージ（聖光爆発・暗黒崩壊なら400）。詠唱すると自分のHPが10減る。</li>'
         + '<li><b>不正解</b>だと、自分のHPが減る（レベル帯で決まる）。</li>'
+        + '<li>⏱ <b>Lv500以上のボス</b>（大みそか大魔王・除夜の鐘の魔神・百八煩悩の魔神）は時間制限あり！ <b>計算は50秒</b>、<b>文章題や図形は3分</b>以内に答えよう。時間切れは不正解と同じ。</li>'
         + '<li>ボスを倒したら、<b>その日そのボスに与えたダメージの多さ</b>に合わせてMPを分ける！ たくさんダメージを与えた人ほど、たくさんもらえる（1問正解で1000ダメージの人は、3問正解で300ダメージの人より多い）。</li>'
         + '<li>ボスは毎日6時30分に満タンで出るよ。<b>倒すと、次の日のボスはHPが1000ふえる</b>（倒せなかった日はふえない）。</li>'
         + '<li>攻撃のボタンを押したら、1回分を使うよ（問題を見てからやめても、その1回はもどらない）。</li></ul>';
@@ -39241,6 +39269,7 @@
         h += d.canSignup ? '<button type="button" class="primary-btn" data-tb="signup">👹 チームボス戦に参加する！</button>' : '<p class="history-summary">参加の申しこみは12月1日からだよ。</p>';
       } else if (st.q && st.att) {
         h += '<div class="tb-quiz"><p class="tb-name">' + (st.att.n ? '【今日の' + st.att.n + '問目】' : '') + escHtml(weaponByKey_(st.att.weapon).name) + 'で攻撃！ 正解で ' + st.att.dmg + 'ダメージ' + (st.q.tbWrong ? '<br><span class="tb-small">📕 前にまちがえた問題だよ！</span>' : '') + '</p>'
+          + (st.deadline ? '<div class="usa-timer-text">⏱ のこり <b class="tb-timer-left">' + Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000)) + '</b>秒（' + (st.limitSec >= 180 ? '文章題・図形は3分' : '計算は50秒') + '以内に答えてね）</div>' : '')
           + '<div class="question-text">' + (st.q.questionHtml || escHtml(st.q.question)) + '</div>'
           + '<div class="tb-choices">' + st.q.choices.map(function (c, i) { return '<button type="button" class="choice-btn" data-tb-ans="' + i + '">' + stepToHtml(String(c)) + '</button>'; }).join('') + '</div></div>';
       } else if (d.temptNeeded) {
@@ -39352,6 +39381,7 @@
             saveGameState(state); syncPointsNow_(s.id); try { updateGameHud(); } catch (e6) { }
           }
           st.att = res; st.q = q;
+          startTbTimer_(s);
           render_();
           // 魔法の書：詠唱の光(2026-11-26 先生の指示)
           if (w.book) playSpellFx_(spellbookById_(w.book), 'cast', { to: document.querySelector('#teamBossBody .tb-big') });
@@ -39359,9 +39389,12 @@
         return;
       }
       var ai = btn.getAttribute('data-tb-ans');
-      if (ai !== null && st.q && st.att) {
+      if (ai !== null && st.q && st.att) submitTb_(s, String(st.q.choices[Number(ai)]) === String(st.q.answer), false);
+    });
+    function submitTb_(s, ok, timedOut) {
+      {
+        stopTbTimer_();
         var q2 = st.q, att = st.att;
-        var ok = String(q2.choices[Number(ai)]) === String(q2.answer);
         try { if (ok) { if (q2.tbWrong) clearWrongQuestion(q2); } else recordWrongQuestion(q2); saveGameState(state); } catch (e5) { }
         st.busy = true;
         var send = function (retry) {
@@ -39372,7 +39405,7 @@
               st.q = null; st.att = null; st.result = '😢 答えを送れませんでした。'; load_(); return;
             }
             st.q = null; st.att = null;
-            var r = ok ? '<div class="win-banner">⭕ 正解！' : '<div class="enemy-quote-banner">❌ ざんねん！ 正解は「' + escHtml(String(q2.answer)) + '」。';
+            var r = ok ? '<div class="win-banner">⭕ 正解！' : '<div class="enemy-quote-banner">' + (timedOut ? '⏱ 時間切れ！' : '❌ ざんねん！') + ' 正解は「' + escHtml(String(q2.answer)) + '」。';
             if (!ok) {
               state.hp = Number(res.hp) || 0; saveGameState(state); try { updateGameHud(); } catch (e3) { }
               r += 'HPが' + res.penalty + '減った…</div>';
@@ -39398,7 +39431,7 @@
         };
         send(true);
       }
-    });
+    }
   })();
   /* ---------- 📐作図にチャレンジ(2026-11-18〜00001だけのプレビュー、2026-11-27から全員。本体は sakuzu.js) ---------- */
   (function () {
