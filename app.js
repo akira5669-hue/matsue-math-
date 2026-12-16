@@ -24480,6 +24480,11 @@
       else if (kind === 'reveal') { [659, 880, 1175].forEach(function (f, i) { sfxTone_(c, f, i * 0.08, 0.25, 'triangle', 0.18); }); }
       else if (kind === 'jackpot') { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { sfxTone_(c, f, i * 0.08, 0.3, 'triangle', 0.2); }); sfxTone_(c, 2093, 0.5, 0.6, 'sine', 0.12); }
       else if (kind === 'chest') { sfxSweep_(c, 120, 260, 0, 0.35, 'sawtooth', 0.06); [784, 988, 1319, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.3 + i * 0.07, 0.35, 'sine', 0.16); }); }
+      // ⚾野球ガチャの効果音(リクエスト#21、2026-12-16)
+      else if (kind === 'kakin') { sfxNoise_(c, 0, 0.05, 0.5); [2093, 2637, 3136].forEach(function (f) { sfxTone_(c, f, 0.005, 0.45, 'triangle', 0.12); }); sfxTone_(c, 4186, 0.005, 0.2, 'sine', 0.06); }
+      else if (kind === 'homerun') { sfxNoise_(c, 0, 0.05, 0.55); [2093, 2637, 3136].forEach(function (f) { sfxTone_(c, f, 0.005, 0.5, 'triangle', 0.13); }); sfxNoise_(c, 0.35, 1.6, 0.09); [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { sfxTone_(c, f, 0.5 + i * 0.12, 0.25, 'square', 0.07); }); }
+      else if (kind === 'mitt') { sfxNoise_(c, 0, 0.08, 0.45); sfxSweep_(c, 160, 60, 0, 0.12, 'sine', 0.25); }
+      else if (kind === 'out') { [523, 392, 262].forEach(function (f, i) { sfxTone_(c, f, i * 0.18, 0.3, 'triangle', 0.15); }); }
       else if (kind === 'levelup') { [784, 988, 1175, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.35 + i * 0.07, 0.3, 'sine', 0.16); }); }
     } catch (e) { }
   }
@@ -39520,6 +39525,17 @@
     foul: { t: 'ファール！', out: false }
   };
   var bbBusy_ = false;
+  // ⚾打った・見のがした結果に合わせて効果音(リクエスト#21)。pitcher=trueはピッチャー編(打たれるとカキーン、三振で勝ちの音)
+  function bbSfx_(ev, st, pitcher) {
+    try {
+      if (ev.contact) playSfx_(ev.res === 'hr' ? 'homerun' : 'kakin');
+      else if (ev.res !== 'walk' && ev.res !== 'ball') playSfx_('mitt');
+      var good = pitcher ? st.end === 'save' : st.win, bad = pitcher ? st.end === 'lose' : (st.done && !st.win);
+      if (good) setTimeout(function () { playSfx_('jackpot'); }, ev.res === 'hr' ? 1300 : 600);
+      else if (bad || (!pitcher && ev.res === 'k') || (!pitcher && BB_RES_[ev.res] && BB_RES_[ev.res].out)) setTimeout(function () { playSfx_('out'); }, 600);
+      else if (pitcher && ev.res === 'k') setTimeout(function () { playSfx_('reveal'); }, 400);
+    } catch (e) { }
+  }
   function bbDone_(r) { return !r || !r.ab || !!r.done; }
   function bbNewGame_() { return { ab: 1, n: 0, balls: 0, strikes: 0, bases: [1, 1, 1], home: 0, away: 3, pitches: [], done: false, win: false }; }
   // 1球の結果の文。stは投げたあとの試合のようす。
@@ -39897,6 +39913,7 @@
       sc.classList.remove('bb-live');
       setTimeout(function () {
         bbHitCls_(ev, st).split(' ').forEach(function (c) { sc.classList.add(c); });
+        bbSfx_(ev, st, false);
         out.insertAdjacentHTML('beforeend', '<div class="pk-big ' + (st.win ? 'pk-win' : (st.done || ev.res === 'strike') ? 'pk-lose' : '') + '">' + bbEvText_(ev, st) + '</div>');
       }, 80);
       setTimeout(function () { L.done(''); }, st.done ? 2600 : ev.contact ? 2400 : 1600);
@@ -40037,6 +40054,7 @@
         if (ev.res !== 'walk') setTimeout(function () { sc.classList.add('bb-swing'); }, 430);
         setTimeout(function () {
           ptHitCls_(ev).split(' ').forEach(function (c) { sc.classList.add(c); });
+          bbSfx_(ev, st, true);
           out.insertAdjacentHTML('beforeend', '<div class="pk-big ' + (st.end === 'lose' ? 'pk-lose' : (ev.res === 'strike' || ev.res === 'k' || st.end === 'save') ? 'pk-win' : '') + '">' + ptEvText_(ev, st) + '</div>');
         }, 650);
         setTimeout(function () { done(''); }, st.done ? 2800 : ev.contact ? 2400 : 1600);
