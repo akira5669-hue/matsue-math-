@@ -25081,7 +25081,7 @@
     var update = function () { btn.hidden = (window.scrollY || document.documentElement.scrollTop || 0) < 400; };
     window.addEventListener('scroll', update, { passive: true });
     btn.addEventListener('click', function () {
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+      window.scrollTo(0, 0); // すぐに一番上へ(バグ報告#200：ゆっくり動いている間に画面にさわると止まっていた)
     });
     update();
   })();
@@ -31178,6 +31178,11 @@
     return html;
   }
   function finishUsaCrossing_() {
+    // 今日の分(平日1周・土日3周)をもう達成していたら、ゴールは明日にする(バグ報告#204：2台の端末で上限をこえた)
+    if (usaCrossingLapDoneToday_()) {
+      state.usaCrossingProgress = USA_CROSSING_GOAL_ - 1; state.usaCrossingCorrect = 0; touchUsaRun_(); saveGameState(state);
+      return '<div class="enemy-quote-banner">⏰ 今日はもう' + usaLapLimitToday_() + '周達成しているので、' + ((Number(state.usaCrossingLaps) || 0) + 1) + '周目のゴールは明日！' + usaLapLimitText_() + '（明日、あと' + USA_CROSSING_CORRECT_PER_STATE_ + '問正解でゴール）</div>';
+    }
     state.usaCrossingActive = false;
     state.usaCrossingProgress = 0;
     state.usaCrossingCorrect = 0;
@@ -35846,6 +35851,8 @@
   }
   // 入力した式を計算する。式として正しくなければnullを返す。
   function a10Eval_(tokens) {
+    // 2(2+3) や (1+2)(3+4) のように「×」を省いた書き方もOKにする(バグ報告#202)
+    tokens = tokens.reduce(function (a, t) { var p = a[a.length - 1]; if (t.t === '(' && p && (p.n != null || p.t === ')')) a.push({ t: '×' }); a.push(t); return a; }, []);
     var pos = 0;
     function peek() { return tokens[pos]; }
     function expr() {

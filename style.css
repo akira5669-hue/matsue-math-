@@ -3120,3 +3120,6 @@ body.ds-fx-shake { animation: ds-shake .5s linear; }
 .gm.is-spinning, .gm-spark, .gm-lights i { will-change: transform, opacity; }
 
 #settingsDailyLimitNote { white-space: pre-line; }
+
+/* 画像を長押ししても、大きく表示されたり保存メニューが出たりしないようにする(バグ報告#201) */
+img { -webkit-touch-callout: none; }
