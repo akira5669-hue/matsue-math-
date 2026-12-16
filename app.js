@@ -21468,6 +21468,7 @@
     var today = todayKey();
     if (today <= '2026-10-31') return 100;
     if (today <= '2026-11-30') return 50;
+    if (today >= '2027-01-01') return 15; // 2027-01-01〜 15個まで(2026-12-17 先生の指示。こえている人はサーバーで15個に減らす)
     return 30;
   }
   function treasureChestTotal_() {
@@ -23752,6 +23753,7 @@
     renderUsaCrossingBanner_();
     try { renderTeamBossBanner_(); } catch (eTbb) { }
     try { renderRewardFreezeBanner_(); } catch (eRfb) { }
+    try { renderChestCapBanner_(); } catch (eCcb) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
     if (teamBossRefreshBtn_) { try { teamBossRefreshBtn_(); } catch (eTb) { } }
@@ -25831,6 +25833,21 @@
   // 👹チームボス戦の申しこみの告知(2026-12-05 先生の指示：告知を出せば申しこみがふえるはず)。12/31まで全員に出す。
   // 日付・ボスの数字は lib/handlers/teamBoss.js の TB_START_・TB_TIERS_ と揃えること。
   // 🔒黒帯・500問以上の単元はMP・HPなしの告知(2026-12-06〜2027-01-31。12/20からは「始まりました」)
+  // 📦 宝箱は15個まで(2027-01-01〜)の告知(2026-12-17 先生の指示)
+  function renderChestCapBanner_() {
+    var b = document.getElementById('chestCapBanner');
+    if (!b) return;
+    var today = todayKey();
+    if (today > '2027-01-10') { b.hidden = true; return; }
+    b.hidden = false;
+    var have = treasureChestTotal_();
+    var t = document.getElementById('chestCapBannerText');
+    if (t) t.textContent = (today >= '2027-01-01'
+      ? '📢【お知らせ】📦宝箱は、最大15個までになりました。15個より多く持っていた人は、自動で15個に減りました。'
+      : '📢【大事なお知らせ】今月末で、📦宝箱は最大15個までになります。15個以上持っている人は、それまでに宝箱を開けてね。開けないと、15個以上の人は自動で15個に減ります。')
+      + '宝箱を開けてもらえるMPは、1日の上限の100MPと関係なく入ります。'
+      + (today < '2027-01-01' && have > 15 ? '（今あなたは宝箱を' + have + '個持っています）' : '');
+  }
   function renderRewardFreezeBanner_() {
     var b = document.getElementById('rewardFreezeBanner');
     if (!b) return;

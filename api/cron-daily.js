@@ -9,6 +9,7 @@ const { dateKeyTokyo, previousDateKeyTokyo, previousMonthKeyTokyo } = require('.
 const { handleDistributeDailyEffortSeed, handleDistributeMonthlyEffortSeed } = require('../lib/handlers/effortSeedReward');
 const { handleDistributeChallengeFruits } = require('../lib/handlers/challengeReward');
 const { handleDistributeWisdomSeeds, handleSnapshotReadingHallOfFame } = require('../lib/handlers/reading');
+const { handleTrimTreasureChests } = require('../lib/handlers/shop');
 
 async function runSafely_(fn) {
   try {
@@ -36,6 +37,9 @@ module.exports = async (req, res) => {
   const results = {
     dailyEffortSeed: await runSafely_(() => handleDistributeDailyEffortSeed({ id: '00001', dateKey: yesterdayDateKey })),
   };
+
+  // 📦 2027-01-01〜 宝箱は15個まで。こえている人を15個に減らす(1/1より前は何もしない)
+  results.trimTreasureChests = await runSafely_(() => handleTrimTreasureChests());
 
   if (isFirstOfMonth) {
     const prevMonthKey = previousMonthKeyTokyo(now);
