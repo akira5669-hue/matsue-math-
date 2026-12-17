@@ -39075,7 +39075,8 @@
     var NEWS_MIN_QS_ = 15;
     function newsMonth_(x) { return Number(String(x.d || '').slice(5, 7)) || 0; }
     function newsQs_() {
-      var all = (Array.isArray(window.NEWS_QS) ? window.NEWS_QS : []).filter(function (x) { return x && x.d && x.q && x.a && Array.isArray(x.w); });
+      var kidsQs_ = newsElem_();
+      var all = (Array.isArray(window.NEWS_QS) ? window.NEWS_QS : []).filter(function (x) { return x && x.d && x.q && x.a && Array.isArray(x.w) && (!!x.k === kidsQs_); }); // 小学生はk:1の問題だけ、中学生はkのない問題だけ(2026-12-17)
       var now = new Date(); var lim = new Date(now.getFullYear(), now.getMonth() - 2, 1);
       var limKey = lim.getFullYear() + '-' + String(lim.getMonth() + 1).padStart(2, '0') + '-01';
       var fresh = all.filter(function (x) { return x.d >= limKey; });
