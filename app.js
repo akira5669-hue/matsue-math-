@@ -23775,7 +23775,14 @@
     var rqTg = document.getElementById('requestToggle'); if (rqTg) { rqTg.hidden = !(isAdminSession_() || (Number(state.level) || 0) >= 800)  /* 💡リクエストはLv800〜(request.jsと揃える) */; if (rqTg.hidden) { var rqPn = document.getElementById('requestPanel'); if (rqPn) rqPn.setAttribute('hidden', ''); } }
     var nwTg = document.getElementById('newsToggle'); if (nwTg) { nwTg.hidden = !newsVisible_(); if (nwTg.hidden) { var nwPn = document.getElementById('newsPanel'); if (nwPn) nwPn.setAttribute('hidden', ''); } }
     // 📰時事問題の告知(11/30まで、時事問題が見える人だけ)
-    var nwBn = document.getElementById('newsBanner'); if (nwBn) nwBn.hidden = !(newsVisible_() && todayKey() <= newsBannerEnd_());
+    // 📰小4〜小6への公開の告知(2026-12-17〜12-31)。中学生向けの告知(11/30まで)と同じ枠を使い、文を小学生向けにする
+    var nwBn = document.getElementById('newsBanner');
+    if (nwBn) {
+      var nwElem_ = newsElem_();
+      nwBn.hidden = !(newsVisible_() && todayKey() <= (nwElem_ ? newsElemBannerEnd_() : newsBannerEnd_()));
+      var nwBt = document.getElementById('newsBannerText');
+      if (nwBt && nwElem_) nwBt.textContent = '📰【NEW】小学4〜6年生も「時事問題」が解けるようになりました！最近のニュースから4択で出題。1問正解で1MP、1日5MPまで（計算・文章題などの1日100MPの上限とは別にもらえる）。毎週月曜日に新しい問題が増えるよ！';
+    }
     try { renderTeikiBanner_(); var tks_ = loadSession(); if (tks_ && tks_.id && teikiFetchedFor_ !== tks_.id) { teikiFetchedFor_ = tks_.id; teikiDone_ = null; fetchTeikiDone_(); } } catch (eTk) { }
     if (els.surveyToggle) { els.surveyToggle.hidden = !surveyVisible_(); if (els.surveyToggle.hidden && els.surveyPanel) els.surveyPanel.setAttribute('hidden', ''); }
     if (els.gachaToggle) { els.gachaToggle.hidden = !gachaVisible_(); if (els.gachaToggle.hidden && els.gachaPanel) els.gachaPanel.setAttribute('hidden', ''); }
@@ -39031,9 +39038,9 @@
   })();
 
   /* ---------- 📰時事問題(2026-11-15〜。問題は news-data.js、毎週自動で追加・最大3か月分) ----------
-     中学生だけが解ける4択の時事問題。NEWS_OPEN_がfalseの間は先生(00001)だけのプレビュー(先生が問題を確認してから公開)。
-     MP：1問正解で1MP、1日NEWS_MP_DAILY_(10)MPまで。計算・文章題などの1日上限とは別枠(pointsTodayNews)(2026-11-15 先生の指示)。
-     pointsTodayNewsはサーバー(sync.js、points_today_news)でも1日10MPまでに制限し、端末どうしで大きい方にそろえる。
+     中学生と小4〜小6(2026-12-17〜)が解ける4択の時事問題。NEWS_OPEN_がfalseの間は先生(00001)だけのプレビュー(先生が問題を確認してから公開)。
+     MP：1問正解で1MP、1日newsMpDaily_()MPまで(中学生10・小学生5)。計算・文章題などの1日上限とは別枠(pointsTodayNews)(2026-11-15・12-17 先生の指示)。
+     pointsTodayNewsはサーバー(sync.js、points_today_news)でも同じ上限に制限し、端末どうしで大きい方にそろえる。
      問題は複数の情報源で確かめられたニュースだけから作る。 */
   var NEWS_OPEN_ = true; // 2026-11-15 先生が問題を確認して公開OK(中学生に公開)
   function newsBannerEnd_() { return '2026-11-30'; } // 時事問題の告知を出す最後の日(関数にして、読み込み順に関係なく使えるように)
@@ -39041,14 +39048,21 @@
     var s = loadSession();
     if (!s || !s.id) return false;
     if (s.id === '00001') return true;
-    return NEWS_OPEN_ && String(s.grade || '').charAt(0) === '中';
+    return NEWS_OPEN_ && (String(s.grade || '').charAt(0) === '中' || newsElem_());
   }
+  // 小4〜小6(2026-12-17〜 先生の指示で公開。1日5MPまで)
+  function newsElem_() {
+    var s = loadSession();
+    return !!(s && s.id !== '00001' && /^小[456]$/.test(String(s.grade || '')));
+  }
+  function newsElemBannerEnd_() { return '2026-12-31'; } // 小学生向けの告知を出す最後の日
   (function () {
     var tg = document.getElementById('newsToggle');
     var panel = document.getElementById('newsPanel');
     if (!tg || !panel) return;
     var $ = function (id) { return document.getElementById(id); };
-    var NEWS_MP_DAILY_ = 10;
+    // 1日にもらえるMP：中学生10MP、小学生(小4〜小6)5MP(2026-12-17 先生の指示。sync.jsと揃える)
+    function newsMpDaily_() { return newsElem_() ? 5 : 10; }
     // 問題は news-data.js(window.NEWS_QS)。d:ニュースの日付 / q:問題 / a:正解 / w:まちがいの選択肢3つ / e:解説
     // 毎週クラウドの定期タスクが問題を足す。ニュースは最大3か月分(今月と前の2か月)。月が変わったら3か月前の月の分を消す
     // (例：10月・11月・12月はそのまま、1月になったら10月の分を消す)(2026-11-15 先生の指示)。
@@ -39102,7 +39116,7 @@
       if (state.pointsDate !== today) { state.pointsDate = today; state.pointsToday = 0; state.pointsTodayCalc = 0; state.pointsTodayWord = 0; state.pointsTodayScience = 0; state.pointsTodayBonus = 0; state.curseBonusToday = 0; state.pointsTodayNews = 0; state.pointsTodaySakuzu = 0; }
       var got = mpToday_();
       // 計算などの1日上限とは別枠(2026-11-15 先生の指示)。
-      var add = Math.max(0, Math.min(1, NEWS_MP_DAILY_ - got));
+      var add = Math.max(0, Math.min(1, newsMpDaily_() - got));
       if (add <= 0) return 0;
       state.pointsTodayNews = got + add;
       state.points += add;
@@ -39113,7 +39127,7 @@
       return add;
     }
     function renderScore_() {
-      $('newsScore').textContent = (nw.total ? '今回 ' + nw.total + '問中 ' + nw.ok + '問正解　' : '') + '今日のMP ' + mpToday_() + '/' + NEWS_MP_DAILY_ + '（1問正解で1MP）';
+      $('newsScore').textContent = (nw.total ? '今回 ' + nw.total + '問中 ' + nw.ok + '問正解　' : '') + '今日のMP ' + mpToday_() + '/' + newsMpDaily_() + '（1問正解で1MP）';
       var note = $('newsAdminNote');
       if (note) note.textContent = NEWS_OPEN_ ? '' : '　🧪今は先生(00001)だけのプレビューです。';
     }
@@ -39145,7 +39159,7 @@
         if (Number(b.getAttribute('data-news-ans')) === okIdx) b.classList.add('is-correct');
         else if (b === btn) b.classList.add('is-incorrect');
       });
-      var mpLine = !ok ? '' : add > 0 ? '　+' + add + 'MP' : '（今日のMPは' + NEWS_MP_DAILY_ + 'MPまでもらったよ）';
+      var mpLine = !ok ? '' : add > 0 ? '　+' + add + 'MP' : '（今日のMPは' + newsMpDaily_() + 'MPまでもらったよ）';
       try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { } // 🔊効果音(リクエスト#19)
       var fb = $('newsFb');
       fb.className = 'ns-fb ' + (ok ? 'ns-ok' : 'ns-ng');
