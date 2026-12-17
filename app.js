@@ -23578,7 +23578,8 @@
           winHtml += checkUsaCrossingTemptation_();
           if (state.usaCrossingActive && state.usaCrossingProgress === USA_PARTY_STATE_) winHtml += usaHomePartyHtml_();
           if (state.usaCrossingActive && state.usaCrossingProgress === USA_RESTAURANT_STATE_) winHtml += usaRestaurantHtml_();
-          if (state.usaCrossingActive) winHtml += necklaceOfferHtml_();
+          // ゴール(50州目)では商人は来ない(詐欺が出ない州なのに出たと思われた。バグ報告#208)
+          if (state.usaCrossingActive && state.usaCrossingProgress < USA_CROSSING_GOAL_) winHtml += necklaceOfferHtml_();
           if (state.usaCrossingActive && state.usaCrossingProgress >= USA_CROSSING_GOAL_) {
             winHtml += finishUsaCrossing_();
           }
@@ -24278,7 +24279,16 @@
       const percentkunFled = !speedSeedSaved && state.rareType === 'percentkun';
       state.streak = 0;
       // ゼロドラゴンと戦っている間は、まちがえるとHP-100(0より下にはならない)
-      if (!state.worldBossActiveStage && state.rareType === 'zerodragon' && state.zeroDragonFight) {
+      // 鋼の鎧があれば、炎のダメージも鎧が防ぐ(このときはふつうのHP-1も無し。鎧は1回分だけ使う)(バグ報告#209)
+      let zdArmorBlocked_ = false;
+      if (!state.worldBossActiveStage && state.rareType === 'zerodragon' && state.zeroDragonFight && hasSteelArmorCharge_()) {
+        zdArmorBlocked_ = true;
+        state.steelArmorCharges = (Number(state.steelArmorCharges) || 0) - 1;
+        missLineHtml += state.steelArmorCharges > 0
+          ? `<div class="enemy-quote-banner">🛡️ 鋼の鎧が、ゼロドラゴンの炎を防いだ！ダメージなし！（残り${state.steelArmorCharges}回）</div>`
+          : `<div class="enemy-quote-banner">🛡️ 鋼の鎧が、ゼロドラゴンの炎を防いだ！ダメージなし！…鎧は壊れてなくなった。</div>`;
+        saveGameState(state);
+      } else if (!state.worldBossActiveStage && state.rareType === 'zerodragon' && state.zeroDragonFight) {
         state.hp = Math.max(0, (Number(state.hp) || 0) - ZERODRAGON_HP_PENALTY_);
         missLineHtml += `<div class="enemy-quote-banner">🐉🔥 ゼロドラゴンの炎！HPが${ZERODRAGON_HP_PENALTY_}減った…（今のHP ${state.hp}）</div>`;
         saveGameState(state);
@@ -24376,7 +24386,7 @@
       // 「まだ天使の涙になっていない時だけ」でよい。
       state.wrongStreak = (state.wrongStreak || 0) + 1;
       // 天使の涙は1日1回まで(2026-11-10 バグ報告#4：わざと2問まちがえるだけで何度でも出せて、MPや宝箱をかせげた)。
-      if (state.wrongStreak >= 2 && !state.worldBossActiveStage && state.rareType !== 'angelTears' && angelTearsAvailableToday_()) {
+      if (state.wrongStreak >= 2 && !state.worldBossActiveStage && state.rareType !== 'angelTears' && !(state.rareType === 'zerodragon' && state.zeroDragonFight) && angelTearsAvailableToday_()) {
         markAngelTearsToday_();
         state.rareType = 'angelTears';
         missLineHtml += `<div class="enemy-quote-banner">${RARE_TYPES.angelTears.lines.appear}</div>`;
@@ -24567,6 +24577,8 @@
             }
           }).catch(function () { });
         }
+      } else if (zdArmorBlocked_) {
+        // ゼロドラゴンの炎を鎧が防いだときは、ここでは何もしない(鎧を2回使わない)(バグ報告#209)
       } else if (isHpDamageActive_() && hasSteelArmorCharge_()) {
         state.steelArmorCharges = (Number(state.steelArmorCharges) || 0) - 1;
         missLineHtml += state.steelArmorCharges > 0
@@ -25128,8 +25140,10 @@
     src.buffer = buf; g.gain.setValueAtTime(vol || 0.3, t);
     src.connect(g); g.connect(ctx.destination); src.start(t);
   }
+  var sfxLastTs_ = 0;
   function playSfx_(kind) {
     if (!sfxEnabled_()) return;
+    sfxLastTs_ = Date.now();
     try {
       if (!sfxCtx_) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; sfxCtx_ = new AC(); }
       var c = sfxCtx_;
@@ -25701,6 +25715,9 @@
     '🐞【直しました(124)】💥爆裂想像力クイズで、ログアウトしてまたログインすると、解いた問題をまた解けて、HPももらえていたのを直しました。',
     '🐞【直しました(125)】「三角形の合同（中2）」で、図にACの線がなく、△ABCが見えない問題がありました。図を直しました（似た問題で、BCの線がない図も直しました）。',
     '🐞【直しました(126)】⚾野球ガチャの説明に、ファールのことを書き足しました（ファールはストライクに数えます。2ストライクのあとのファールは数えず、もう1球）。',
+    '🐞【直しました(139)】🐉ゼロドラゴンと戦っている間は、2問まちがえても「天使の涙」に変わらないようにしました。',
+    '🐞【直しました(138)】🐉ゼロドラゴンと戦っているとき、🛡️鋼の鎧があると「ダメージなし」と出るのにHPが100減っていました。鎧が炎を防いで、HPが減らないようにしました。',
+    '🐞【直しました(137)】🇺🇸アメリカ横断で、詐欺などの確認画面が出る直前の正解の効果音が鳴らなかったのを直しました。ゴール（50州目）では🕴️あやしい商人が来ないようにしました。',
     '🐞【直しました(136)】🕴️あやしい商人が来たとき、キーボードの1・2でも「買う」「ことわる」を選べるようにしました（Enterだけでは進まず、固まったように見えていました）。',
     '🐞【直しました(135)】🇺🇸アメリカ横断で、2台の端末を使うと1日の周の上限（平日1周・土日3周）をこえてしまうことがありました。アプリとサーバーの両方で確認するようにしました。',
     '🐞【直しました(134)】ランキングのあだ名「聖なるの〇〇」「蒼きの〇〇」を「聖なる〇〇」「蒼き〇〇」にしました。',
@@ -31059,6 +31076,8 @@
   function usaConfirm_(msg) {
     var tEl = els.feedback && els.feedback.querySelector('.usa-timer-text');
     if (tEl) tEl.innerHTML = '⏸ 時間は止まっているよ';
+    // 正解・不正解の音が鳴り終わってから確認画面を出す(すぐ出すと音が止まってしまう。バグ報告#207)
+    if (sfxEnabled_()) { var sfxWait_ = sfxLastTs_ + 450; while (Date.now() < sfxWait_) { } }
     var yes = false;
     try { yes = usaConfirmAsk_(msg); } finally { usaDialogClosedAt_ = Date.now(); }
     return yes;
