@@ -21919,7 +21919,7 @@
     // ダブル成功・今日のミッションなど、1日上限を経由しない加算の当日合計
     // (サーバー側でも保持し、複数端末で二重に加算されないようにする用)。
     pointsTodayBonus: (savedProgress && Number(savedProgress.pointsTodayBonus)) || (savedGame && Number(savedGame.pointsTodayBonus)) || 0,
-    // 📰時事問題でもらったMPの当日合計(上限とは別枠・1日10MPまで。サーバーでも数えて、端末を何台使っても10MPまで)
+    // 📰時事問題でもらったMPの当日合計(上限とは別枠・1日5MPまで(2026-12-17〜。前は10MP)。サーバーでも数えて、端末を何台使っても10MPまで)
     pointsTodayNews: (savedProgress && Number(savedProgress.pointsTodayNews)) || (savedGame && Number(savedGame.pointsTodayNews)) || 0,
     pointsTodaySakuzu: (savedProgress && Number(savedProgress.pointsTodaySakuzu)) || (savedGame && Number(savedGame.pointsTodaySakuzu)) || 0,
     // ボン・ミスコの呪い中に稼いだMPの当日累計(pointsDateが変わるとリセット)。
@@ -26529,7 +26529,7 @@
       }
     }
     if (res && res.ok && adoptUsaRun_(res.usaCrossingRun)) saveGameState(state);
-    // 📰時事問題の今日のMP：ほかの端末でもらった分があれば、同期のたびにそろえる(何台使っても1日10MPまで)
+    // 📰時事問題の今日のMP：ほかの端末でもらった分があれば、同期のたびにそろえる(何台使っても1日5MPまで)
     if (res && res.ok && res.pointsDate === todayKey() && state.pointsDate === todayKey() && (Number(res.pointsTodayNews) || 0) > (Number(state.pointsTodayNews) || 0)) {
       state.pointsTodayNews = Number(res.pointsTodayNews) || 0;
       saveGameState(state);
@@ -39062,7 +39062,7 @@
     if (!tg || !panel) return;
     var $ = function (id) { return document.getElementById(id); };
     // 1日にもらえるMP：中学生10MP、小学生(小4〜小6)5MP(2026-12-17 先生の指示。sync.jsと揃える)
-    function newsMpDaily_() { return newsElem_() ? 5 : 10; }
+    function newsMpDaily_() { return 5; } // 2026-12-17〜 中学生も小学生も5MP(先生の指示)
     // 問題は news-data.js(window.NEWS_QS)。d:ニュースの日付 / q:問題 / a:正解 / w:まちがいの選択肢3つ / e:解説
     // 毎週クラウドの定期タスクが問題を足す。ニュースは最大3か月分(今月と前の2か月)。月が変わったら3か月前の月の分を消す
     // (例：10月・11月・12月はそのまま、1月になったら10月の分を消す)(2026-11-15 先生の指示)。
@@ -39107,7 +39107,7 @@
         return '<button type="button" class="ghost-btn ns-theme' + (t.id === nw.theme ? ' is-on' : '') + '" data-news-theme="' + t.id + '">' + t.label + '</button>';
       }).join('');
     }
-    // 今日もらった時事のMP(state.pointsTodayNews)。サーバー(sync.js)でも数えて端末どうしで大きい方にそろえるので、何台使っても1日10MPまで。
+    // 今日もらった時事のMP(state.pointsTodayNews)。サーバー(sync.js)でも数えて端末どうしで大きい方にそろえるので、何台使っても1日5MPまで。
     function mpToday_() { return state.pointsDate === todayKey() ? (Number(state.pointsTodayNews) || 0) : 0; }
     function giveMp_() {
       var session = loadSession();
