@@ -25722,6 +25722,8 @@
     '🐞【直しました(124)】💥爆裂想像力クイズで、ログアウトしてまたログインすると、解いた問題をまた解けて、HPももらえていたのを直しました。',
     '🐞【直しました(125)】「三角形の合同（中2）」で、図にACの線がなく、△ABCが見えない問題がありました。図を直しました（似た問題で、BCの線がない図も直しました）。',
     '🐞【直しました(126)】⚾野球ガチャの説明に、ファールのことを書き足しました（ファールはストライクに数えます。2ストライクのあとのファールは数えず、もう1球）。',
+    '🐞【直しました(141)】🏫高校受験問題で、正解したのに「今日の正解数」が1問少なく表示されることがあったのを直しました。',
+    '🐞【直しました(140)】📰時事問題で、小学生がボタンを押しても答えられなかったのを直しました。',
     '🐞【直しました(139)】🐉ゼロドラゴンと戦っている間は、2問まちがえても「天使の涙」に変わらないようにしました。',
     '🐞【直しました(138)】🐉ゼロドラゴンと戦っているとき、🛡️鋼の鎧があると「ダメージなし」と出るのにHPが100減っていました。鎧が炎を防いで、HPが減らないようにしました。',
     '🐞【直しました(137)】🇺🇸アメリカ横断で、詐欺などの確認画面が出る直前の正解の効果音が鳴らなかったのを直しました。ゴール（50州目）では🕴️あやしい商人が来ないようにしました。',
@@ -38079,12 +38081,15 @@
       zukeiInFlight_ = Promise.all([zukeiInFlight_, pr.catch(function () {})]);
       pr.then(function (res) {
         if (!res || !res.ok) { if (retry) setTimeout(function () { send(false); }, 2500); return; }
-        // あとに答えた問題の返事がまだなら、この(古い)返事で数を上書きしない(バグ報告#83)
-        if (mySeq !== zukei_.seq && res.counted !== false) return;
-        zukei_.answeredToday = Number(res.answeredToday) || 0;
-        if (typeof res.correctToday === 'number') zukei_.correctToday = res.correctToday;
-        if (typeof res.kokoCorrectToday === 'number') zukei_.kokoCorrectToday = res.kokoCorrectToday;
-        if (typeof res.kokoAnsweredToday === 'number') zukei_.kokoAnsweredToday = res.kokoAnsweredToday;
+        // 返事の順番が入れかわる(通信の再送など)と、サーバーの数が画面より1少ないまま表示されることがあった(バグ報告#210)。
+        // ふつうは画面の数とサーバーの数の大きい方にする。今の問題がサーバーで数えられなかった(2秒ルール)ときだけ、サーバーの数にする。
+        var useServer_ = mySeq === zukei_.seq && res.counted === false;
+        var pick_ = function (cur, sv) { sv = Number(sv) || 0; return useServer_ ? sv : Math.max(Number(cur) || 0, sv); };
+        if (mySeq !== zukei_.seq && res.counted === false) return;
+        zukei_.answeredToday = pick_(zukei_.answeredToday, res.answeredToday);
+        if (typeof res.correctToday === 'number') zukei_.correctToday = pick_(zukei_.correctToday, res.correctToday);
+        if (typeof res.kokoCorrectToday === 'number') zukei_.kokoCorrectToday = pick_(zukei_.kokoCorrectToday, res.kokoCorrectToday);
+        if (typeof res.kokoAnsweredToday === 'number') zukei_.kokoAnsweredToday = pick_(zukei_.kokoAnsweredToday, res.kokoAnsweredToday);
         renderZukei_();
         // 前の答えから2秒たたずに答えた分は、サーバーで数えない(連打対策)。正解したのに数が増えない理由を見せる。
         if (res.counted === false && ok && zukei_.q === q) els.zukeiResult.insertAdjacentHTML('beforeend', '<div class="test-photo-hint">⏱️ 前の問題に答えてから2秒たっていなかったので、今の正解は数に入らなかったよ。問題をよく読んでから答えよう！</div>');
@@ -39096,7 +39101,8 @@
     }
     var nw = { theme: 'all', deck: [], q: null, answered: false, total: 0, ok: 0 };
     function shuffle_(arr) { for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
-    function newsAllowed_() { var s = loadSession(); return !!(s && (s.id === '00001' || String(s.grade || '').charAt(0) === '中')); }
+    // 答えられる人は、パネルが見える人と同じ(中学生・小4〜小6・00001)。小学生に公開したとき、ここが中学生だけのままだった(バグ報告#211・#212)
+    function newsAllowed_() { return newsVisible_(); }
     function renderThemes_() {
       var themes = newsThemes_();
       if (!themes.some(function (t) { return t.id === nw.theme; })) { nw.theme = 'all'; nw.deck = []; }
