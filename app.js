@@ -19640,16 +19640,18 @@
       // 垂直二等分線の性質：2点から等距離
       const x = randInt(3, 15);
       question = `線分ABの垂直二等分線上に点Pがある。PA = ${x} cm のとき、PBの長さは？`;
-      answer = x;
-      choices = buildChoices(x, [x * 2, Math.max(1, Math.floor(x / 2)), x + 3]);
+      // 答えに単位(cm)をつける・まちがいの選択肢がかさなって-1が出ないようにする(バグ報告#218)
+      answer = x + ' cm';
+      choices = shuffle([x].concat(shuffle([x * 2, x + 3, x - 1, x + 1, x + 2].filter((v, i, arr) => v > 0 && v !== x && arr.indexOf(v) === i)).slice(0, 3)).map((v) => v + ' cm'));
       steps = [`垂直二等分線上の点は、2点A、Bから等しい距離にある`, `PB = PA = ${x} cm`];
       questionHtml = `<svg width="130" height="100" viewBox="0 0 130 100" style="display:block;margin:0 auto 8px"><line x1="20" y1="60" x2="90" y2="60" stroke="#1c2127" stroke-width="1.5"/><line x1="55" y1="15" x2="55" y2="88" stroke="#1c2127" stroke-width="1.5"/><circle cx="55" cy="25" r="2.5" fill="#c23b2e"/><line x1="55" y1="25" x2="20" y2="60" stroke="#c23b2e" stroke-width="1.2" stroke-dasharray="3,2"/><line x1="55" y1="25" x2="90" y2="60" stroke="#c23b2e" stroke-width="1.2" stroke-dasharray="3,2"/><text x="12" y="72" font-size="12" font-weight="bold">A</text><text x="94" y="72" font-size="12" font-weight="bold">B</text><text x="60" y="20" font-size="12" font-weight="bold" fill="#c23b2e">P</text></svg><span style="display:block">${question}</span>`;
     } else if (pat === 1) {
       // 角の二等分線の性質：2辺から等距離
       const x = randInt(3, 15);
       question = `∠AOBの二等分線上に点Pがある。Pから辺OAまでの距離が ${x} cm のとき、辺OBまでの距離は？`;
-      answer = x;
-      choices = buildChoices(x, [x * 2, Math.max(1, Math.floor(x / 2)), x + 3]);
+      // 答えに単位(cm)をつける・まちがいの選択肢がかさなって-1が出ないようにする(バグ報告#218)
+      answer = x + ' cm';
+      choices = shuffle([x].concat(shuffle([x * 2, x + 3, x - 1, x + 1, x + 2].filter((v, i, arr) => v > 0 && v !== x && arr.indexOf(v) === i)).slice(0, 3)).map((v) => v + ' cm'));
       steps = [`角の二等分線上の点は、2辺から等しい距離にある`, `辺OBまでの距離 = ${x} cm`];
       questionHtml = `<svg width="130" height="100" viewBox="0 0 130 100" style="display:block;margin:0 auto 8px"><line x1="15" y1="88" x2="118" y2="88" stroke="#1c2127" stroke-width="1.5"/><line x1="15" y1="88" x2="60" y2="12" stroke="#1c2127" stroke-width="1.5"/><line x1="15" y1="88" x2="98" y2="38" stroke="#c23b2e" stroke-width="1.5"/><circle cx="66" cy="55" r="2.5" fill="#c23b2e"/><line x1="66" y1="55" x2="66" y2="88" stroke="#555" stroke-width="1" stroke-dasharray="3,2"/><line x1="66" y1="55" x2="45.5" y2="43.5" stroke="#555" stroke-width="1" stroke-dasharray="3,2"/><text x="6" y="94" font-size="11" font-weight="bold">O</text><text x="62" y="10" font-size="11" font-weight="bold">A</text><text x="102" y="40" font-size="11" font-weight="bold">B</text><text x="70" y="52" font-size="11" font-weight="bold" fill="#c23b2e">P</text></svg><span style="display:block">${question}</span>`;
     } else if (pat === 2) {
@@ -23651,6 +23653,8 @@
     if (els.mathArea) els.mathArea.hidden = state.subject === 'science';
     if (els.scienceArea) els.scienceArea.hidden = state.subject !== 'science';
     if (els.subjectToggle) els.subjectToggle.textContent = state.subject === 'science' ? '🧮計算' : '🔬理科';
+    // 今日のミッションは算数・数学の単元なので、理科のときは出さない(バグ報告#217)
+    try { renderMissionBanner(); } catch (e) { }
     // ハナマルコ(理科のキャラ)の吹き出しは、計算に切りかえたら消す(バグ報告#34：計算の画面に残っていた)
     if (state.subject !== 'science' && els.scienceCharBanner) { els.scienceCharBanner.hidden = true; els.scienceCharBanner.innerHTML = ''; }
   }
@@ -24057,7 +24061,7 @@
   function renderMissionBanner() {
     const session = loadSession();
     const grade = session && session.grade;
-    if (!grade) { els.missionBanner.hidden = true; return; }
+    if (!grade || state.subject === 'science') { els.missionBanner.hidden = true; return; }
     ensureDailyMission(grade);
     els.missionBanner.hidden = false;
     const label = categoryLabel[state.missionCategoryId] || '';
@@ -24956,7 +24960,7 @@
         rareTagShown_ = rareTag.replace(/\+\d+MP/, pointsToAdd > 0 ? '（今日のMP上限まで）' : '（今日のMP上限なのでMPはなし）');
       }
       const defeatQuoteHtml = (wasRareType && RARE_TYPES[wasRareType].lines && RARE_TYPES[wasRareType].lines.defeat)
-        ? `<div class="enemy-quote-banner">${RARE_TYPES[wasRareType].lines.defeat}</div>` : '';
+        ? `<div class="enemy-quote-banner">${(rareMpBonus > 0 && pointsToAdd <= 0) ? RARE_TYPES[wasRareType].lines.defeat.replace(/ボーナスMPをあげるよ！/, 'でも今日はもうMPの上限だから、MPはあげられないよ…') : RARE_TYPES[wasRareType].lines.defeat}</div>` : ''; // 上限のときは「MPをあげる」と言わない(#216)
       const rareNextTag = state.rareType ? `<span class="rare-badge">✨${RARE_TYPES[state.rareType].name}出現！✨</span>` : '';
       // 1日のMP上限で、ほんとうは10MPのところが5MPだけ入ったときは、そう書く(バグ報告#180)
       const capCutTag_ = (!state.cursed && pointsToAdd > 0 && pointsToAdd < basePoints && wasRareType !== 'kotsukotsugame') ? '（今日のMP上限まで）' : '';
@@ -25751,6 +25755,13 @@
     '🐞【直しました(142)】🐞バグ報告の画面の「これまでに直したバグ」の番号の順番がばらばらだったのを、新しい順に並べ直しました。',
     '🐞【直しました(143)】「上へ」ボタンを押しても、iPhoneでスクロールの勢いが残っていると、とちゅうで止まることがあったのを直しました。',
     '🐞【直しました(144)】📰時事問題で、今選んでいる月のボタンをもう一度押すと、答える前に問題が変わってしまったのを直しました。',
+    '🐞【直しました(145)】レアキャラを倒して、今日のMP上限でMPがもらえないときも「ボーナスMPをあげるよ！」と言っていたのを直しました。',
+    '🐞【直しました(146)】理科を解いているときにも、算数・数学の「今日のミッション」が出ていたのを直しました。',
+    '🐞【直しました(147)】作図（中1）の長さの問題で、答えの選択肢に「cm」がついていなかったのを直しました。',
+    '🐞【直しました(148)】ごほうびガチャで賢さの実が出たのに、カプセルの絵が🌱になっていたのを直しました（出たものの絵になります）。',
+    '🐞【直しました(149)】📰時事問題で、別の月を開いてから元の月にもどると、答えていない問題が変わってしまったのを直しました。',
+    '🐞【直しました(150)】チームボス戦のお知らせで、山分けするMPが「2000MP〜15000MP」になっていたのを「2000MP〜20000MP」に直しました。',
+    '🐞【直しました(151)】世界一周のボス戦で、ドラゴンソードや手裏剣でボスのHPが0になっても倒れなかったのを直しました（その場で倒れます）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -25914,7 +25925,7 @@
       : '👹【参加者ぼしゅう中】12月26日(土)〜31日(木)は「チームボス戦」！今のうちに申しこんでおこう（参加は無料）！')
       + 'レベルが近い仲間とチームになって、みんなで1体のボスに挑むよ。ボスはレベルで決まる7体（Lv1〜49🐣ひよこ大将・Lv50〜99⛄雪だるまキング・Lv100〜299🎅ブラックサンタ・Lv300〜499🐉年越しドラゴン・Lv500〜999👹大みそか大魔王・Lv1000〜1999🔔除夜の鐘の魔神・Lv2000〜📿百八煩悩の魔神）。'
       + '毎日午前6時30分〜午後10時30分に、1人1日3回、自分の学年の問題に答えて攻撃！武器や魔法の書を使うと大ダメージ！'
-      + 'ボスを倒すと、2000MP〜15000MPを、与えたダメージに合わせてみんなで山分け！'
+      + 'ボスを倒すと、2000MP〜20000MPを、与えたダメージに合わせてみんなで山分け！'
       + '⚠️まちがえるとHPが減る。レベルに関係なく、どのレベルのボスでも、HPが0になったらMPが減る（MPが半分になるか5000減る。どちらか少ないほう）。HPが少ない人は、ボス戦までに薬草や超特訓部屋でHPを増やしておこう！'
       + '⏱Lv500以上のボスは時間制限あり（計算は50秒、中2の連立方程式・中3の二次方程式は1分30秒、文章題や図形は4分以内）。'
       + '仲間が多いほど倒しやすいから、友だちもさそってね！';
@@ -26352,6 +26363,7 @@
       state.forceBlocked = !!res.forceBlocked;
       renderForceBlockedGate_();
       checkUsaLadyGiftConversion_();
+      try { finishWorldBossIfZero_(); } catch (e) { } // HP0で止まっているボスは倒す(#223)
       // reconcilePointsは端末とサーバーのMPのうち大きい方を採用するため、付与分は
       // reconcilePointsを呼ぶ前にローカルへ加算しておく。先にreconcileしてしまうと、
       // 端末側の方が(付与前の値で)大きかった場合、その古い値がサーバーへ書き戻されて
@@ -31478,6 +31490,8 @@
         if (out) out.innerHTML = rare ? '✨ 金色のカプセルが出てきた！✨' : 'カプセルが出てきた！';
         setTimeout(function () {
           var icon = { chestRainbow: '🌈', chestGold: '🥇', chestSilver: '🥈', key: '🗝️', gem5: '💎', gem4: '💎', gem3: '💎', dragonSword: '⚔️', seed: '🌱', onigiri: '🍙', steak: '🥩' }[res.prize] || '🎁';
+          // 種・実はどれが出たかで絵を変える(#219 賢さの実なのにカプセルは🌱だった)
+          if (res.prize === 'seed' && ZERO_DRAGON_SEED_INFO_[res.seedKind]) icon = ZERO_DRAGON_SEED_INFO_[res.seedKind].label.split(' ')[0];
           if (cap) { cap.textContent = icon; cap.classList.add('is-open'); }
           if (out) out.innerHTML = (rare ? '🎉 <b>大当たり！</b> ' : '') + '<b>' + label + '</b> が出た！';
           try { playSfx_(rare ? 'jackpot' : 'reveal'); } catch (e) { }
@@ -31814,6 +31828,7 @@
       : '<span class="fb-result">💨 手裏剣は外れてしまった…！（残り' + state.shurikenCount + '本）</span>';
     els.feedback.classList.remove(hit ? 'incorrect' : 'correct');
     els.feedback.classList.add(hit ? 'correct' : 'incorrect');
+    if (hit) finishWorldBossIfZero_();
   }
 
   // 🐉ゼロドラゴンを倒したごほうび：必ず種か実を1つ(どれが出るかはサーバーで決める。lib/handlers/zeroDragon.js)。
@@ -31931,6 +31946,21 @@
     } catch (e) { }
   }
   // ⚔️ドラゴンソード：ボス戦で使うと、その場でボスに700ダメージ(必ず当たる)。1回で壊れる。
+  // ドラゴンソード・手裏剣でボスのHPが0になったら、その場で倒す(バグ報告#223：HP0のまま耐えていた。次の問題に正解するまで倒れなかった)
+  function finishWorldBossIfZero_() {
+    var stageId = state.worldBossActiveStage;
+    if (!stageId) return;
+    var sub = state.worldBossSubIndex[stageId] || 0;
+    if (worldBossRemainingHp_(stageId, sub) > 0) return;
+    var html = finishWorldBossWin_(stageId, sub);
+    saveGameState(state);
+    var session = loadSession();
+    if (session && session.id) syncPointsNow_(session.id);
+    updateGameHud();
+    if (els.worldPanel && !els.worldPanel.hasAttribute('hidden')) renderWorldPanel();
+    if (html) els.feedback.insertAdjacentHTML('beforeend', html);
+    try { playSfx_('jackpot'); } catch (e) { }
+  }
   function useDragonSword_() {
     if (!state.worldBossActiveStage) return;
     if ((Number(state.dragonSwordCount) || 0) <= 0) return;
@@ -31949,6 +31979,7 @@
     els.feedback.innerHTML = '<span class="fb-result">⚔️🐉 ドラゴンソードからドラゴンが現れた！炎の一撃でボスに' + DRAGON_SWORD_DAMAGE_ + 'ダメージ！剣は砕けた…（残り' + state.dragonSwordCount + '本）</span>';
     els.feedback.classList.remove('incorrect');
     els.feedback.classList.add('correct');
+    finishWorldBossIfZero_();
   }
   (function () { var b = document.getElementById('dragonSwordBtn'); if (b) b.addEventListener('click', useDragonSword_); })();
   // 🔥炎の剣は、2026-12-26からのチームボス戦でだけ使える(先生の指示)。世界一周のボスでは使わない。
@@ -39159,8 +39190,11 @@
       }
       var x = nw.deck.shift();
       if (!x) { $('newsCard').innerHTML = '<div class="ns-q">今は問題がありません。また来週見てね！</div>'; renderScore_(); return; }
-      var choices = shuffle_([x.a].concat(x.w));
-      nw.q = { x: x, choices: choices };
+      nw.q = { x: x, choices: shuffle_([x.a].concat(x.w)) };
+      showQ_();
+    }
+    function showQ_() {
+      var x = nw.q.x, choices = nw.q.choices;
       nw.answered = false;
       $('newsCard').innerHTML = '<div class="ns-q">【' + newsMonth_(x) + '月' + Number(String(x.d).slice(8, 10)) + '日ごろ】' + escHtml(x.q) + '</div>'
         + '<div class="ns-choices">' + choices.map(function (c, i) { return '<button type="button" class="ghost-btn ns-choice" data-news-ans="' + i + '">' + escHtml(c) + '</button>'; }).join('') + '</div>'
@@ -39207,7 +39241,17 @@
     panel.addEventListener('click', function (e) {
       var th = e.target.closest('[data-news-theme]');
       // 今選んでいる月のボタンをもう一度押したときは、問題を変えない(バグ報告#215：答える前に問題が変わってしまった)
-      if (th) { var thId = th.getAttribute('data-news-theme'); if (thId === nw.theme && nw.q && !nw.answered) return; nw.theme = thId; nw.deck = []; renderThemes_(); next_(); return; }
+      if (th) {
+        var thId = th.getAttribute('data-news-theme');
+        if (thId === nw.theme && nw.q && !nw.answered) return;
+        // 別の月へ行って戻ってきたときも、答えていない問題はそのまま(バグ報告#220)
+        nw.saved = nw.saved || {};
+        if (nw.q && !nw.answered) nw.saved[nw.theme] = { q: nw.q, deck: nw.deck }; else delete nw.saved[nw.theme];
+        nw.theme = thId; renderThemes_();
+        var sv = nw.saved[thId]; delete nw.saved[thId];
+        if (sv) { nw.q = sv.q; nw.deck = sv.deck; showQ_(); renderScore_(); } else { nw.deck = []; next_(); }
+        return;
+      }
       var a = e.target.closest('[data-news-ans]');
       if (a) { answer_(Number(a.getAttribute('data-news-ans')), a); return; }
       if (e.target.closest('[data-news-next]')) next_();
@@ -41465,6 +41509,7 @@
           state.forceBlocked = !!res.forceBlocked;
           renderForceBlockedGate_();
           checkUsaLadyGiftConversion_();
+          try { finishWorldBossIfZero_(); } catch (e) { }
           if (!existingSession.grade && res.grade) {
             existingSession.grade = res.grade;
             saveSession(existingSession);
