@@ -22886,7 +22886,7 @@
     var canMp = mp >= USA_PAID_GACHA_MP_, canHp = hp > USA_PAID_GACHA_HP_;
     var head = '🎰 ' + stateNo + '州目にガチャ屋さんがある！\n\n' + USA_PAID_GACHA_MP_ + 'MPか' + USA_PAID_GACHA_HP_ + 'HPを払うと、ごほうびガチャが1回まわせるよ。\n（今：' + mp + 'MP・HP' + hp + '）';
     if (!canMp && !canHp) return '<div class="enemy-quote-banner">🎰 ' + stateNo + '州目にガチャ屋さんがあったけど、MPもHPも足りなかった…（' + USA_PAID_GACHA_MP_ + 'MPか、HPが' + USA_PAID_GACHA_HP_ + 'より多いと引ける）</div>';
-    var pick = window.prompt(head + '\n\n1：' + USA_PAID_GACHA_MP_ + 'MPを払う' + (canMp ? '' : '（MPが足りない）') + '\n2：' + USA_PAID_GACHA_HP_ + 'HPを払う' + (canHp ? '' : '（HPが足りない）') + '\n\n番号を入れてね（引かないときは「キャンセル」）', canMp ? '1' : '2');
+    var pick = usaPrompt_(head + '\n\n1：' + USA_PAID_GACHA_MP_ + 'MPを払う' + (canMp ? '' : '（MPが足りない）') + '\n2：' + USA_PAID_GACHA_HP_ + 'HPを払う' + (canHp ? '' : '（HPが足りない）') + '\n\n番号を入れてね（引かないときは「キャンセル」）', canMp ? '1' : '2');
     var pickN = String(pick || '').trim().replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); // 全角数字もOK(バグ報告#198)
     var pay = pickN === '1' ? 'mp' : pickN === '2' ? 'hp' : '';
     if (!pay) return '<div class="test-photo-hint">🎰 ' + stateNo + '州目のガチャ屋さんは、通りすぎた。</div>';
@@ -23236,13 +23236,13 @@
     stopUsaTimer_();
     var sec = usaTimeLimitSec_(usaCurrentLap_());
     if (!sec || isHpGameOver_()) return; // HPが0で答えられないときは時間を数えない
-    var endAt = Date.now() + sec * 1000;
+    var endAt = Date.now() + sec * 1000, paused0 = usaPausedMs_;
     els.feedback.innerHTML = '<div class="usa-timer-text">⏱ <b class="usa-timer-left">' + sec + '</b>秒以内に答えてね（' + usaCurrentLap_() + '周目）</div><div class="sqrt-quiz-timer"><span class="sqrt-quiz-timer-bar usa-timer-bar"></span></div>';
     var leftEl = els.feedback.querySelector('.usa-timer-left'), barEl = els.feedback.querySelector('.usa-timer-bar');
     usaTimer_ = setInterval(function () {
       // 別の問題になった・算数に切りかえた・もう答えたときは止める
       if (state.current !== q || state.answered || !state.usaCrossingActive || state.subject !== 'science') { stopUsaTimer_(); return; }
-      var left = Math.max(0, endAt - Date.now());
+      var left = Math.max(0, endAt + (usaPausedMs_ - paused0) - Date.now());
       if (leftEl) leftEl.textContent = Math.ceil(left / 1000);
       if (barEl) barEl.style.width = (left / (sec * 10)).toFixed(1) + '%';
       if (left <= 0) { stopUsaTimer_(); handleScienceAnswer(null, null); }
@@ -24146,7 +24146,8 @@
     let sutobokeHtml = '';
     // 都道府県制覇（県庁所在地クイズ）イージーモード：正誤に関係なく10問解く
     // たびに次の3問が県庁所在地クイズになる(他の特別モード中は対象外)。
-    if (catId !== 'capitalQuizBonus' && !state.ohachiActive && !state.fujiActive && !state.fujiDescentActive && !state.ohachiEasyActive && !state.worldBossActiveStage && !state.usaCrossingActive && capitalQuizEasyEligible_()) {
+    // アメリカ横断のとちゅうで算数・数学に切りかえたときも出す(バグ報告#233：横断中は出なかった)
+    if (catId !== 'capitalQuizBonus' && !state.ohachiActive && !state.fujiActive && !state.fujiDescentActive && !state.ohachiEasyActive && !state.worldBossActiveStage && capitalQuizEasyEligible_()) {
       state.capitalQuizEasyStreak = (Number(state.capitalQuizEasyStreak) || 0) + 1;
       if (state.capitalQuizEasyStreak >= CAPITAL_QUIZ_STREAK_FOR_BONUS_) {
         state.capitalQuizEasyStreak = 0;
@@ -24194,7 +24195,7 @@
       // 学年以上の単元を10個以上(文章題を1つ以上含む)選んでいる間だけ、通常
       // 練習の連続正解数を積み上げる。10問連続正解したら次の3問(県庁所在地+
       // 特産品2問)を県庁所在地クイズに差し替える(loadNextQuestion側)。
-      if (catId !== 'capitalQuizBonus' && !state.ohachiActive && !state.fujiActive && !state.fujiDescentActive && !state.ohachiEasyActive && !state.worldBossActiveStage && !state.usaCrossingActive && capitalQuizNormalEligible_(ownGrade)) {
+      if (catId !== 'capitalQuizBonus' && !state.ohachiActive && !state.fujiActive && !state.fujiDescentActive && !state.ohachiEasyActive && !state.worldBossActiveStage && capitalQuizNormalEligible_(ownGrade)) {
         state.capitalQuizStreak = (Number(state.capitalQuizStreak) || 0) + 1;
         if (state.capitalQuizStreak >= CAPITAL_QUIZ_STREAK_FOR_BONUS_) {
           state.capitalQuizStreak = 0;
@@ -25776,6 +25777,9 @@
     '🐞【直しました(156)】作図の接線の問題で、円と2点で交わる線でも正解になることがあったのを直しました。',
     '🐞【直しました(157)】🐞バグ報告の「どこで起きた？」に「作図」「時事問題」「アメリカ横断」「ボス戦」「メインページ」を足しました。',
     '🐞【直しました(158)】ヘルプで、レッドソードなどの炎の剣が世界一周でも使えると書いてあったのを直しました（チームボス戦で使えます）。',
+    '🐞【直しました(159)】🇺🇸アメリカ横断のガチャ屋さん・レストランの画面が出ているとき、時間が止まっているのにタイマーの線が見えたままだったのを直しました。画面が出ている間は時間が進みません。',
+    '🐞【直しました(160)】🇺🇸アメリカ横断のとちゅうで算数・数学に切りかえて解いているとき、10問連続正解しても県庁所在地クイズが出なかったのを直しました。',
+    '🐞【直しました(161)】🐉ゼロドラゴンを倒したとき、電波が悪いとごほうび（種・実）が入らないことがあったので、送れなかったときは何回か送り直すようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -31122,13 +31126,27 @@
   document.addEventListener('keydown', function () { usaLastKeyTs_ = Date.now(); }, true);
   // 確認画面が出ている間は⏱の時間が止まっていることを見せる。閉じた直後のEnterで次の問題へ進まないようにする(バグ報告#178)
   var usaDialogClosedAt_ = 0;
-  function usaConfirm_(msg) {
+  // ⏸ 確認画面・入力画面が出ている間は、タイマーの線もかくして「止まっている」と見せる。出ていた時間は、残り時間から引かない(バグ報告#232)
+  var usaPausedMs_ = 0;
+  function usaPauseTimerUi_() {
     var tEl = els.feedback && els.feedback.querySelector('.usa-timer-text');
     if (tEl) tEl.innerHTML = '⏸ 時間は止まっているよ';
+    var bEl = els.feedback && els.feedback.querySelector('.usa-timer-bar');
+    if (bEl && bEl.parentNode) bEl.parentNode.style.display = 'none';
+  }
+  function usaPrompt_(msg, def) {
+    usaPauseTimerUi_();
+    var t0 = Date.now(), v = null;
+    try { v = window.prompt(msg, def); } finally { usaPausedMs_ += Date.now() - t0; usaDialogClosedAt_ = Date.now(); }
+    return v;
+  }
+  function usaConfirm_(msg) {
+    usaPauseTimerUi_();
+    var t0_ = Date.now();
     // 正解・不正解の音が鳴り終わってから確認画面を出す(すぐ出すと音が止まってしまう。バグ報告#207)
     if (sfxEnabled_()) { var sfxWait_ = sfxLastTs_ + 450; while (Date.now() < sfxWait_) { } }
     var yes = false;
-    try { yes = usaConfirmAsk_(msg); } finally { usaDialogClosedAt_ = Date.now(); }
+    try { yes = usaConfirmAsk_(msg); } finally { usaDialogClosedAt_ = Date.now(); usaPausedMs_ += Date.now() - t0_; }
     return yes;
   }
   function usaConfirmAsk_(msg) {
@@ -31255,7 +31273,7 @@
       return '<div class="item-gain-banner">🍽️ レストランには入らずに、先へ進んだ。</div>';
     }
     var menuTxt = USA_RESTAURANT_MENU_.map(function (m, i) { return (i + 1) + '：' + m.e + ' ' + m.n; }).join('\n');
-    var pick = window.prompt('🍽️ メニュー（どれも' + USA_RESTAURANT_MEAL_MP_ + 'MP）\n' + menuTxt + '\n\n食べられるのは1つだけ。食べたいものの番号（1〜4）を1つ入れてね。', '1');
+    var pick = usaPrompt_('🍽️ メニュー（どれも' + USA_RESTAURANT_MEAL_MP_ + 'MP）\n' + menuTxt + '\n\n食べられるのは1つだけ。食べたいものの番号（1〜4）を1つ入れてね。', '1');
     var mi = Math.floor(Number(String(pick == null ? '' : pick).trim().replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }))) - 1; // 全角数字もOK(バグ報告#198)
     if (pick === null || !(mi >= 0 && mi < USA_RESTAURANT_MENU_.length)) return '<div class="item-gain-banner">🍽️ 何も注文せずに、レストランを出た。</div>';
     var item = USA_RESTAURANT_MENU_[mi];
@@ -31857,7 +31875,14 @@
   function zeroDragonSeedReward_() {
     var session = loadSession();
     if (!session || !session.id) return;
-    apiPost('zeroDragonReward', { id: session.id }).then(function (res) {
+    // 電波が悪くて送れなかったときは、2秒おきに3回まで送り直す(バグ報告#234：ごほうびが入らなかった)
+    var sendZd_ = function (tries) {
+      return apiPost('zeroDragonReward', { id: session.id }).catch(function (e) {
+        if (tries <= 1) throw e;
+        return new Promise(function (r) { setTimeout(r, 2000); }).then(function () { return sendZd_(tries - 1); });
+      });
+    };
+    sendZd_(4).then(function (res) {
       var html;
       if (res && res.ok && ZERO_DRAGON_SEED_INFO_[res.kind]) {
         var info = ZERO_DRAGON_SEED_INFO_[res.kind];
@@ -31871,7 +31896,9 @@
         html = '<div class="test-photo-hint">🐉 ゼロドラゴンのごほうび（種・実）は1日10回までです。また明日！</div>';
       }
       if (html && els.feedback) els.feedback.insertAdjacentHTML('beforeend', html);
-    }).catch(function () { });
+    }).catch(function () {
+      if (els.feedback) els.feedback.insertAdjacentHTML('beforeend', '<div class="enemy-quote-banner">😢 通信に失敗して、ゼロドラゴンのごほうび（種・実）を受け取れなかった…。電波のよいところで遊んでね（受け取れなかったときは、バグ報告で教えてね）。</div>');
+    });
   }
   // 🐉ゼロドラゴン：戦うか逃げるかをまだ選んでいない
   function zeroDragonChoicePending_() {
