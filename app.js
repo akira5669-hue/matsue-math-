@@ -27299,7 +27299,7 @@
     // 鉄壁の盾も消費アイテムなので残りチャージ数で表示し、使い切ったら図鑑から消える。
     var ironWallCharges = Number(state.ironWallCharges) || 0;
     if (ironWallCharges > 0) {
-      html += `<div class="badge-item badge-earned" title="ボス戦で間違えるたびに自動で1回分使われ、そのミスのダメージを半分にする"><span class="badge-icon"><img src="images/iron_wall_seed.jpg" alt=""></span><span class="badge-name">鉄壁の盾（残り${ironWallCharges}回）</span>${difficultyStarsHtml_(1)}</div>`;
+      html += `<div class="badge-item badge-earned" title="世界一周のボス戦で間違えるたびに自動で1回分使われ、そのミスのダメージを半分にする"><span class="badge-icon"><img src="images/iron_wall_seed.jpg" alt=""></span><span class="badge-name">鉄壁の盾（残り${ironWallCharges}回）</span>${difficultyStarsHtml_(1)}</div>`;
     }
     // 鋼の鎧も消費アイテムなので残りチャージ数で表示し、使い切ったら図鑑から消える。
     var steelArmorCharges = Number(state.steelArmorCharges) || 0;
@@ -28367,7 +28367,7 @@
     } else {
       ironWallActionHtml = `<span class="gift-insufficient">MP不足</span>`;
     }
-    var ironWallRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/iron_wall_seed.jpg" alt="鉄壁の盾"><div class="gift-info"><span class="gift-label">🛡️ 鉄壁の盾（1個だけ保有可・最大3回分）</span><span class="gift-cost">${IRONWALL_COST_MP}MP</span><span class="shop-item-note">ボス戦で間違えるたびに自動で1回分使われ、そのミスのダメージが半分になる。3回使うと壊れてなくなる</span>${difficultyStarsHtml_(1)}</div>${ironWallActionHtml}</div>`;
+    var ironWallRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/iron_wall_seed.jpg" alt="鉄壁の盾"><div class="gift-info"><span class="gift-label">🛡️ 鉄壁の盾（1個だけ保有可・最大3回分）</span><span class="gift-cost">${IRONWALL_COST_MP}MP</span><span class="shop-item-note">世界一周のボス戦で間違えるたびに自動で1回分使われ、そのミスのダメージが半分になる。3回使うと壊れてなくなる</span>${difficultyStarsHtml_(1)}</div>${ironWallActionHtml}</div>`;
 
     var steelArmorCharges = Number(state.steelArmorCharges) || 0;
     var steelArmorCanAfford = state.points >= STEELARMOR_COST_MP;
@@ -29231,7 +29231,7 @@
   function handleBuyIronWallClick(btn) {
     var session = loadSession();
     if (!session || !session.id) return;
-    if (!window.confirm(`鉄壁の盾を購入します（${IRONWALL_COST_MP}MP）。ボス戦で間違えるたびに自動で1回分使われ、そのミスのダメージが半分になります（最大${IRONWALL_MAX_CHARGES}回、使い切ると壊れてなくなります）。よろしいですか？`)) return;
+    if (!window.confirm(`鉄壁の盾を購入します（${IRONWALL_COST_MP}MP）。世界一周のボス戦で間違えるたびに自動で1回分使われ、そのミスのダメージが半分になります（最大${IRONWALL_MAX_CHARGES}回、使い切ると壊れてなくなります）。よろしいですか？`)) return;
 
     btn.disabled = true;
     apiPost('buyIronWall', { id: session.id }).then(function (res) {
