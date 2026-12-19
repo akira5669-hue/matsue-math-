@@ -10704,9 +10704,10 @@
       for (let i = 0; i < n - 1; i++) deltas.push(temps[i + 1] - temps[i]);
       if (deltas.some((d) => d > 0) && deltas.some((d) => d < 0)) break;
     }
+    // 2026-12-20 バグ報告#235：横向きの表は8列あって画面からはみ出したので、縦向き(時こく｜気温 の2列)にした。
     const tableHtml = `<table class="q-table"><tbody>` +
-      `<tr><th>時こく</th>${times.map((t) => `<td>${timeLabel(t)}</td>`).join('')}</tr>` +
-      `<tr><th>気温(度)</th>${temps.map((v) => `<td>${v}</td>`).join('')}</tr>` +
+      `<tr><th>時こく</th><th>気温(度)</th></tr>` +
+      times.map((t, i) => `<tr><td>${timeLabel(t)}</td><td>${temps[i]}</td></tr>`).join('') +
       `</tbody></table>`;
     const lead = '上の表は、ある日の気温の変わり方を調べたものです。';
 
@@ -23239,10 +23240,16 @@
     var endAt = Date.now() + sec * 1000, paused0 = usaPausedMs_;
     els.feedback.innerHTML = '<div class="usa-timer-text">⏱ <b class="usa-timer-left">' + sec + '</b>秒以内に答えてね（' + usaCurrentLap_() + '周目）</div><div class="sqrt-quiz-timer"><span class="sqrt-quiz-timer-bar usa-timer-bar"></span></div>';
     var leftEl = els.feedback.querySelector('.usa-timer-left'), barEl = els.feedback.querySelector('.usa-timer-bar');
+    // 2026-12-20 バグ報告#237：アプリを裏に回したり画面を閉じたりして止まっていた時間(次の日に開いたときなど)まで数えて、
+    // 開いた瞬間に時間切れになっていた。前に数えたときから1秒以上あいていたら、その間はアプリが止まっていたとして数えない。
+    var lastTick = Date.now(), sleptMs = 0;
     usaTimer_ = setInterval(function () {
       // 別の問題になった・算数に切りかえた・もう答えたときは止める
       if (state.current !== q || state.answered || !state.usaCrossingActive || state.subject !== 'science') { stopUsaTimer_(); return; }
-      var left = Math.max(0, endAt + (usaPausedMs_ - paused0) - Date.now());
+      var now = Date.now();
+      if (now - lastTick > 1000 || document.hidden) sleptMs += now - lastTick;
+      lastTick = now;
+      var left = Math.max(0, endAt + (usaPausedMs_ - paused0) + sleptMs - now);
       if (leftEl) leftEl.textContent = Math.ceil(left / 1000);
       if (barEl) barEl.style.width = (left / (sec * 10)).toFixed(1) + '%';
       if (left <= 0) { stopUsaTimer_(); handleScienceAnswer(null, null); }
@@ -25780,6 +25787,9 @@
     '🐞【直しました(159)】🇺🇸アメリカ横断のガチャ屋さん・レストランの画面が出ているとき、時間が止まっているのにタイマーの線が見えたままだったのを直しました。画面が出ている間は時間が進みません。',
     '🐞【直しました(160)】🇺🇸アメリカ横断のとちゅうで算数・数学に切りかえて解いているとき、10問連続正解しても県庁所在地クイズが出なかったのを直しました。',
     '🐞【直しました(161)】🐉ゼロドラゴンを倒したとき、電波が悪いとごほうび（種・実）が入らないことがあったので、送れなかったときは何回か送り直すようにしました。',
+    '🐞【直しました(162)】「折れ線グラフの読み取り」の表が横に長すぎて、画面の外にはみ出していたので、縦向きの表にしました。',
+    '🐞【直しました(163)】🐞バグ報告の画面を開いたあと、ほかの画面を開いてもバグ報告の画面が開いたままになることがあったのを直しました。',
+    '🐞【直しました(164)】アメリカ横断（20周目〜の時間制限）で、問題を出したままアプリを閉じて次の日に開くと、開いた瞬間に時間切れになってHPが減っていたのを直しました。アプリが止まっていた時間は数えません。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -39878,6 +39888,20 @@
   (function () {
     var tg = document.getElementById('bugToggle'), panel = document.getElementById('bugPanel');
     if (!tg || !panel) return;
+    // 2026-12-20 バグ報告#236：ほかの画面を開いても🐞バグ報告の画面が閉じずに残ることがあった(画面ごとの「閉じる一覧」にbugPanelが入っていないものがある)。
+    // ほかの〇〇Panelが開いたら、ここでバグ報告の画面を閉じる。
+    try {
+      var bugObs_ = new MutationObserver(function (list) {
+        if (panel.hasAttribute('hidden')) return;
+        for (var i = 0; i < list.length; i++) {
+          var t = list[i].target;
+          if (t !== panel && t.id && /Panel$/.test(t.id) && !t.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
+        }
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[id$="Panel"]'), function (p) {
+        if (p !== panel && p.parentElement === panel.parentElement && !/^(hpGameOver|forceBlocked|loginGate)Panel$/.test(p.id)) bugObs_.observe(p, { attributes: true, attributeFilter: ['hidden'] });
+      });
+    } catch (e) { }
     var $ = function (id) { return document.getElementById(id); };
     var busy = false;
     var BUG_MAX_IMAGES_ = 3;
