@@ -25940,7 +25940,7 @@
       + 'レベルが近い仲間とチームになって、みんなで1体のボスに挑むよ。ボスはレベルで決まる7体（Lv1〜49🐣ひよこ大将・Lv50〜99⛄雪だるまキング・Lv100〜299🎅ブラックサンタ・Lv300〜499🐉年越しドラゴン・Lv500〜999👹大みそか大魔王・Lv1000〜1999🔔除夜の鐘の魔神・Lv2000〜📿百八煩悩の魔神）。'
       + '毎日午前6時30分〜午後10時30分に、1人1日3回、自分の学年の問題に答えて攻撃！武器や魔法の書を使うと大ダメージ！'
       + 'ボスを倒すと、2000MP〜20000MPを、与えたダメージに合わせてみんなで山分け！'
-      + '⚠️まちがえるとHPが減る。レベルに関係なく、どのレベルのボスでも、HPが0になったらMPが減る（MPが半分になるか5000減る。どちらか少ないほう）。HPが少ない人は、ボス戦までに薬草や超特訓部屋でHPを増やしておこう！'
+      + '⚠️まちがえるとHPが減る。レベルに関係なく、どのレベルのボスでも、HPが0になったらMPが減る（MPが半分になるか5000減る。どちらか少ないほう）。HPが少ない人は、ボス戦までに薬草や超特訓部屋でHPを増やしておこう！🛡️なんでも屋の鉄壁の盾を持っていると、HPの減りが半分になるよ（3回分）。'
       + '⏱Lv500以上のボスは時間制限あり（計算は50秒、中2の連立方程式・中3の二次方程式は1分30秒、文章題や図形は4分以内）。'
       + '仲間が多いほど倒しやすいから、友だちもさそってね！';
   }
@@ -28367,7 +28367,7 @@
     } else {
       ironWallActionHtml = `<span class="gift-insufficient">MP不足</span>`;
     }
-    var ironWallRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/iron_wall_seed.jpg" alt="鉄壁の盾"><div class="gift-info"><span class="gift-label">🛡️ 鉄壁の盾（1個だけ保有可・最大3回分）</span><span class="gift-cost">${IRONWALL_COST_MP}MP</span><span class="shop-item-note">ボス戦で間違えるたびに自動で1回分使われ、そのミスのダメージが半分になる。3回使うと壊れてなくなる</span>${difficultyStarsHtml_(1)}</div>${ironWallActionHtml}</div>`;
+    var ironWallRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/iron_wall_seed.jpg" alt="鉄壁の盾"><div class="gift-info"><span class="gift-label">🛡️ 鉄壁の盾（1個だけ保有可・最大3回分）</span><span class="gift-cost">${IRONWALL_COST_MP}MP</span><span class="shop-item-note">ボス戦（世界一周・チームボス戦）で間違えるたびに自動で1回分使われ、そのミスのダメージが半分になる。3回使うと壊れてなくなる</span>${difficultyStarsHtml_(1)}</div>${ironWallActionHtml}</div>`;
 
     var steelArmorCharges = Number(state.steelArmorCharges) || 0;
     var steelArmorCanAfford = state.points >= STEELARMOR_COST_MP;
@@ -39371,6 +39371,7 @@
         + '<li>⚔️ <b>1日3回攻撃できる！</b> 1回ごとに武器を選べるよ。たとえば🔴レッドソード（1500）で3回とも正解すると、1日に<b>4500ダメージ</b>！</li>' // 3回攻撃できることを書く(バグ報告#171、2026-12-12)
         + '<li>📖 <b>魔法の書</b>も使える！ どの書もどのボスに効く。ダメージは100＋書のダメージ（聖光爆発・暗黒崩壊なら400）。詠唱すると自分のHPが10減る。</li>'
         + '<li><b>不正解</b>だと、自分のHPが減る（レベル帯で決まる）。</li>'
+        + '<li>🛡️ なんでも屋の<b>鉄壁の盾</b>を持っていると、まちがえたときのHPの減りが<b>半分</b>になる（1回分使う。3回で壊れる）。</li>'
         + '<li>💀 <b>レベルに関係なく、どのレベルのボスでも、HPが0になったらMPが減る（MPが半分になるか5000減る。どちらか少ないほう）。</b> HPが少ない人は、ボス戦までに🌿薬草や超特訓部屋でHPを増やしておこう！</li>'
         + '<li>⏱ <b>Lv500以上のボス</b>（大みそか大魔王・除夜の鐘の魔神・百八煩悩の魔神）は時間制限あり！ <b>計算は50秒</b>（中2の連立方程式・中3の二次方程式は<b>1分30秒</b>）、<b>文章題や図形は4分</b>以内に答えよう。時間切れは不正解と同じ。</li>'
         + '<li>ボスを倒したら、<b>その日そのボスに与えたダメージの多さ</b>に合わせてMPを分ける！ たくさんダメージを与えた人ほど、たくさんもらえる（1問正解で1000ダメージの人は、3問正解で300ダメージの人より多い）。</li>'
@@ -39526,8 +39527,12 @@
             st.q = null; st.att = null;
             var r = ok ? '<div class="win-banner">⭕ 正解！' : '<div class="enemy-quote-banner">' + (timedOut ? '⏱ 時間切れ！' : '❌ ざんねん！') + ' 正解は「' + escHtml(String(q2.answer)) + '」。';
             if (!ok) {
-              state.hp = Number(res.hp) || 0; saveGameState(state); try { updateGameHud(); } catch (e3) { }
+              state.hp = Number(res.hp) || 0;
+              // 🛡️ 鉄壁の盾でHPの減りが半分になった(2026-12-19〜)。端末の盾の数もサーバーにそろえる(古い数で同期して元にもどさないように)
+              if (res.shield && res.ironWallCharges !== undefined) state.ironWallCharges = Number(res.ironWallCharges) || 0;
+              saveGameState(state); try { updateGameHud(); } catch (e3) { }
               r += 'HPが' + res.penalty + '減った…</div>';
+              if (res.shield) r += '<div class="item-gain-banner">🛡️ 鉄壁の盾がボスの攻撃を受け止めて、ダメージが半分になった！' + (state.ironWallCharges > 0 ? '（残り' + state.ironWallCharges + '回）' : '…盾は壊れてなくなった。') + '</div>';
               if (state.hp <= 0) r += '<div class="enemy-quote-banner">💀 HPが0になった！ MPが' + (Number(res.mpLost) || 0) + '減った…（MPが半分か5000減る。どちらか少ないほう）</div>';
             } else if (res.already) {
               r += ' でも、答えている間にボスはほかの人に倒されていた！</div>' + (res.mp ? '<div class="item-gain-banner">💰 それまでに与えたダメージの分で、+' + res.mp + 'MP入ったよ！</div>' : '<div class="enemy-quote-banner">このボスにはまだダメージを与えていなかったので、MPはもらえなかった…</div>');
