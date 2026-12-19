@@ -438,7 +438,7 @@
         var A = at(O, r, deg, 'A');
         return {
           points: [O, A], objs: [{ type: 'circle', c: O, r: r, given: true }],
-          target: { kind: 'line', lines: [{ p: A, u: dirDeg(deg + 90) }] },
+          target: { kind: 'line', strict: true, lines: [{ p: A, u: dirDeg(deg + 90) }] },
           video: (function () {
             var u = unit(A.x - O.x, A.y - O.y);
             return [{ t: 'say', say: '接線は、接点Aを通って、半径OAに垂直な直線だよ。' }, vLine(O, addP(A, u, 70), 'まず、定規で点Oと点Aを結んで、長めに線をひく。')]
@@ -653,7 +653,7 @@
         var X = interCC({ c: O, r: r }, { c: M, r: h });
         return {
           points: [O, P], objs: [{ type: 'circle', c: O, r: r, given: true }],
-          target: { kind: 'line', lines: X.map(function (T) { return { p: P, u: unit(T.x - P.x, T.y - P.y) }; }) },
+          target: { kind: 'line', strict: true, lines: X.map(function (T) { return { p: P, u: unit(T.x - P.x, T.y - P.y) }; }) },
           video: (function () {
             var u = unit(P.x - O.x, P.y - O.y), T = X[0].y < X[1].y ? X[0] : X[1], a0 = angOf(M, O);
             return [{ t: 'say', say: '接線は、接点を通る半径に垂直。OPを直径とする円をかくと、その円の上の点からOとPを見た角は90°になるよ。' },
@@ -712,11 +712,12 @@
     else out = interCC(a, b);
     return out.filter(function (p) { return onArc(a, p) && onArc(b, p); });
   }
-  function lineMatches(o, T) {
+  function lineMatches(o, T, strict) {
     var L = lineOf(o);
     var cross = Math.abs(L.u.x * T.u.y - L.u.y * T.u.x);
     var off = Math.abs((T.p.x - L.p.x) * L.u.y - (T.p.y - L.p.y) * L.u.x);
-    return cross < 0.02 && off < TOL;
+    // 接線は、角度が少しずれると円と2点で交わる直線になるので、きびしく見る(バグ報告#226：2点で交わる線が正解になった)
+    return cross < (strict ? 0.004 : 0.02) && off < TOL;
   }
 
   // ---- 画面 ----
@@ -1074,7 +1075,7 @@
       recompute();
       var T = st.prob.target;
       if (o.type === 'line' && T.kind === 'line') {
-        if (T.lines.some(function (t) { return lineMatches(o, t); })) correct(o);
+        if (T.lines.some(function (t) { return lineMatches(o, t, T.strict); })) correct(o);
         else {
           // 交点を結んだ2つの円の半径がちがうときは、その理由を出す
           var ends = [o.p, o.q], radii = [];

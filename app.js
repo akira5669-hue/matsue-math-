@@ -20777,7 +20777,8 @@
   function genCircleAngle() {
     const pat = randInt(0, 3);
     let question, questionHtml, answer, choices, steps;
-    const circSvg = `<svg width="100" height="100" viewBox="0 0 100 100" style="display:block;margin:0 auto 8px"><circle cx="50" cy="50" r="40" fill="none" stroke="#1c2127" stroke-width="1.5"/><circle cx="50" cy="10" r="2.5" fill="#1c2127"/><circle cx="18" cy="72" r="2.5" fill="#1c2127"/><circle cx="82" cy="72" r="2.5" fill="#1c2127"/><line x1="18" y1="72" x2="50" y2="10" stroke="#1c2127" stroke-width="1.2"/><line x1="82" y1="72" x2="50" y2="10" stroke="#1c2127" stroke-width="1.2"/><line x1="18" y1="72" x2="82" y2="72" stroke="#888" stroke-width="1" stroke-dasharray="3,2"/></svg>`;
+    // 中心角の線(O→両はし)もかく(バグ報告#225：円周角だけで中心角が図になかった)
+    const circSvg = `<svg width="100" height="100" viewBox="0 0 100 100" style="display:block;margin:0 auto 8px"><circle cx="50" cy="50" r="40" fill="none" stroke="#1c2127" stroke-width="1.5"/><circle cx="50" cy="10" r="2.5" fill="#1c2127"/><circle cx="18" cy="72" r="2.5" fill="#1c2127"/><circle cx="82" cy="72" r="2.5" fill="#1c2127"/><line x1="18" y1="72" x2="50" y2="10" stroke="#1c2127" stroke-width="1.2"/><line x1="82" y1="72" x2="50" y2="10" stroke="#1c2127" stroke-width="1.2"/><line x1="18" y1="72" x2="82" y2="72" stroke="#888" stroke-width="1" stroke-dasharray="3,2"/><circle cx="50" cy="50" r="2.5" fill="#c23b2e"/><line x1="50" y1="50" x2="18" y2="72" stroke="#c23b2e" stroke-width="1.2"/><line x1="50" y1="50" x2="82" y2="72" stroke="#c23b2e" stroke-width="1.2"/><text x="46" y="44" font-size="10" font-weight="bold" fill="#c23b2e">O</text></svg>`;
     if (pat === 0) {
       const ins = randInt(2, 7)*10;
       const cen = 2*ins;
@@ -21374,7 +21375,7 @@
   const DRAGON_SWORD_COST_MP_ = 700;
   const DRAGON_SWORD_SELL_MP_ = 100; // 300→100→300(2026-11-28)→100(2026-12-07 先生の指示)
   const DRAGON_SWORD_DAMAGE_ = 700; // 1撃必殺(2026-11-11、先生の指示で100→700)
-  // 🔥炎の剣(2026-11-28 先生の指示)：アメリカ横断の周回のごほうび。ボス戦(世界一周・チームボス戦)で何度でも使える(こわれない)が、
+  // 🔥炎の剣(2026-11-28 先生の指示)：アメリカ横断の周回のごほうび。チームボス戦で何度でも使える(こわれない)が、
   // 使うたびに自分のHPがへる(HPがその数より多いときだけ使える)。色ごとに、もらえる周・攻撃力・使えるレベル・へるHPがちがう。
   // 持っているか＝アメリカ横断の周回数(サーバーも usa_crossing_run.laps で確かめる。lib/handlers/teamBoss.jsのTB_WEAPONS_と揃える)。
   // 先生(00001)はテスト用に3本とも持っている。サンタAKRの「炎の剣」(SPECIAL_ITEM_FLAME_SWORD)とは別のもの。
@@ -23599,10 +23600,16 @@
         // HPのみ通常の-1HPルールとは別の専用ペナルティ(-10)が入る。挑戦自体は終わらない。
         // 23周目からは周に応じて上乗せ(usaMissHpPenalty_)。時間切れも同じ。
         const usaMissHp_ = usaMissHpPenalty_(usaCurrentLap_());
+        // 鋼の鎧は「ボス戦以外の間違い」で使われるので、アメリカ横断でもダメージを防ぐ(バグ報告#229)
+        if (hasSteelArmorCharge_()) {
+          state.steelArmorCharges = (Number(state.steelArmorCharges) || 0) - 1;
+          winHtml = `<div class="enemy-quote-banner">🛡️ ${timedOut_ ? '⏱ 時間切れ！' : '間違えた！'}でも鋼の鎧のおかげでダメージなし！${state.steelArmorCharges > 0 ? '（残り' + state.steelArmorCharges + '回）' : '…鎧は壊れてなくなった。'}（現在地：${state.usaCrossingProgress}/${USA_CROSSING_GOAL_}州）</div>` + usaMedalFindHtml_();
+        } else {
         state.hp = Math.max(0, (Number(state.hp) || 0) - usaMissHp_);
         winHtml = `<div class="enemy-quote-banner">💥 ${timedOut_ ? '⏱ 時間切れ！' : '間違えた！'}HPが${usaMissHp_}減った（現在地：${state.usaCrossingProgress}/${USA_CROSSING_GOAL_}州）</div>` + usaMedalFindHtml_();
         if (state.hp <= 0) {
           winHtml += `<div class="enemy-quote-banner">💥 HPが0になった…なんでも屋で薬草を買うか、ログアウトして再ログイン後に文章題に1問正解するまで、問題に答えられません。</div>`;
+        }
         }
       } else if (isHpDamageActive_() && hasSteelArmorCharge_()) {
         state.steelArmorCharges = (Number(state.steelArmorCharges) || 0) - 1;
@@ -24960,7 +24967,7 @@
         rareTagShown_ = rareTag.replace(/\+\d+MP/, pointsToAdd > 0 ? '（今日のMP上限まで）' : '（今日のMP上限なのでMPはなし）');
       }
       const defeatQuoteHtml = (wasRareType && RARE_TYPES[wasRareType].lines && RARE_TYPES[wasRareType].lines.defeat)
-        ? `<div class="enemy-quote-banner">${(rareMpBonus > 0 && pointsToAdd <= 0) ? RARE_TYPES[wasRareType].lines.defeat.replace(/ボーナスMPをあげるよ！/, 'でも今日はもうMPの上限だから、MPはあげられないよ…') : RARE_TYPES[wasRareType].lines.defeat}</div>` : ''; // 上限のときは「MPをあげる」と言わない(#216)
+        ? `<div class="enemy-quote-banner">${(rareMpBonus > 0 && pointsToAdd <= 0) ? RARE_TYPES[wasRareType].lines.defeat.replace(/ボーナスMP[^！]*！/, 'でも今日はもうMPの上限だから、MPはあげられないよ…') : RARE_TYPES[wasRareType].lines.defeat}</div>` : ''; // 上限のときは「MPをあげる」と言わない(#216)
       const rareNextTag = state.rareType ? `<span class="rare-badge">✨${RARE_TYPES[state.rareType].name}出現！✨</span>` : '';
       // 1日のMP上限で、ほんとうは10MPのところが5MPだけ入ったときは、そう書く(バグ報告#180)
       const capCutTag_ = (!state.cursed && pointsToAdd > 0 && pointsToAdd < basePoints && wasRareType !== 'kotsukotsugame') ? '（今日のMP上限まで）' : '';
@@ -25762,6 +25769,13 @@
     '🐞【直しました(149)】📰時事問題で、別の月を開いてから元の月にもどると、答えていない問題が変わってしまったのを直しました。',
     '🐞【直しました(150)】チームボス戦のお知らせで、山分けするMPが「2000MP〜15000MP」になっていたのを「2000MP〜20000MP」に直しました。',
     '🐞【直しました(151)】世界一周のボス戦で、ドラゴンソードや手裏剣でボスのHPが0になっても倒れなかったのを直しました（その場で倒れます）。',
+    '🐞【直しました(152)】レアキャラ（ナットマンなど）を倒して、今日のMP上限でMPがもらえないときも「ボーナスMP」と言っていたのを直しました。',
+    '🐞【直しました(153)】🇺🇸アメリカ横断で、鋼の鎧を持っていてもまちがえるとHPが減っていたのを直しました（鎧がダメージを防ぎます）。',
+    '🐞【直しました(154)】レアキャラを倒したすぐあとにゼロドラゴンが出て「戦う」を押すと、レア撃破の表示が消えていたのを直しました。',
+    '🐞【直しました(155)】円周角（中3）の「中心角が○°のとき」の問題で、図に中心角がかかれていなかったのを直しました。',
+    '🐞【直しました(156)】作図の接線の問題で、円と2点で交わる線でも正解になることがあったのを直しました。',
+    '🐞【直しました(157)】🐞バグ報告の「どこで起きた？」に「作図」「時事問題」「アメリカ横断」「ボス戦」「メインページ」を足しました。',
+    '🐞【直しました(158)】ヘルプで、レッドソードなどの炎の剣が世界一周でも使えると書いてあったのを直しました（チームボス戦で使えます）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -31872,7 +31886,8 @@
     var session = loadSession();
     if (fight) {
       state.zeroDragonFight = true;
-      els.feedback.innerHTML = '<span class="fb-result">⚔️ ゼロドラゴンと戦う！15問連続正解でたおせる。まちがえるとHP-' + ZERODRAGON_HP_PENALTY_ + '…！</span>';
+      // 前の敵を倒した表示(レア撃破など)を消さずに、下に足す(バグ報告#224)
+      els.feedback.insertAdjacentHTML('beforeend', '<div class="fb-result">⚔️ ゼロドラゴンと戦う！15問連続正解でたおせる。まちがえるとHP-' + ZERODRAGON_HP_PENALTY_ + '…！</div>');
     } else {
       // 逃げるとHPが減る：戦う前は10、戦ってからは50(2026-11-28 先生の指示)
       var fleeHp = state.zeroDragonFight ? 50 : 10;
