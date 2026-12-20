@@ -21781,6 +21781,8 @@
     { id: SPECIAL_ITEM_AKR_STAFF, icon: '<img src="images/akr_staff.jpg" alt="">', name: 'AKRの杖', desc: 'ゾンビAKRを撃破して手に入れた不思議な杖', stars: 1 },
     // 🪄賢者の杖(2026-12-13 先生の指示)：四国88ヶ所めぐりの結願＋アキラメソーダ撃破で手に入る。
     // 持っていると呪文「アキラメルーラ」：HPを100使って、レベル×10(最大2000)の攻撃。1月8日からの新しいステージのボスで使う(まだ作っていない)。2026-12-21 先生の指示で最大1000→2000、使うHPは100。
+    // 🧥賢者のマント(2026-12-21 先生の指示)：四国88ヶ所めぐりの2周目のボスを倒すと手に入る。ボス戦(ステージのボス・チームボス戦)で、まちがえたときのHPの減りが半分。
+    { id: 'kenjaMantle', icon: '🧥', name: '賢者のマント', desc: '四国88ヶ所めぐりを2周して、2周目の最後のボス「アキラメソーダ」を倒して手に入れたマント。ボス戦（ステージのボス・👹チームボス戦）で、まちがえたときにへるHPが半分になる', stars: 5 },
     { id: 'kenjaStaff', icon: '🪄', name: '賢者の杖', desc: '四国88ヶ所めぐりで結願し、最後のボス「アキラメソーダ」を倒して手に入れた杖。呪文「アキラメルーラ」(HP100を使って、レベル×10・最大2000の攻撃)が使える。1月8日からの新しいステージのボスで使える', stars: 4 },
   ];
   // 入手難易度を⭐1〜5で表示する共通ヘルパー(足りない分は☆で埋める)。
@@ -24504,6 +24506,11 @@
           ironWallHtml = state.ironWallCharges > 0
             ? `<div class="enemy-quote-banner">🛡️ 鉄壁の盾のおかげでダメージ半減！（残り${state.ironWallCharges}回）</div>`
             : `<div class="enemy-quote-banner">🛡️ 鉄壁の盾のおかげでダメージ半減！…盾は壊れてなくなった。</div>`;
+        }
+        // 🧥 賢者のマント(2026-12-21 先生の指示)：ボスの反撃で受けるダメージが半分(鉄壁の盾とも重なる)
+        if (penalty > 0 && Array.isArray(state.items) && state.items.indexOf('kenjaMantle') !== -1) {
+          penalty = Math.floor(penalty / 2);
+          ironWallHtml += '<div class="enemy-quote-banner">🧥 賢者のマントでダメージ半分！</div>';
         }
         state.hp = Math.max(0, (Number(state.hp) || 0) - penalty);
         if (state.hp <= 0) {
@@ -39908,7 +39915,7 @@
             var r = ok ? '<div class="win-banner">⭕ 正解！' : '<div class="enemy-quote-banner">' + (timedOut ? '⏱ 時間切れ！' : '❌ ざんねん！') + ' 正解は「' + escHtml(String(q2.answer)) + '」。';
             if (!ok) {
               state.hp = Number(res.hp) || 0; saveGameState(state); try { updateGameHud(); } catch (e3) { }
-              r += 'HPが' + res.penalty + '減った…</div>';
+              r += 'HPが' + res.penalty + '減った…' + (res.mantle ? '（🧥賢者のマントで半分）' : '') + '</div>';
               if (state.hp <= 0) r += '<div class="enemy-quote-banner">💀 HPが0になった！ MPが' + (Number(res.mpLost) || 0) + '減った…（MPが半分か5000減る。どちらか少ないほう）</div>';
             } else if (res.already) {
               r += ' でも、答えている間にボスはほかの人に倒されていた！</div>' + (res.mp ? '<div class="item-gain-banner">💰 それまでに与えたダメージの分で、+' + res.mp + 'MP入ったよ！</div>' : '<div class="enemy-quote-banner">このボスにはまだダメージを与えていなかったので、MPはもらえなかった…</div>');
@@ -40011,7 +40018,7 @@
 
   /* ---------- 🙏四国88ヶ所めぐり(2026-12-26〜2027-01-07。2026-12-13 先生の指示) ----------
      自分の学年の算数(数学)と理科がランダムに出る専用の問題で、5問連続正解するごとに次の札所へ(1番→88番。2026-12-21 先生の指示で10→5)。
-     88番のあとに最後のボス「アキラメソーダ」(30問連続正解で撃破)。倒すと「賢者の杖」。めぐれるのは1回だけ。参加は無料。
+     88番のあとに最後のボス「アキラメソーダ」(30問連続正解で撃破)。倒すと「賢者の杖」。2周までめぐれる(2026-12-21 先生の指示)：2周目のボスを倒すと「賢者のマント」。参加は無料。
      札所に着くと+1MP(1日の上限とは別)、国をまわりきると国ごとのごほうび(12/21〜：阿波→ユルユルUFO・土佐→超高速UFO・伊予→日本のごほうびガチャ・讃岐→バスケ)。まちがえるとHP-1・連続は0に。
      進み具合はサーバー(lib/handlers/shikoku.js・shikoku_progress)に保存するので、別の端末でも続きから。札所のデータは shikoku-data.js。 */
   var SHIKOKU_START_ = '2026-12-26', SHIKOKU_END_ = '2027-01-07';
@@ -40055,18 +40062,19 @@
       var teaser = (!prog.bossDefeated && prog.n < 88) ? '<div class="shikoku-teaser"><img src="images/akiramesoda.jpg" alt="アキラメソーダ"><span>88番のあとに、最後のボス「' + BOSS_NAME_ + '」が待っている…！</span></div>' : '';
       return teaser + statusMain_();
     }
+    function lapTag_() { return (prog && prog.lap === 2) ? '<span class="sk-lap">🔁 2周目</span> ' : ''; }
     function statusMain_() {
-      if (prog.bossDefeated) return '<div class="shikoku-now">🎊 <b>結願！</b>88ヶ所をすべてまわり、最後のボス「' + BOSS_NAME_ + '」も倒しました！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで呪文「アキラメルーラ」が使えるよ）</div>';
-      if (prog.n >= 88) return '<div class="shikoku-now shikoku-boss">' + BOSS_IMG_ + '🥤 <b>最後のボス「' + BOSS_NAME_ + '」</b>があらわれた！<br>「あきらめろ〜…あきらめて、しゅわしゅわになれ〜…」<br>⚔️ <b>' + prog.bossNeed + '問連続正解</b>で撃破！　今 <b>' + prog.bossStreak + '</b> 問連続（いちばん多かったのは ' + prog.bossBest + ' 問）</div>';
+      if (prog.bossDefeated) return '<div class="shikoku-now">🎊 <b>2周結願！</b>88ヶ所を2周まわり、最後のボス「' + BOSS_NAME_ + '」を2回倒しました！<br>🪄 <b>賢者の杖</b>と🧥 <b>賢者のマント</b>を手に入れた！（マントがあると、ボス戦でまちがえたときにへるHPが半分）</div>';
+      if (prog.n >= 88) return '<div class="shikoku-now shikoku-boss">' + lapTag_() + BOSS_IMG_ + '🥤 <b>最後のボス「' + BOSS_NAME_ + '」</b>があらわれた！<br>「あきらめろ〜…あきらめて、しゅわしゅわになれ〜…」<br>⚔️ <b>' + prog.bossNeed + '問連続正解</b>で撃破！　今 <b>' + prog.bossStreak + '</b> 問連続（いちばん多かったのは ' + prog.bossBest + ' 問）</div>';
       var next = SHIKOKU_TEMPLES[prog.n];
-      return '<div class="shikoku-now">' + (prog.n === 0 ? 'まだ出発していません。' : '今いるところ：<b>' + prog.n + '番 ' + SHIKOKU_TEMPLES[prog.n - 1].name + '</b>（' + SHIKOKU_TEMPLES[prog.n - 1].place + '）')
+      return '<div class="shikoku-now">' + lapTag_() + (prog.n === 0 ? (prog.lap === 2 ? '🪄賢者の杖を持って、2周目に出発！2周目のボスを倒すと🧥<b>賢者のマント</b>（ボス戦でへるHPが半分）がもらえる。' : 'まだ出発していません。') : '今いるところ：<b>' + prog.n + '番 ' + SHIKOKU_TEMPLES[prog.n - 1].name + '</b>（' + SHIKOKU_TEMPLES[prog.n - 1].place + '）')
         + '<br>次の札所：' + next.no + '番 ' + next.name + '　あと <b>' + (prog.perTemple - prog.streak) + '問</b> 連続正解</div>';
     }
     function quizHtml_() {
       if (!prog) return '';
       if (!prog.open) return '<p class="test-photo-hint">⛔ 四国88ヶ所めぐりは、12月26日（土）〜1月7日（木）です。</p>';
       if (prog.bossDefeated) return '';
-      if (!cur) return '<button type="button" class="primary-btn" id="skStartBtn">🙏 ' + (prog.n === 0 ? '出発する' : prog.n >= 88 ? 'ボスと戦う' : '続きからめぐる') + '</button>';
+      if (!cur) return '<button type="button" class="primary-btn" id="skStartBtn">🙏 ' + (prog.n === 0 ? (prog.lap === 2 ? '2周目に出発する' : '出発する') : prog.n >= 88 ? 'ボスと戦う' : '続きからめぐる') + '</button>';
       var qh = cur.questionHtml ? cur.questionHtml : escHtml(cur.question);
       // 今何問連続正解か(2026-12-13 先生の指示)
       var isBoss = prog.n >= 88, need = isBoss ? prog.bossNeed : prog.perTemple, have = isBoss ? prog.bossStreak : prog.streak;
@@ -40096,7 +40104,7 @@
       html += '<p class="survey-label">📜 まわった札所</p>' + (visited.length ? visited.map(function (t) {
         return '<div class="shikoku-temple" style="border-left-color:' + SHIKOKU_PROVINCES[t.pref].color + '"><b>' + t.no + '番 ' + t.name + '</b>　<small>' + t.place + '</small><br><small>' + t.trivia + '</small></div>';
       }).join('') : '<p class="test-photo-hint">まだありません。「出発する」を押してスタート！</p>');
-      if (isAdminSession_()) html += '<div class="shikoku-admin">🧪 先生のテスト用（00001の進み具合だけ変わります）：<button type="button" class="ghost-btn" data-sk="next">次の札所の手前へ</button> <button type="button" class="ghost-btn" data-sk="87">87番まで進める</button> <button type="button" class="ghost-btn" data-sk="boss">ボスのあと1問へ</button> <button type="button" class="ghost-btn" data-sk="reset">最初にもどす</button></div>';
+      if (isAdminSession_()) html += '<div class="shikoku-admin">🧪 先生のテスト用（00001の進み具合だけ変わります）：<button type="button" class="ghost-btn" data-sk="next">次の札所の手前へ</button> <button type="button" class="ghost-btn" data-sk="87">87番まで進める</button> <button type="button" class="ghost-btn" data-sk="boss">ボスのあと1問へ</button> <button type="button" class="ghost-btn" data-sk="boss2">2周目のボスのあと1問へ</button> <button type="button" class="ghost-btn" data-sk="reset">最初にもどす</button></div>';
       $('shikokuBody').innerHTML = html;
     }
     function load_() {
@@ -40145,8 +40153,14 @@
           }
           if (res.arrived === 88) extra += '<div class="enemy-quote-banner">' + BOSS_IMG_ + '🥤 88番 大窪寺に着いたそのとき…最後のボス「' + BOSS_NAME_ + '」があらわれた！<br>「あきらめろ〜…ここまで来ても、どうせ' + prog.bossNeed + '問連続なんて無理だ〜…」</div>';
         }
-        if (res.bossDefeatedNow) {
+        if (res.bossDefeatedNow && res.lapCleared === 2) {
+          if (state.items.indexOf('kenjaMantle') === -1) state.items.push('kenjaMantle');
+          extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 2周目の' + BOSS_NAME_ + 'を倒した！「2回も…あきらめなかった…だと…」<br>🙏 <b>2周結願</b>おめでとう！<br>🧥 <b>賢者のマント</b>を手に入れた！ボス戦（ステージのボス・👹チームボス戦）で、まちがえたときにへるHPが半分になる！</div>';
+          cur = null;
+        } else if (res.bossDefeatedNow) {
+          if (res.bonus) shikokuBonus_ = res.bonus;
           if (state.items.indexOf('kenjaStaff') === -1) state.items.push('kenjaStaff');
+          extra += '<div class="item-gain-banner">🔁 2周目に進めるよ！もう一度1番からまわって、2周目の最後のボスを倒すと🧥<b>賢者のマント</b>（ボス戦でへるHPが半分）。国ごとのごほうびも、もう1回もらえる！</div>';
           extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 ' + BOSS_NAME_ + 'を倒した！「あきらめなかった…だと…しゅわ〜…」<br>🙏 <b>結願</b>おめでとう！88ヶ所をすべてまわりきった！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで呪文「アキラメルーラ」が使えるよ）</div>';
           cur = null;
         }
@@ -40196,6 +40210,7 @@
       else if (v === 'next') body.set = prog ? prog.n : 0;
       else if (v === '87') body.set = 87;
       else if (v === 'boss') { body.set = 88; body.bossNear = true; }
+      else if (v === 'boss2') { body.set = 88; body.bossNear = true; body.lap = 2; }
       apiPost('shikokuAdmin', body).then(function (res) {
         if (res && res.ok) {
           prog = res;

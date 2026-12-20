@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261221c" />
+<link rel="stylesheet" href="style.css?v=20261221d" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -1114,7 +1114,7 @@
 
     <section class="weekly-quiz-panel" id="shikokuPanel" hidden>
       <h3 class="history-title">🙏 四国88ヶ所めぐり</h3>
-      <p class="test-photo-hint">弘法大師(空海)ゆかりの、四国にある88のお寺(札所)をめぐる旅。歩くと約1200km、40日以上かかるといわれます。<br>📅 <b>12月26日（土）〜1月7日（木）</b>　参加は無料。<br>自分の学年の<b>算数（数学）と理科</b>がランダムに出ます。<b>5問連続正解するごとに、次の札所に到着</b>（+1MP・1日の上限とは別。経験値も+5でレベルが上がる）！まちがえるとHP-1、連続は0にもどります。<br>阿波（徳島）→土佐（高知）→伊予（愛媛）→讃岐（香川）とまわり、国をまわりきるごとに🎁ごほうび（阿波：🕹️アームユルユルUFOキャッチャー1回、土佐：🛸超高速UFOキャッチャー1回、伊予：🎰日本のごほうびガチャ1回、讃岐：🏀バスケ 県大会決勝1回）。88番 大窪寺のあとには、最後のボス<b>🥤アキラメソーダ</b>が待っている…！<b>30問連続正解</b>で倒すと「結願」、<b>🪄賢者の杖</b>がもらえます。賢者の杖を持っていると、呪文<b>「アキラメルーラ」</b>が使えるようになります（1月8日からの新しいステージのボスで使える）。<br>めぐれるのは1回だけ。1月7日までに最後のボスを倒そう！別の端末でも続きからめぐれます。</p>
+      <p class="test-photo-hint">弘法大師(空海)ゆかりの、四国にある88のお寺(札所)をめぐる旅。歩くと約1200km、40日以上かかるといわれます。<br>📅 <b>12月26日（土）〜1月7日（木）</b>　参加は無料。<br>自分の学年の<b>算数（数学）と理科</b>がランダムに出ます。<b>5問連続正解するごとに、次の札所に到着</b>（+1MP・1日の上限とは別。経験値も+5でレベルが上がる）！まちがえるとHP-1、連続は0にもどります。<br>阿波（徳島）→土佐（高知）→伊予（愛媛）→讃岐（香川）とまわり、国をまわりきるごとに🎁ごほうび（阿波：🕹️アームユルユルUFOキャッチャー1回、土佐：🛸超高速UFOキャッチャー1回、伊予：🎰日本のごほうびガチャ1回、讃岐：🏀バスケ 県大会決勝1回）。88番 大窪寺のあとには、最後のボス<b>🥤アキラメソーダ</b>が待っている…！<b>30問連続正解</b>で倒すと「結願」、<b>🪄賢者の杖</b>がもらえます。賢者の杖を持っていると、呪文<b>「アキラメルーラ」</b>が使えるようになります（1月8日からの新しいステージのボスで使える）。<br><b>2周までめぐれる！</b>1周目のボスを倒すと🪄賢者の杖をもらって2周目へ（国ごとのごほうびも、もう1回もらえる）。<b>2周目の最後のボスを倒すと🧥賢者のマント</b>：ボス戦（ステージのボス・👹チームボス戦）で、まちがえたときにへるHPが半分になる！1月7日までにめざそう！別の端末でも続きからめぐれます。</p>
       <div id="shikokuBody"></div>
     </section>
 
@@ -1844,7 +1844,7 @@
 <script src="news-data.js?v=20261217a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261221q"></script>
+<script src="app.js?v=20261221r"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
