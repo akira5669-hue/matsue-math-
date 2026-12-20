@@ -31486,7 +31486,9 @@
   var BK_RIM_ = { x: 275, y: 80 };
   function bkPlace_(x, y, ballX, ballY) {
     var fig = document.getElementById('bkPlayerFig'), ball = document.getElementById('bkBallSvg');
-    if (fig) { fig.setAttribute('x', x.toFixed(1)); fig.setAttribute('y', y.toFixed(1)); }
+    // 選手はゴール(右)の方を向く：絵文字は左向きなので左右反転(2026-12-21 先生の指示)
+    var pg = document.getElementById('bkPlayer');
+    if (fig && pg) { fig.setAttribute('x', '0'); fig.setAttribute('y', '0'); pg.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(-1 1)'); }
     if (ball) { ball.setAttribute('cx', ballX.toFixed(1)); ball.setAttribute('cy', ballY.toFixed(1)); }
   }
   function bkCourtIdle_() {
