@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全国公立高校合格判定サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f2c6b; --navy2:#1f4fa8; --ink:#1a2233; --sub:#5f6b82; --line:#dfe6f2;
+  --bg:#f2f5fb; --card:#fff; --gold:#d0182f; --cream:#fdeef0; --red:#d0182f;
+  --A:#123f99; --B:#2f6fd0; --C:#7c95c9; --D:#e2646f; --E:#c8102e;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-text-size-adjust:100%}
+header{background:linear-gradient(180deg,var(--navy2),var(--navy));color:#fff;padding:18px 20px;border-bottom:5px solid var(--red)}
+header .juku{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:6px;margin-bottom:8px;letter-spacing:.02em}
+header h1{margin:0;font-family:"Noto Serif JP",serif;font-size:20px;letter-spacing:.04em}
+header p{margin:2px 0 0;font-size:12px;opacity:.8}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:22px 0 8px;color:var(--navy2);border-left:4px solid var(--red);padding-left:8px;line-height:1.3}
+.lead{font-size:14px;color:var(--sub);margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px}
+input[type=number],select,textarea{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1.5px solid #cfd5e1;border-radius:12px;background:#fff;color:var(--ink)}
+select{font-size:16px}
+textarea{font-size:12px;font-family:ui-monospace,Menlo,monospace;height:320px;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy2)}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:17px;background:var(--red);color:#fff;cursor:pointer;margin-top:16px}
+.btn.ghost{background:#fff;color:var(--navy2);border:1.5px solid var(--navy2)}
+.btn.small{background:var(--navy2);display:inline-block;width:auto;padding:8px 14px;font-size:14px;margin-top:8px}
+.btn.small.ghost{background:#fff}
+.link{background:none;border:none;color:var(--navy2);font:inherit;font-weight:700;padding:6px 0;cursor:pointer}
+.avgbox{display:flex;justify-content:space-between;align-items:center;background:#eef1f7;border-radius:14px;padding:12px 16px;margin-top:14px}
+.avgbox b{font-family:"Noto Serif JP",serif;font-size:26px;color:var(--navy2)}
+.err{color:var(--E);font-size:13px;min-height:1.2em;margin-top:6px}
+.pill{display:inline-flex;align-items:baseline;gap:8px;background:#eef1f7;border-radius:999px;padding:6px 16px;margin:0 6px 8px 0;font-size:13px;font-weight:700}
+.pill b{font-family:"Noto Serif JP",serif;font-size:22px;color:var(--navy2)}
+.school{border-left:4px solid var(--red);padding-left:14px}
+.school .rank{font-size:12px;font-weight:700;color:var(--sub)}
+.school .nm{font-family:"Noto Serif JP",serif;font-size:24px;font-weight:700}
+.school .nm small{font-size:15px;margin-left:6px}
+.main-res{display:flex;align-items:center;gap:16px;margin:14px 0 6px}
+.badge{width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex:none}
+.badge .g{font-family:"Noto Serif JP",serif;font-size:42px;line-height:1}
+.badge .t{font-size:11px;margin-top:2px}
+.pct{font-family:"Noto Serif JP",serif;font-size:36px;font-weight:700;line-height:1.2}
+.bar{height:10px;background:#e6e9f0;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px}
+.chip{display:inline-flex;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px}
+.ups{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ups div{background:#f3f5f9;border-radius:12px;text-align:center;padding:8px 2px;font-size:13px}
+.ups b{display:block;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--sub);text-align:left;font-weight:700;padding:6px 4px;border-bottom:2px solid var(--line)}
+td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+td small{display:block;color:var(--sub);font-size:11px;line-height:1.4}
+tr.hl td{background:#eef1f7}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:14px}
+.note{font-size:12px;color:var(--sub)}
+.warn{background:var(--cream);border:1px solid #f3c2c9;border-radius:12px;padding:12px 14px;font-size:13px;color:#8a1426}
+details{border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
+summary{font-weight:700;cursor:pointer;font-size:15px;color:var(--navy2)}
+.legend td{font-size:13px}
+.cta{background:linear-gradient(180deg,var(--navy2),var(--navy));color:#fff;border-radius:16px;padding:22px 18px;margin-bottom:16px;text-align:center;border-bottom:5px solid var(--red)}
+.cta h2{color:#fff;font-family:"Noto Serif JP",serif;font-size:19px;margin:0 0 6px}
+.cta p{font-size:14px;margin:0 0 14px;opacity:.9}
+.cta a.line{display:block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:15px}
+.cta ul.pts{list-style:none;margin:0 0 12px;padding:0;text-align:left;display:inline-block;font-size:15px;line-height:1.7}
+.cta ul.pts li::before{content:"✓ ";color:#ffd34d;font-weight:700}
+.cta ul.pts b{color:#ffd34d}
+.cta .date{background:#fff;color:var(--navy);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.6}
+.cta .date b{color:var(--red)}
+.cta small{display:block;margin-top:10px;font-size:11px;opacity:.75;word-break:break-all}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="juku">難関大学進学専門小中高一貫！爆裂松江塾！</div>
+  <h1>全国公立高校合格判定サイト</h1>
+  <p>北海道から沖縄まで、偏差値55以上の公立高校に順次対応｜現在の対応：北海道・東北・関東・中部・近畿・中国・四国・九州・沖縄（全都道府県）｜合格ラインは仮の目安</p>
+</header>
+<main>
+
+<!-- STEP 1 -->
+<section id="step1" class="card">
+  <h2>都道府県を選ぶ</h2>
+  <select id="prefSel"></select>
+  <p class="note" id="prefNote" style="margin:6px 0 0"></p>
+
+  <div id="prefWip" class="hidden">
+    <div class="warn" style="margin-top:16px;font-size:14px">
+      <b id="prefWipName"></b>の判定は<b>準備中</b>です。<br>
+      現在は<b>全都道府県</b>に対応しています。
+    </div>
+  </div>
+
+  <div id="formBody">
+  <h2 style="margin-top:26px" id="devTitle">① 北辰テストの偏差値</h2>
+  <p class="lead" id="devLead"></p>
+  <div id="devInputs" class="grid2"></div>
+  <div class="avgbox"><span><b style="font-family:inherit;font-size:14px" id="avgTitle">判定に使う偏差値</b><br><span class="note" id="avgNote">入力した回の平均</span></span><b id="avgView">—</b></div>
+
+  <h2 style="margin-top:26px">② 内申点（9教科×5段階）</h2>
+  <p class="lead" id="naishinLead">各学年 <b>9〜45</b> の範囲で入力（9教科×1〜5）。分からない学年は空欄でもOK（内申を考慮した判定が出ません）。</p>
+  <div id="tkBox" class="hidden">
+    <div class="grid2">
+      <div><label class="f">中3 5教科の合計（国数英理社）</label><input type="number" id="tk5" min="5" max="25" step="1" inputmode="numeric" placeholder="5〜25"></div>
+      <div><label class="f">中3 実技4教科の合計（音美保体技家）</label><input type="number" id="tk4" min="4" max="20" step="1" inputmode="numeric" placeholder="4〜20"></div>
+    </div>
+    <div style="margin-top:12px"><label class="f">スピーキングテスト（ESAT-J）の結果</label><select id="tkEsat"><option value="">未受験・まだ分からない</option><option value="20">A（20点）</option><option value="16">B（16点）</option><option value="12">C（12点）</option><option value="8">D（8点）</option><option value="4">E（4点）</option><option value="0">F（0点）</option></select></div>
+    <div class="avgbox"><span><b style="font-family:inherit;font-size:14px">換算内申</b><br><span class="note">5教科＋実技4教科×2（65点満点）</span></span><b id="tkView">—</b></div>
+  </div>
+  <div id="ymBox" class="hidden">
+    <div class="grid3"><div id="ymCell_1"><label class="f">中1</label><span class="note" style="display:block">5教科</span><input type="number" class="ym5" id="ym5_1" min="5" max="25" step="1" inputmode="numeric" placeholder="5〜25"><span class="note" style="display:block;margin-top:6px">実技4教科</span><input type="number" class="ym4" id="ym4_1" min="4" max="20" step="1" inputmode="numeric" placeholder="4〜20"></div><div id="ymCell_2"><label class="f">中2</label><span class="note" style="display:block">5教科</span><input type="number" class="ym5" id="ym5_2" min="5" max="25" step="1" inputmode="numeric" placeholder="5〜25"><span class="note" style="display:block;margin-top:6px">実技4教科</span><input type="number" class="ym4" id="ym4_2" min="4" max="20" step="1" inputmode="numeric" placeholder="4〜20"></div><div id="ymCell_3"><label class="f">中3</label><span class="note" style="display:block">5教科</span><input type="number" class="ym5" id="ym5_3" min="5" max="25" step="1" inputmode="numeric" placeholder="5〜25"><span class="note" style="display:block;margin-top:6px">実技4教科</span><input type="number" class="ym4" id="ym4_3" min="4" max="20" step="1" inputmode="numeric" placeholder="4〜20"></div></div>
+    <div class="avgbox"><span><b style="font-family:inherit;font-size:14px" id="ymTitle">内申点</b><br><span class="note" id="ymNote"></span></span><b id="ymView">—</b></div>
+  </div>
+  <div class="grid3" id="gradeGrid">
+    <div id="nCell1"><label class="f">中1</label><input type="number" id="n1" min="9" max="45" step="1" inputmode="numeric" placeholder="9〜45"></div>
+    <div id="nCell2"><label class="f">中2</label><input type="number" id="n2" min="9" max="45" step="1" inputmode="numeric" placeholder="9〜45"></div>
+    <div id="nCell3"><label class="f">中3</label><input type="number" id="n3" min="9" max="45" step="1" inputmode="numeric" placeholder="9〜45"></div>
+  </div>
+  <div class="err" id="errN"></div>
+
+  <h2 style="margin-top:26px">③ 志望校</h2>
+  <p class="lead" id="schoolLead">学校選択問題実施校（23校）から選べます。</p>
+  <div id="schoolSelects"></div>
+
+  <div class="err" id="err1"></div>
+  <button class="btn" id="go">判定する</button>
+  </div>
+</section>
+
+<div class="cta" id="ctaTop">
+  <h2>入塾説明会のご案内</h2>
+  <ul class="pts"><li>英語・数学の平均偏差値は<b>65以上</b>！</li><li><b>全国から受講可能</b>！</li><li>オンライン生と通塾生合わせて<b>1000名以上</b>が授業に参加！</li></ul><div class="date"><b style="font-size:17px">2027年1月16日（土）の午後1時から</b><br>入塾説明会！オンラインでも参加可能です！</div><p>入塾説明会への参加をご希望の方は、公式LINEからお申し込みください。</p>
+  <a class="line" href="https://line.me/ti/p/5VDJ3wVX4K" target="_blank" rel="noopener">LINEで説明会に申し込む</a>
+  <small>https://line.me/ti/p/5VDJ3wVX4K</small>
+</div>
+
+<!-- RESULT -->
+<section id="result" class="hidden"></section>
+
+<!-- DATA EDITOR -->
+<section class="card">
+  <details style="display:none">
+    <summary>学校データを編集する（管理者向け）</summary>
+    <p class="note">JSON形式。predRatio は予想倍率、line50 は「予想倍率のときに合格可能性50%となる北辰偏差値」、sd は判定のなだらかさ（大きいほど緩やか）、guide は先生の内申目安。編集は この端末のブラウザにだけ保存されます。</p>
+    <textarea id="dataEditor" spellcheck="false"></textarea>
+    <div class="err" id="errData"></div>
+    <button class="btn small" id="applyData">反映する</button>
+    <button class="btn small ghost" id="resetData">初期データに戻す</button>
+  </details>
+  <details>
+    <summary>判定の計算方法</summary>
+    <div class="note" style="margin-top:8px">
+      <p>倍率が予想倍率より0.1上がるごとに、合格ラインを 0.6 ずつ引き上げます。倍率が1倍を下回る場合は、合格可能性を80%以上として表示します。</p>
+      <p>判定記号：A 80%以上／B 60%〜／C 40%〜／D 20%〜／E 20%未満</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<script>
+/* ===== 設定値（調整用） ===== */
+const RATIO_SHIFT = 6;      // 倍率 +1.0 で合格ラインが上がる偏差値
+const PTS_PER_DEV = 10;     // 学力検査500点満点で、偏差値1あたりの点数
+const typicalNaishin = dev => Math.max(45, Math.min(127, 70 + (dev - 40) * 2.2)); // 上限127＝浦和の合格者平均（約126）程度 // 偏差値ごとの平均的な素内申(135点満点)
+
+/* ===== 学校データ（学校選択問題実施校 23校）=====
+   predRatio: 予想倍率（初期値＝県教委 進路希望状況調査 令和8年10月1日現在）
+   prevRatio: 前年同時期（令和7年10月1日現在）の倍率
+   line50   : 予想倍率のとき合格可能性50%となる偏差値＝みんなの高校情報の偏差値（refDev）−2.5（大宮 普通科70.5・理数科72、浦和70、浦和第一女子69.5、春日部66、越ヶ谷61、川口北61.5、市立大宮北61、市立浦和南58.5、市立浦和69、川越67、川越女子66、不動岡63、越谷北63、熊谷61、熊谷女子60、熊谷西58、和光国際60.5、川越南60、所沢59、川口市立 普通科61.5・理数科64は個別に設定）
+   first/second を省略した学校は DEFAULT_SEL（仮の配点）を使います */
+const DEFAULT_SEL = {
+  first:{pct:70,ratio:[1,1,2],gaku:500,chosa:214,men:30},
+  second:{pct:30,ratio:[1,1,2],gaku:650,chosa:433,men:30}, approx:true };
+const SAMPLE = [
+  {id:"urawa", guide:[41,41,42], name:"浦和", course:"普通科", refDev:73, line50:70, sd:3.5, predRatio:1.12, prevRatio:1.1, first:{kind:"特色",pct:60,ratio:[1, 1, 2],gaku:600,chosa:180,men:30}, second:{kind:"特色",pct:40,ratio:[1, 1, 2],gaku:600,chosa:135,men:30}, selNote:"数学・英語 各150点の傾斜配点"},
+  {id:"omiya", guide:[41,42,43], name:"大宮", course:"普通科", refDev:71, line50:70.5, sd:3.5, predRatio:2.24, prevRatio:2.29, first:{kind:"共通",pct:60,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}},
+  {id:"omiya_r", name:"大宮", course:"理数科", refDev:74, line50:72, sd:3.5, predRatio:null, first:{kind:"共通",pct:60,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}, selNote:"理数科の配点・倍率は未入力（配点は普通科と同じ値を仮に表示）"},
+  {id:"ichijo", guide:[41,42,43], name:"浦和第一女子", course:"普通科", refDev:72, line50:69.5, sd:3.5, predRatio:1.02, prevRatio:1.08, first:{kind:"特色",pct:80,ratio:[1, 1, 2],gaku:500,chosa:135,men:30}, second:{kind:"特色",pct:20,ratio:[1, 1, 2],gaku:700,chosa:135,men:30}, selNote:"第2次は数学・英語 各200点の傾斜配点"},
+  {id:"shiura", name:"市立浦和", course:"普通科", refDev:70, line50:69, sd:3.5, predRatio:2.82, prevRatio:2.75, first:{kind:"共通",pct:60,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}},
+  {id:"kawagoe", guide:[39,41,42], name:"川越", course:"普通科", refDev:69, line50:67, sd:3.5, predRatio:1.24, prevRatio:1.39, first:{kind:"特色",pct:70,ratio:[1, 1, 2],gaku:500,chosa:214,men:30}, second:{kind:"特色",pct:30,ratio:[1, 1, 2],gaku:650,chosa:433,men:30}, selNote:"第2次は傾斜配点あり"},
+  {id:"kawajo", name:"川越女子", course:"普通科", refDev:68, line50:66, sd:3.5, predRatio:1.12, prevRatio:1.24, first:{kind:"特色",pct:60,ratio:[1, 1, 2],gaku:800,chosa:360,men:30}, second:{kind:"特色",pct:40,ratio:[1, 1, 2],gaku:800,chosa:180,men:30}, selNote:"学力検査は傾斜配点（800点）"},
+  {id:"kasukabe", name:"春日部", course:"普通科", refDev:69, line50:66, sd:3.5, predRatio:1.14, prevRatio:1.19, first:{kind:"特色",pct:60,ratio:[1, 2, 4],gaku:500,chosa:315,men:30}, second:{kind:"特色",pct:40,ratio:[1, 2, 4],gaku:500,chosa:225,men:30}, note:"定員40人減"},
+  {id:"warabi", name:"蕨", course:"普通科", refDev:67, line50:64.5, sd:3.5, predRatio:1.53, prevRatio:1.47, first:{kind:"共通",pct:60,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}},
+  {id:"fudooka", name:"不動岡", course:"普通科", refDev:66, line50:63, sd:3.5, predRatio:1.42, prevRatio:1.42, first:{kind:"特色",pct:60,ratio:[1, 2, 3],gaku:500,chosa:270,men:30}, second:{kind:"特色",pct:40,ratio:[1, 2, 3],gaku:500,chosa:170,men:30}},
+  {id:"koshikita", name:"越谷北", course:"普通科", refDev:66, line50:63, sd:3.5, predRatio:1.33, prevRatio:1.42, first:{kind:"共通",pct:60,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}},
+  {id:"kawaguchishi", name:"川口市立", course:"普通科", line50:61.5, sd:3.5, predRatio:2.7, prevRatio:3.01, first:{kind:"共通",pct:60,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}},
+  {id:"kawaguchishi_r", name:"川口市立", course:"理数科", line50:64, sd:3.5, predRatio:null, first:{kind:"共通",pct:60,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}, selNote:"理数科の配点・倍率は未入力（配点は普通科と同じ値を仮に表示）"},
+  {id:"tokokita", name:"所沢北", course:"普通科", refDev:66, line50:63.5, sd:3.5, predRatio:1.61, prevRatio:1.55, first:{kind:"共通",pct:60,ratio:[1, 1, 3],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 3],gaku:500,chosa:200,men:30}},
+  {id:"kumagaya", name:"熊谷", course:"普通科", refDev:65, line50:61, sd:3.5, predRatio:0.94, prevRatio:0.96, first:{kind:"特色",pct:60,ratio:[2, 2, 5],gaku:500,chosa:300,men:30}, second:{kind:"特色",pct:40,ratio:[2, 2, 5],gaku:500,chosa:200,men:60}},
+  {id:"uranishi", name:"浦和西", course:"普通科", refDev:66, line50:63.5, sd:3.5, predRatio:2.06, prevRatio:2.08, first:{kind:"共通",pct:80,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}, second:{kind:"共通",pct:20,ratio:[1, 1, 2],gaku:500,chosa:200,men:60}},
+  {id:"koshigaya", name:"越ヶ谷", course:"普通科", refDev:64, line50:61, sd:3.5, predRatio:1.68, prevRatio:1.7, first:{kind:"共通",pct:60,ratio:[1, 1, 3],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 3],gaku:500,chosa:200,men:30}},
+  {id:"kawakita", name:"川口北", course:"普通科", refDev:65, line50:61.5, sd:3.5, predRatio:0.97, prevRatio:1.04, first:{kind:"共通",pct:70,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:30,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}, note:"定員40人減"},
+  {id:"omiyakita", name:"市立大宮北", course:"普通科", refDev:60, line50:61, sd:3.5, predRatio:1.69, prevRatio:1.86, first:{kind:"共通",pct:70,ratio:[1, 1, 3],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:30,ratio:[1, 1, 3],gaku:500,chosa:200,men:30}},
+  {id:"wako", name:"和光国際", course:"普通科", refDev:61, line50:60.5, sd:3.5, predRatio:1.39, prevRatio:1.55, first:{kind:"共通",pct:60,ratio:[1, 1, 3],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 3],gaku:500,chosa:200,men:30}},
+  {id:"kumajo", name:"熊谷女子", course:"普通科", refDev:63, line50:60, sd:3.5, predRatio:0.92, prevRatio:0.91, first:{kind:"特色",pct:80,ratio:[1, 1, 2],gaku:650,chosa:135,men:30}, second:{kind:"共通",pct:20,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}, selNote:"特色選抜は傾斜配点（650点）"},
+  {id:"kawaminami", name:"川越南", course:"普通科", refDev:60, line50:60, sd:3.5, predRatio:1.56, prevRatio:1.65, first:{kind:"特色",pct:60,ratio:[1, 1, 3],gaku:700,chosa:400,men:30}, second:{kind:"特色",pct:40,ratio:[1, 1, 3],gaku:700,chosa:300,men:30}, selNote:"学力検査は傾斜配点（700点）"},
+  {id:"kumanishi", name:"熊谷西", course:"普通科", refDev:62, line50:58, sd:3.5, predRatio:1.38, prevRatio:1.48, first:{kind:"共通",pct:60,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"共通",pct:40,ratio:[1, 1, 2],gaku:500,chosa:200,men:30}},
+  {id:"tokorozawa", name:"所沢", course:"普通科", refDev:59, line50:59, sd:3.5, predRatio:1.6, prevRatio:1.89, first:{kind:"特色",pct:70,ratio:[2, 2, 3],gaku:700,chosa:200,men:30}, second:{kind:"特色",pct:30,ratio:[2, 2, 3],gaku:500,chosa:500,men:30}, selNote:"資料の表が読み取りにくく要確認"},
+  {id:"uraminami", name:"市立浦和南", course:"普通科", refDev:60, line50:58.5, sd:3.5, predRatio:1.82, prevRatio:1.96, first:{kind:"共通",pct:80,ratio:[1, 1, 2],gaku:500,chosa:300,men:30}, second:{kind:"特色",pct:20,ratio:[1, 1, 2],gaku:500,chosa:200,men:100}, selNote:"共通選抜80%・特色選抜20%"}
+];
+
+/* ===== 北海道（道コン 2026年度入試 合格者平均SS55以上の公立高校）=====
+   avgSS: 道コン合格者平均SS（参考表示） / refDev: みんなの高校情報の偏差値 / line50 = refDev-2.5/ predRatio: 2026年度の出願倍率（不明はnull）
+   内申点 = 中1×2 + 中2×2 + 中3×3（315点満点）。第1次選考は学力点と内申点を同等に扱う */
+const HOKKAIDO = [
+  {id:"s_minami", name:"札幌南", course:"普通科", refDev:72, avgSS:68, line50:69.5, sd:3.5, predRatio:1.29, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"s_kita", name:"札幌北", course:"普通科", refDev:70, avgSS:66, line50:67.5, sd:3.5, predRatio:1.22, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"s_nishi", name:"札幌西", course:"普通科", refDev:70, avgSS:64, line50:67.5, sd:3.5, predRatio:1.42, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"s_higashi", name:"札幌東", course:"普通科", refDev:68, avgSS:63, line50:65.5, sd:3.5, predRatio:1.3, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"asahikawa_higashi", name:"旭川東", course:"普通科", refDev:66, avgSS:63, line50:63.5, sd:3.5, predRatio:1.2, ratioNote:"2026年度 当初出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"kushiro_koryo_r", name:"釧路湖陵", course:"理数探究科", refDev:68, avgSS:62, line50:65.5, sd:3.5, predRatio:1.2, ratioNote:"2026年度 当初出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"asahigaoka", name:"市立札幌旭丘", course:"普通科", refDev:67, avgSS:61, line50:64.5, sd:3.5, predRatio:1.5, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"asahigaoka_ds", name:"市立札幌旭丘", course:"数理データサイエンス科", refDev:67, avgSS:61, line50:64.5, sd:3.5, predRatio:1.2, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"kokusai_f", name:"札幌国際情報", course:"普通科", refDev:67, avgSS:60, line50:64.5, sd:3.5, predRatio:1.8, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"keisei_r", name:"札幌啓成", course:"理数科", refDev:62, avgSS:60, line50:59.5, sd:3.5, predRatio:1.9, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"takikawa_r", name:"滝川", course:"理数科", refDev:63, avgSS:60, line50:60.5, sd:3.5, predRatio:null, first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"obihiro_hakuyo", name:"帯広柏葉", course:"普通科", refDev:66, avgSS:60, line50:63.5, sd:3.5, predRatio:1.2, ratioNote:"2026年度 当初出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"hakodate_chubu", name:"函館中部", course:"普通科", refDev:64, avgSS:59, line50:61.5, sd:3.5, predRatio:null, first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"hakodate_chubu_r", name:"函館中部", course:"理数科", refDev:66, avgSS:59, line50:63.5, sd:3.5, predRatio:null, first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"kitami_hokuto_r", name:"北見北斗", course:"理数科", refDev:64, avgSS:59, line50:61.5, sd:3.5, predRatio:null, first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"kokusai_k", name:"札幌国際情報", course:"国際文化科", refDev:64, avgSS:58, line50:61.5, sd:3.5, predRatio:1.3, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"tsukisamu", name:"札幌月寒", course:"普通科", refDev:63, avgSS:58, line50:60.5, sd:3.5, predRatio:1.3, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"muroran_sakae_r", name:"室蘭栄", course:"理数科", refDev:66, avgSS:58, line50:63.5, sd:3.5, predRatio:null, first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"kitahiroshima", name:"北広島", course:"普通科", refDev:62, avgSS:57, line50:59.5, sd:3.5, predRatio:1.2, ratioNote:"2026年度 最終出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"asahikawa_kita", name:"旭川北", course:"普通科", refDev:63, avgSS:56, line50:60.5, sd:3.5, predRatio:null, first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"kushiro_koryo_b", name:"釧路湖陵", course:"文理探究科", refDev:60, avgSS:56, line50:57.5, sd:3.5, predRatio:1.2, ratioNote:"2026年度 当初出願倍率", first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"shinkawa", name:"札幌新川", course:"普通科", refDev:60, avgSS:55, line50:57.5, sd:3.5, predRatio:null, first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}},
+  {id:"kokusai_r", name:"札幌国際情報", course:"理数工学科", refDev:59, avgSS:55, line50:56.5, sd:3.5, predRatio:null, first:{kind:"一般",pct:70,ratio:[2,2,3],gaku:500,chosa:315,men:0,equal:true}}
+];
+
+/* ===== 昨年（2026年度）の一般入試の倍率（ベネッセ 進研ゼミ高校入試情報サイトの都道府県別倍率表より）=====
+   キーは学校名（同じ学校に複数学科がある場合は「学校名|学科」、埼玉・北海道は学校id）。
+   2つ目の値は、倍率を取った学科・コースが表示の学科と違うときの学科名 */
+const LAST_RATIO = {"青森県":{"青森":[1.1],"八戸":[1.22],"弘前":[1.17],"八戸北":[1.01],"青森東":[1.24],"八戸東":[1.26],"青森南|普通科":[1.08],"五所川原":[0.85,"普通科・理数科"],"弘前中央":[1.31],"弘前南":[1.0],"青森南|グローバル探究科":[0.88],"三本木":[0.82],"八戸西":[1.03],"弘前工業":[1.14,"情報技術科"]},"岩手県":{"盛岡第一":[1.22,"普通科・理数科"],"盛岡第三":[1.26],"花巻北":[0.96],"盛岡第四":[1.19],"一関第一":[1.0,"普通科・理数科"],"盛岡北":[1.05],"水沢":[1.1,"普通科・理数科"]},"宮城県":{"仙台第二":[1.19],"仙台第一":[1.41],"宮城第一":[1.61],"仙台第三":[1.36],"仙台二華":[1.12],"仙台向山":[1.6,"理数科"],"泉館山":[1.22],"泉":[1.33],"仙台南":[1.38],"宮城野":[1.13],"仙台東":[1.26],"多賀城":[1.15],"仙台西":[0.94]},"秋田県":{"秋田":[1.06,"普通科・理数科"],"秋田南":[1.26],"横手":[1.04,"普通科・理数科"],"秋田中央":[1.16],"秋田北":[1.08],"大曲":[1.18]},"山形県":{"山形東":[2.22,"探究科"],"山形南":[1.69,"理数科"],"山形西":[1.0],"米沢興譲館":[0.97,"探究科"],"山形中央":[0.79],"寒河江":[1.71,"探究コース"],"酒田東":[0.92,"探究科"],"長井":[1.21,"探究コース"],"山形北":[0.93],"山形市立商業":[0.87,"経済科"]},"福島県":{"安積":[1.07],"福島":[1.07],"磐城":[1.01],"会津":[1.23],"安積黎明":[1.4],"橘":[1.11],"郡山":[1.19],"白河":[0.65,"理数科"],"磐城桜が丘":[1.28],"郡山東":[1.15],"福島南":[1.08,"文理科"],"福島東":[1.25],"葵":[1.08],"福島西":[1.16],"いわき光洋":[0.94,"文理科"]},"茨城県":{"水戸第一":[1.46],"土浦第一":[1.12],"竹園":[1.25,"普通科・国際科"],"竜ヶ崎第一":[1.03],"緑岡":[1.16,"普通科・理数科"],"土浦第二":[1.17],"日立第一":[1.31,"普通科・サイエンス科"],"水戸第二":[1.02],"牛久栄進":[1.08],"下妻第一":[1.2],"水海道第一":[1.35],"水戸桜ノ牧":[1.2],"下館第一":[0.93],"藤代":[1.04],"日立北":[0.77],"太田第一":[0.74],"土浦第三":[1.2],"水戸第三":[1.48,"家政科"],"牛久":[1.04],"古河第三":[1.0],"鉾田第一":[0.94],"水戸商業":[1.34,"商業科"]},"栃木県":{"宇都宮":[1.21],"宇都宮女子":[1.2],"石橋":[1.42],"栃木":[0.93],"栃木女子":[1.04],"宇都宮中央":[1.61],"大田原":[0.98],"鹿沼":[1.23],"小山":[1.08],"宇都宮北":[1.56],"矢板東":[0.96],"足利":[1.2],"真岡":[1.08],"宇都宮工業":[1.38,"建築デザイン系"],"大田原女子":[0.97]},"群馬県":{"前橋":[1.12],"高崎":[1.26],"太田":[1.03],"前橋女子":[1.05],"高崎女子":[1.06],"沼田":[1.53,"文理探究コース"],"太田女子":[0.98],"桐生":[1.4,"理数科"],"渋川女子":[0.98],"高崎北":[1.05],"前橋南":[1.05],"太田東":[1.05],"渋川":[1.03],"前橋東":[1.09,"総合学科"],"富岡":[0.85],"伊勢崎":[1.23,"普通科・グローバルコミュニヶーション科"],"高崎経済大学附属":[1.27,"普通コース"]},"千葉県":{"千葉":[1.38],"船橋":[1.93],"東葛飾":[1.82],"佐倉":[1.63,"理数科"],"千葉東":[1.4],"薬園台":[1.71],"長生":[1.28,"普通科・理数科"],"八千代":[1.41],"千葉市立千葉":[1.55],"柏":[1.33,"理数科"],"木更津":[1.38,"理数科"],"小金":[1.87,"総合学科"],"船橋東":[1.41],"鎌ヶ谷":[1.36],"国府台":[1.17],"幕張総合":[1.42,"総合学科"],"柏南":[1.48],"佐原":[0.93],"成東":[0.99,"普通科・理数科"],"成田国際":[1.32],"匝瑳":[0.86,"総合学科"],"千葉西":[1.11],"津田沼":[1.23],"千葉南":[1.06],"松戸国際":[1.1],"千葉女子":[0.98],"東金":[1.14],"船橋芝山":[1.39]},"東京都":{"日比谷":[2.06],"国立":[1.31],"西":[1.52],"青山":[2.06],"立川":[4.15,"創造理数科"],"戸山":[1.88],"新宿":[2.21,"普通科"],"八王子東":[1.22],"国際":[2.03,"国際科"],"国分寺":[1.62,"普通科"],"駒場":[2.08],"小山台":[1.63],"竹早":[1.66],"三田":[1.45],"小松川":[1.17],"昭和":[1.87],"町田":[1.21],"武蔵野北":[1.49],"日野台":[1.46],"北園":[1.66],"城東":[1.64],"文京":[1.34],"南平":[1.3],"広尾":[1.82],"深川":[1.43],"成瀬":[1.22],"府中":[1.63],"武蔵丘":[1.26],"向丘":[1.57]},"神奈川県":{"横浜翠嵐":[2.05],"湘南":[1.65],"柏陽":[1.58],"横浜緑ケ丘":[1.55],"厚木":[1.25],"川和":[1.26],"多摩":[1.76],"横浜サイエンスフロンティア":[1.61,"理数科"],"神奈川総合":[1.56,"個性化コース"],"希望ケ丘":[1.47],"相模原":[1.29],"大和":[1.36],"小田原":[1.16,"普通科"],"横須賀":[1.25],"鎌倉":[1.23],"光陵":[1.36],"横浜国際":[1.21,"国際科"],"横浜平沼":[1.39],"松陽":[1.29],"鶴嶺":[1.14]},"新潟県":{"新潟":[1.26],"新潟南":[1.26],"高田":[1.08,"理数科"],"長岡":[1.04,"理数科"],"三条":[1.15,"理数科"],"新潟中央":[0.94],"新発田":[1.23,"理数科"],"新潟市立万代":[1.65,"英語理数科"],"高田北城":[1.2],"長岡大手":[1.28],"新潟江南":[1.35],"新津":[0.97],"巻":[1.04],"柏崎":[0.72],"長岡向陵":[1.39],"三条東":[1.08],"新発田南":[1.13]},"富山県":{"富山中部":[2.1,"探究科学科"],"富山|普通科":[0.93],"富山|探究科学科":[1.64],"高岡":[1.14],"砺波":[0.87],"富山東":[1.03],"高岡南":[1.03],"魚津":[0.93],"富山南":[1.1],"呉羽":[1.1],"福岡":[1.17],"南砺福野":[0.88],"桜井":[0.9],"滑川":[0.88]},"石川県":{"金沢泉丘":[1.21],"小松":[1.16],"金沢二水":[1.41],"七尾":[0.95],"金沢桜丘":[1.46],"金沢錦丘":[1.47],"金沢西":[1.26]},"福井県":{"藤島":[1.34],"高志":[1.97,"探究創造科"],"武生":[0.87],"羽水|探究特進科":[3.7],"福井商業":[1.3,"商業科"],"羽水|普通科":[0.7]},"山梨県":{"甲府南":[1.32,"理数科"],"甲府東|普通科":[1.14],"甲府東|普通科理数コース":[1.14],"吉田|理数科":[1.24],"甲府西":[0.92],"吉田|普通科":[0.92]},"長野県":{"長野":[1.04],"松本深志":[1.1],"伊那北":[4.75,"理数科"],"屋代":[0.92,"理数科"],"諏訪清陵":[0.96],"飯田":[2.5,"理数科"],"上田":[1.0],"野沢北":[2.0,"理数科"],"松本県ヶ丘":[1.08],"長野西":[3.5,"国際教養科"],"須坂":[1.05],"松本蟻ヶ崎":[1.27],"上田染谷丘":[1.06],"長野吉田":[1.09],"松本美須々ヶ丘":[0.86],"飯山":[0.23,"探究科"]},"岐阜県":{"岐阜":[1.09],"大垣北":[1.09],"岐阜北":[1.2],"多治見北":[0.95],"恵那":[1.23,"理数科"],"加納":[1.19],"関":[0.9],"大垣東":[1.03],"岐山":[1.23],"可児":[1.01],"長良":[1.19],"斐太":[0.92],"多治見":[0.64],"各務原西":[1.11],"加茂":[0.86,"文理探究科"],"岐阜商業":[1.25,"グローバルビジネス科"],"大垣南":[0.9,"普通科(I)"]},"静岡県":{"静岡":[1.31],"浜松北":[1.28],"沼津東|普通科":[0.95],"沼津東|理数科":[1.38],"静岡市立":[1.11],"静岡城北":[0.96],"富士宮西":[0.71],"焼津中央":[1.04],"御殿場南":[0.79],"浜名":[0.97]},"愛知県":{"旭丘":[1.51],"岡崎":[1.23],"明和":[1.74],"名古屋市立向陽":[1.71,"国際科学科"],"一宮":[1.44],"刈谷":[1.88],"時習館":[1.47],"瑞陵":[2.0,"理数科"],"千種":[2.39],"名古屋市立菊里":[2.76],"岡崎北":[1.68,"理数科"],"刈谷北":[2.22],"名古屋市立桜台":[2.44],"旭野":[1.92],"豊田西":[1.77],"半田":[1.31],"豊丘":[3.52]},"三重県":{"四日市":[0.73],"四日市南":[0.87],"津西":[3.28,"国際科学科"],"桑名":[2.53,"理数科"],"上野":[1.18,"理数科"],"松阪":[2.51,"理数科"],"津":[1.18],"伊勢":[0.84],"神戸":[2.85,"理数科"],"川越":[2.28,"国際探究科"],"四日市西":[0.73],"宇治山田":[1.03],"津東":[1.13]},"滋賀県":{"膳所":[2.92,"理数科"],"石山":[1.3],"彦根東":[1.24],"守山":[1.14],"東大津":[1.16],"虎姫":[1.04],"米原":[1.0,"理数科"],"草津東":[1.59],"八日市":[1.08],"大津":[1.75],"河瀬":[0.87],"玉川":[0.99],"長浜北":[0.76],"水口東":[0.69]},"京都府":{"京都市立堀川":[1.18],"嵯峨野":[1.14],"福知山":[0.85],"南陽":[1.09],"桃山":[1.23],"京都市立紫野":[1.17],"城南菱創":[1.4,"普通科"],"山城":[1.2,"普通科"],"西舞鶴":[0.93],"洛北":[1.21,"普通科"],"亀岡":[1.18,"普通科"]},"大阪府":{"北野":[1.26,"文理学科"],"天王寺":[1.16,"文理学科"],"三国丘":[1.32,"文理学科"],"茨木":[1.39,"文理学科"],"大手前":[1.32,"文理学科"],"高津":[1.39,"文理学科"],"豊中":[1.79,"文理学科"],"生野":[1.29,"文理学科"],"岸和田":[1.17,"文理学科"],"四條畷":[1.35,"文理学科"],"春日丘":[1.66,"文理探究科"],"寝屋川":[1.24],"泉陽":[1.29],"千里":[1.17,"国際文化科"],"和泉":[0.94,"グローバル科"],"箕面":[1.75,"グローバル科"],"住吉":[1.43,"国際文化科"],"大阪府立東":[1.24,"理数科"],"池田":[1.0],"清水谷":[1.14],"富田林":[1.23],"三島":[1.27],"八尾":[1.1],"今宮":[1.28,"総合学科"],"北千里":[1.3],"桜塚":[1.16],"夕陽丘":[1.13],"いちりつ":[0.64,"英語科"],"鳳":[0.92,"普通科"],"泉北":[1.08,"国際文化科"],"牧野":[1.01],"市岡":[1.14,"普通科"],"山田":[1.14],"佐野":[1.35],"刀根山":[1.18],"槻の木":[0.92,"普通科"],"布施":[1.11],"登美丘":[1.01],"枚方":[1.25],"阿倍野":[1.2],"河南":[0.94],"久米田":[1.01],"堺東":[1.04,"総合学科"]},"兵庫県":{"神戸":[1.2],"長田":[0.99],"姫路西":[1.05],"兵庫":[1.23],"小野":[1.04],"加古川東":[1.08],"宝塚北":[1.07],"明石北":[1.15],"西宮市立西宮":[1.37],"御影":[0.79],"姫路東":[1.09,"普通科"],"西宮市立西宮東":[1.37],"龍野":[0.93],"星陵":[1.31],"神戸市立葺合":[1.21],"川西緑台":[0.75],"北摂三田":[0.97],"尼崎稲園":[1.49,"普通科"],"姫路飾西":[0.84,"普通科"],"加古川西":[1.0],"夢野台":[1.23],"明石城西":[1.08],"明石西":[0.95],"豊岡":[1.04,"普通科"],"西宮":[1.89,"普通科"],"三田祥雲館":[0.81,"普通科"],"北須磨":[0.86,"普通科"],"相生":[1.11],"須磨東":[0.93],"東播磨":[0.94],"芦屋":[1.33,"普通科"],"須磨友が丘":[1.1,"総合学科"],"洲本":[0.95],"鳴尾":[1.17],"加古川北":[1.17,"普通科"],"神戸鈴蘭台":[0.95],"伊丹":[0.96],"神戸学園都市":[0.81]},"奈良県":{"奈良":[1.2],"畝傍":[1.11],"郡山":[1.27],"高田":[1.11],"奈良市立一条":[1.51],"国際":[1.06,"国際科"],"奈良北":[0.8,"数理情報科"],"橿原":[0.88],"桜井":[1.11],"生駒":[1.13]},"和歌山県":{"桐蔭":[0.99],"向陽":[1.12]},"鳥取県":{"米子東|普通科生命科学コース":[1.2,"生命科学コース"],"米子東|普通科普通コース":[1.04,"普通コース"],"鳥取西":[1.13],"倉吉東":[0.93],"鳥取東":[1.05,"普通科・理数科"]},"島根県":{"松江北":[0.97,"理数科"],"出雲":[1.0,"理数科"],"益田":[0.37,"理数科"],"大田":[0.23,"理数科"],"松江南":[0.79,"探究科学科"],"浜田":[0.28,"理数科"],"江津":[0.27]},"岡山県":{"岡山朝日":[0.93],"岡山城東":[1.34],"岡山操山":[1.13],"岡山芳泉":[1.18],"倉敷青陵":[1.13],"岡山一宮":[1.14],"倉敷南":[1.01],"津山":[0.89],"笠岡":[0.72],"倉敷天城":[1.11],"倉敷古城池":[1.15],"瀬戸":[0.83],"岡山南":[1.44,"商業科"],"西大寺":[1.35]},"広島県":{"広島市立基町":[1.35],"広島":[0.74],"広島市立舟入":[1.15],"呉三津田":[1.0],"福山誠之館":[1.34,"総合学科"],"尾道北":[0.97,"総合学科"],"広島国泰寺":[1.57],"安古市":[1.22],"広":[0.81],"海田":[1.43],"広島皆実":[1.48],"広島井口":[1.37],"尾道東":[1.05],"祇園北":[1.16],"廿日市":[1.17],"府中":[0.97],"呉宮原":[0.95],"広島観音":[1.29,"総合学科"],"福山明王台":[0.84],"賀茂":[1.09]},"山口県":{"徳山":[1.12],"山口":[1.27],"下関西":[1.06,"文理探究科"],"岩国":[0.92,"文理探究科"],"宇部":[0.8,"文理探究科"],"防府":[1.48],"山口中央":[1.33],"大津緑洋":[0.81],"下松":[1.1],"下関南":[0.95],"豊浦":[0.96],"萩":[0.43,"文理探究科"],"柳井":[0.84],"小野田":[0.87]},"徳島県":{"徳島市立":[0.83,"理数科"],"徳島北":[0.92,"国際英語科"],"城東":[0.97],"城南|応用数理科":[0.71],"城南|普通科":[1.05],"脇町":[0.99]},"香川県":{"高松":[1.09],"丸亀":[1.04],"高松第一":[1.32],"三木":[0.95,"文理科"],"観音寺第一":[0.89,"普通科・理数科"],"坂出":[1.11],"高松桜井":[1.25],"高松商業":[1.06,"英語実務科"],"高松西":[0.96]},"愛媛県":{"松山東":[0.96],"松山南":[1.09],"今治西":[0.94,"普通科・国際科"],"松山北":[1.22],"八幡浜":[0.77],"新居浜西":[0.92],"西条":[0.63,"国際文理科"],"大洲":[0.34],"宇和島東":[0.87,"普通科・理数科"],"松山中央":[1.11],"今治北":[0.86]},"高知県":{"高知追手前":[0.86],"高知小津":[0.57,"理数科"]},"福岡県":{"修猷館":[1.72],"明善":[2.65,"理数科"],"筑紫丘":[3.0,"理数科"],"福岡":[1.48],"東筑":[1.39],"春日":[1.18],"城南":[1.52],"小倉":[1.22],"嘉穂":[1.88,"理数科"],"香住丘":[1.47,"英語科"],"筑紫":[0.86],"八幡":[0.98,"理数科"],"新宮":[2.14,"理数科"],"伝習館":[1.69],"京都":[0.78],"戸畑":[1.26],"福岡中央":[1.09],"宗像":[1.29]},"佐賀県":{"佐賀西":[1.2],"唐津東":[1.16],"致遠館":[1.13,"理数科"],"佐賀北":[1.59],"武雄":[1.04],"小城":[1.26],"鳥栖":[1.07],"鹿島":[0.4,"文理探求進学コース・未来探求進学コース"]},"長崎県":{"長崎西|普通科理系コース":[0.75],"長崎西|普通科":[0.75],"長崎北陽台|文理探究科":[1.25],"長崎北陽台|普通科":[1.01],"長崎東":[1.05,"普通科・国際科"],"諫早":[1.23],"島原":[0.85,"文理探究科"],"大村":[1.36,"文理探究科"],"佐世保北":[1.21],"長崎北":[1.19],"佐世保南":[1.15,"文理探究科"],"佐世保西":[0.99],"長崎南":[0.85],"長崎工業":[1.53,"電気科"],"西陵":[0.8],"長崎市立長崎商業":[1.01,"総合ビジネス科"]},"熊本県":{"熊本":[1.56],"済々黌":[1.41],"第二":[1.5,"理数科"],"熊本北|理数科":[1.75],"熊本北|普通科":[1.35],"熊本北|英語科":[1.45],"第一":[1.77],"東稜":[1.21],"玉名":[0.9],"八代":[1.02],"熊本工業":[2.3,"機械科"],"熊本商業":[1.69,"商業科"],"宇土":[0.84],"熊本市立必由館":[2.16,"文理総合探究科(文理コース)"]},"大分県":{"大分上野丘":[1.33],"大分舞鶴":[1.42],"中津南":[1.1],"大分西":[1.17,"総合学科"],"大分豊府":[1.41],"別府鶴見丘":[1.31],"大分雄城台":[1.32],"佐伯鶴城":[0.91],"日田":[1.05],"大分鶴崎":[1.22]},"宮崎県":{"宮崎西|理数科":[1.6],"宮崎西|普通科":[0.89],"宮崎大宮|文科情報科":[1.81],"宮崎大宮|普通科":[0.73],"都城泉ヶ丘":[1.62,"理数科"],"延岡":[1.0,"メディカル・サイエンス科"],"宮崎南|フロンティア科":[1.49],"宮崎南|普通科":[0.68],"宮崎北|サイエンス科":[0.67],"宮崎北|普通科":[0.99],"都城西":[1.3,"フロンティア科"],"小林":[0.25]},"鹿児島県":{"鶴丸":[1.47],"甲南":[1.43],"鹿児島中央":[1.64],"鹿児島市立鹿児島玉龍":[1.72],"加治木":[0.99],"武岡台":[1.11],"国分":[1.39,"理数科"],"錦江湾":[0.26,"理数科"],"鹿児島南":[1.17],"鹿屋":[0.79],"川内":[0.85]},"沖縄県":{"開邦":[0.92,"学術探究科"],"球陽":[0.91,"文理探究科"],"那覇国際|普通科":[1.14],"那覇国際|国際科":[0.9],"向陽":[0.91,"理数科"],"首里":[1.1],"宮古":[1.09,"文理探究科"]},"埼玉県":{"urawa":[1.21],"omiya":[1.59],"omiya_r":[2.03,"理数科"],"ichijo":[1.22],"shiura":[1.92],"kawagoe":[1.36],"kawajo":[1.22],"kasukabe":[1.32],"warabi":[1.18],"fudooka":[1.35],"koshikita":[1.2],"kawaguchishi":[1.59],"kawaguchishi_r":[1.5,"理数科"],"tokokita":[1.28],"kumagaya":[1.13],"uranishi":[1.45],"koshigaya":[1.27],"kawakita":[1.04],"omiyakita":[1.22],"wako":[1.3],"kumajo":[1.13],"kawaminami":[1.2],"kumanishi":[1.17],"tokorozawa":[1.38],"uraminami":[1.39]},"北海道":{"s_minami":[1.29],"s_kita":[1.22],"s_nishi":[1.42],"s_higashi":[1.3],"asahikawa_higashi":[1.19],"kushiro_koryo_r":[1.19,"理数探究科"],"asahigaoka":[1.58],"asahigaoka_ds":[1.16,"数理データサイエンス科"],"kokusai_f":[1.68],"keisei_r":[1.85,"理数科"],"takikawa_r":[0.81,"理数科"],"obihiro_hakuyo":[1.17],"hakodate_chubu":[1.16],"hakodate_chubu_r":[0.95,"理数科"],"kitami_hokuto_r":[0.7,"理数科"],"kokusai_k":[1.38,"国際文化科"],"tsukisamu":[1.29],"muroran_sakae_r":[0.78,"理数科"],"kitahiroshima":[1.19],"asahikawa_kita":[1.18],"kushiro_koryo_b":[1.21,"文理探究科"],"shinkawa":[1.32],"kokusai_r":[1.55,"理数工学科"]}};
+function lastR(p,n,c){ const L=LAST_RATIO[p]||{}; const r=L[n+"|"+c]||L[n]; return r?{predRatio:r[0], ratioNote:"2026年度 一般入試の倍率"+(r[1]?`（${r[1]}）`:"")}:{predRatio:null}; }
+function withLast(p,arr){ const L=LAST_RATIO[p]||{}; return arr.map(s=>{ const o={...s}; if(s.prevRatio!=null){ o.surveyRatio=s.predRatio; o.surveyPrev=s.prevRatio; } delete o.prevRatio; const r=L[s.id]; o.predRatio=r?r[0]:null; o.ratioNote=r?"2026年度 一般入試の倍率"+(r[1]?`（${r[1]}）`:""):undefined; return o; }); }
+
+/* ===== 状態 ===== */
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let SCHOOLS = SAMPLE;
+let ROUNDS = [1,2,3,4,5,6,7,8]; // 入力できる模試の回（都道府県ごとに切り替え）
+
+/* ===== 都道府県（全国対応の枠組み）=====
+   ready:true の県だけ判定できます。他県は資料がそろい次第、学校データと
+   模試名・内申の方式を追加してください。 */
+const REGIONS = [
+  ["北海道・東北",["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県"]],
+  ["関東",["茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県"]],
+  ["中部",["新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県"]],
+  ["近畿",["三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県"]],
+  ["中国・四国",["鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県"]],
+  ["九州・沖縄",["福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"]]
+];
+const PREF_CFG = {
+  "埼玉県": { ready:true, test:"北辰テスト", devName:"偏差値", rounds:[1,2,3,4,5,6,7,8], roundLabel:r=>`第${r}回`,
+    devLead:"北辰テスト（第1回〜第8回）の<b>5科の偏差値</b>を、受けた回だけ入力してください。1回分だけでも判定できます。判定には入力した回の平均を使います。",
+    naishinLead:"各学年 <b>9〜45</b> の範囲で入力（9教科×1〜5）。分からない学年は空欄でもOK（内申を考慮した判定が出ません）。",
+    schoolLead:"学校選択問題実施校（23校・25学科）から選べます。",
+    note:"学校選択問題実施校23校（25学科）に対応", data:()=>withLast("埼玉県",SAMPLE),
+    ratioLabel:"昨年の倍率", selSource:"県教委「令和9年度 各高等学校の選抜実施内容（確定版）」",
+    warn:"この判定は北辰テストの偏差値と過去の倍率をもとにした目安です。実際の合否は当日の得点・調査書・面接などで決まります。" },
+  "北海道": { ready:true, test:"道コン（北海道学力コンクール）", devName:"SS", rounds:[1,2,3,4,5,6], roundLabel:r=>`中3 第${r}回`,
+    devLead:"道コン（中3）の<b>5教科のSS</b>を、受けた回だけ入力してください。判定には入力した回の平均を使います。",
+    naishinLead:"各学年の<b>9教科の評定の合計（9〜45）</b>を入力してください。北海道の内申点は <b>中1×2＋中2×2＋中3×3（315点満点）</b> で計算し、ランク（A〜M）も表示します。",
+    schoolLead:"道コン2026年度入試の合格者平均SSが55以上の公立高校（23学科）から選べます。",
+    note:"道コン合格者平均SS55以上の公立高校23学科に対応", data:()=>withLast("北海道",HOKKAIDO),
+    ratioLabel:"昨年の倍率", selSource:"北海道教育委員会の一般入学者選抜の方法（第1次選考：定員の70%程度）",
+    warn:"この判定は道コンのSSと学校の偏差値の目安、2026年度の倍率をもとにした目安です。実際の合否は当日の学力点・内申点・面接などで決まります。" }
+};
+/* ===== 全国版：共通の作り（偏差値55以上の公立高校）=====
+   line50 = みんなの高校情報の偏差値 − 2.5（offset がある県はその値だけ下げる。愛知県は −0.5）。ratio = 内申の学年比率、weight = 学力検査の比重（0.5で同等） */
+const GEN_PREFS = {"青森県": {"ratio": [1, 1, 1], "ratioText": "中1・中2・中3 各45点（135点満点）", "weight": 0.5, "weightText": "学力検査500点：調査書135点を同等に扱う", "schools": [["青森", "普通科", 71], ["八戸", "普通科", 70], ["弘前", "普通科", 69], ["八戸北", "普通科", 64], ["青森東", "普通科", 62], ["八戸東", "普通科", 62], ["青森南", "普通科", 60], ["五所川原", "普通科", 60], ["弘前中央", "普通科", 60], ["弘前南", "普通科", 60], ["青森南", "グローバル探究科", 58], ["三本木", "普通科", 58], ["八戸西", "普通科", 58], ["弘前工業", "情報技術科", 55]]}, "岩手県": {"ratio": [1, 2, 3], "ratioText": "中1：中2：中3＝1：2：3（3年・実技重視）", "weight": 0.6, "weightText": "学力検査と調査書の比重は学校ごと（ここでは仮に6：4）", "schools": [["盛岡第一", "普通科・理数科", 67], ["盛岡第三", "普通科", 63], ["花巻北", "普通科", 58], ["盛岡第四", "普通科", 57], ["一関第一", "普通科", 56], ["盛岡北", "普通科", 56], ["水沢", "普通科", 55]]}, "宮城県": {"ratio": [1, 1, 2], "ratioText": "中3を重視（ここでは仮に1：1：2）", "weight": 0.6, "weightText": "学力検査と調査書の比重は学校ごと（ここでは仮に6：4）", "schools": [["仙台第二", "普通科", 71], ["仙台第一", "普通科", 68], ["宮城第一", "普通科・理数科", 68], ["仙台第三", "普通科・理数科", 67], ["仙台二華", "普通科", 67], ["仙台向山", "普通科・理数科", 66], ["泉館山", "普通科", 63], ["泉", "普通科", 62], ["仙台南", "普通科", 62], ["宮城野", "普通科", 62], ["仙台東", "普通科", 58], ["多賀城", "普通科", 58], ["仙台西", "普通科", 55]]}, "秋田県": {"ratio": [1, 1, 1], "ratioText": "各学年 5教科＋実技4教科×2＝65点×3学年（195点満点）", "weight": 0.5, "weightText": "学力検査と調査書をほぼ同等に扱う（相関表方式）", "schools": [["秋田", "普通科", 70], ["秋田南", "普通科・英語科", 66], ["横手", "普通科", 61], ["秋田中央", "普通科", 61], ["秋田北", "普通科", 61], ["大曲", "普通科", 57]], "subj": {"w5": 1, "w4": 2, "g": [1, 1, 1]}, "subjText": "<b>中1〜中3を同じ重み</b>で使い、各学年<b>5教科＋実技4教科×2</b>で計算します（65点×3学年＝195点満点）"}, "山形県": {"ratio": [0, 0, 1], "ratioText": "中3のみ（45点満点を500点に換算）", "weight": 0.6, "weightText": "調査書：学力検査＝3：7〜5：5で学校ごと（ここでは仮に4：6）", "schools": [["山形東", "普通科", 68], ["山形南", "普通科", 67], ["山形西", "普通科", 65], ["米沢興譲館", "普通科", 63], ["山形中央", "普通科", 62], ["寒河江", "普通科", 61], ["酒田東", "普通科", 61], ["長井", "普通科", 60], ["山形北", "普通科", 60], ["山形市立商業", "商業科", 59]]}, "福島県": {"ratio": [1, 1, 1], "ratioText": "中1〜中3の評定（ここでは仮に1：1：1）", "weight": 0.5, "weightText": "学力検査と調査書は原則同等", "schools": [["安積", "普通科", 69], ["福島", "普通科", 68], ["磐城", "普通科", 67], ["会津", "普通科", 66], ["安積黎明", "普通科", 66], ["橘", "普通科", 66], ["郡山", "普通科", 64], ["白河", "普通科", 64], ["磐城桜が丘", "普通科", 63], ["郡山東", "普通科", 62], ["福島南", "普通科", 62], ["福島東", "普通科", 61], ["葵", "普通科", 59], ["福島西", "普通科", 59], ["いわき光洋", "普通科", 55]]}, "茨城県": {"ratio": [1, 1, 1], "ratioText": "中1・中2・中3 各45点（135点満点）", "weight": 0.5, "weightText": "学力検査と調査書はほぼ同等（学力検査重視で選ぶ枠を設ける学校が多い）", "schools": [["水戸第一", "普通科", 73], ["土浦第一", "普通科", 72], ["竹園", "普通科", 68], ["竜ヶ崎第一", "普通科", 68], ["緑岡", "普通科", 67], ["土浦第二", "普通科", 66], ["日立第一", "普通科", 65], ["水戸第二", "普通科", 65], ["牛久栄進", "普通科", 63], ["下妻第一", "普通科", 62], ["水海道第一", "普通科", 62], ["水戸桜ノ牧", "普通科", 61], ["下館第一", "普通科", 60], ["藤代", "普通科", 60], ["日立北", "普通科", 58], ["太田第一", "普通科", 57], ["土浦第三", "普通科", 57], ["水戸第三", "普通科", 57], ["牛久", "普通科", 56], ["古河第三", "普通科", 56], ["鉾田第一", "普通科", 56], ["水戸商業", "商業科", 55]]}, "栃木県": {"ratio": [1, 1, 1], "ratioText": "中1〜中3の評定（ここでは仮に1：1：1）", "weight": 0.7, "weightText": "学力検査と調査書の比重は学校ごと（ここでは仮に7：3）", "schools": [["宇都宮", "普通科", 72], ["宇都宮女子", "普通科", 70], ["石橋", "普通科", 66], ["栃木", "普通科", 66], ["宇都宮東", "普通科", 65], ["栃木女子", "普通科", 63], ["宇都宮中央", "普通科", 61], ["大田原", "普通科", 61], ["鹿沼", "普通科", 60], ["小山", "普通科", 59], ["宇都宮北", "普通科", 58], ["矢板東", "普通科", 58], ["足利", "普通科", 57], ["真岡", "普通科", 57], ["宇都宮工業", "工業科", 55], ["大田原女子", "普通科", 55]]}, "群馬県": {"ratio": [1, 1, 1], "ratioText": "中1・中2・中3 各45点（135点満点）", "weight": 0.85, "weightText": "総合型選抜の配点は学校ごと（県教委「令和9年度 選抜方法等」）", "schools": [["前橋", "普通科", 71, 650, 110, 45, 20, 80], ["高崎", "普通科", 69, 500, 180, 75, 30, 70], ["太田", "普通科", 68, 650, 100, 50, 20, 80], ["前橋女子", "普通科", 67, 500, 150, 40, 20, 80], ["高崎女子", "普通科", 66, 500, 135, 90, 40, 60], ["沼田", "普通科", 64, 500, 140, 35, 25, 75], ["太田女子", "普通科", 62, 650, 145, 50, 20, 80], ["桐生", "普通科", 61, 650, 100, 40, 50, 50], ["渋川女子", "普通科", 61, 500, 145, 90, 40, 60], ["高崎北", "普通科", 59, 500, 300, 200, 50, 50], ["前橋南", "普通科", 59, 500, 65, 60, 25, 75], ["高崎経済大学附属", "普通科（普通コース）", 59, 650, 100, 60, 30, 70], ["太田東", "普通科", 58, 650, 145, 50, 20, 80], ["渋川", "普通科", 58, 500, 135, 40, 20, 80], ["前橋東", "普通科", 58, 500, 250, 80, 40, 60], ["富岡", "普通科", 57, 500, 300, 200, 30, 70], ["伊勢崎", "普通科", 55, 500, 100, 50, 25, 75]]}, "千葉県": {"ratio": [1, 1, 1], "ratioText": "中1・中2・中3 各45点（135点）×K（K＝0.5〜2で学校ごと）", "weight": 0.8, "weightText": "学力検査500点：調査書135×K（ここでは仮にK＝1）", "schools": [["千葉", "普通科", 73], ["船橋", "普通科", 73], ["東葛飾", "普通科", 71], ["佐倉", "普通科", 70], ["千葉東", "普通科", 70], ["薬園台", "普通科", 70], ["長生", "普通科", 68], ["八千代", "普通科", 68], ["千葉市立千葉", "普通科", 68], ["柏", "普通科", 67], ["木更津", "普通科", 67], ["小金", "普通科", 67], ["船橋東", "普通科", 67], ["千葉市立稲毛", "普通科", 67], ["鎌ヶ谷", "普通科", 64], ["国府台", "普通科", 64], ["幕張総合", "普通科", 64], ["柏南", "普通科", 63], ["佐原", "普通科", 63], ["成東", "普通科", 63], ["成田国際", "普通科", 62], ["匝瑳", "普通科", 61], ["千葉西", "普通科", 61], ["津田沼", "普通科", 60], ["千葉南", "普通科", 56], ["松戸国際", "普通科", 60], ["千葉女子", "普通科", 58], ["東金", "普通科", 55], ["船橋芝山", "普通科", 55]]}, "東京都": {"tokyo": true, "ratio": [0, 0, 1], "ratioText": "中3のみ（換算内申65点：5教科＋実技4教科×2）＋スピーキングテスト20点", "weight": 0.7, "weightText": "学力検査：調査書＝7：3（第一次募集）", "schools": [["日比谷", "普通科", 74], ["国立", "普通科", 73], ["西", "普通科", 73], ["青山", "普通科", 71], ["立川", "普通科", 71], ["戸山", "普通科", 71], ["新宿", "普通科", 70], ["八王子東", "普通科", 69], ["国際", "国際科", 68], ["国分寺", "普通科", 68], ["駒場", "普通科", 68], ["小山台", "普通科", 68], ["竹早", "普通科", 67], ["三田", "普通科", 67], ["小松川", "普通科", 66], ["昭和", "普通科", 66], ["町田", "普通科", 65], ["武蔵野北", "普通科", 65], ["日野台", "普通科", 64], ["北園", "普通科", 64], ["城東", "普通科", 63], ["文京", "普通科", 60], ["南平", "普通科", 62], ["広尾", "普通科", 57], ["深川", "普通科", 58], ["成瀬", "普通科", 56], ["府中", "普通科", 54], ["武蔵丘", "普通科", 55], ["向丘", "普通科", 55]]}, "神奈川県": {"ratio": [0, 1, 2], "ratioText": "中2＋中3×2（135点満点）", "weight": 0.6, "weightText": "学力検査と調査書の比重は学校ごと（ここでは仮に6：4。重点校は特色検査あり）", "schools": [["横浜翠嵐", "普通科", 74], ["湘南", "普通科", 73], ["柏陽", "普通科", 72], ["横浜緑ケ丘", "普通科", 71], ["厚木", "普通科", 70], ["川和", "普通科", 70], ["多摩", "普通科", 70], ["横浜サイエンスフロンティア", "理数科", 70], ["神奈川総合", "普通科", 67], ["希望ケ丘", "普通科", 67], ["相模原", "普通科", 67], ["大和", "普通科", 67], ["小田原", "普通科", 66], ["横須賀", "普通科", 66], ["鎌倉", "普通科", 65], ["光陵", "普通科", 65], ["横浜国際", "国際科", 65], ["横浜平沼", "普通科", 65], ["松陽", "普通科", 60], ["鶴嶺", "普通科", 56]]}, "新潟県": {"ratio": [1, 1, 1], "ratioText": "中1・中2・中3 各45点（135点）を1000点に換算", "weight": 0.7, "weightText": "調査書：学力検査＝3：7〜5：5で学校ごと（学力検査重視が大多数・ここでは仮に3：7）", "schools": [["新潟", "普通科", 72], ["新潟南", "普通科", 66], ["高田", "普通科", 66], ["長岡", "普通科", 66], ["三条", "普通科", 64], ["新潟中央", "普通科", 64], ["新発田", "普通科", 62], ["新潟市立万代", "普通科", 61], ["高田北城", "普通科", 59], ["長岡大手", "普通科", 59], ["新潟江南", "普通科", 59], ["新津", "普通科", 58], ["巻", "普通科", 58], ["柏崎", "普通科", 57], ["長岡向陵", "普通科", 57], ["三条東", "普通科", 55], ["新発田南", "普通科", 55]]}, "富山県": {"ratio": [0, 1, 2], "ratioText": "中2＋中3×2（135点）＋その他の記録15点＝150点満点", "weight": 0.5, "weightText": "学力検査と調査書は同等", "schools": [["富山中部", "普通科", 70], ["富山", "普通科", 66], ["富山", "探究科学科", 69], ["高岡", "普通科", 67], ["砺波", "普通科", 65], ["富山東", "普通科", 64], ["高岡南", "普通科", 63], ["魚津", "普通科", 62], ["富山南", "普通科", 61], ["呉羽", "普通科", 60], ["福岡", "普通科", 60], ["南砺福野", "普通科", 57], ["桜井", "普通科", 56], ["滑川", "普通科", 56]]}, "石川県": {"ratio": [1, 1, 2], "ratioText": "中1＋中2＋中3×2（180点満点）", "weight": 0.5, "weightText": "比重は非公表（内申と学力検査の相互関係で審査・ここでは仮に同等）", "schools": [["金沢泉丘", "普通科", 70], ["小松", "普通科", 67], ["金沢二水", "普通科", 66], ["七尾", "普通科", 61], ["金沢桜丘", "普通科", 64], ["金沢錦丘", "普通科", 63], ["金沢西", "普通科", 57]]}, "福井県": {"ratio": [0, 0, 1], "ratioText": "中3のみ（9教科45点満点）", "weight": 0.5, "weightText": "学力検査500点と調査書を総合的に判定（比重は非公表・ここでは仮に同等）", "schools": [["藤島", "普通科", 70], ["高志", "普通科", 66], ["武生", "普通科", 65], ["羽水", "探究特進科", 63], ["福井商業", "商業科", 59], ["羽水", "普通科", 55]]}, "山梨県": {"ratio": [1, 1, 1], "ratioText": "各学年 5教科×2＋実技4教科×3（330点満点・学年の重みなし）", "weight": 0.5, "weightText": "調査書と学力検査を同等に扱う／県教委「令和9年度 実施要項」", "schools": [["甲府南", "普通科", 69], ["甲府東", "普通科", 61], ["甲府東", "普通科理数コース", 65], ["吉田", "理数科", 64], ["甲府西", "普通科", 62], ["吉田", "普通科", 57]], "subj": {"w5": 2, "w4": 3, "g": [1, 1, 1]}, "subjText": "<b>中1〜中3を同じ重み</b>で使い、各学年<b>5教科×2＋実技4教科×3</b>で計算します（110点×3学年＝330点満点）"}, "長野県": {"ratio": [0, 0, 1], "ratioText": "中3のみ（45点満点）", "weight": 0.5, "weightText": "学力検査と調査書はほぼ同等（相関図方式）", "schools": [["長野", "普通科", 69], ["松本深志", "普通科", 67], ["伊那北", "普通科", 66], ["屋代", "普通科", 66], ["諏訪清陵", "普通科", 63], ["飯田", "普通科", 62], ["上田", "普通科", 62], ["野沢北", "普通科", 62], ["松本県ヶ丘", "普通科", 62], ["長野西", "普通科", 62], ["須坂", "普通科", 60], ["松本蟻ヶ崎", "普通科", 60], ["上田染谷丘", "普通科", 58], ["長野吉田", "普通科", 58], ["松本美須々ヶ丘", "普通科", 57], ["飯山", "普通科", 57]]}, "岐阜県": {"ratio": [1, 1, 2], "ratioText": "中1＋中2＋中3×2（180点満点）／県教委「令和9年度 選抜要項」", "weight": 0.5, "weightText": "調査書：学力検査の比率は学校ごと（県教委「令和9年度 実施概要一覧」）", "schools": [["岐阜", "普通科", 71, 500, 214, "調査書：学力検査＝3：7／県教委「令和9年度 実施概要一覧」"], ["大垣北", "普通科", 67, 500, 214, "調査書：学力検査＝3：7／県教委「令和9年度 実施概要一覧」"], ["岐阜北", "普通科", 66, 500, 214, "調査書：学力検査＝3：7／県教委「令和9年度 実施概要一覧」"], ["多治見北", "普通科", 66, 500, 333, "調査書：学力検査＝4：6／県教委「令和9年度 実施概要一覧」"], ["恵那", "普通科", 65, 500, 333, "調査書：学力検査＝4：6／県教委「令和9年度 実施概要一覧」"], ["加納", "普通科", 65, 500, 214, "調査書：学力検査＝3：7／県教委「令和9年度 実施概要一覧」"], ["関", "普通科", 64, 500, 333, "調査書：学力検査＝4：6／県教委「令和9年度 実施概要一覧」"], ["大垣東", "普通科", 63, 500, 214, "調査書：学力検査＝3：7／県教委「令和9年度 実施概要一覧」"], ["岐山", "普通科", 61, 500, 214, "調査書：学力検査＝3：7／県教委「令和9年度 実施概要一覧」"], ["可児", "普通科", 60, 500, 333, "調査書：学力検査＝4：6／県教委「令和9年度 実施概要一覧」"], ["大垣南", "普通科", 59, 500, 333, "調査書：学力検査＝4：6／県教委「令和9年度 実施概要一覧」"], ["長良", "普通科", 59, 500, 214, "調査書：学力検査＝3：7／県教委「令和9年度 実施概要一覧」"], ["斐太", "普通科", 59, 500, 333, "調査書：学力検査＝4：6／県教委「令和9年度 実施概要一覧」"], ["多治見", "普通科", 58, 500, 333, "調査書：学力検査＝4：6／県教委「令和9年度 実施概要一覧」"], ["各務原西", "普通科", 56, 500, 214, "調査書：学力検査＝3：7／県教委「令和9年度 実施概要一覧」"], ["加茂", "文理探究科", 56, 500, 333, "調査書：学力検査＝4：6／県教委「令和9年度 実施概要一覧」"], ["岐阜商業", "商業科", 56, 500, 500, "調査書：学力検査＝5：5／県教委「令和9年度 実施概要一覧」"]]}, "静岡県": {"ratio": [0, 0, 1], "ratioText": "中3のみ（9教科45点満点）", "weight": 0.45, "weightText": "学力検査250点。調査書点の上位者から学力検査で選ぶ段階選抜（やや調査書重視・ここでは仮に調査書55：学力45）", "schools": [["静岡", "普通科", 70], ["浜松北", "普通科", 70], ["沼津東", "普通科", 67], ["沼津東", "理数科", 69], ["静岡市立", "普通科", 61], ["静岡城北", "普通科", 57], ["富士宮西", "普通科", 57], ["焼津中央", "普通科", 57], ["御殿場南", "普通科", 56], ["浜名", "普通科", 55]]}, "愛知県": {"offset": 0.5, "ratio": [0, 0, 1], "ratioText": "中3の評定合計×2（90点満点）", "weight": 0.71, "weightText": "評定得点90点＋学力検査110点×2（方式Ⅴ）", "schools": [["旭丘", "普通科", 71, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["岡崎", "普通科", 70, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["明和", "普通科", 70, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["名古屋市立向陽", "普通科", 70, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["一宮", "普通科", 69, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["刈谷", "普通科", 68, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["時習館", "普通科", 68, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["瑞陵", "普通科", 68, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["千種", "普通科", 67, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["名古屋市立菊里", "普通科", 67, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["岡崎北", "普通科", 66, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["刈谷北", "普通科", 65, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["名古屋市立桜台", "普通科", 65, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／令和5年度の方式（令和9年度は未確認）"], ["旭野", "普通科", 64, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["豊田西", "普通科", 64, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["半田", "普通科", 64, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／県教委「令和9年度 校内順位の決定方式」"], ["豊丘", "普通科", 60, 220, 90, "方式Ⅴ：評定得点90点＋学力検査110点×2（310点満点）／令和5年度の方式（令和9年度は未確認）"]]}, "三重県": {"ratio": [0, 0, 1], "ratioText": "中3のみ（9教科45点満点）", "weight": 0.6, "weightText": "学力検査250点。調査書と学力検査の両方の順位で選ぶ方式（やや学力検査重視・ここでは仮に6：4）", "schools": [["四日市", "上位の学科・コース", 72, 700, 300, "学力検査重視の学校：調査書で選ぶ人数を定員の120％に設定（上位コース等）。ここでは目安として学力7：調査書3で計算／県教委「令和9年度 実施方針 別表3」"], ["四日市南", "上位の学科・コース", 67, 650, 350, "学力検査重視の学校：調査書で選ぶ人数を定員の110％に設定（普通科等）。ここでは目安として学力6.5：調査書3.5で計算／県教委「令和9年度 実施方針 別表3」"], ["津西", "上位の学科・コース", 67, 650, 350, "学力検査重視の学校：調査書で選ぶ人数を定員の110％に設定（普通科等）。ここでは目安として学力6.5：調査書3.5で計算／県教委「令和9年度 実施方針 別表3」"], ["桑名", "上位の学科・コース", 67, 650, 350, "学力検査重視の学校：調査書で選ぶ人数を定員の110％に設定（普通科等）。ここでは目安として学力6.5：調査書3.5で計算／県教委「令和9年度 実施方針 別表3」"], ["上野", "上位の学科・コース", 65, 700, 300, "学力検査重視の学校：調査書で選ぶ人数を定員の120％に設定（上位コース等）。ここでは目安として学力7：調査書3で計算／県教委「令和9年度 実施方針 別表3」"], ["松阪", "上位の学科・コース", 65, 650, 350, "学力検査重視の学校：調査書で選ぶ人数を定員の110％に設定（普通科等）。ここでは目安として学力6.5：調査書3.5で計算／県教委「令和9年度 実施方針 別表3」"], ["津", "普通科", 64, 600, 400, "調査書で定員のおよそ100％、学力検査等で約80％を選び、両方に入った者から合格（やや学力検査重視・ここでは仮に6：4）"], ["伊勢", "上位の学科・コース", 64, 700, 300, "学力検査重視の学校：調査書で選ぶ人数を定員の120％に設定（上位コース等）。ここでは目安として学力7：調査書3で計算／県教委「令和9年度 実施方針 別表3」"], ["神戸", "上位の学科・コース", 63, 650, 350, "学力検査重視の学校：調査書で選ぶ人数を定員の110％に設定（普通科等）。ここでは目安として学力6.5：調査書3.5で計算／県教委「令和9年度 実施方針 別表3」"], ["川越", "上位の学科・コース", 62, 700, 300, "学力検査重視の学校：国際探究科は調査書で選ぶ人数を定員の120％（探究科は110％）に設定。ここでは目安として学力7：調査書3で計算／県教委「令和9年度 実施方針 別表3」"], ["四日市西", "上位の学科・コース", 57, 700, 300, "学力検査重視の学校：調査書で選ぶ人数を定員の120％に設定（上位コース等）。ここでは目安として学力7：調査書3で計算／県教委「令和9年度 実施方針 別表3」"], ["宇治山田", "普通科", 56, 600, 400, "調査書で定員のおよそ100％、学力検査等で約80％を選び、両方に入った者から合格（やや学力検査重視・ここでは仮に6：4）"], ["津東", "普通科", 56, 600, 400, "調査書で定員のおよそ100％、学力検査等で約80％を選び、両方に入った者から合格（やや学力検査重視・ここでは仮に6：4）"]]}, "滋賀県": {"ratio": [1, 1, 1], "ratioText": "中1・中2・中3 各45点（135点満点）", "weight": 0.7, "weightText": "学力検査と個人調査報告書の配点は学校ごと（合計1000点）", "schools": [["膳所", "上位の学科・コース", 76, 800, 200, "一般型選抜：学力検査800点＋個人調査報告書200点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["石山", "上位の学科・コース", 69, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["彦根東", "普通科", 68, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["守山", "普通科", 68, 800, 200, "一般型選抜：学力検査800点＋個人調査報告書200点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["東大津", "普通科", 64, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["虎姫", "普通科", 63, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["米原", "上位の学科・コース", 63, 800, 200, "一般型選抜：学力検査800点＋個人調査報告書200点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["草津東", "上位の学科・コース", 62, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["八日市", "普通科", 62, 800, 200, "一般型選抜：学力検査800点＋個人調査報告書200点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["大津", "上位の学科・コース", 57, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["河瀬", "普通科", 57, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["玉川", "普通科", 55, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["長浜北", "普通科", 55, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"], ["水口東", "普通科", 55, 700, 300, "一般型選抜：学力検査700点＋個人調査報告書300点（1000点満点）／県教委「令和9年度 高等学校別入学者選抜概要」"]]}, "京都府": {"ratio": [1, 1, 1], "subj": {"w5": 1, "w4": 2, "g": [1, 1, 1]}, "ratioText": "中期選抜：各学年 5教科＋実技4教科×2（195点満点）", "subjText": "中期選抜では<b>中1〜中3を同じ重み</b>で使い、各学年<b>5教科＋実技4教科×2</b>で計算します（65点×3学年＝195点満点）", "weight": 0.5, "weightText": "中期選抜：学力検査200点と報告書195点をほぼ同等に扱う", "schools": [["京都市立堀川", "上位の学科・コース", 72], ["嵯峨野", "上位の学科・コース", 71], ["京都市立西京", "普通科", 70], ["福知山", "上位の学科・コース", 68], ["南陽", "上位の学科・コース", 67], ["桃山", "上位の学科・コース", 67], ["京都市立紫野", "上位の学科・コース", 65], ["城南菱創", "上位の学科・コース", 65], ["山城", "上位の学科・コース", 64], ["西舞鶴", "上位の学科・コース", 61], ["洛北", "上位の学科・コース", 61], ["亀岡", "上位の学科・コース", 58]]}, "大阪府": {"ratio": [2, 2, 6], "ratioText": "中1×2・中2×2・中3×6（450点満点）", "weight": 0.7, "weightText": "学力検査450点と調査書450点に学校ごとのタイプの倍率をかけて合計", "schools": [["北野", "文理学科", 75, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["天王寺", "文理学科", 74, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["三国丘", "文理学科", 73, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["茨木", "文理学科", 72, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["大手前", "文理学科", 72, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["高津", "文理学科", 70, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["豊中", "文理学科", 70, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["生野", "文理学科", 69, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["岸和田", "文理学科", 69, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["四條畷", "文理学科", 69, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["春日丘", "普通科", 68, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["寝屋川", "普通科", 68, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["泉陽", "普通科", 67, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["千里", "普通科", 67, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["和泉", "上位の学科・コース", 66, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["箕面", "上位の学科・コース", 66, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["住吉", "普通科", 65, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["大阪府立東", "上位の学科・コース", 63, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["池田", "普通科", 63, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["清水谷", "普通科", 63, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["富田林", "普通科", 63, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["三島", "普通科", 63, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["八尾", "普通科", 63, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["今宮", "普通科", 62, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["北千里", "普通科", 61, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["桜塚", "普通科", 61, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["夕陽丘", "上位の学科・コース", 61, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["いちりつ", "上位の学科・コース", 60, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["鳳", "普通科", 60, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["泉北", "普通科", 60, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["牧野", "普通科", 60, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["市岡", "普通科", 59, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["山田", "普通科", 59, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["佐野", "普通科", 58, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["刀根山", "普通科", 58, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["水都国際", "普通科", 58, 540, 360, "タイプⅡ（学力検査540点：調査書360点＝6：4）／府教委「令和9年度 倍率のタイプ」"], ["槻の木", "普通科", 57, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["布施", "普通科", 57, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["登美丘", "普通科", 56, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["枚方", "普通科", 56, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["阿倍野", "普通科", 55, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["河南", "普通科", 55, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["久米田", "普通科", 55, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"], ["堺東", "普通科", 55, 630, 270, "タイプⅠ（学力検査630点：調査書270点＝7：3）／府教委「令和9年度 倍率のタイプ」"]]}, "兵庫県": {"ratio": [0, 0, 1], "subj": {"w5": 4, "w4": 7.5, "g": [0, 0, 1]}, "ratioText": "中3のみ：5教科×4＋実技4教科×7.5（250点満点）", "subjText": "<b>中3の成績だけ</b>を使い、<b>5教科×4＋実技4教科×7.5</b>で計算します（250点満点）", "weight": 0.5, "weightText": "学力検査250点（500点を換算）と調査書250点を同等に扱う", "schools": [["神戸", "上位の学科・コース", 75], ["長田", "普通科", 73], ["姫路西", "上位の学科・コース", 72], ["兵庫", "上位の学科・コース", 71], ["小野", "上位の学科・コース", 70], ["加古川東", "上位の学科・コース", 70], ["宝塚北", "上位の学科・コース", 70], ["明石北", "上位の学科・コース", 69], ["西宮市立西宮", "普通科", 67], ["御影", "上位の学科・コース", 67], ["姫路東", "普通科", 67], ["西宮市立西宮東", "上位の学科・コース", 66], ["龍野", "上位の学科・コース", 66], ["星陵", "普通科", 65], ["神戸市立葺合", "上位の学科・コース", 64], ["川西緑台", "上位の学科・コース", 63], ["北摂三田", "普通科", 63], ["尼崎稲園", "普通科", 62], ["姫路飾西", "上位の学科・コース", 62], ["加古川西", "普通科", 61], ["夢野台", "普通科", 61], ["明石城西", "上位の学科・コース", 60], ["明石西", "上位の学科・コース", 60], ["豊岡", "上位の学科・コース", 60], ["西宮", "上位の学科・コース", 60], ["三田祥雲館", "普通科", 60], ["北須磨", "普通科", 59], ["相生", "上位の学科・コース", 58], ["国際", "普通科", 58], ["須磨東", "普通科", 58], ["兵庫県立大学附属", "普通科", 58], ["東播磨", "普通科", 58], ["芦屋", "普通科", 57], ["須磨友が丘", "普通科", 57], ["洲本", "普通科", 57], ["鳴尾", "普通科", 57], ["加古川北", "普通科", 56], ["神戸鈴蘭台", "普通科", 56], ["伊丹", "普通科", 55], ["神戸学園都市", "普通科", 55]]}, "奈良県": {"ratio": [0.6, 0.6, 2], "ratioText": "標準：中1・中2は観点評価（各27点）＋中3評定×2（90点）＝144点満点 ※中1・中2は評定の合計から換算", "weight": 0.63, "weightText": "学力検査250点：調査書144点（標準パターン。学校により中3をさらに2倍などの違いあり）", "schools": [["奈良", "普通科", 70], ["畝傍", "普通科", 68], ["郡山", "普通科", 67], ["高田", "普通科", 62], ["奈良市立一条", "上位の学科・コース", 62], ["国際", "上位の学科・コース", 60], ["奈良北", "普通科", 59], ["橿原", "普通科", 58], ["桜井", "上位の学科・コース", 58], ["生駒", "普通科", 55]]}, "和歌山県": {"ratio": [1, 1, 2], "ratioText": "中1＋中2＋中3×2（180点満点）", "weight": 0.55, "weightText": "学校ごとの選抜選考基準による", "schools": [["桐蔭", "普通科", 68, 700, 300, "選考基準：調査書が優れた者30%・学力検査が優れた者70%の割合で選考（ここでは学力7：調査書3として計算）／県教委「令和9年度 選抜選考基準」"], ["向陽", "普通科", 66, 700, 300, "選考基準：調査書が優れた者30%・学力検査が優れた者70%の割合で選考（ここでは学力7：調査書3として計算）／県教委「令和9年度 選抜選考基準」"]]}, "島根県": {"ratio": [1, 1, 2], "ratioText": "中1＋中2＋中3×2（180点満点）", "weight": 0.6, "weightText": "調査書：学力検査＝4：6（学力検査重視の学校）", "schools": [["松江北", "普通科", 67], ["出雲", "上位の学科・コース", 63], ["益田", "上位の学科・コース", 60], ["大田", "上位の学科・コース", 60], ["松江南", "上位の学科・コース", 58], ["浜田", "上位の学科・コース", 56], ["江津", "上位の学科・コース", 56]]}, "岡山県": {"ratio": [1, 1, 2.444], "ratioText": "中1・中2 各45点＋中3（9教科×2＋実技4教科を上乗せ）110点＝200点満点", "weight": 0.5, "weightText": "調査書と学力検査（350点）を同等に扱い、10段階評定の相関表で判定", "schools": [["岡山朝日", "普通科", 67], ["岡山城東", "上位の学科・コース", 66], ["岡山操山", "普通科", 66], ["岡山芳泉", "普通科", 65], ["倉敷青陵", "普通科", 65], ["岡山一宮", "普通科", 62], ["倉敷南", "普通科", 62], ["津山", "普通科", 60], ["笠岡", "普通科", 59], ["倉敷天城", "上位の学科・コース", 58], ["倉敷古城池", "普通科", 56], ["瀬戸", "普通科", 56], ["岡山南", "上位の学科・コース", 55], ["西大寺", "上位の学科・コース", 55]], "subj": {"g": [1, 1, 1], "gw": [[1, 1], [1, 1], [2, 3]], "label": "中1・中2は9教科、中3は5教科×2＋実技4教科×3"}, "subjText": "中1・中2は<b>9教科の合計</b>（各45点）、中3は<b>9教科×2＋実技4教科</b>（＝5教科×2＋実技4教科×3・110点）で計算します（200点満点）"}, "広島県": {"ratio": [1, 1, 3], "ratioText": "中1・中2 各45点＋中3×3（135点）＝225点満点", "weight": 0.75, "weightText": "一般枠：学力検査：調査書：自己表現＝6：2：2（自己表現は判定に含めていません）", "schools": [["広島市立基町", "上位の学科・コース", 69], ["広島", "普通科", 67], ["広島市立舟入", "上位の学科・コース", 65], ["呉三津田", "普通科", 64], ["福山誠之館", "普通科", 63], ["尾道北", "普通科", 62], ["広島国泰寺", "普通科", 62], ["安古市", "普通科", 62], ["広", "普通科", 61], ["海田", "上位の学科・コース", 60], ["広島皆実", "上位の学科・コース", 59], ["広島井口", "普通科", 58], ["尾道東", "上位の学科・コース", 57], ["祇園北", "普通科", 57], ["廿日市", "普通科", 57], ["府中", "普通科", 57], ["呉宮原", "普通科", 56], ["広島観音", "普通科", 56], ["福山明王台", "普通科", 56], ["賀茂", "普通科", 55]]}, "山口県": {"ratio": [1, 1, 1], "ratioText": "中1・中2・中3 各45点（135点満点）", "weight": 0.5, "weightText": "調査書と学力検査（250点）を同等に扱う", "schools": [["徳山", "上位の学科・コース", 69], ["山口", "上位の学科・コース", 68], ["下関西", "普通科", 66], ["岩国", "上位の学科・コース", 65], ["宇部", "普通科", 65], ["防府", "上位の学科・コース", 62], ["山口中央", "普通科", 58], ["大津緑洋", "普通科", 57], ["下松", "普通科", 57], ["下関南", "普通科", 57], ["豊浦", "普通科", 57], ["萩", "上位の学科・コース", 57], ["柳井", "普通科", 57], ["小野田", "普通科", 56]]}, "鳥取県": {"ratio": [0, 0, 1], "subj": {"g": [0, 0, 1], "w5": 1, "w4": 2}, "ratioText": "中3のみ：5教科＋実技4教科×2（65点）に学校ごとの倍率をかける", "subjText": "<b>中3の成績だけ</b>を使い、<b>5教科＋実技4教科×2</b>で計算します（65点満点。学校ごとに2倍または3倍して学力検査250点と合計）", "weight": 0.6, "weightText": "調査書：学力検査の比は学校ごと（8：2〜2：8の範囲）", "schools": [["米子東", "普通科生命科学コース", 68, 250, 130, "調査書130点（5教科×2＋実技4教科×4）：学力検査250点／県教委「令和9年度 入学者選抜検査内容等一覧表」"], ["米子東", "普通科普通コース", 65, 250, 130, "調査書130点（5教科×2＋実技4教科×4）：学力検査250点／県教委「令和9年度 入学者選抜検査内容等一覧表」"], ["鳥取西", "普通科", 63, 250, 130, "調査書130点（5教科×2＋実技4教科×4）：学力検査250点／県教委「令和9年度 入学者選抜検査内容等一覧表」"], ["倉吉東", "普通科", 60, 250, 195, "調査書195点（5教科×3＋実技4教科×6）：学力検査250点／県教委「令和9年度 入学者選抜検査内容等一覧表」"], ["鳥取東", "普通科・理数科", 59, 250, 130, "調査書130点（5教科×2＋実技4教科×4）：学力検査250点／県教委「令和9年度 入学者選抜検査内容等一覧表」※表の読み取りに不確実さあり"]]}, "徳島県": {"ratio": [1, 1, 1], "subj": {"g": [1, 1, 1], "w5": 1, "w4": 2}, "ratioText": "中1〜中3の合計：5教科（各15点）＋実技4教科×2（各30点）＝195点満点／県教委「生徒募集選抜要項」", "subjText": "<b>中1〜中3を同じ重み</b>で使い、各学年<b>5教科＋実技4教科×2</b>で計算します（65点×3学年＝195点満点）", "weight": 0.5, "weightText": "調査書は学力検査（500点）と同等に扱う（相関表で選考）／県教委「令和9年度 入学者選抜の基本方針」", "schools": [["徳島市立", "上位の学科・コース", 72], ["徳島北", "普通科", 68], ["城東", "普通科", 64], ["城南", "応用数理科", 64], ["城南", "普通科", 59], ["脇町", "普通科", 61]]}, "香川県": {"ratio": [1, 1, 2.889], "subj": {"g": [1, 1, 1], "gw": [[1, 1], [1, 1], [2, 4]], "label": "中1・中2は9教科、中3は5教科×2＋実技4教科×4"}, "ratioText": "中1・中2 各45点＋中3（5教科×2＋実技4教科×4）130点＝220点満点", "subjText": "中1・中2は<b>9教科の合計</b>（各45点）、中3は<b>5教科×2＋実技4教科×4</b>（130点）で計算します（220点満点）", "weight": 0.5, "weightText": "調査書と学力検査（250点）を同等に扱う", "schools": [["高松", "普通科", 71], ["丸亀", "普通科", 69], ["高松第一", "上位の学科・コース", 69], ["三木", "上位の学科・コース", 64], ["観音寺第一", "普通科", 63], ["坂出", "上位の学科・コース", 61], ["高松桜井", "普通科", 61], ["高松商業", "上位の学科・コース", 61], ["高松西", "普通科", 60]]}, "愛媛県": {"ratio": [1, 1, 1], "ratioText": "中1・中2・中3 各45点（135点満点）", "weight": 0.6, "weightText": "第1選抜（定員の約70％）：調査書点が上位約90％以内の者から学力検査上位順に合格。第2選抜（約30％）：学力3〜6：調査書2〜4：面接等2〜4の学校ごとの比率で500点満点（全体として学力検査重視・ここでは目安として学力6：調査書4）／県教委「令和8年度 入学者選抜実施要項」", "schools": [["松山東", "普通科", 69], ["松山南", "普通科", 66], ["今治西", "普通科", 65], ["松山北", "普通科", 62], ["八幡浜", "上位の学科・コース", 62], ["新居浜西", "普通科", 60], ["西条", "上位の学科・コース", 58], ["大洲", "上位の学科・コース", 57], ["宇和島東", "上位の学科・コース", 56], ["松山中央", "普通科", 56], ["今治北", "上位の学科・コース", 55]]}, "高知県": {"ratio": [0, 0, 1], "subj": {"g": [0, 0, 1], "w5": 4, "w4": 8}, "ratioText": "中3のみ（10段階評定）：5教科×各20点＋実技4教科×各40点＝260点満点", "subjText": "<b>中3の成績だけ</b>を使います。高知は中3が10段階評定なので、5段階の通知表を入力すると<b>5教科×4＋実技4教科×8</b>として換算します（260点満点）", "weight": 0.5, "weightText": "調査書と学力検査（250点）をほぼ同等に扱う", "schools": [["高知追手前", "普通科", 63], ["高知小津", "上位の学科・コース", 59]]}, "福岡県": {"ratio": [0, 0, 1], "ratioText": "中3のみ（9教科45点満点）", "weight": 0.5, "weightText": "調査書点と学力検査点（300点）の序列を同等に扱う（両方が上位の者をA群として合格）", "schools": [["修猷館", "普通科", 73], ["明善", "上位の学科・コース", 72], ["筑紫丘", "普通科", 72], ["福岡", "普通科", 72], ["東筑", "普通科", 70], ["春日", "普通科", 69], ["城南", "普通科", 69], ["小倉", "普通科", 68], ["嘉穂", "上位の学科・コース", 68], ["香住丘", "上位の学科・コース", 66], ["筑紫", "普通科", 65], ["八幡", "上位の学科・コース", 65], ["新宮", "上位の学科・コース", 64], ["伝習館", "普通科", 64], ["京都", "普通科", 63], ["戸畑", "普通科", 63], ["福岡中央", "普通科", 63], ["宗像", "普通科", 63]]}, "佐賀県": {"ratio": [1, 1, 1], "ratioText": "中1〜中3の評定（点数化は学校ごと・ここでは仮に1：1：1）", "weight": 0.6, "weightText": "選考Ⅱは学力検査250点：調査書85〜95点＋面接（学力約7割）。選考Ⅰは学校ごと（ここでは選考Ⅱで計算）", "schools": [["佐賀西", "普通科", 69, 250, 95, "選考Ⅱ：学力250点・調査書95点・面接5点／選考Ⅰ（定員の10〜50％）：学力325点（国数英各75点）・調査書115点・面接10点／県教委「令和8年度 評価基準の概要」（調査書の点数化方法は非公表）"], ["唐津東", "普通科", 64, 250, 95, "選考Ⅱ：学力250点・調査書95点・面接5点／選考Ⅰ（定員の10〜50％）：学力250点・調査書190点・面接10点／県教委「令和8年度 評価基準の概要」（調査書の点数化方法は非公表）"], ["致遠館", "上位の学科・コース", 64, 250, 85, "選考Ⅱ：学力250点・調査書85点・面接15点／選考Ⅰ（定員の10〜50％）：理数科 学力300点・調査書120点・面接30点／普通科 学力250点・調査書120点・面接30点／県教委「令和8年度 評価基準の概要」（調査書の点数化方法は非公表）"], ["佐賀北", "上位の学科・コース", 59, 250, 90, "選考Ⅱ：学力250点・調査書90点・面接10点／選考Ⅰ（定員の10〜50％）：学力250点・調査書200点（うち学習の記録50点）・面接50点／県教委「令和8年度 評価基準の概要」（調査書の点数化方法は非公表）"], ["武雄", "普通科", 59, 250, 85, "選考Ⅱ：学力250点・調査書85点・面接15点／選考Ⅰ（定員の10〜50％）：学力250点・調査書170点・面接30点／県教委「令和8年度 評価基準の概要」（調査書の点数化方法は非公表）"], ["小城", "普通科", 58, 250, 85, "選考Ⅱ：学力250点・調査書85点・面接15点／選考Ⅰ（定員の10〜50％）：学力250点・調査書215点・面接30点／県教委「令和8年度 評価基準の概要」（調査書の点数化方法は非公表）"], ["鳥栖", "普通科", 58, 250, 90, "選考Ⅱ：学力250点・調査書90点・面接10点／選考Ⅰ（定員の10〜50％）：学力250点・調査書240点・面接10点／県教委「令和8年度 評価基準の概要」（調査書の点数化方法は非公表）"], ["鹿島", "赤門学舎（普通科）", 56, 250, 90, "選考Ⅱ：学力250点・調査書90点・面接10点／選考Ⅰ（定員の10〜50％）：学力250点・調査書320点・面接30点／県教委「令和8年度 評価基準の概要」（調査書の点数化方法は非公表）"]]}, "長崎県": {"ratio": [1, 1, 1], "ratioText": "中1〜中3の評定（算出方法は非公表・ここでは仮に1：1：1）", "weight": 0.6, "weightText": "一般選抜の比重（調査書等：学力検査：面接、合計10）は学校ごと。読み取れなかった学校は仮に調査書4：学力6", "schools": [["長崎西", "普通科理系コース", 72, 800, 100, "一般選抜の比重 調査書等1：学力検査8：面接1（県の一覧PDFの文字読み取りによる推定値・要確認）／県教委「令和9年度 学校・学科・コース別募集定員、実施内容等一覧」"], ["長崎西", "普通科", 68, 800, 100, "一般選抜の比重 調査書等1：学力検査8：面接1（県の一覧PDFの文字読み取りによる推定値・要確認）／県教委「令和9年度 学校・学科・コース別募集定員、実施内容等一覧」"], ["長崎北陽台", "文理探究科", 66], ["長崎北陽台", "普通科", 62], ["長崎東", "普通科・国際科", 64, 750.0, 200, "一般選抜の比重 調査書等2：学力検査7.5：面接0.5（県の一覧PDFの文字読み取りによる推定値・要確認）／県教委「令和9年度 学校・学科・コース別募集定員、実施内容等一覧」"], ["諫早", "普通科", 63, 700, 200, "一般選抜の比重 調査書等2：学力検査7：面接1（県の一覧PDFの文字読み取りによる推定値・要確認）／県教委「令和9年度 学校・学科・コース別募集定員、実施内容等一覧」"], ["島原", "普通科", 63], ["大村", "上位の学科・コース", 62, 600, 300, "一般選抜の比重 調査書等3：学力検査6：面接1（県の一覧PDFの文字読み取りによる推定値・要確認）／県教委「令和9年度 学校・学科・コース別募集定員、実施内容等一覧」"], ["佐世保北", "普通科", 62], ["長崎北", "普通科", 62, 700, 250.0, "一般選抜の比重 調査書等2.5：学力検査7：面接0.5（県の一覧PDFの文字読み取りによる推定値・要確認）／県教委「令和9年度 学校・学科・コース別募集定員、実施内容等一覧」"], ["佐世保南", "上位の学科・コース", 60], ["佐世保西", "普通科", 58, 500, 400, "一般選抜の比重 調査書等4：学力検査5：面接1（県の一覧PDFの文字読み取りによる推定値・要確認）／県教委「令和9年度 学校・学科・コース別募集定員、実施内容等一覧」"], ["長崎南", "普通科", 58], ["長崎工業", "上位の学科・コース", 56], ["西陵", "普通科", 55, 600, 300, "一般選抜の比重 調査書等3：学力検査6：面接1（県の一覧PDFの文字読み取りによる推定値・要確認）／県教委「令和9年度 学校・学科・コース別募集定員、実施内容等一覧」"], ["長崎市立長崎商業", "上位の学科・コース", 55, 500, 400, "一般選抜の比重 調査書等4：学力検査5：面接1（県の一覧PDFの文字読み取りによる推定値・要確認）／県教委「令和9年度 学校・学科・コース別募集定員、実施内容等一覧」"]]}, "熊本県": {"ratio": [1, 1, 2], "ratioText": "中1＋中2＋中3×2（9教科・180点満点。5教科分は学力検査の得点で補正）", "weight": 0.5, "weightText": "第1選考は学力検査点と調査書点の順位がともに定員内の者から合格（同等）。第1選考後は学校ごとの基準（主要校は学力検査重視）", "schools": [["熊本", "普通科", 74], ["済々黌", "普通科", 73], ["第二", "上位の学科・コース", 68], ["熊本北", "理数科", 64], ["熊本北", "普通科", 63], ["熊本北", "英語科", 62], ["第一", "普通科", 64], ["東稜", "普通科", 60], ["玉名", "普通科", 59], ["八代", "普通科", 59], ["熊本工業", "上位の学科・コース", 57], ["熊本商業", "商業科", 57], ["熊本市立必由館", "上位の学科・コース", 57], ["宇土", "普通科", 55]]}, "大分県": {"ratio": [1, 1, 2], "subj": {"g": [1, 1, 1], "gw": [[1, 2], [1, 2], [2, 4]], "label": "5教科＋実技4教科×2、中3はその2倍"}, "ratioText": "中1・中2（9教科＋実技4教科）各65点＋中3は×2（130点）＝260点満点", "subjText": "中1・中2は<b>5教科＋実技4教科×2</b>（各65点）、中3は<b>その2倍</b>（130点）で計算します（260点満点）", "weight": 0.6, "weightText": "調査書：学力検査（300点）＝4：6または3：7の学校が大多数（ここでは仮に4：6）", "schools": [["大分上野丘", "普通科", 71], ["大分舞鶴", "普通科・理数科", 68], ["中津南", "普通科", 64], ["大分西", "総合学科", 62], ["大分豊府", "普通科", 62], ["別府鶴見丘", "普通科", 59], ["大分雄城台", "普通科", 58], ["佐伯鶴城", "普通科", 57], ["日田", "普通科", 57], ["大分鶴崎", "普通科", 55]]}, "宮崎県": {"ratio": [1, 1, 1], "ratioText": "中1〜中3の評定（各45点が基本。学校ごとの点数化は非公表・ここでは1：1：1）", "weight": 0.85, "weightText": "学校ごとの配点（学力検査500〜600点・調査書30〜100点・面接20〜30点）", "schools": [["宮崎西", "理数科", 70, 600, 70, "学力検査600点（数英各150点）・面接30点・調査書70点（合計700点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["宮崎西", "普通科", 61, 600, 70, "学力検査600点（数英各150点）・面接30点・調査書70点（合計700点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["宮崎大宮", "文科情報科", 69, 600, 75, "学力検査600点（数英各150点）・面接25点・調査書75点（合計700点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["宮崎大宮", "普通科", 63, 600, 75, "学力検査600点（数英各150点）・面接25点・調査書75点（合計700点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["都城泉ヶ丘", "上位の学科・コース", 65, 600, 80, "学力検査600点（数英各150点）・面接20点・調査書80点（合計700点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["延岡", "上位の学科・コース", 62, 600, 70, "学力検査600点（数英各150点）・面接30点・調査書70点（合計700点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」（メディカル・サイエンス科。普通科は学力500点）"], ["宮崎南", "フロンティア科", 60, 600, 100, "学力検査600点（数英各150点）・面接30点・調査書100点（合計730点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["宮崎南", "普通科", 57, 600, 100, "学力検査600点（数英各150点）・面接30点・調査書100点（合計730点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["宮崎北", "サイエンス科", 59, 500, 70, "学力検査500点・面接30点・調査書70点（合計600点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["宮崎北", "普通科", 56, 500, 70, "学力検査500点・面接30点・調査書70点（合計600点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["都城西", "普通科", 58, 500, 60, "学力検査500点・面接40点・調査書60点（合計600点）（フロンティア科は学力600点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」"], ["小林", "上位の学科・コース", 55, 500, 70, "学力検査500点・面接30点・調査書70点（合計600点）／県教委「令和8年度 入学者選抜実施要綱（一般入学者選抜 募集定員及び検査内容）」※表の行と学校の対応が不確実・要確認"]]}, "鹿児島県": {"ratio": [0, 0, 1], "subj": {"g": [0, 0, 1], "w5": 2, "w4": 20}, "ratioText": "中3のみ：5教科×2＋実技4教科×20（450点満点）", "subjText": "<b>中3の成績だけ</b>を使い、<b>5教科×2＋実技4教科×20</b>で計算します（450点満点。9割が実技4教科）", "weight": 0.5, "weightText": "学力検査450点と調査書450点を相関させて判定（同等）", "schools": [["鶴丸", "普通科", 73], ["甲南", "普通科", 69], ["鹿児島中央", "普通科", 67], ["鹿児島市立鹿児島玉龍", "普通科", 63], ["加治木", "普通科", 62], ["武岡台", "普通科", 62], ["国分", "上位の学科・コース", 61], ["錦江湾", "上位の学科・コース", 60], ["鹿児島南", "上位の学科・コース", 59], ["鹿屋", "普通科", 58], ["川内", "普通科", 55]]}, "沖縄県": {"ratio": [1, 1, 1], "subj": {"g": [1, 1, 1], "w5": 1, "w4": 1.5}, "ratioText": "各学年 5教科＋実技4教科×1.5（55点×3学年＝165点満点）", "subjText": "<b>中1〜中3を同じ重み</b>で使い、各学年<b>5教科＋実技4教科×1.5</b>で計算します（55点×3学年＝165点満点）", "weight": 0.5, "weightText": "調査書：学力検査等の比重は学校ごと（原則5：5、上位校は4：6など）", "schools": [["開邦", "学術探究科", 66, 600, 400, "調査書：学力検査等＝4：6／県教委「令和9年度（一般選抜）調査書と学力検査等の成績の比重」"], ["球陽", "文理探究科", 62, 600, 400, "調査書：学力検査等＝4：6／県教委「令和9年度（一般選抜）調査書と学力検査等の成績の比重」"], ["那覇国際", "普通科", 61, 600, 400, "調査書：学力検査等＝4：6／県教委「令和9年度（一般選抜）調査書と学力検査等の成績の比重」"], ["那覇国際", "国際科", 56, 600, 400, "調査書：学力検査等＝4：6／県教委「令和9年度（一般選抜）調査書と学力検査等の成績の比重」"], ["向陽", "上位の学科・コース", 57, 600, 400, "調査書：学力検査等＝4：6／県教委「令和9年度（一般選抜）調査書と学力検査等の成績の比重」"], ["首里", "普通科", 55, 600, 400, "調査書：学力検査等＝4：6／県教委「令和9年度（一般選抜）調査書と学力検査等の成績の比重」"], ["宮古", "上位の学科・コース", 55, 550, 450, "調査書：学力検査等＝4.5：5.5／県教委「令和9年度（一般選抜）調査書と学力検査等の成績の比重」"]]}};
+
+function makeGeneric(pref, d){
+  const chosa = Math.round(500*(1-d.weight)/d.weight);
+  const schools = d.schools.map(([n,c,dev,g,ch,mn,tk,sg],i)=>({id:`${pref}_${i}`, name:n, course:c, refDev:dev, line50:dev-(d.offset ?? 2.5), sd:3.5, ...lastR(pref,n,c),
+    first:{kind:"一般",pct:100,ratio:d.ratio,gaku:500,chosa: g? Math.round(500*ch/g) : chosa,men:0,generic:true,tokyo:!!d.tokyo,ymn:!!d.subj,subj:d.subj,ratioText:d.ratioText,
+      weightText: (typeof mn==='string') ? mn : g ? `総合型選抜（定員の${sg}%）：学力検査${g}点・調査書${ch}点・面接等${mn}点（特色型${tk}%）／県教委「令和9年度 選抜方法等」` : d.weightText}}));
+  return { ready:true, test:"模試", devName:"偏差値", rounds:[1,2,3], roundLabel:r=>`${r}回目`,
+    devLead:`受けた模試の<b>5教科の偏差値</b>を、最近の回から入力してください（最大3回分・平均を使います）。`,
+    naishinLead: d.subj ? `${pref}の内申は、${d.subjText}。通知表の合計を<b>5教科（国数英理社）</b>と<b>実技4教科（音美保体技家）</b>に分けて入力してください。` : d.tokyo ? `東京都の内申は<b>中3の成績だけ</b>を使い、<b>5教科＋実技4教科×2（換算内申・65点満点）</b>で計算します。中3の通知表の合計を、5教科と実技4教科に分けて入力してください。スピーキングテスト（ESAT-J）の結果も選べます（20点満点で加算）。` : `各学年の<b>9教科の評定の合計（9〜45）</b>を入力してください。${pref}の内申：${d.ratioText}。`, tokyo:!!d.tokyo, ymn:!!d.subj, subj:d.subj,
+    schoolLead:`偏差値55以上の公立高校（${schools.length}校・学科）から選べます。`,
+    note:`偏差値55以上の公立高校${schools.length}校・学科に対応`, data:()=>schools,
+    ratioLabel:"昨年の倍率", selSource:`${pref}の公立高校入試（2026年度）の制度をもとに作成。「仮に」とある項目は学校ごとに異なります`,
+    warn:"この判定は模試の偏差値と、学校の偏差値の目安をもとにした参考の判定です。模試の種類によって偏差値の出方は異なります。実際の合否は当日の得点・調査書・面接などで決まります。" };
+}
+Object.entries(GEN_PREFS).forEach(([p,d])=>{ PREF_CFG[p] = makeGeneric(p,d); });
+const curPref = () => $("prefSel").value;
+const cfg = () => PREF_CFG[curPref()];
+const dataKey = () => "hantei_schools_v24_" + curPref();
+function loadSchools(){
+  return cfg().data(); // 学校データは編集不可（ブラウザに保存した編集は使わない）
+}
+function hkRank(t){ if(t>=296) return "A"; const r="ABCDEFGHIJKLM"; return r[Math.min(12, Math.floor((315-t)/20))]; }
+function renderPrefSelect(){
+  $("prefSel").innerHTML = REGIONS.map(([r,ps])=>`<optgroup label="${r}">`+ps.map(p=>`<option value="${p}">${p}${PREF_CFG[p]?.ready?"":"（準備中）"}</option>`).join("")+`</optgroup>`).join("");
+  $("prefSel").value = store.get("hantei_pref") || "埼玉県";
+  $("prefSel").addEventListener("change",()=>{ store.set("hantei_pref",$("prefSel").value); applyPref(); });
+  applyPref();
+}
+function applyPref(){
+  const p = $("prefSel").value, cfg = PREF_CFG[p];
+  const ready = !!(cfg && cfg.ready);
+  $("formBody").classList.toggle("hidden", !ready);
+  $("prefWip").classList.toggle("hidden", ready);
+  $("prefWipName").textContent = p;
+  $("prefNote").textContent = ready ? cfg.note : "";
+  if (!ready) return;
+  ROUNDS = cfg.rounds; SCHOOLS = loadSchools();
+  $("devTitle").textContent = `① ${cfg.test}の${cfg.devName}`;
+  $("devLead").innerHTML = cfg.devLead;
+  $("avgTitle").textContent = `判定に使う${cfg.devName}`;
+  $("avgNote").textContent = ROUNDS.length===2 ? `${cfg.roundLabel(ROUNDS[0])}・${cfg.roundLabel(ROUNDS[1])}の平均` : "入力した回の平均";
+  $("naishinLead").innerHTML = cfg.naishinLead;
+  { const r=cfg.data()[0]?.first?.ratio; [1,2,3].forEach(g=>$("nCell"+g).classList.toggle("hidden", !!(r && !(r[g-1]>0)))); } $("tkBox").classList.toggle("hidden", !cfg.tokyo); $("ymBox").classList.toggle("hidden", !cfg.ymn); if(cfg.ymn){ [1,2,3].forEach(g=>$("ymCell_"+g).classList.toggle("hidden",!cfg.subj.g[g-1])); $("ymTitle").textContent=`${p}の内申点`; $("ymNote").textContent=(cfg.subj.label ? `${cfg.subj.label}／${sjMax(cfg.subj)}点満点` : `${cfg.subj.g.map((m,i)=>m?`中${i+1}${m>1?"×"+m:""}`:"").filter(Boolean).join("＋")}（${cfg.subj.g.filter(Boolean).length>1?"各学年 ":""}${sjW(cfg.subj)}）／${sjMax(cfg.subj)}点満点`); } $("gradeGrid").classList.toggle("hidden", !!(cfg.tokyo||cfg.ymn)); $("errN").textContent="";
+  $("schoolLead").innerHTML = cfg.schoolLead;
+  $("devInputs").innerHTML = "";
+  renderDevInputs(); renderSchoolSelects(); loadEditor();
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ===== 数学 ===== */
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+const Phi = z => 0.5*(1+erf(z/Math.SQRT2));
+const ratioOf = h => h.app / h.pass;
+const sel = s => s.first ? s : DEFAULT_SEL;
+
+function chosaPoints(s, n){ // n=[n1,n2,n3] → 第1次選抜の調査書点
+  const f = sel(s).first, r = f.ratio, w = r[0]+r[1]+r[2];
+  return (n[0]*r[0]+n[1]*r[1]+n[2]*r[2]) / (45*w) * f.chosa;
+}
+const k112 = n => n[0]+n[1]+n[2]*2; // 1:1:2換算（180点満点）
+function naishinDevEq(s, dev, n){
+  const t = typicalNaishin(dev)/3;
+  const base = s.guide || s.avgN || [t,t,t]; // 先生の目安 > 合格者平均 > 仮の式
+  const f = sel(s).first;
+  const diff = (chosaPoints(s, n) - chosaPoints(s, base)) * (f.equal ? f.gaku / f.chosa : 1); // 同等扱いなら学力点の尺度に換算
+  return diff * (500 / f.gaku) / PTS_PER_DEV;
+}
+function prob(s, dev, ratio, n){
+  const line = s.line50 + (ratio==null || s.predRatio==null ? 0 : RATIO_SHIFT * (ratio - s.predRatio));
+  let adj = n ? naishinDevEq(s, dev, n) : 0;
+  if (n && sel(s).first.tokyo && state && state.tk && state.tk.esat!=null){
+    const base = s.refDev>=65 ? 16 : 12; // 平均的な受検者のESAT-J得点（仮：上位校はB、その他はC）
+    adj += (state.tk.esat - base) * (500/700) / PTS_PER_DEV; // 学力検査700点分を500点に換算
+  }
+  const p = Phi((dev + adj - line) / s.sd);
+  return (ratio!=null && ratio < 1) ? Math.max(p, 0.8) : p; // 倍率1倍未満は80%以上
+}
+function grade(p){ return p>=.8?"A":p>=.6?"B":p>=.4?"C":p>=.2?"D":"E"; }
+const GRADE_LABEL = {A:"合格圏",B:"合格有望",C:"合格可能",D:"努力圏",E:"再考圏"};
+function pctText(p){ if(p>=.8) return "80%以上"; if(p<.2) return "20%未満"; return Math.round(p*100)+"%"; }
+const chip = g => `<span class="chip" style="background:var(--${g})">${g}</span>`;
+
+/* ===== 入力画面 ===== */
+function renderDevInputs(){
+  const old = [...document.querySelectorAll(".devIn")].map(i=>i.value);
+  $("devInputs").innerHTML = ROUNDS.map((r,i)=>
+    `<div><label class="f">${cfg().roundLabel(r)}</label><input type="number" class="devIn" step="0.1" min="20" max="80" inputmode="decimal" placeholder="—" value="${old[i]??""}"></div>`).join("");
+  document.querySelectorAll(".devIn").forEach(i=>i.addEventListener("input",updateAvg));
+  updateAvg();
+}
+function getDevs(){ return [...document.querySelectorAll(".devIn")].map(i=>parseFloat(i.value)).filter(v=>!isNaN(v)); }
+function avgDev(){ const d=getDevs(); return d.length ? Math.round(d.reduce((a,b)=>a+b,0)/d.length*10)/10 : null; }
+function updateAvg(){ const a=avgDev(); $("avgView").textContent = a==null ? "—" : a.toFixed(1); }
+
+function renderSchoolSelects(){
+  const opts = `<option value="">選択しない</option>` + SCHOOLS.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} ${esc(s.course)}</option>`).join("");
+  $("schoolSelects").innerHTML = [1,2,3].map(i=>
+    `<div style="margin-bottom:10px"><label class="f">第${i}志望</label><select class="schSel">${opts}</select></div>`).join("");
+  const first = document.querySelector(".schSel"); if (SCHOOLS[0]) first.value = SCHOOLS[0].id;
+}
+
+/* ===== 結果画面 ===== */
+let state = null;
+function tkVals(){
+  const a=$("tk5").value, b=$("tk4").value, e=$("tkEsat").value;
+  return {a, b, g5:Number(a), g4:Number(b), esat: e===""?null:Number(e)};
+}
+function tkCheck(){
+  const v=tkVals(); let bad=false;
+  const ng5 = v.a!=="" && !(Number.isInteger(v.g5)&&v.g5>=5&&v.g5<=25);
+  const ng4 = v.b!=="" && !(Number.isInteger(v.g4)&&v.g4>=4&&v.g4<=20);
+  $("tk5").style.borderColor = ng5?"var(--E)":""; $("tk4").style.borderColor = ng4?"var(--E)":"";
+  bad = ng5||ng4;
+  $("errN").textContent = bad ? "5教科は5〜25、実技4教科は4〜20の整数で入力してください。" : "";
+  $("tkView").textContent = (!bad && v.a!=="" && v.b!=="") ? (v.g5+v.g4*2) : "—";
+  return !bad;
+}
+["tk5","tk4"].forEach(id=>$(id).addEventListener("input",tkCheck));
+function sjW(sj){ if(sj.label) return sj.label; const f=(k,w)=>w===1?k:`${k}×${w}`; return `${f("5教科",sj.w5)}＋${f("実技4教科",sj.w4)}`; }
+function sjGW(sj,i){ return sj.gw ? sj.gw[i] : [sj.w5*sj.g[i], sj.w4*sj.g[i]]; }
+function sjGMax(sj,i){ const [a,b]=sjGW(sj,i); return 25*a+20*b; }
+function sjMax(sj){ return [0,1,2].reduce((t,i)=>t+sjGMax(sj,i),0); }
+function sjGrade(sj,x,i){ const [a,b]=sjGW(sj,i); return a*x.g5+b*x.g4; }
+function sjTotal(sj,v){ return v.reduce((t,x,i)=>t+(sj.g[i]?sjGrade(sj,x,i):0),0); }
+function ymVals(){ return [1,2,3].map(g=>({a:$("ym5_"+g).value, b:$("ym4_"+g).value, g5:Number($("ym5_"+g).value), g4:Number($("ym4_"+g).value)})); }
+function ymCheck(){
+  const v=ymVals(); let bad=false;
+  const sj=cfg().subj;
+  v.forEach((x,i)=>{ const g=i+1; if(!sj.g[i]) return;
+    const ng5 = x.a!=="" && !(Number.isInteger(x.g5)&&x.g5>=5&&x.g5<=25);
+    const ng4 = x.b!=="" && !(Number.isInteger(x.g4)&&x.g4>=4&&x.g4<=20);
+    $("ym5_"+g).style.borderColor = ng5?"var(--E)":""; $("ym4_"+g).style.borderColor = ng4?"var(--E)":"";
+    if(ng5||ng4) bad=true; });
+  $("errN").textContent = bad ? "5教科は5〜25、実技4教科は4〜20の整数で入力してください。" : "";
+  const full = !bad && v.every((x,i)=>!sj.g[i]||(x.a!==""&&x.b!==""));
+  $("ymView").textContent = full ? Math.round(sjTotal(sj,v)*10)/10 : "—";
+  return !bad;
+}
+document.querySelectorAll(".ym5,.ym4").forEach(el=>el.addEventListener("input",ymCheck));
+function checkNaishin(){
+  if (cfg().tokyo) return tkCheck();
+  if (cfg().ymn) return ymCheck(); // 入力済みの欄が9〜45の整数かどうか
+  let bad = false;
+  ["n1","n2","n3"].forEach(id=>{
+    const el=$(id), v=el.value;
+    const ng = v!=="" && !(Number.isInteger(Number(v)) && Number(v)>=9 && Number(v)<=45);
+    el.style.borderColor = ng ? "var(--E)" : "";
+    if (ng) bad = true;
+  });
+  $("errN").textContent = bad ? "内申は各学年 9〜45 の整数で入力してください。" : "";
+  return !bad;
+}
+["n1","n2","n3"].forEach(id=>$(id).addEventListener("input",checkNaishin));
+function usedGrades(){ const r=cfg().data()[0]?.first?.ratio; return r ? r.map(x=>x>0) : [true,true,true]; }
+function getNaishin(){
+  if (cfg().tokyo){ const v=tkVals(); if(v.a===""||v.b==="") return null; const k=v.g5+v.g4*2; return [0,0,k/65*45]; }
+  if (cfg().ymn){ const sj=cfg().subj, v=ymVals(); if(v.some((x,i)=>sj.g[i]&&(x.a===""||x.b===""))) return null; return v.map((x,i)=>sj.g[i]?sjGrade(sj,x,i)/sjGMax(sj,i)*45:0); }
+  const u=usedGrades(), n=[$("n1").value,$("n2").value,$("n3").value].map((v,i)=>u[i]?Number(v):0);
+  return n.every((v,i)=>!u[i]||(v>=9&&v<=45)) ? n : null;
+}
+function judge(){
+  const dev = avgDev();
+  const ids = [...document.querySelectorAll(".schSel")].map(s=>s.value).filter(Boolean);
+  if (dev==null){ $("err1").textContent=`${cfg().test}の${cfg().devName}を1回分以上入力してください。`; return; }
+  if (dev<20||dev>80){ $("err1").textContent=`${cfg().devName}は20〜80の範囲で入力してください。`; return; }
+  if (!checkNaishin()){ $("err1").textContent="内申の入力を確認してください。"; return; }
+  if (!ids.length){ $("err1").textContent="志望校を1つ以上選んでください。"; return; }
+  $("err1").textContent="";
+  const used = [...document.querySelectorAll(".devIn")].map((el,i)=>el.value!==""&&!isNaN(parseFloat(el.value))?cfg().roundLabel(ROUNDS[i]):null).filter(Boolean);
+  state = {tk: cfg().tokyo ? tkVals() : null, ym: cfg().ymn ? ymVals() : null, dev, n:getNaishin(), ids:[...new Set(ids)], custom:{}, devLabel: used.length>1 ? used.join("・")+"の平均" : used[0]+"のみ"};
+  renderResult();
+  $("step1").classList.add("hidden"); $("ctaTop").classList.add("hidden"); $("result").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+
+function schoolCard(s, rank){
+  const {dev, n} = state;
+  const predR = s.predRatio, prevR = s.prevRatio, C = cfg(), hasR = predR!=null;
+  const custom = state.custom[s.id] ?? predR;
+  const p = prob(s, dev, predR, null), g = grade(p);
+  const ups = [1,2,3,4,5].map(k=>{const q=prob(s,dev+k,predR,null);return `<div>+${k}<b>${pctText(q).replace("以上","↑")}</b>${chip(grade(q))}</div>`}).join("");
+  const scen = !hasR ? "" : [
+    [predR-0.2,`${C.ratioLabel}より0.2低い`],
+    [predR-0.1,`${C.ratioLabel}より0.1低い`],
+    [predR,C.ratioLabel,true],
+    [predR+0.1,`${C.ratioLabel}より0.1高い`],
+    [predR+0.2,`${C.ratioLabel}より0.2高い`]
+  ].filter(([r])=>r>0).map(([r,lab,hl])=>{
+    const q=prob(s,dev,r,null), qn=n?prob(s,dev,r,n):null;
+    return `<tr class="${hl?"hl":""}"><td><b>${r.toFixed(2)}倍</b><small>${lab}</small></td>
+      <td>${pctText(q)}${chip(grade(q))}</td>
+      <td>${qn==null?"—":pctText(qn)+chip(grade(qn))}</td></tr>`;}).join("");
+  const cq = hasR?prob(s,dev,custom,null):0, cqn = (hasR&&n)?prob(s,dev,custom,n):null;
+  const tN = Math.round(typicalNaishin(dev));
+  const S = sel(s); const tenPts = (10/135*S.first.chosa*(S.first.equal?S.first.gaku/S.first.chosa:1)*(500/S.first.gaku)).toFixed(1);
+  const selBox = (label,x)=> x.generic ? `<div class="box"><b>一般選抜</b><br>内申：${esc(x.ratioText)}<br>比重：${esc(x.weightText)}</div>` : x.equal ? `<div class="box"><b>一般入学者選抜・第1次選考</b>（定員の${x.pct}%程度）<br>内申の学年比率（中1:中2:中3）<b>${x.ratio.join(":")}</b>（315点満点）<br>学力点 ${x.gaku}点と内申点 ${x.chosa}点を<b>同等に</b>扱って選考<br><span class="note">残り30%程度は、内申重視・学力重視で各校が選考</span></div>` : `<div class="box"><b>${x.kind?x.kind+"選抜・":""}${label}</b>（募集の${x.pct}%）<br>内申の学年比率（中1:中2:中3）<b>${x.ratio.join(":")}</b><br>配点：学力検査 ${x.gaku}点・調査書 ${x.chosa}点${x.men?`・面接 ${x.men}点`:""}　<b>合計 ${x.gaku+x.chosa+x.men}点</b></div>`;
+
+  return `<div class="card"><div class="school">
+    <div class="rank">第${rank}志望</div>
+    <div class="nm">${esc(s.name)}<small>${esc(s.course)}</small></div>
+    <div class="main-res">
+      <div class="badge" style="background:var(--${g})"><span class="g">${g}</span><span class="t">${GRADE_LABEL[g]}</span></div>
+      <div style="flex:1"><div class="note">合格可能性</div><div class="pct">${pctText(p)}</div>
+        <div class="bar"><i style="width:${Math.max(4,p*100)}%;background:var(--${g})"></i></div></div>
+    </div>
+    ${n?`<p class="note">内申を考慮（参考）：<b>${pctText(prob(s,dev,predR,n))}</b>${chip(grade(prob(s,dev,predR,n)))}</p>`:""}
+
+    <div class="box" style="background:#eef1f7;border:none">合格の目安（50%ライン）<b style="font-size:22px;color:var(--navy2);margin-left:6px">${s.line50}</b>　<span class="note">あなたとの差 ${(dev-s.line50>=0?"+":"")+(Math.round((dev-s.line50)*10)/10)}</span></div>
+    ${s.avgSS?`<div class="box" style="background:#eef1f7;border:none">道コン合格者平均SS（2026年度入試）<b style="font-size:22px;color:var(--navy2);margin-left:6px">${s.avgSS}</b>　<span class="note">あなたとの差 ${(dev-s.avgSS>=0?"+":"")+(Math.round((dev-s.avgSS)*10)/10)}</span></div>`:""}
+    <h3>${C.devName}が上がった場合</h3>
+    <div class="ups">${ups}</div>
+
+    ${hasR?`<h3>倍率別の合格可能性</h3>
+    <p class="note">${prevR!=null?`予想倍率 <b>${predR.toFixed(2)}倍</b>（進路希望状況調査 令和8年10月1日現在）／前年同時期 <b>${prevR.toFixed(2)}倍</b>`:`基準の倍率 <b>${predR.toFixed(2)}倍</b>（${esc(s.ratioNote||C.ratioLabel)}）`}${s.note?`（${esc(s.note)}）`:""}</p>
+    <table><tr><th>倍率</th><th>合格可能性</th><th>内申を考慮<br>（参考）</th></tr>${scen}</table>
+
+    <div class="box" style="background:#eef1f7;border:none;margin-top:12px">
+      <label class="f">倍率を入れて確かめる</label>
+      <div style="display:flex;gap:8px;align-items:center"><input type="number" step="0.01" min="0.5" max="3" value="${custom}" data-sid="${esc(s.id)}" class="customR" style="max-width:140px"> 倍</div>
+      <p style="margin:8px 0 0">${Number(custom).toFixed(2)}倍のとき <b style="font-size:20px">${pctText(cq)}</b>${chip(grade(cq))}${cqn!=null?`　内申考慮 <b>${pctText(cqn)}</b>${chip(grade(cqn))}`:""}</p>
+    </div>`:(()=>{const cv=state.custom[s.id]; const q=cv!=null?prob(s,dev,cv,null):null, qn=(cv!=null&&n)?prob(s,dev,cv,n):null;
+      return `<div class="box" style="background:#eef1f7;border:none;margin-top:14px">
+      <label class="f">倍率を入れて確かめる</label>
+      <div style="display:flex;gap:8px;align-items:center"><input type="number" step="0.01" min="0.1" max="5" value="${cv??""}" placeholder="例 0.95" data-sid="${esc(s.id)}" class="customR" style="max-width:140px"> 倍</div>
+      ${q==null?`<p class="note" style="margin:8px 0 0">志願倍率を入れると、1倍を下回る場合は合格可能性を80%以上として表示します。</p>`
+        :`<p style="margin:8px 0 0">${Number(cv).toFixed(2)}倍のとき <b style="font-size:20px">${pctText(q)}</b>${chip(grade(q))}${qn!=null?`　内申考慮 <b>${pctText(qn)}</b>${chip(grade(qn))}`:""}</p>
+          ${cv>=1?`<p class="note" style="margin:6px 0 0">※この学科は基準となる予想倍率がないため、1倍以上では倍率による判定の変化はありません。</p>`:""}`}
+    </div>`;})()}
+    ${S.first.tokyo&&n?`<div class="box" style="border-color:#f3c2c9;background:var(--cream)"><b>あなたの換算内申</b> ${state.tk.g5+state.tk.g4*2} / 65<br><span class="note">同じ偏差値の受検生の平均的な換算内申（約${Math.round(typicalNaishin(dev)/135*65)}）との差を、調査書300点・学力検査700点の比率で反映しています。${state.tk.esat!=null?`ESAT-Jは${s.refDev>=65?"B（16点）":"C（12点）"}を平均として差を加えています。`:"ESAT-Jは未入力のため反映していません。"}</span></div>`:""}
+    ${(s.guide||s.avgN)?`<div class="box" style="border-color:#f3c2c9;background:var(--cream)">
+      ${s.guide?`<b>合格の内申目安</b>　中1 ${s.guide[0]}・中2 ${s.guide[1]}・中3 ${s.guide[2]}<br>`:""}
+      ${(()=>{const r=sel(s).first.ratio, mx=45*(r[0]+r[1]+r[2]), cv=x=>Math.round((x[0]*r[0]+x[1]*r[1]+x[2]*r[2])*10)/10, b=s.guide||s.avgN, bv=cv(b);
+        return `${r.join(":")}換算 <b style="font-size:18px;color:var(--red)">${bv}</b> / ${mx}（${s.guide?"目安":"合格者平均"}）`
+        + (n?`<br>あなた：<b>${cv(n)}</b> / ${mx}（差 <b style="color:${cv(n)>=bv?"var(--A)":"var(--E)"}">${cv(n)-bv>=0?"+":""}${(Math.round((cv(n)-bv)*10)/10)}</b>）`:"");})()}
+    </div>
+    <p class="note">内申を考慮（参考）：あなたの内申点が${s.guide?"合格の内申目安":"合格者平均"}より高いか低いかを、この学科の配点（素内申10点＝学力検査の約${tenPts}点分）で反映した参考の判定です。</p>`
+    :S.first.equal?`<p class="note">内申を考慮（参考）：あなたの内申点が、同じSSの受験生の平均的な内申点（約${Math.round(tN/135*315)}点 / 315・${hkRank(Math.round(tN/135*315))}ランク）より高いか低いかを、学力点と同等の扱い（内申点の差×500/315）で反映した参考の判定です。</p>`
+    :S.first.ymn?(()=>{const M=sjMax(S.first.subj), sum=S.first.ratio.reduce((a,b)=>a+b,0)*45; return `<p class="note">内申を考慮（参考）：あなたの内申点が、同じ偏差値の受験生の平均（約${Math.round(tN/135*M)}点 / ${M}）より高いか低いかを、この学科の配点（内申10点＝学力検査の約${(tenPts*135/M).toFixed(1)}点分）で反映した参考の判定です。</p>`;})()
+    :`<p class="note">内申を考慮（参考）：あなたの内申点が、同じ偏差値の受験生の平均（素内申 約${tN}点）より高いか低いかを、この学科の配点（素内申10点＝学力検査の約${tenPts}点分）で反映した参考の判定です。</p>`}
+
+    <h3>入試情報</h3>
+    ${prevR!=null?`<table><tr><th>時点</th><th class="num">倍率</th></tr>
+      <tr><td>令和8年10月1日（今年）</td><td class="num"><b>${predR.toFixed(2)}倍</b></td></tr>
+      <tr><td>令和7年10月1日（前年同時期）</td><td class="num">${prevR.toFixed(2)}倍</td></tr></table>`
+    : hasR?`<table><tr><th>時点</th><th class="num">倍率</th></tr><tr><td>${esc(s.ratioNote||"")}</td><td class="num"><b>${predR.toFixed(2)}倍</b></td></tr>${s.surveyRatio!=null?`<tr><td>進路希望状況調査 令和8年10月1日</td><td class="num">${s.surveyRatio.toFixed(2)}倍</td></tr>`:""}${s.surveyPrev!=null?`<tr><td>進路希望状況調査 令和7年10月1日</td><td class="num">${s.surveyPrev.toFixed(2)}倍</td></tr>`:""}</table>`:""}
+    ${selBox("第1次選抜",S.first)}${S.second?selBox("第2次選抜",S.second):""}
+    ${S.approx?`<p class="note">※配点は仮の値です。</p>`:`<p class="note">選抜方法：${C.selSource}${s.selNote?"／"+esc(s.selNote):""}</p>`}
+  </div></div>`;
+}
+
+function renderResult(){
+  const {dev,n,ids} = state;
+  const list = ids.map(id=>SCHOOLS.find(s=>s.id===id)).filter(Boolean);
+  $("result").innerHTML = `
+    <div class="card">
+      <h2>合格可能性判定の結果</h2>
+      <p class="note" style="margin:-4px 0 10px">${esc($("prefSel").value)}｜${esc(PREF_CFG[$("prefSel").value].test)}で判定</p>
+      <span class="pill">判定に使う${cfg().devName} <b>${dev.toFixed(1)}</b> <span class="note">${state.devLabel}</span></span>
+      ${n?(cfg().tokyo?`<span class="pill">換算内申 <b>${state.tk.g5+state.tk.g4*2}</b> <span class="note">/ 65（5教科 ${state.tk.g5}・実技 ${state.tk.g4}×2）</span></span>${state.tk.esat!=null?`<span class="pill">ESAT-J <b>${state.tk.esat}</b> <span class="note">/ 20点</span></span>`:""}`:cfg().ymn?(()=>{const sj=cfg().subj, v=state.ym, t=Math.round(sjTotal(sj,v)*10)/10;return `<span class="pill">内申点 <b>${t}</b> <span class="note">/ ${sjMax(sj)}（${sj.label?"":sj.g.filter(Boolean).length>1?"各学年 ":""}${sjW(sj)}：${v.map((x,i)=>sj.g[i]?`中${i+1} ${sjGrade(sj,x,i)}`:"").filter(Boolean).join("・")}）</span></span>`;})():cfg().data()[0]?.first?.generic?(()=>{const r=cfg().data()[0].first.ratio, w=r[0]+r[1]+r[2], t=Math.round((n[0]*r[0]+n[1]*r[1]+n[2]*r[2])*10)/10;return `<span class="pill">内申 <b>${t}</b> <span class="note">/ ${Math.round(45*w)}（${r.filter(x=>x>0).length===1?`中${r.findIndex(x=>x>0)+1}のみ`:r.map((x,i)=>x>0?`中${i+1} ${n[i]}`:"").filter(Boolean).join("・")+`／${r.join(":")}換算`}）</span></span>`;})():cfg().devName==="SS"?`<span class="pill">内申点 <b>${n[0]*2+n[1]*2+n[2]*3}</b> <span class="note">/ 315・${hkRank(n[0]*2+n[1]*2+n[2]*3)}ランク（中1 ${n[0]}・中2 ${n[1]}・中3 ${n[2]}）</span></span>`:`<span class="pill">内申点 <b>${n[0]+n[1]+n[2]}</b> <span class="note">中1 ${n[0]}・中2 ${n[1]}・中3 ${n[2]}</span></span>`):`<p class="note">内申点が未入力のため、内申を考慮した判定は表示していません。</p>`}
+    </div>
+    ${list.map((s,i)=>schoolCard(s,i+1)).join("")}
+    <div class="cta">
+      <h2>入塾説明会のご案内</h2>
+      <ul class="pts"><li>英語・数学の平均偏差値は<b>65以上</b>！</li><li><b>全国から受講可能</b>！</li><li>オンライン生と通塾生合わせて<b>1000名以上</b>が授業に参加！</li></ul><div class="date"><b style="font-size:17px">2027年1月16日（土）の午後1時から</b><br>入塾説明会！オンラインでも参加可能です！</div><p>入塾説明会への参加をご希望の方は、公式LINEからお申し込みください。</p>
+      <a class="line" href="https://line.me/ti/p/5VDJ3wVX4K" target="_blank" rel="noopener">LINEで説明会に申し込む</a>
+      <small>https://line.me/ti/p/5VDJ3wVX4K</small>
+    </div>
+    <div class="card">
+      <h2>判定の見方</h2>
+      <table class="legend">
+        <tr><td>${chip("A")} 合格圏</td><td>80%以上</td></tr>
+        <tr><td>${chip("B")} 合格有望</td><td>60%以上</td></tr>
+        <tr><td>${chip("C")} 合格可能</td><td>40%以上</td></tr>
+        <tr><td>${chip("D")} 努力圏</td><td>20%以上</td></tr>
+        <tr><td>${chip("E")} 再考圏</td><td>20%未満</td></tr>
+      </table>
+      <div class="warn" style="margin-top:12px">${cfg().warn}</div>
+      <button class="btn ghost" id="back">入力に戻る</button>
+    </div>`;
+  $("back").onclick = ()=>{ $("result").classList.add("hidden"); $("step1").classList.remove("hidden"); $("ctaTop").classList.remove("hidden"); window.scrollTo(0,0); };
+  document.querySelectorAll(".customR").forEach(inp=>inp.addEventListener("change",e=>{
+    const v=parseFloat(e.target.value), sid=e.target.dataset.sid, y=window.scrollY;
+    if(e.target.value===""){ delete state.custom[sid]; } else { if(isNaN(v)||v<=0) return; state.custom[sid]=v; }
+    renderResult(); window.scrollTo(0,y);
+  }));
+}
+
+/* ===== データ編集 ===== */
+function loadEditor(){ $("dataEditor").value = JSON.stringify(SCHOOLS,null,2); }
+$("applyData").onclick = ()=>{
+  try{
+    const d = JSON.parse($("dataEditor").value);
+    if(!Array.isArray(d)||!d.length) throw new Error("配列が空です");
+    d.forEach(s=>{ if(!s.id||!s.name||typeof s.line50!=="number"||!("predRatio" in s)) throw new Error(`${s.name||s.id||"?"} に必須項目が足りません`); });
+    SCHOOLS = d; store.set(dataKey(), JSON.stringify(d));
+    $("errData").style.color="var(--A)"; $("errData").textContent="反映しました。";
+    renderSchoolSelects();
+  }catch(e){ $("errData").style.color="var(--E)"; $("errData").textContent="エラー："+e.message; }
+};
+$("resetData").onclick = ()=>{ SCHOOLS=cfg().data(); store.del(dataKey()); loadEditor(); renderSchoolSelects(); $("errData").textContent="初期データに戻しました。"; };
+
+/* ===== 起動 ===== */
+$("go").onclick = judge;
+/* ===== 利用回数の記録（Vercel版だけ）=====
+   開いた回数・「判定する」を押した回数と都道府県だけを /api に送る。入力した偏差値・内申・志望校は送らない。 */
+function hanteiLog(kind){
+  try {
+    let v = store.get("hantei_visitor");
+    if (!v || !/^[a-z0-9]{8,32}$/.test(v)) { v = Math.random().toString(36).slice(2,12) + Date.now().toString(36); store.set("hantei_visitor", v); }
+    fetch("/api", {method:"POST", headers:{"Content-Type":"application/json"}, keepalive:true,
+      body: JSON.stringify({action:"hanteiLog", kind, pref: curPref(), v})}).catch(()=>{});
+  } catch(e) {}
+}
+$("go").addEventListener("click", ()=>{ if (!$("result").classList.contains("hidden")) hanteiLog("judge"); });
+renderPrefSelect();
+hanteiLog("view");
+</script>
+</body>
+</html>
