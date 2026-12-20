@@ -40044,6 +40044,12 @@
       var ss = loadSession();
       var g = (ss && ss.grade && GRADE_RANK[ss.grade]) ? ss.grade : '中1';
       var math = CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g && EXCLUDE_.indexOf(c.id) === -1; });
+      // 2026-12-21 先生の指示：上の学年の単元もまぜる(算数・数学のほうに単元ごとに入れる)。
+      //   小5・小6：中1の数学の先生が指定する単元(SK_UP_ に入れる。まだ未指定) ／ 中1：中2の一次関数と証明 ／ 中2：中3の数学ぜんぶ ／ 小4・中3：自分の学年だけ
+      var SK_UP_ = { '小5': [], '小6': [], '中1': ['linear', 'termsLinear2', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2'] };
+      var up = g === '中2' ? CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === '中3' && EXCLUDE_.indexOf(c.id) === -1; })
+        : CATEGORIES.filter(function (c) { return !c.adminOnly && (SK_UP_[g] || []).indexOf(c.id) !== -1; });
+      math = math.concat(up);
       var sci = SCIENCE_CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g; });
       for (var k = 0; k < 15; k++) {
         var pool = (sci.length && (!math.length || Math.random() < 0.5)) ? sci : math;
@@ -40051,7 +40057,8 @@
         var c = pool[randInt(0, pool.length - 1)];
         try {
           var q = c.gen();
-          if (q && Array.isArray(q.choices) && q.choices.length >= 2 && !q.proofFillSet) { q.category = q.category || c.id; q.isScience_ = pool === sci; return q; }
+          if (q && q.proofFillSet) delete q.proofFillSet; // 証明の穴埋めは、1つ目の穴だけを1問として出す
+          if (q && Array.isArray(q.choices) && q.choices.length >= 2) { q.category = q.category || c.id; q.isScience_ = pool === sci; return q; }
         } catch (e) { }
       }
       return null;
