@@ -24118,7 +24118,7 @@
       if (els.feedback && state.answered) {
         var note = document.createElement('div');
         note.className = 'enemy-quote-banner';
-        note.textContent = '🔒 この単元は黒帯（または500問以上）なので、MP・HPは変わらないよ。まだ黒帯になっていない単元にチャレンジしよう！';
+        note.textContent = '🔒 この単元は黒帯（または500問以上）なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！';
         els.feedback.appendChild(note);
       }
       if (answerFreezeSyncId_) { var sid = answerFreezeSyncId_; answerFreezeSyncId_ = null; syncPointsNow_(sid); }
@@ -25212,8 +25212,12 @@
       if (!sfxEnabled_() || !state.answered) return;
       var q = state.current;
       if (q !== lastQ_) { lastQ_ = q; wonFor_ = null; lvFor_ = null; }
-      if (wonFor_ !== q && els.feedback.querySelector('.win-banner')) { wonFor_ = q; playSfx_('win'); }
-      if (lvFor_ !== q && els.feedback.querySelector('.level-up-badge')) { lvFor_ = q; playSfx_('levelup'); }
+      // 2026-12-20 バグ報告#240：アメリカ横断の詐欺などのあと、前の問題の印が残ったまま次の問題になり、同じレベルアップでもう一度鳴っていた。
+      // 印(バナー)ごとに1回だけ鳴らす(鳴らした印には data-sfx をつける)。
+      var wb = els.feedback.querySelector('.win-banner:not([data-sfx])');
+      if (wb) { wb.setAttribute('data-sfx', '1'); if (wonFor_ !== q) { wonFor_ = q; playSfx_('win'); } }
+      var lb = els.feedback.querySelector('.level-up-badge:not([data-sfx])');
+      if (lb) { lb.setAttribute('data-sfx', '1'); if (lvFor_ !== q) { lvFor_ = q; playSfx_('levelup'); } }
     }).observe(els.feedback, { childList: true, subtree: true });
   })();
   (function () {
@@ -25793,6 +25797,9 @@
     '🐞【直しました(165)】単元を選ぶページで、正答率・黒帯・MP・HPなし などの印が多いと単元名が細くなっていたので、入りきらない印は次の行に出すようにしました。',
     '🐞【直しました(166)】アンサー10で、−9＋… のように、式のはじめ（や「(」のすぐあと）にマイナスをつけた式もOKにしました。( )のあとに数字をかけるときは「×」を入れてね（例：(2＋3)×2）。',
     '🐞【直しました(167)】🐞バグ報告の「どこで起きた？」に「アンサー10」を足しました。',
+    '🐞【直しました(168)】アメリカ横断で詐欺などが出たあと、次の問題でもう一度レベルアップの効果音が鳴っていたのを直しました。',
+    '🐞【直しました(169)】🐞バグ報告で、「何が起きた？」を5文字以上書くまでは「送る」ボタンを押せないようにしました。',
+    '🐞【わかりやすくしました(170)】🥋黒帯・500問以上の単元では、連続正解も数えません（まちがえても連続正解は切れません）。お知らせと、答えたあとの表示にそう書きました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -25938,7 +25945,7 @@
     b.hidden = false;
     var t = document.getElementById('rewardFreezeBannerText');
     if (t) t.textContent = (today >= REWARD_FREEZE_START_
-      ? '📢【始まりました】🥋黒帯になった単元と、1つの単元で500問以上解いた単元は、問題を解いてもMP・HPが増えも減りもしなくなりました。'
+      ? '📢【始まりました】🥋黒帯になった単元と、1つの単元で500問以上解いた単元は、問題を解いてもMP・HPが増えも減りもしなくなりました。連続正解も数えません（まちがえても連続正解は切れません）。'
       : '📢【大事なお知らせ】12月20日(日)から、🥋黒帯になった単元と、1つの単元で500問以上解いた単元は、問題を解いてもMP・HPが増えも減りもしなくなります。')
       + '「出題範囲を選ぶ」で🔒の印がついている単元が、MP・HPなしの単元です。'
       + 'まだ黒帯になっていない単元や、まだ解いていない単元を解こう！いろいろな単元にチャレンジして、黒帯をふやそう！';
@@ -39957,7 +39964,7 @@
         return apiPost('bugReportSubmit', { id: s.id, place: $('bugPlace').value, what: what, detail: $('bugDetail').value.trim(), imageBase64: list[0] || '', extraImages: list.slice(1) });
       }).then(function (res) {
         busy = false;
-        $('bugSubmit').disabled = false;
+        syncBugSubmit_();
         if (!res || !res.ok) {
           var msg = '送信できませんでした。もう一度お試しください。';
           if (res && res.error === 'level_low') msg = '🔒 バグ報告はレベル' + res.minLevel + '以上になるとできるよ。';
@@ -39966,11 +39973,14 @@
           $('bugResult').innerHTML = '<div class="test-photo-hint">' + msg + '</div>';
           return;
         }
-        $('bugWhat').value = ''; $('bugDetail').value = ''; $('bugFile').value = ''; $('bugFileNote').textContent = '';
+        $('bugWhat').value = ''; $('bugDetail').value = ''; $('bugFile').value = ''; $('bugFileNote').textContent = ''; syncBugSubmit_();
         $('bugResult').innerHTML = '<div class="win-banner">🐞 先生に報告しました！ありがとう！（報告番号 ' + res.reportId + '）</div>';
         setStatus_({ ok: true, allowed: true, perDay: res.perDay, todayCount: res.todayCount, places: [] });
-      }).catch(function () { busy = false; $('bugSubmit').disabled = false; $('bugResult').innerHTML = '<div class="test-photo-hint">通信に失敗しました。もう一度お試しください。</div>'; });
+      }).catch(function () { busy = false; syncBugSubmit_(); $('bugResult').innerHTML = '<div class="test-photo-hint">通信に失敗しました。もう一度お試しください。</div>'; });
     }
+    // 2026-12-20 バグ報告#241：「何が起きた？」を5文字以上書くまでは、送るボタンを押せないようにする(前は押すと注意が出るだけだった)。
+    function syncBugSubmit_() { var b = $('bugSubmit'), w = $('bugWhat'); if (b && w) b.disabled = busy || w.value.trim().length < 5; }
+    if ($('bugWhat')) { $('bugWhat').addEventListener('input', syncBugSubmit_); syncBugSubmit_(); }
     function loadAdmin_() {
       var s = loadSession();
       if (!s || !s.id) return;
