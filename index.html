@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261220a" />
+<link rel="stylesheet" href="style.css?v=20261221a" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -1114,7 +1114,7 @@
 
     <section class="weekly-quiz-panel" id="shikokuPanel" hidden>
       <h3 class="history-title">🙏 四国88ヶ所めぐり</h3>
-      <p class="test-photo-hint">弘法大師(空海)ゆかりの、四国にある88のお寺(札所)をめぐる旅。歩くと約1200km、40日以上かかるといわれます。<br>📅 <b>12月26日（土）〜1月7日（木）</b>　参加は無料。<br>自分の学年の<b>算数（数学）と理科</b>がランダムに出ます。<b>5問連続正解するごとに、次の札所に到着</b>（+1MP・1日の上限とは別。経験値も+5でレベルが上がる）！まちがえるとHP-1、連続は0にもどります。<br>阿波（徳島）→土佐（高知）→伊予（愛媛）→讃岐（香川）とまわり、国をまわりきるごとに🎁ごほうび（阿波：🕹️アームユルユルUFOキャッチャー1回、土佐：🛸超高速UFOキャッチャー1回、伊予：🎰日本のごほうびガチャ1回、讃岐：🏀バスケ1回（準備中））。88番 大窪寺のあとには、最後のボス<b>🥤アキラメソーダ</b>が待っている…！<b>30問連続正解</b>で倒すと「結願」、<b>🪄賢者の杖</b>がもらえます。賢者の杖を持っていると、呪文<b>「アキラメルーラ」</b>が使えるようになります（1月8日からの新しいステージのボスで使える）。<br>めぐれるのは1回だけ。1月7日までに最後のボスを倒そう！別の端末でも続きからめぐれます。</p>
+      <p class="test-photo-hint">弘法大師(空海)ゆかりの、四国にある88のお寺(札所)をめぐる旅。歩くと約1200km、40日以上かかるといわれます。<br>📅 <b>12月26日（土）〜1月7日（木）</b>　参加は無料。<br>自分の学年の<b>算数（数学）と理科</b>がランダムに出ます。<b>5問連続正解するごとに、次の札所に到着</b>（+1MP・1日の上限とは別。経験値も+5でレベルが上がる）！まちがえるとHP-1、連続は0にもどります。<br>阿波（徳島）→土佐（高知）→伊予（愛媛）→讃岐（香川）とまわり、国をまわりきるごとに🎁ごほうび（阿波：🕹️アームユルユルUFOキャッチャー1回、土佐：🛸超高速UFOキャッチャー1回、伊予：🎰日本のごほうびガチャ1回、讃岐：🏀バスケ 県大会決勝1回）。88番 大窪寺のあとには、最後のボス<b>🥤アキラメソーダ</b>が待っている…！<b>30問連続正解</b>で倒すと「結願」、<b>🪄賢者の杖</b>がもらえます。賢者の杖を持っていると、呪文<b>「アキラメルーラ」</b>が使えるようになります（1月8日からの新しいステージのボスで使える）。<br>めぐれるのは1回だけ。1月7日までに最後のボスを倒そう！別の端末でも続きからめぐれます。</p>
       <div id="shikokuBody"></div>
     </section>
 
@@ -1220,12 +1220,28 @@
         </div>
         <p class="test-photo-hint" id="jpGachaResult"></p>
         <button type="button" class="primary-btn" id="jpGachaBtn">🎰 ガチャをまわす</button>
-        <p class="test-photo-hint">🙏四国88ヶ所めぐりで、伊予（愛媛）の札所（65番まで）をすべてまわると1回まわせるよ。中身はアメリカ横断のごほうびガチャと同じ（宝石・宝箱・ドラゴンソード・種や実・鍵・おにぎり・ステーキ）。</p>
+        <p class="test-photo-hint">🙏四国88ヶ所めぐりで、伊予（愛媛）の札所（65番まで）をすべてまわると1回まわせるよ。中身はアメリカ横断のごほうびガチャとほぼ同じ（宝箱・ドラゴンソード・種や実・鍵・おにぎり・ステーキ。宝石は出ないよ）。</p>
       </div>
       <div class="gacha-grid">
+      <!-- 🏀バスケ「県大会決勝」(2026-12-21 先生の指示)：🙏四国88ヶ所の讃岐(88番まで)をまわりきったごほうびで1回 -->
+      <div class="gacha-card bk-card" id="bkCard" hidden>
+        <div class="gacha-title">🏀 バスケ 県大会決勝！</div>
+        <div class="gacha-desc">🙏四国88ヶ所めぐりで讃岐（香川）の札所（88番まで）をすべてまわると<b>1回</b>できるよ。<br>残り1秒、<b>88対89</b>で1点負けている！最後のシュートを決めれば逆転勝ち！<b>入れば10MP</b>（1日の上限とは別）。<br>動くゲージを「ストップ！」で止めよう。<b>10割に近いほど入りやすい</b>（10割でちょうど50%）。HPを使うと、入る確率がもっと上がるよ。</div>
+        <div class="bk-score"><span class="bk-team">松江塾</span> <b id="bkHome">88</b> − <b id="bkAway">89</b> <span class="bk-team">ライバル校</span><span class="bk-clock">⏱ 0:01</span></div>
+        <p class="survey-label">① シュートをえらぶ</p>
+        <div class="pk-btns" id="bkShots"><button type="button" class="ghost-btn pk-btn is-on" data-bk-shot="layup">🏃 レイアップ</button><button type="button" class="ghost-btn pk-btn" data-bk-shot="shot">🏀 シュート</button><button type="button" class="ghost-btn pk-btn" data-bk-shot="three">🎯 3ポイント</button></div>
+        <p class="survey-label">② HPを使う？（使わなくてもいいよ）</p>
+        <div class="pk-btns" id="bkShoes"><button type="button" class="ghost-btn pk-btn" data-bk-shoes="1">👟 スーパーシューズ<br><small>HP10 → +10%</small></button></div>
+        <div class="pk-btns" id="bkMoves"><button type="button" class="ghost-btn pk-btn is-on" data-bk-move="none">わざなし<br><small>HP0</small></button><button type="button" class="ghost-btn pk-btn" data-bk-move="feint">🌀 フェイント<br><small>HP20 → +20%</small></button><button type="button" class="ghost-btn pk-btn" data-bk-move="double">💫 ダブルクラッチ<br><small>HP30 → +30%</small></button><button type="button" class="ghost-btn pk-btn" data-bk-move="dunk">💥 ダンク<br><small>HP50 → +50%</small></button></div>
+        <p class="survey-label">③ ゲージを止めてシュート！</p>
+        <div class="bk-gauge"><div class="bk-gauge-fill" id="bkFill"></div><div class="bk-gauge-mark">10割</div></div>
+        <p class="test-photo-hint" id="bkInfo"></p>
+        <div class="gacha-out" id="bkOut"></div>
+        <button type="button" class="primary-btn" id="bkBtn">▶ スタート</button>
+      </div>
       <div class="gacha-card ufo-card yuru-card" id="yuruCard" hidden>
         <div class="gacha-title">🕹️ アームユルユルUFOキャッチャー</div>
-        <div class="gacha-desc"><b>🥋1月8日(金)〜20日(水)だけ：算数・数学の単元を1つ黒帯にするごとに1回</b>できる（1月8日より前から黒帯の単元は数えないよ。20日までに遊んでね）。床に落ちているアイテム（📕魔法の書もあるよ！）をねらおう！左右に動くUFOを、ほしいアイテムの上で「キャッチ！」で止めると、アームが落ちるよ。左の<b>穴</b>まで運べたらゲット！<br>・ふつうのアーム（無料）：キャッチ<b>10分の9</b>・穴まで<b>5分の1</b><br>・💪強力アーム（<b>HP20</b>）：キャッチ<b>10分の10</b>・穴まで<b>2分の1</b><br>・🦾超絶バリカタアーム（<b>HP100</b>）：キャッチ<b>10分の10</b>・穴まで<b>10分の9</b></div>
+        <div class="gacha-desc">🙏四国88ヶ所めぐりで阿波（徳島）をまわりきると、そのごほうびで1回できるよ。<br><b>🥋1月8日(金)〜20日(水)だけ：算数・数学の単元を1つ黒帯にするごとに1回</b>できる（1月8日より前から黒帯の単元は数えないよ。20日までに遊んでね）。床に落ちているアイテム（📕魔法の書もあるよ！）をねらおう！左右に動くUFOを、ほしいアイテムの上で「キャッチ！」で止めると、アームが落ちるよ。左の<b>穴</b>まで運べたらゲット！<br>・ふつうのアーム（無料）：キャッチ<b>10分の9</b>・穴まで<b>5分の1</b><br>・💪強力アーム（<b>HP20</b>）：キャッチ<b>10分の10</b>・穴まで<b>2分の1</b><br>・🦾超絶バリカタアーム（<b>HP100</b>）：キャッチ<b>10分の10</b>・穴まで<b>10分の9</b></div>
         <div class="pk-btns yuru-arms"><button type="button" class="ghost-btn pk-btn is-on" data-yuru-arm="normal">ふつう<br><small>無料</small></button><button type="button" class="ghost-btn pk-btn" data-yuru-arm="strong">💪強力アーム<br><small>HP20</small></button><button type="button" class="ghost-btn pk-btn" data-yuru-arm="hard">🦾バリカタ<br><small>HP100</small></button></div>
         <div class="ufo-box yuru-box" id="yuruBox"><div class="yuru-hole">穴</div><div class="ufo-claw" id="yuruClaw"><div class="ufo-cable"></div><svg class="ufo-head" viewBox="0 0 64 72" aria-hidden="true"><g class="ufo-arm-l"><polyline points="16,36 6,54 17,68" fill="none" stroke="#b45309" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="16,36 6,54 17,68" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="ufo-arm-r"><polyline points="48,36 58,54 47,68" fill="none" stroke="#b45309" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="48,36 58,54 47,68" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M16 24 Q32 2 48 24 Z" fill="#ec4899" stroke="#831843" stroke-width="2"/><rect x="6" y="22" width="52" height="16" rx="8" fill="#f472b6" stroke="#831843" stroke-width="2"/><circle cx="20" cy="30" r="4" fill="#fde047" stroke="#831843" stroke-width="1.5"/><circle cx="32" cy="30" r="4" fill="#fde047" stroke="#831843" stroke-width="1.5"/><circle cx="44" cy="30" r="4" fill="#fde047" stroke="#831843" stroke-width="1.5"/></svg></div><div id="yuruItems"></div></div>
         <div class="gacha-out" id="yuruOut"></div>
@@ -1234,7 +1250,7 @@
       </div>
       <div class="gacha-card ufo-card" id="ufoCard" hidden>
         <div class="gacha-title">🛸 超高速UFOキャッチャー <small>（🐉ドラゴン専用）</small></div>
-        <div class="gacha-desc">ゼロドラゴンを倒すたびに1回できるよ（<b>倒したその日のうちだけ</b>。次の日には持ちこせないよ）。左右に動くUFOを、<b>📕魔法の書の真上に来たとき</b>に「キャッチ！」で止めよう。つかめたら魔法の書が1冊もらえる！</div>
+        <div class="gacha-desc">🙏四国88ヶ所めぐりで土佐（高知）をまわりきると、そのごほうびで1回できるよ（こちらは次の日にも持ちこせるよ）。<br>ゼロドラゴンを倒すたびに1回できるよ（<b>倒したその日のうちだけ</b>。次の日には持ちこせないよ）。左右に動くUFOを、<b>📕魔法の書の真上に来たとき</b>に「キャッチ！」で止めよう。つかめたら魔法の書が1冊もらえる！</div>
         <div class="ufo-box" id="ufoBox"><div class="ufo-claw" id="ufoClaw"><div class="ufo-cable"></div><svg class="ufo-head" viewBox="0 0 64 72" aria-hidden="true"><g class="ufo-arm-l"><polyline points="16,36 6,54 17,68" fill="none" stroke="#b45309" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="16,36 6,54 17,68" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="ufo-arm-r"><polyline points="48,36 58,54 47,68" fill="none" stroke="#b45309" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="48,36 58,54 47,68" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M16 24 Q32 2 48 24 Z" fill="#ec4899" stroke="#831843" stroke-width="2"/><rect x="6" y="22" width="52" height="16" rx="8" fill="#f472b6" stroke="#831843" stroke-width="2"/><circle cx="20" cy="30" r="4" fill="#fde047" stroke="#831843" stroke-width="1.5"/><circle cx="32" cy="30" r="4" fill="#fde047" stroke="#831843" stroke-width="1.5"/><circle cx="44" cy="30" r="4" fill="#fde047" stroke="#831843" stroke-width="1.5"/></svg></div><div class="ufo-prize" id="ufoPrize">📕</div></div>
         <div class="gacha-out" id="ufoOut"></div>
         <button type="button" class="primary-btn" id="ufoBtn">▶ スタート</button>
@@ -1802,7 +1818,7 @@
 <script src="news-data.js?v=20261217a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261221j"></script>
+<script src="app.js?v=20261221k"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き

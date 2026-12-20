@@ -31476,6 +31476,104 @@
     if (btn) { btn.disabled = jpGachaBusy_ || (left <= 0 && !isAdminSession_()); btn.textContent = isAdminSession_() ? '🎰 ガチャをまわす（🧪先生のテスト：何回でも）' : left > 0 ? '🎰 ガチャをまわす（のこり' + left + '回）' : '🎰 もうまわしたよ'; }
   }
   // ガチャのページを開いたとき：四国のごほうびの残りを聞いて、日本のガチャ・ユルユルUFOを出す
+  // 🏀バスケ 県大会決勝(2026-12-21 先生の指示。サーバー shikoku.js handleShikokuBasket)
+  var BK_SHOT_LABEL_ = { layup: '🏃 レイアップ', shot: '🏀 シュート', three: '🎯 3ポイント' };
+  var BK_MOVE_ = { none: { hp: 0, add: 0, label: '' }, feint: { hp: 20, add: 20, label: '🌀 フェイント' }, double: { hp: 30, add: 30, label: '💫 ダブルクラッチ' }, dunk: { hp: 50, add: 50, label: '💥 ダンク' } };
+  var bk_ = { shot: 'layup', move: 'none', shoes: false, running: false, busy: false, played: false, v: 0, dir: 1, raf: 0, last: 0 };
+  function bkCost_() { return (bk_.shoes ? 10 : 0) + BK_MOVE_[bk_.move].hp; }
+  function bkRender_() {
+    var card = document.getElementById('bkCard');
+    if (!card) return;
+    var left = Number(shikokuBonus_.basket) || 0;
+    card.hidden = !loadSession() || !(left > 0 || isAdminSession_() || bk_.played || bk_.busy || bk_.running);
+    if (card.hidden) return;
+    Array.prototype.forEach.call(card.querySelectorAll('[data-bk-shot]'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-bk-shot') === bk_.shot); b.disabled = bk_.running || bk_.busy; });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-bk-move]'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-bk-move') === bk_.move); b.disabled = bk_.running || bk_.busy; });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-bk-shoes]'), function (b) { b.classList.toggle('is-on', bk_.shoes); b.disabled = bk_.running || bk_.busy; });
+    var info = document.getElementById('bkInfo');
+    var add = (bk_.shoes ? 10 : 0) + BK_MOVE_[bk_.move].add;
+    if (info) info.textContent = '入る確率 ＝ ゲージ（10割で50%）' + (add > 0 ? ' ＋ ' + add + '%' : '') + (bkCost_() > 0 ? '（HPを' + bkCost_() + '使う・今のHP ' + (Number(state.hp) || 0) + '）' : '') + (bk_.move === 'dunk' ? '　💥ダンクはゲージが0でも50%！' : '');
+    var btn = document.getElementById('bkBtn');
+    if (btn) {
+      if (bk_.running) { btn.disabled = false; btn.textContent = '✋ ストップ！（シュート）'; }
+      else { btn.disabled = bk_.busy || (left <= 0 && !isAdminSession_()); btn.textContent = bk_.busy ? '…' : isAdminSession_() ? '▶ スタート（🧪先生のテスト：何回でも）' : left > 0 ? '▶ スタート（あと' + left + '回）' : '🏀 もう試合は終わったよ'; }
+    }
+  }
+  function bkFrame_(t) {
+    if (!bk_.running) return;
+    var dt = bk_.last ? Math.min(50, t - bk_.last) : 16;
+    bk_.last = t;
+    bk_.v += bk_.dir * dt * 0.16; // 0→100 が約0.6秒
+    if (bk_.v >= 100) { bk_.v = 100; bk_.dir = -1; }
+    if (bk_.v <= 0) { bk_.v = 0; bk_.dir = 1; }
+    var f = document.getElementById('bkFill'); if (f) f.style.width = bk_.v.toFixed(1) + '%';
+    bk_.raf = requestAnimationFrame(bkFrame_);
+  }
+  function bkStart_() {
+    if (bk_.running || bk_.busy) return;
+    if (!isAdminSession_() && !((Number(shikokuBonus_.basket) || 0) > 0)) return;
+    if (bkCost_() > 0 && !((Number(state.hp) || 0) > bkCost_())) { window.alert('HPが足りないよ（HPを' + bkCost_() + '使うには、HPが' + (bkCost_() + 1) + '以上いるよ）。'); return; }
+    bk_.running = true; bk_.v = 0; bk_.dir = 1; bk_.last = 0;
+    var out = document.getElementById('bkOut'); if (out) out.innerHTML = '残り1秒…！ボールを持った！';
+    bkRender_();
+    bk_.raf = requestAnimationFrame(bkFrame_);
+  }
+  function bkShoot_() {
+    if (!bk_.running) return;
+    bk_.running = false;
+    cancelAnimationFrame(bk_.raf);
+    var gauge = Math.round(bk_.v);
+    var session = loadSession();
+    if (!session || !session.id) return;
+    bk_.busy = true;
+    bkRender_();
+    var out = document.getElementById('bkOut');
+    var moveLabel = BK_MOVE_[bk_.move].label;
+    if (out) out.innerHTML = 'ゲージ <b>' + (gauge / 10).toFixed(1) + '割</b>！' + (bk_.shoes ? '👟' : '') + (moveLabel ? moveLabel + 'から、' : '') + BK_SHOT_LABEL_[bk_.shot] + '…！<br><span class="bk-ball">🏀</span>';
+    try { playSfx_('spin'); } catch (e) { }
+    var started = Date.now();
+    apiPost('shikokuBasket', { id: session.id, shot: bk_.shot, move: bk_.move, shoes: bk_.shoes, gauge: gauge }).then(function (res) {
+      setTimeout(function () {
+        bk_.busy = false;
+        if (!res || !res.ok) {
+          if (out) out.innerHTML = res && res.error === 'insufficient_hp' ? 'HPが足りないよ。' : res && res.error === 'no_play' ? '今はできないよ。' : 'うまくできませんでした。もう一度ためしてね（回数はへっていません）。';
+          bkRender_(); return;
+        }
+        bk_.played = true;
+        if (res.bonus) shikokuBonus_ = res.bonus;
+        if (res.hp != null) state.hp = Number(res.hp) || 0;
+        if (res.points != null) state.points = Number(res.points) || 0;
+        saveGameState(state);
+        syncPointsNow_(session.id);
+        try { updateGameHud(); } catch (e2) { }
+        var pts = res.shot === 'three' ? 3 : 2;
+        var home = document.getElementById('bkHome');
+        if (res.made && home) home.textContent = String(88 + pts);
+        if (out) out.innerHTML = (res.made
+          ? '<div class="win-banner">🎉 <b>入った〜〜！！</b> ' + (88 + pts) + '対89で逆転勝ち！県大会優勝！ +' + res.mp + 'MP</div>'
+          : '<div class="enemy-quote-banner">💨 リングにはじかれた…ブザーが鳴って、88対89で試合終了…</div>')
+          + '<small>（入る確率は ' + res.p + '% だったよ）</small>';
+        try { playSfx_(res.made ? 'jackpot' : 'wrong'); } catch (e3) { }
+        bkRender_();
+      }, Math.max(0, 1000 - (Date.now() - started)));
+    }).catch(function () {
+      bk_.busy = false;
+      if (out) out.innerHTML = '通信に失敗しました。もう一度ためしてね（回数はへっていません）。';
+      bkRender_();
+    });
+  }
+  (function () {
+    var card = document.getElementById('bkCard');
+    if (!card) return;
+    card.addEventListener('click', function (e) {
+      if (bk_.running || bk_.busy) { if (e.target.closest('#bkBtn')) bkShoot_(); return; }
+      var b;
+      if ((b = e.target.closest('[data-bk-shot]'))) { bk_.shot = b.getAttribute('data-bk-shot'); bkRender_(); return; }
+      if ((b = e.target.closest('[data-bk-move]'))) { bk_.move = b.getAttribute('data-bk-move'); bkRender_(); return; }
+      if (e.target.closest('[data-bk-shoes]')) { bk_.shoes = !bk_.shoes; bkRender_(); return; }
+      if (e.target.closest('#bkBtn')) { var home = document.getElementById('bkHome'); if (home) home.textContent = '88'; bkStart_(); }
+    });
+  })();
   function shikokuBonusRefresh_() {
     var session = loadSession();
     if (!session || !session.id) return;
@@ -31483,6 +31581,7 @@
       if (!res || !res.ok || !res.bonus) return;
       shikokuBonus_ = res.bonus;
       renderJpGacha_();
+      bkRender_();
       try { yuruRefresh_(); } catch (eY) { }
     }).catch(function () { });
   }
@@ -39931,7 +40030,7 @@
           if (res.provinceDone >= 0) {
             var pv = SHIKOKU_PROVINCES[res.provinceDone];
             // 2026-12-21 先生の指示：宝箱ではなく、国ごとに1つ(阿波→ユルユルUFO・土佐→超高速UFO・伊予→日本のごほうびガチャ・讃岐→バスケ)
-            var SK_GIFT_ = ['🕹️ <b>アームユルユルUFOキャッチャー</b>が1回できる！（「🎰ガチャ」のページ）', '🛸 <b>超高速UFOキャッチャー</b>が1回できる！（「🎰ガチャ」のページ）', '🎰 <b>日本のごほうびガチャ</b>が1回まわせる！（「🎰ガチャ」のページ）', '🏀 <b>バスケ</b>が1回できる！（バスケはただいま準備中。できたら遊べるよ）'];
+            var SK_GIFT_ = ['🕹️ <b>アームユルユルUFOキャッチャー</b>が1回できる！（「🎰ガチャ」のページ）', '🛸 <b>超高速UFOキャッチャー</b>が1回できる！（「🎰ガチャ」のページ）', '🎰 <b>日本のごほうびガチャ</b>が1回まわせる！（「🎰ガチャ」のページ）', '🏀 <b>バスケ 県大会決勝</b>が1回できる！（「🎰ガチャ」のページ）'];
             if (res.bonus) shikokuBonus_ = res.bonus;
             extra += '<div class="item-gain-banner">🎉 ' + pv.name + '（' + pv.dojo + '）の札所をすべてまわった！<br>🎁 ごほうび：' + (SK_GIFT_[res.provinceDone] || '') + '</div>';
           }
@@ -41534,7 +41633,7 @@
     els.gachaPanel.removeAttribute('hidden');
     renderGacha_();
     try { renderUsaGacha_(); } catch (eUg) { }
-    try { renderJpGacha_(); shikokuBonusRefresh_(); } catch (eJg) { }
+    try { renderJpGacha_(); bkRender_(); shikokuBonusRefresh_(); } catch (eJg) { }
     var session = loadSession();
     if (session && session.id) {
       // 解いたばかりの答え(理科の正解数など)を先に送ってから、ガチャの条件を確かめる

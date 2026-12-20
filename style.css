@@ -3124,3 +3124,15 @@ body.ds-fx-shake { animation: ds-shake .5s linear; }
 
 /* 画像を長押ししても、大きく表示されたり保存メニューが出たりしないようにする(バグ報告#201) */
 img { -webkit-touch-callout: none; }
+
+/* 🏀バスケ 県大会決勝(2026-12-21) */
+.bk-card .pk-btns { flex-wrap: wrap; }
+.bk-score { margin: 8px 0; padding: 8px; border-radius: 10px; background: #1f2937; color: #fde68a; font-family: var(--font-mono); font-size: 18px; text-align: center; }
+.bk-score b { font-size: 26px; color: #fff; }
+.bk-team { font-size: 12px; color: #cbd5e1; }
+.bk-clock { display: block; font-size: 13px; color: #f87171; }
+.bk-gauge { position: relative; height: 26px; margin: 8px 0; border-radius: 999px; background: linear-gradient(90deg, #e5e7eb, #fde68a 70%, #f97316); border: 2px solid #334155; overflow: hidden; }
+.bk-gauge-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; background: rgba(37, 99, 235, 0.55); border-right: 4px solid #1d4ed8; }
+.bk-gauge-mark { position: absolute; right: 4px; top: 3px; font-size: 12px; font-weight: 900; color: #7c2d12; }
+.bk-ball { display: inline-block; font-size: 40px; animation: bkFly 0.9s ease-out; }
+@keyframes bkFly { 0% { transform: translate(-60px, 40px) scale(0.8); } 60% { transform: translate(0, -30px) scale(1.1); } 100% { transform: translate(0, 0) scale(1); } }
