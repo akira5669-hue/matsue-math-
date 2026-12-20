@@ -31495,7 +31495,12 @@
   var BK_BLOCK_ = { layup: 30, shot: 20, three: 5 };
   var BK_BASE_ = { layup: 80, shot: 70, three: 40 }; // ゲージ10割で入る確率(サーバー BASKET_BASE_ と同じ)
   function bkDefX_(shot) { return Math.min(248, (BK_POS_X_[shot || ''] || 150) + 36); }
-  function bkDefPlace_(x, y) { var g = document.getElementById('bkDef'); if (g) g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); }
+  function bkDefPlace_(x, y, reach) {
+    var g = document.getElementById('bkDef'); if (g) g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+    var air = Math.max(0, Math.min(1, (150 - y) / 40));
+    var legs = document.getElementById('bkDefLegs'); if (legs) legs.setAttribute('transform', 'translate(0 ' + (-air * 3).toFixed(1) + ') scale(1 ' + (1 - air * 0.15).toFixed(2) + ')');
+    var arms = document.getElementById('bkDefArms'); if (arms) arms.setAttribute('transform', reach ? 'rotate(-28 0 -46)' : '');
+  }
   function bkPlace_(x, y, ballX, ballY) {
     var fig = document.getElementById('bkPlayerFig'), ball = document.getElementById('bkBallSvg');
     // 選手はゴール(右)の方を向く：絵文字は左向きなので左右反転(2026-12-21 先生の指示)
@@ -31541,12 +31546,12 @@
         var ub = (e - prep) / fly;
         var syb = 150 - (res.shot === 'layup' ? 30 : 18) - 22;
         bkPlace_(dunk ? 250 : px, dunk ? 80 : 150 - (res.shot === 'layup' ? 30 : 18), (dunk ? 262 : px + 12) + (dx - 6 - (dunk ? 262 : px + 12)) * ub, (dunk ? 58 : syb) + ((150 - 40 - 40) - (dunk ? 58 : syb)) * ub - 20 * Math.sin(ub * Math.PI));
-        bkDefPlace_(dx, 110);
+        bkDefPlace_(dx, 110, true);
       } else if (blocked && e < prep + fly + after) {
         var wb = (e - prep - fly) / after;
         if (!hitPlayed) { hitPlayed = true; try { playSfx_('hit'); } catch (e4) { } if (msg) msg.textContent = '🖐️ ブロック！'; }
         bkPlace_(dunk ? 250 - 0 : px, dunk ? 80 + 70 * Math.min(1, wb * 2) : 150, dx - 6 - wb * 120, Math.min(143, 70 - Math.sin(wb * Math.PI) * 30 + wb * 90));
-        bkDefPlace_(dx, 110 + 40 * Math.min(1, wb * 2));
+        bkDefPlace_(dx, 110 + 40 * Math.min(1, wb * 2), wb < 0.4);
       } else if (e < prep + fly) {
         var u = (e - prep) / fly;
         var pyTop = dunk ? 80 : 150 - (res.shot === 'layup' ? 30 : 18);
