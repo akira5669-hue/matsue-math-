@@ -39409,7 +39409,15 @@
     function owned_(w) { var n = count_(w); return n === null || n > 0; }
     function fmtDay_(d) { var m = /^(?:test-)?\d{4}-(\d{2})-(\d{2})$/.exec(d || ''); return m ? Number(m[1]) + '/' + Number(m[2]) + (d.indexOf('test-') === 0 ? '(テスト)' : '') : d; }
     // 自分の学年の問題(計算・図形・文章題など、自分の学年の単元ぜんぶ)か、前にまちがえた問題(3回に1回くらい)
-    function makeQuestion_() {
+    // 2026-12-21 先生の指示：1日3回のうち1回(その日の1回目)は、文章題か図形(❤️HP UPの単元。ミッションと同じ選び方)にする。
+    function makeQuestion_(forceHp) {
+      if (forceHp) {
+        var sh = loadSession(), hp = missionPool_(sh && sh.grade).filter(function (c) { return isHpEarningCategory_(c.id) && !c.adminOnly; });
+        for (var k = 0; k < 30 && hp.length; k++) {
+          var ch = hp[randInt(0, hp.length - 1)];
+          try { var qh = ch.gen(); if (qh && !qh.proofFillSet && Array.isArray(qh.choices) && qh.choices.length >= 2) { qh.category = qh.category || ch.id; return qh; } } catch (eh) { }
+        }
+      }
       if (Math.random() < 1 / 3) {
         try { var wq = pickPercentKunQuestion(); if (wq && Array.isArray(wq.choices) && wq.choices.length >= 2) { wq.tbWrong = true; return wq; } } catch (e0) { }
       }
@@ -39458,7 +39466,7 @@
       var d = st.data;
       if (!d) { body.innerHTML = '<p class="history-summary">読み込み中…</p>'; return; }
       var my = d.tiers[d.tier];
-      var h = '<p class="history-summary">みんなで力を合わせてボスを倒そう！ <b>12月26日〜31日</b>の毎日 <b>午前6時30分〜午後10時30分</b>に、1人<b>1日3回（3問）</b>攻撃できる。毎日6時30分に新しいボスが出るよ（倒したらその日は終わり）。</p>';
+      var h = '<p class="history-summary">みんなで力を合わせてボスを倒そう！ <b>12月26日〜31日</b>の毎日 <b>午前6時30分〜午後10時30分</b>に、1人<b>1日3回（3問）</b>攻撃できる（<b>1回目は文章題か図形</b>の問題）。毎日6時30分に新しいボスが出るよ（倒したらその日は終わり）。</p>';
       h += '<ul class="tb-rules"><li>攻撃すると、自分の学年の問題（計算・図形・文章題など）か、前にまちがえた問題が1問出る。<b>正解</b>でボスにダメージ（素手は100。武器を使うと、その武器のダメージ。🔥ソードは1500〜2500）。</li>'
         + '<li>⚔️ <b>1日3回攻撃できる！</b> 1回ごとに武器を選べるよ。たとえば🔴レッドソード（1500）で3回とも正解すると、1日に<b>4500ダメージ</b>！</li>' // 3回攻撃できることを書く(バグ報告#171、2026-12-12)
         + '<li>📖 <b>魔法の書</b>も使える！ どの書もどのボスに効く。ダメージは100＋書のダメージ（聖光爆発・暗黒崩壊なら400）。詠唱すると自分のHPが10減る。</li>'
@@ -39591,6 +39599,7 @@
             state.hp = Math.max(0, (Number(state.hp) || 0) - w.selfDmg);
             saveGameState(state); syncPointsNow_(s.id); try { updateGameHud(); } catch (e6) { }
           }
+          if (((Number(res.n) || 1) - 1) % 3 === 0) { var qHp = makeQuestion_(true); if (qHp) q = qHp; }
           st.att = res; st.q = q;
           startTbTimer_(s);
           render_();
