@@ -38694,7 +38694,7 @@
     var tg = document.getElementById('numSenseToggle'), panel = document.getElementById('numSensePanel');
     if (!tg || !panel) return;
     var $ = function (id) { return document.getElementById(id); };
-    var NS_MP_DAILY_ = 10;
+    var NS_MP_DAILY_ = 5; // 2026-12-21 先生の指示で10→5
     var NS_MP_END_ = '2026-12-10'; // この日からはMPではなくHP(1日10HPまで)
     // 2026-12-21 先生の指示：また小学生だけMP(1問1MP・1日10MPまで・計算のMPの枠=1日100MPの上限に入る)にもどす。
     var NS_MP_RESUME_ = '2026-12-21';
@@ -39122,7 +39122,7 @@
       $('nsScore').textContent = (ns.total ? '今回 ' + ns.total + '問中 ' + ns.ok + '問正解　' : '') + '今日の' + nsUnit_() + ' ' + mpToday_() + '/' + NS_MP_DAILY_ + '（1問正解で1' + nsUnit_() + '）';
       var info = $('nsRewardInfo');
       if (info) info.textContent = nsMpPeriod_()
-        ? '1問正解で1MP（1日10MPまで・計算のMPに入るので、1日100MPの上限にふくまれるよ）。'
+        ? '1問正解で1MP（1日5MPまで・計算のMPに入るので、1日100MPの上限にふくまれるよ）。'
         : '1問正解で1HP（1日10HPまで）。（MPがもらえるのは12月9日まででした）';
     }
     function next_() {
