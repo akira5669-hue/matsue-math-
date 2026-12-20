@@ -40,6 +40,7 @@ const { handleSurveyStatus, handleSurveySubmit } = require('../lib/handlers/surv
 const { handleSqrtQuizNext, handleSqrtQuizAnswer, handleSqrtQuizStatus } = require('../lib/handlers/sqrtQuiz');
 const { handleStudyTipsList, handleStudyTipsImage, handleStudyTipsSave, handleStudyTipsDelete, handleStudyTipsLike } = require('../lib/handlers/studyTips');
 const { handleDistributeChallengeFruits } = require('../lib/handlers/challengeReward');
+const { handleHanteiLog } = require('../lib/handlers/hantei');
 const { handleDistributeDailyEffortSeed, handleDistributeMonthlyEffortSeed } = require('../lib/handlers/effortSeedReward');
 
 const ACTIONS = {
@@ -211,6 +212,7 @@ const ACTIONS = {
   rankingReviewFeedback: handleRankingReviewFeedback,
   rankingFixReview: handleRankingFixReview,
   teamEventStatus: handleTeamEventStatus,
+  hanteiLog: handleHanteiLog,
 };
 
 function parseBody(req) {
