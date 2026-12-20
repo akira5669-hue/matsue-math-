@@ -1226,11 +1226,11 @@
       <!-- 🏀バスケ「県大会決勝」(2026-12-21 先生の指示)：🙏四国88ヶ所の讃岐(88番まで)をまわりきったごほうびで1回 -->
       <div class="gacha-card bk-card" id="bkCard" hidden>
         <div class="gacha-title">🏀 バスケ 県大会決勝！</div>
-        <div class="gacha-desc">🙏四国88ヶ所めぐりで讃岐（香川）の札所（88番まで）をすべてまわると<b>1回</b>できるよ。<br>残り1秒、<b>88対89</b>で1点負けている！最後のシュートを決めれば逆転勝ち！<b>入れば10MP</b>（1日の上限とは別）。<br>動くゲージを「ストップ！」で止めよう。<b>10割に近いほど入りやすい</b>（10割でちょうど50%）。HPを使うと、入る確率がもっと上がるよ。</div>
+        <div class="gacha-desc">🙏四国88ヶ所めぐりで讃岐（香川）の札所（88番まで）をすべてまわると<b>1回</b>できるよ。<br>残り1秒、<b>88対89</b>で1点負けている！最後のシュートを決めれば逆転勝ち！<b>入れば10MP</b>（1日の上限とは別）。<br>動くゲージを「ストップ！」で止めよう。<b>10割に近いほど入りやすい</b>（10割でちょうど50%）。HPを使うと、入る確率がもっと上がるよ。<br>🛡️ 相手がシュートを止めにくる！止められる確率は<b>レイアップ30%・シュート20%・3ポイント10%</b>。</div>
         <div class="bk-score"><span class="bk-team">松江塾</span> <b id="bkHome">88</b> − <b id="bkAway">89</b> <span class="bk-team">ライバル校</span><span class="bk-clock">⏱ 0:01</span></div>
         <div class="bk-step" data-bk-step="1">
           <p class="survey-label">① シュートをえらぶ</p>
-          <div class="pk-btns" id="bkShots"><button type="button" class="ghost-btn pk-btn" data-bk-shot="layup">🏃 レイアップ</button><button type="button" class="ghost-btn pk-btn" data-bk-shot="shot">🏀 シュート</button><button type="button" class="ghost-btn pk-btn" data-bk-shot="three">🎯 3ポイント</button></div>
+          <div class="pk-btns" id="bkShots"><button type="button" class="ghost-btn pk-btn" data-bk-shot="layup">🏃 レイアップ<br><small>止められる30%</small></button><button type="button" class="ghost-btn pk-btn" data-bk-shot="shot">🏀 シュート<br><small>止められる20%</small></button><button type="button" class="ghost-btn pk-btn" data-bk-shot="three">🎯 3ポイント<br><small>止められる10%</small></button></div>
         </div>
         <div class="bk-step" data-bk-step="2">
           <p class="survey-label">② HPを使う？（使わなくてもいいよ）</p>
@@ -1255,6 +1255,7 @@
           <rect x="291" y="58" width="4" height="18" fill="none" stroke="#ef4444" stroke-width="1"/>
           <g id="bkNet" class="bk-net"><path d="M 262 80 L 266 100 L 284 100 L 288 80" fill="none" stroke="#f8fafc" stroke-width="1.5"/><path d="M 268 80 L 271 100 M 275 80 L 275 100 M 282 80 L 279 100 M 263 88 L 287 88 M 265 95 L 285 95" stroke="#f8fafc" stroke-width="1" opacity=".8"/></g>
           <line x1="260" y1="80" x2="290" y2="80" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>
+          <g id="bkDef"><text x="0" y="-46" fill="#fca5a5" font-size="10" font-weight="900" text-anchor="middle">相手</text><text id="bkDefFig" x="0" y="0" font-size="42" text-anchor="middle">🙆‍♂️</text></g>
           <g id="bkPlayer"><text id="bkPlayerFig" x="0" y="0" font-size="44" text-anchor="middle">⛹️</text></g>
           <circle id="bkBallSvg" cx="0" cy="0" r="7" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
           <text id="bkCourtMsg" x="160" y="30" fill="#fff" font-size="16" font-weight="900" text-anchor="middle"></text>
@@ -1843,7 +1844,7 @@
 <script src="news-data.js?v=20261217a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261221n"></script>
+<script src="app.js?v=20261221o"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き

@@ -31484,6 +31484,10 @@
   // 🏀シュートの場面(SVG bkCourt)。選手の位置：レイアップはゴールの近く・シュートは真ん中・3ポイントはラインの外
   var BK_POS_X_ = { '': 150, layup: 225, shot: 160, three: 80 };
   var BK_RIM_ = { x: 275, y: 80 };
+  // 🛡️相手に止められる確率(サーバー BASKET_BLOCK_ と同じ)。相手は選手とゴールのあいだに立つ
+  var BK_BLOCK_ = { layup: 30, shot: 20, three: 10 };
+  function bkDefX_(shot) { return Math.min(248, (BK_POS_X_[shot || ''] || 150) + 36); }
+  function bkDefPlace_(x, y) { var g = document.getElementById('bkDef'); if (g) g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); }
   function bkPlace_(x, y, ballX, ballY) {
     var fig = document.getElementById('bkPlayerFig'), ball = document.getElementById('bkBallSvg');
     // 選手はゴール(右)の方を向く：絵文字は左向きなので左右反転(2026-12-21 先生の指示)
@@ -31495,6 +31499,7 @@
     if (bk_.anim) return;
     var x = BK_POS_X_[bk_.shot || ''];
     bkPlace_(x, 150, x + 12, 128);
+    bkDefPlace_(bkDefX_(bk_.shot), 150);
     var m = document.getElementById('bkCourtMsg'); if (m && !bk_.busy) m.textContent = '';
   }
   // 結果が決まってから、ボールが飛ぶ動き。made：入る / 入らない。終わったら done()
@@ -31510,6 +31515,8 @@
     // 動きの区切り(ミリ秒)：かまえ・ジャンプ → ボールが飛ぶ → 入る/はじかれる
     var prep = res.move === 'feint' || res.move === 'double' ? 650 : 350, fly = dunk ? 350 : res.shot === 'three' ? 1100 : res.shot === 'shot' ? 950 : 700, after = 900;
     var startX = dunk ? 250 : px;
+    var dx = bkDefX_(res.shot), blocked = !!res.blocked;
+    if (blocked) fly = 420; // 止められるときは、ボールが少し飛んだところで相手の手に当たる
     function step(t) {
       if (!t0) t0 = t;
       var e = t - t0, x, y, bx, by;
@@ -31520,6 +31527,18 @@
         else if (dunk) { x = px + (250 - px) * k; y = 150 - Math.sin(k * Math.PI / 2) * 70; }
         else { x = px; y = 150 - Math.sin(k * Math.PI / 2) * (res.shot === 'layup' ? 30 : 18); }
         bkPlace_(x, y, x + 12, y - 22);
+        // 相手は手を上げて少しジャンプ(止めるときは高く)
+        bkDefPlace_(dx, 150 - Math.sin(k * Math.PI / 2) * (blocked ? 40 : 12));
+      } else if (blocked && e < prep + fly) {
+        var ub = (e - prep) / fly;
+        var syb = 150 - (res.shot === 'layup' ? 30 : 18) - 22;
+        bkPlace_(dunk ? 250 : px, dunk ? 80 : 150 - (res.shot === 'layup' ? 30 : 18), (dunk ? 262 : px + 12) + (dx - 6 - (dunk ? 262 : px + 12)) * ub, (dunk ? 58 : syb) + ((150 - 40 - 40) - (dunk ? 58 : syb)) * ub - 20 * Math.sin(ub * Math.PI));
+        bkDefPlace_(dx, 110);
+      } else if (blocked && e < prep + fly + after) {
+        var wb = (e - prep - fly) / after;
+        if (!hitPlayed) { hitPlayed = true; try { playSfx_('hit'); } catch (e4) { } if (msg) msg.textContent = '🖐️ ブロック！'; }
+        bkPlace_(dunk ? 250 - 0 : px, dunk ? 80 + 70 * Math.min(1, wb * 2) : 150, dx - 6 - wb * 120, Math.min(143, 70 - Math.sin(wb * Math.PI) * 30 + wb * 90));
+        bkDefPlace_(dx, 110 + 40 * Math.min(1, wb * 2));
       } else if (e < prep + fly) {
         var u = (e - prep) / fly;
         var pyTop = dunk ? 80 : 150 - (res.shot === 'layup' ? 30 : 18);
@@ -31532,6 +31551,7 @@
         var fx = dunk ? startX + (BK_RIM_.x - 30 - startX) * u : startX;
         var fy = dunk ? 80 : pyTop + (150 - pyTop) * u;
         bkPlace_(fx, fy, bx, by);
+        bkDefPlace_(dx, 138 + 12 * u);
       } else if (e < prep + fly + after) {
         var w = (e - prep - fly) / after;
         var fx2 = dunk ? BK_RIM_.x - 30 : startX, fy2 = dunk ? 80 + 70 * Math.min(1, w * 2) : 150;
@@ -31547,7 +31567,7 @@
         bkPlace_(fx2, fy2, bx, Math.min(by, 143));
       } else {
         bk_.anim = false;
-        if (msg) msg.textContent = res.made ? '🎉 入った！！' : '💨 はずれた…';
+        if (msg) msg.textContent = res.made ? '🎉 入った！！' : blocked ? '🖐️ 相手に止められた…' : '💨 はずれた…';
         done();
         return;
       }
@@ -31575,7 +31595,7 @@
     Array.prototype.forEach.call(card.querySelectorAll('[data-bk-shoes]'), function (b) { b.classList.toggle('is-on', bk_.shoes); b.disabled = bk_.running || bk_.busy; });
     var info = document.getElementById('bkInfo');
     var add = (bk_.shoes ? 10 : 0) + BK_MOVE_[bk_.move].add;
-    if (info) info.textContent = '入る確率 ＝ ゲージ（10割で50%）' + (add > 0 ? ' ＋ ' + add + '%' : '') + (bkCost_() > 0 ? '（HPを' + bkCost_() + '使う・今のHP ' + (Number(state.hp) || 0) + '）' : '') + (bk_.move === 'dunk' ? '　💥ダンクはゲージが0でも50%！' : '');
+    if (info) info.textContent = (bk_.shot ? '🛡️ 相手に止められる確率 ' + BK_BLOCK_[bk_.shot] + '%。止められなかったら、' : '') + '入る確率 ＝ ゲージ（10割で50%）' + (add > 0 ? ' ＋ ' + add + '%' : '') + (bkCost_() > 0 ? '（HPを' + bkCost_() + '使う・今のHP ' + (Number(state.hp) || 0) + '）' : '') + (bk_.move === 'dunk' ? '　💥ダンクはゲージが0でも50%！' : '');
     var btn = document.getElementById('bkBtn');
     if (btn) {
       if (bk_.running) { btn.disabled = false; btn.textContent = '✋ ストップ！（シュート）'; }
@@ -31634,8 +31654,9 @@
         if (res.made && home) home.textContent = String(88 + pts);
         if (out) out.innerHTML = (res.made
           ? '<div class="win-banner">🎉 <b>入った〜〜！！</b> ' + (88 + pts) + '対89で逆転勝ち！県大会優勝！ +' + res.mp + 'MP</div>'
+          : res.blocked ? '<div class="enemy-quote-banner">🖐️ 相手にブロックされた…ブザーが鳴って、88対89で試合終了…</div>'
           : '<div class="enemy-quote-banner">💨 リングにはじかれた…ブザーが鳴って、88対89で試合終了…</div>')
-          + '<small>（入る確率は ' + res.p + '% だったよ）</small>';
+          + '<small>（相手に止められる確率は ' + res.block + '%、止められなかったときに入る確率は ' + res.p + '% だったよ）</small>';
         try { playSfx_(res.made ? 'jackpot' : 'wrong'); } catch (e3) { }
         bk_.step = 1; bk_.shot = ''; bk_.move = 'none'; bk_.shoes = false;
         bkRender_();
