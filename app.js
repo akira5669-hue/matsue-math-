@@ -31485,7 +31485,7 @@
   var BK_POS_X_ = { '': 150, layup: 225, shot: 160, three: 80 };
   var BK_RIM_ = { x: 275, y: 80 };
   // 🛡️相手に止められる確率(サーバー BASKET_BLOCK_ と同じ)。相手は選手とゴールのあいだに立つ
-  var BK_BLOCK_ = { layup: 30, shot: 20, three: 10 };
+  var BK_BLOCK_ = { layup: 30, shot: 20, three: 5 };
   var BK_BASE_ = { layup: 80, shot: 70, three: 40 }; // ゲージ10割で入る確率(サーバー BASKET_BASE_ と同じ)
   function bkDefX_(shot) { return Math.min(248, (BK_POS_X_[shot || ''] || 150) + 36); }
   function bkDefPlace_(x, y) { var g = document.getElementById('bkDef'); if (g) g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); }
