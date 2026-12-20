@@ -31486,6 +31486,7 @@
   var BK_RIM_ = { x: 275, y: 80 };
   // 🛡️相手に止められる確率(サーバー BASKET_BLOCK_ と同じ)。相手は選手とゴールのあいだに立つ
   var BK_BLOCK_ = { layup: 30, shot: 20, three: 10 };
+  var BK_BASE_ = { layup: 80, shot: 70, three: 40 }; // ゲージ10割で入る確率(サーバー BASKET_BASE_ と同じ)
   function bkDefX_(shot) { return Math.min(248, (BK_POS_X_[shot || ''] || 150) + 36); }
   function bkDefPlace_(x, y) { var g = document.getElementById('bkDef'); if (g) g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); }
   function bkPlace_(x, y, ballX, ballY) {
@@ -31595,7 +31596,7 @@
     Array.prototype.forEach.call(card.querySelectorAll('[data-bk-shoes]'), function (b) { b.classList.toggle('is-on', bk_.shoes); b.disabled = bk_.running || bk_.busy; });
     var info = document.getElementById('bkInfo');
     var add = (bk_.shoes ? 10 : 0) + BK_MOVE_[bk_.move].add;
-    if (info) info.textContent = (bk_.shot ? '🛡️ 相手に止められる確率 ' + BK_BLOCK_[bk_.shot] + '%。止められなかったら、' : '') + '入る確率 ＝ ゲージ（10割で50%）' + (add > 0 ? ' ＋ ' + add + '%' : '') + (bkCost_() > 0 ? '（HPを' + bkCost_() + '使う・今のHP ' + (Number(state.hp) || 0) + '）' : '') + (bk_.move === 'dunk' ? '　💥ダンクはゲージが0でも50%！' : '');
+    if (info) info.textContent = (bk_.shot ? '🛡️ 相手に止められる確率 ' + BK_BLOCK_[bk_.shot] + '%。止められなかったら、' : '') + '入る確率 ＝ ゲージ（10割で' + (bk_.shot ? BK_BASE_[bk_.shot] : '80〜40') + '%）' + (add > 0 ? ' ＋ ' + add + '%' : '') + (bkCost_() > 0 ? '（HPを' + bkCost_() + '使う・今のHP ' + (Number(state.hp) || 0) + '）' : '') + (bk_.move === 'dunk' ? '　💥ダンクはゲージが0でも50%！' : '');
     var btn = document.getElementById('bkBtn');
     if (btn) {
       if (bk_.running) { btn.disabled = false; btn.textContent = '✋ ストップ！（シュート）'; }
