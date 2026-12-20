@@ -40050,8 +40050,10 @@
       var g = (ss && ss.grade && GRADE_RANK[ss.grade]) ? ss.grade : '中1';
       var math = CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g && EXCLUDE_.indexOf(c.id) === -1; });
       // 2026-12-21 先生の指示：上の学年の単元もまぜる(算数・数学のほうに単元ごとに入れる)。
-      //   小5・小6：中1の数学の先生が指定する単元(SK_UP_ に入れる。まだ未指定) ／ 中1：中2の一次関数と証明 ／ 中2：中3の数学ぜんぶ ／ 小4・中3：自分の学年だけ
-      var SK_UP_ = { '小5': [], '小6': [], '中1': ['linear', 'termsLinear2', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2'] };
+      //   小5・小6：中1の数学の先生が指定した単元(SK_CHU1_) ／ 中1：中2の一次関数と証明 ／ 中2：中3の数学ぜんぶ ／ 小4・中3：自分の学年だけ
+      // 小5・小6の中1の単元は、先生のスクリーンショット(12/21)でチェックが入っていた20単元
+      var SK_CHU1_ = ['add2', 'sub2', 'chain3', 'mul2', 'div2', 'mixed', 'allops', 'power', 'brace', 'literal', 'notation', 'subst', 'equation', 'eqWordProblemRanking1', 'proportion', 'coordinate1', 'graphEq1', 'linearMul', 'polyMul', 'linearAddSub'];
+      var SK_UP_ = { '小5': SK_CHU1_, '小6': SK_CHU1_, '中1': ['linear', 'termsLinear2', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2'] };
       var up = g === '中2' ? CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === '中3' && EXCLUDE_.indexOf(c.id) === -1; })
         : CATEGORIES.filter(function (c) { return !c.adminOnly && (SK_UP_[g] || []).indexOf(c.id) !== -1; });
       math = math.concat(up);
