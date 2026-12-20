@@ -3309,6 +3309,7 @@
   // まだ黒帯でない単元・解いていない単元に取り組んでもらうため。生涯の問題数は学習記録(history)の数＋その後に解いた数。
   var REWARD_FREEZE_START_ = '2026-12-20';
   var REWARD_FREEZE_COUNT_ = 500;
+  var REWARD_FREEZE_COUNT_ELEM_ = 300; // 小学生の単元(2026-12-21〜)
   var catLifetime_ = {};
   var catLifetimeFor_ = null;
   var catLifetimeFetching_ = false;
@@ -3335,8 +3336,11 @@
   function isRewardFrozenCategory_(catId) {
     if (!catId || catId === 'capitalQuizBonus') return false;
     if (!MATH_CATEGORY_ID_SET_.has(catId) && !SCIENCE_CATEGORY_ID_SET_.has(catId)) return false;
+    // 2026-12-21 先生の指示：小学生の単元(小1〜小6。算数も理科も)は、黒帯は関係なく300問以上でMP・HPなし。中学生の単元は今までどおり黒帯・500問以上。
+    if (isElemCategory_(catId)) return catLifetimeCount_(catId) >= REWARD_FREEZE_COUNT_ELEM_;
     return (Number(state.categoryRanks[catId]) || 0) >= 4 || catLifetimeCount_(catId) >= REWARD_FREEZE_COUNT_;
   }
+  function isElemCategory_(catId) { return /^小/.test(String(categoryGrade[catId] || '')) || catId === 'mathSummary456'; }
   function rewardFreezeActive_() { return todayKey() >= REWARD_FREEZE_START_ || isAdminSession_(); }
 
   /* ---------- 理科の単元 ---------- */
@@ -24118,7 +24122,7 @@
       if (els.feedback && state.answered) {
         var note = document.createElement('div');
         note.className = 'enemy-quote-banner';
-        note.textContent = '🔒 この単元は黒帯（または500問以上）なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！';
+        note.textContent = '🔒 この単元は' + (isElemCategory_(catId) ? '300問以上解いた' : '黒帯（または500問以上）') + 'なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！';
         els.feedback.appendChild(note);
       }
       if (answerFreezeSyncId_) { var sid = answerFreezeSyncId_; answerFreezeSyncId_ = null; syncPointsNow_(sid); }
@@ -25945,7 +25949,7 @@
     b.hidden = false;
     var t = document.getElementById('rewardFreezeBannerText');
     if (t) t.textContent = (today >= REWARD_FREEZE_START_
-      ? '📢【始まりました】🥋黒帯になった単元と、1つの単元で500問以上解いた単元は、問題を解いてもMP・HPが増えも減りもしなくなりました。連続正解も数えません（まちがえても連続正解は切れません）。'
+      ? '📢【始まりました】中学生の単元は🥋黒帯になった単元と500問以上解いた単元、小学生の単元は300問以上解いた単元（黒帯は関係なし。12月21日から）で、問題を解いてもMP・HPが増えも減りもしなくなりました。連続正解も数えません（まちがえても連続正解は切れません）。'
       : '📢【大事なお知らせ】12月20日(日)から、🥋黒帯になった単元と、1つの単元で500問以上解いた単元は、問題を解いてもMP・HPが増えも減りもしなくなります。')
       + '「出題範囲を選ぶ」で🔒の印がついている単元が、MP・HPなしの単元です。'
       + 'まだ黒帯になっていない単元や、まだ解いていない単元を解こう！いろいろな単元にチャレンジして、黒帯をふやそう！';
