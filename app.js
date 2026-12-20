@@ -3096,7 +3096,19 @@
     { id: 'termsCircle3', label: '語句の穴埋め：円（中3）', gen: () => genMathTerms_('termsCircle3'), addedDate: '2026-11-16', newBadgeDays: 14 },
     { id: 'termsPyth3', label: '語句の穴埋め：三平方の定理（中3）', gen: () => genMathTerms_('termsPyth3'), addedDate: '2026-11-16', newBadgeDays: 14 },
     { id: 'termsSample3', label: '語句の穴埋め：標本調査（中3）', gen: () => genMathTerms_('termsSample3'), addedDate: '2026-11-16', newBadgeDays: 14 },
+    // 🧠思考力(小学生)・🎓高校入試(中3)：2026-12-21 先生の指示。まずは00001だけ(adminOnly)
+    { id: 'thinkTsurukame5', label: '🧠思考力：つるかめ算・過不足算（小5）', gen: genThinkTsurukame5, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'thinkTravel5', label: '🧠思考力：植木算・旅人算・通過算（小5）', gen: genThinkTravel5, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'thinkFigureCount5', label: '🧠思考力：図形の規則・数え上げ（小5）', gen: genThinkFigureCount5, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'thinkAgeWork6', label: '🧠思考力：年齢算・仕事算・ニュートン算（小6）', gen: genThinkAgeWork6, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'thinkFigureArea6', label: '🧠思考力：面積・長さのくふう（小6）', gen: genThinkFigureArea6, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'examFuncFig3', label: '🎓高校入試：関数 y=ax² と図形（中3）', gen: genExamFuncFig3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'examProb3', label: '🎓高校入試：確率（中3）', gen: genExamProb3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'examPattern3', label: '🎓高校入試：規則性（中3）', gen: genExamPattern3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'examEqWord3', label: '🎓高校入試：方程式の文章題（中3）', gen: genExamEqWord3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
   ];
+  // adminOnly の算数・数学の単元(プレビュー中)は、00001以外では最初から取りのぞく(出題範囲・ミッション・ボス戦などどこにも出ない)。2026-12-21
+  for (let i_ = CATEGORIES.length - 1; i_ >= 0; i_--) { if (CATEGORIES[i_].adminOnly && !isAdminSession_()) CATEGORIES.splice(i_, 1); }
 
   // 理科の単元一覧。CATEGORIESとは完全に独立した別リスト(算数・数学とは出題範囲の
   // 選択画面を分ける)。MPは算数・数学と共通のプール(state.points/pointsToday、
@@ -12143,6 +12155,303 @@
       steps = [`${total} ÷ ${capacity} = ${Math.floor(total / capacity)} あまり ${remainder}`, `あまりの分もあと1${t.unit}必要 → ${answer}${t.unit}`];
       return { category: 'roundEstimateWordProblem4', question, questionHtml: escHtml(question), answer, choices: buildChoices(answer, wrongs), steps };
     }
+  }
+
+  /* ---------- 🧠 思考力(小学生)・🎓 高校入試(中3)の新しい単元(2026-12-21 先生の指示。まずは00001だけ＝adminOnly) ---------- */
+  function gcdTk_(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  function fracTk_(n, d) { const g = gcdTk_(n, d); n /= g; d /= g; return d === 1 ? String(n) : `${n}/${d}`; }
+  function pickTk_(arr) { return arr[randInt(0, arr.length - 1)]; }
+  function round2Tk_(x) { return Math.round(x * 100) / 100; }
+
+  // 🧠 思考力：つるかめ算・過不足算（小5）
+  function genThinkTsurukame5() {
+    const C = 'thinkTsurukame5';
+    const pat = randInt(0, 3);
+    if (pat === 0) {
+      const t = randInt(3, 20), k = randInt(3, 20), heads = t + k, legs = 2 * t + 4 * k;
+      const askK = Math.random() < 0.5, answer = askK ? k : t;
+      return { category: C, question: `ツルとカメが合わせて${heads}匹います。足の数は合わせて${legs}本です。${askK ? 'カメ' : 'ツル'}は何匹ですか。`, answer: String(answer),
+        choices: buildChoices(answer, [askK ? t : k, Math.floor(legs / 4), heads - (askK ? t : k) + 1].filter(v => v > 0)),
+        steps: [`ぜんぶツルだとすると、足は 2 × ${heads} = ${2 * heads}本`, `本当の足との差：${legs} − ${2 * heads} = ${legs - 2 * heads}本`, `ツルをカメに1匹かえると足は2本ふえるので、カメは ${legs - 2 * heads} ÷ 2 = ${k}匹`, askK ? `答え ${k}匹` : `ツルは ${heads} − ${k} = ${t}匹`] };
+    }
+    if (pat === 1) {
+      const a = randInt(3, 15), b = randInt(3, 15), n = a + b, total = 50 * a + 100 * b;
+      const askB = Math.random() < 0.5, answer = askB ? b : a;
+      return { category: C, question: `50円玉と100円玉が合わせて${n}枚あり、金額の合計は${total}円です。${askB ? '100円玉' : '50円玉'}は何枚ですか。`, answer: String(answer),
+        choices: buildChoices(answer, [askB ? a : b, Math.floor(total / 100), n - answer + 1].filter(v => v > 0)),
+        steps: [`ぜんぶ50円玉だとすると 50 × ${n} = ${50 * n}円`, `差は ${total} − ${50 * n} = ${total - 50 * n}円`, `1枚を100円玉にかえると50円ふえるので、100円玉は ${total - 50 * n} ÷ 50 = ${b}枚`, askB ? `答え ${b}枚` : `50円玉は ${n} − ${b} = ${a}枚`] };
+    }
+    if (pat === 2) {
+      // 過不足算
+      const N = randInt(5, 30), a = randInt(2, 6), b = a + randInt(1, 3), r = randInt(1, 15);
+      const total = a * N + r, s = b * N - total;
+      if (s <= 0) return genThinkTsurukame5();
+      const askN = Math.random() < 0.5, answer = askN ? N : total;
+      return { category: C, question: `子どもにアメを配ります。1人に${a}個ずつ配ると${r}個あまり、1人に${b}個ずつ配ると${s}個たりません。${askN ? '子どもは何人' : 'アメは何個'}ですか。`, answer: String(answer),
+        choices: buildChoices(answer, askN ? [r + s, N + 1, Math.round((r + s) / b)] : [b * N, a * N, total + r]),
+        steps: [`1人あたり ${b} − ${a} = ${b - a}個ふやすと、全体で ${r} + ${s} = ${r + s}個 多く必要になる`, `子どもは ${r + s} ÷ ${b - a} = ${N}人`, askN ? `答え ${N}人` : `アメは ${a} × ${N} + ${r} = ${total}個`] };
+    }
+    // テストの点(まちがえると引かれる)
+    const n = pickTk_([10, 20]), p = pickTk_([5, 4]), m = pickTk_([1, 2]);
+    const c = randInt(Math.ceil(n / 2), n - 1), score = p * c - m * (n - c);
+    return { category: C, question: `${n}問のクイズで、1問正解すると${p}点もらえ、まちがえると${m}点ひかれます。${n}問ぜんぶ答えて${score}点でした。正解したのは何問ですか。`, answer: String(c),
+      choices: buildChoices(c, [Math.floor(score / p), n - c, c + 1]),
+      steps: [`ぜんぶ正解なら ${p} × ${n} = ${p * n}点`, `本当の点との差：${p * n} − ${score} = ${p * n - score}点`, `1問まちがえると ${p} + ${m} = ${p + m}点 へるので、まちがえたのは ${p * n - score} ÷ ${p + m} = ${n - c}問`, `正解は ${n} − ${n - c} = ${c}問`] };
+  }
+
+  // 🧠 思考力：植木算・旅人算・通過算（小5）
+  function genThinkTravel5() {
+    const C = 'thinkTravel5';
+    const pat = randInt(0, 4);
+    if (pat === 0) {
+      const d = pickTk_([3, 4, 5, 6, 8, 10, 12]), k = randInt(6, 30), L = d * k;
+      return { category: C, question: `まっすぐな道の片側に、はしからはしまで${d}mおきに木を植えます。道の長さは${L}mです。両はしにも植えるとき、木は何本いりますか。`, answer: String(k + 1),
+        choices: buildChoices(k + 1, [k, k + 2, k - 1]), steps: [`間の数：${L} ÷ ${d} = ${k}`, `両はしにも植えるので、木の数は 間の数 + 1 = ${k + 1}本`] };
+    }
+    if (pat === 1) {
+      const d = pickTk_([4, 5, 6, 8, 10]), k = randInt(8, 40), L = d * k;
+      return { category: C, question: `まわりの長さが${L}mの池のまわりに、${d}mおきに木を植えます。木は何本いりますか。`, answer: String(k),
+        choices: buildChoices(k, [k + 1, k - 1, k + 2]), steps: [`まるい池のまわりは、間の数 ＝ 木の数`, `${L} ÷ ${d} = ${k}本`] };
+    }
+    if (pat === 2) {
+      const a = randInt(5, 9) * 10, b = randInt(5, 9) * 10, t = randInt(5, 30), D = (a + b) * t;
+      return { category: C, question: `${D}mはなれた2地点から、兄は分速${a}m、弟は分速${b}mで、向かい合って同時に歩き始めました。2人が出会うのは何分後ですか。`, answer: String(t),
+        choices: buildChoices(t, [Math.round(D / Math.max(a, b)), t + 2, Math.round(D / Math.abs(a - b || 10))]), steps: [`1分間に2人の間は ${a} + ${b} = ${a + b}m ちぢまる`, `${D} ÷ ${a + b} = ${t}分後`] };
+    }
+    if (pat === 3) {
+      for (let g = 0; g < 50; g++) {
+        const a = randInt(4, 8) * 10, diff = randInt(2, 6) * 10, m = randInt(3, 15);
+        if ((a * m) % diff !== 0) continue;
+        const x = a * m / diff, b = a + diff;
+        return { category: C, question: `弟が家を出て分速${a}mで歩きはじめました。その${m}分後に、兄が分速${b}mで同じ道を追いかけました。兄が弟に追いつくのは、兄が出発してから何分後ですか。`, answer: String(x),
+          choices: buildChoices(x, [x + m, Math.round(a * m / b), x + 1]), steps: [`兄が出発したとき、弟は ${a} × ${m} = ${a * m}m 先にいる`, `1分間に ${b} − ${a} = ${diff}m ずつ近づく`, `${a * m} ÷ ${diff} = ${x}分後`] };
+      }
+      return genThinkTravel5();
+    }
+    const v = pickTk_([10, 15, 20, 25]), t = randInt(20, 60), Lt = pickTk_([100, 120, 150, 160, 200]), Lb = v * t - Lt;
+    if (Lb <= 50) return genThinkTravel5();
+    return { category: C, question: `長さ${Lt}mの電車が、秒速${v}mで長さ${Lb}mの鉄橋をわたります。電車の先頭が鉄橋にさしかかってから、最後尾が鉄橋をわたり終えるまで何秒かかりますか。`, answer: String(t),
+      choices: buildChoices(t, [Math.round(Lb / v), Math.round((Lb - Lt) / v), t + 2].filter(x => x > 0)), steps: [`電車が進むきょりは 鉄橋 + 電車の長さ = ${Lb} + ${Lt} = ${Lb + Lt}m`, `${Lb + Lt} ÷ ${v} = ${t}秒`] };
+  }
+
+  // 🧠 思考力：年齢算・仕事算・ニュートン算（小6）
+  function genThinkAgeWork6() {
+    const C = 'thinkAgeWork6';
+    const pat = randInt(0, 3);
+    if (pat === 0) {
+      for (let g = 0; g < 80; g++) {
+        const c = randInt(3, 15), x = randInt(2, 20), k = randInt(2, 4), F = k * (c + x) - x;
+        if (F - c < 22 || F - c > 40) continue;
+        return { category: C, question: `いま、父は${F}才、子は${c}才です。父の年齢が子の年齢の${k}倍になるのは、今から何年後ですか。`, answer: String(x),
+          choices: buildChoices(x, [Math.round(F / k) - c, x + 2, F - k * c]), steps: [`年齢の差 ${F} − ${c} = ${F - c}才 はずっと変わらない`, `父が子の${k}倍のとき、差は子の (${k} − 1) = ${k - 1}倍`, `そのときの子は ${F - c} ÷ ${k - 1} = ${c + x}才`, `${c + x} − ${c} = ${x}年後`] };
+      }
+      return genThinkAgeWork6();
+    }
+    if (pat === 1) {
+      for (let g = 0; g < 80; g++) {
+        const m = randInt(3, 6), n = randInt(2, m - 1), y = randInt(2, 20);
+        if ((y * (n - 1)) % (m - n) !== 0) continue;
+        const c = y * (n - 1) / (m - n), F = m * c;
+        if (c < 3 || F - c < 20 || F - c > 40) continue;
+        return { category: C, question: `いま、父の年齢は子の年齢の${m}倍です。${y}年後には、父の年齢は子の年齢の${n}倍になります。いま子は何才ですか。`, answer: String(c),
+          choices: buildChoices(c, [c + y, F, c + 2]), steps: [`差は変わらないので、いまの差＝子の${m - 1}倍、${y}年後の差＝(子+${y})の${n - 1}倍`, `子の${m - 1}倍 ＝ (子+${y})の${n - 1}倍 より、子の${m - n}倍 ＝ ${y * (n - 1)}`, `子は ${y * (n - 1)} ÷ ${m - n} = ${c}才`] };
+      }
+      return genThinkAgeWork6();
+    }
+    if (pat === 2) {
+      const pairs = [[10, 15, 6], [12, 24, 8], [20, 30, 12], [6, 12, 4], [4, 12, 3], [9, 18, 6], [20, 5, 4], [24, 8, 6], [28, 21, 12], [40, 10, 8], [36, 18, 12], [15, 30, 10], [30, 45, 18]];
+      const [a, b, ans] = pickTk_(pairs);
+      return { category: C, question: `ある仕事を、Aさん1人では${a}日、Bさん1人では${b}日で終わらせることができます。2人でいっしょにすると、何日で終わりますか。`, answer: String(ans),
+        choices: buildChoices(ans, [Math.round((a + b) / 2), Math.abs(a - b) || ans + 2, ans + 1]), steps: [`仕事全体を ${a}と${b}の最小公倍数 ${a * b / gcdTk_(a, b)} とすると`, `Aは1日に ${b / gcdTk_(a, b)}、Bは1日に ${a / gcdTk_(a, b)}`, `2人で1日に ${(a + b) / gcdTk_(a, b)}`, `${a * b / gcdTk_(a, b)} ÷ ${(a + b) / gcdTk_(a, b)} = ${ans}日`] };
+    }
+    for (let g = 0; g < 80; g++) {
+      const r = randInt(2, 8), p = randInt(4, 10), gates = randInt(2, 4), T = randInt(5, 30), N = (gates * p - r) * T;
+      if (gates * p - r <= 0 || N > 600) continue;
+      return { category: C, question: `窓口の前に${N}人が並んでいます。行列には1分間に${r}人ずつ新しく並びます。窓口1つでは1分間に${p}人の受付ができます。窓口を${gates}つ開くと、行列がなくなるのは何分後ですか。`, answer: String(T),
+        choices: buildChoices(T, [Math.round(N / (gates * p)), T + 3, Math.round(N / (gates * p + r))]), steps: [`1分間に行列は ${gates} × ${p} − ${r} = ${gates * p - r}人 へる`, `${N} ÷ ${gates * p - r} = ${T}分後`] };
+    }
+    return genThinkAgeWork6();
+  }
+
+  // 🧠 思考力：図形の規則・数え上げ（小5）
+  function genThinkFigureCount5() {
+    const C = 'thinkFigureCount5';
+    const pat = randInt(0, 5);
+    if (pat === 0) {
+      const n = randInt(2, 5); let ans = 0; for (let k = 1; k <= n; k++) ans += k * k;
+      return { category: C, question: `たて${n}マス、横${n}マスの方眼（${n * n}個の小さな正方形でできた大きな正方形）があります。この中に、大きさのちがうものもふくめて正方形は全部で何個ありますか。`, answer: String(ans),
+        choices: buildChoices(ans, [n * n, n * n + 1, ans - n]), steps: Array.from({ length: n }, (_, i) => `1辺${i + 1}マスの正方形：${(n - i) * (n - i)}個`).concat([`合計 ${ans}個`]) };
+    }
+    if (pat === 1) {
+      const n = randInt(5, 12), ans = n * (n - 3) / 2;
+      return { category: C, question: `${n}角形の対角線は全部で何本ありますか。`, answer: String(ans),
+        choices: buildChoices(ans, [n * (n - 3), n * (n - 2) / 2 | 0, n - 3]), steps: [`1つの頂点からは、自分ととなりの2つをのぞいた ${n} − 3 = ${n - 3}本`, `${n} × ${n - 3} = ${n * (n - 3)}本だと、1本を2回数えているので ÷2`, `${n * (n - 3)} ÷ 2 = ${ans}本`] };
+    }
+    if (pat === 2) {
+      const n = randInt(5, 12), ans = 180 * (n - 2);
+      return { category: C, question: `${n}角形の内角（内側の角）の大きさの和は何度ですか。`, answer: String(ans),
+        choices: buildChoices(ans, [180 * n, 180 * (n - 1), 180 * (n - 3)]), steps: [`1つの頂点から対角線をひくと、三角形が ${n} − 2 = ${n - 2}個できる`, `180 × ${n - 2} = ${ans}度`] };
+    }
+    if (pat === 3) {
+      const n = randInt(5, 40), ans = 3 * n + 1;
+      return { category: C, question: `マッチ棒で、正方形を横に1列につなげて並べます（となりの正方形と辺を共有します）。正方形を${n}個つくるとき、マッチ棒は何本いりますか。`, answer: String(ans),
+        choices: buildChoices(ans, [4 * n, 3 * n, 3 * n + 2]), steps: [`最初の正方形に4本、そのあとは1個ふえるごとに3本ずつ`, `4 + 3 × (${n} − 1) = ${ans}本`] };
+    }
+    if (pat === 4) {
+      const n = randInt(5, 40), ans = 2 * n + 1;
+      return { category: C, question: `マッチ棒で、正三角形を横に1列に、上向き・下向きと交互につなげて並べます（となりの三角形と辺を共有します）。正三角形を${n}個つくるとき、マッチ棒は何本いりますか。`, answer: String(ans),
+        choices: buildChoices(ans, [3 * n, 2 * n, 2 * n + 2]), steps: [`最初の三角形に3本、そのあとは1個ふえるごとに2本ずつ`, `3 + 2 × (${n} − 1) = ${ans}本`] };
+    }
+    const m = randInt(2, 3), n = randInt(2, 4), ans = (m * (m + 1) / 2) * (n * (n + 1) / 2);
+    return { category: C, question: `たて${m}マス、横${n}マスの方眼があります。この中に、正方形もふくめて長方形は全部で何個ありますか。`, answer: String(ans),
+      choices: buildChoices(ans, [m * n, m * n * 2, ans - m * n]), steps: [`たての線は${n + 1}本、横の線は${m + 1}本`, `たての線2本の選び方 ${n * (n + 1) / 2}通り × 横の線2本の選び方 ${m * (m + 1) / 2}通り`, `= ${ans}個`] };
+  }
+
+  // 🧠 思考力：面積・長さのくふう（小6）
+  function genThinkFigureArea6() {
+    const C = 'thinkFigureArea6';
+    const pat = randInt(0, 4);
+    if (pat === 0) {
+      const a = randInt(10, 30), b = randInt(10, 30), w = randInt(1, 4), ans = (a - w) * (b - w);
+      return { category: C, question: `たて${a}m、横${b}mの長方形の土地に、はば${w}mの道を、たてと横に1本ずつ（十字に）つくりました。道をのぞいた土地の面積は何m²ですか。`, answer: String(ans),
+        choices: buildChoices(ans, [a * b - w * a - w * b, a * b, (a - 2 * w) * (b - 2 * w)]), steps: [`道を土地のはしに寄せて考えると、残りは たて ${a} − ${w} = ${a - w}m、横 ${b} − ${w} = ${b - w}m の長方形`, `${a - w} × ${b - w} = ${ans}m²`] };
+    }
+    if (pat === 1) {
+      const s = pickTk_([4, 6, 8, 10, 12, 20]), ans = round2Tk_(s * s - 3.14 * (s / 2) * (s / 2));
+      return { category: C, question: `1辺${s}cmの正方形の中に、ぴったり入る円をかきました。正方形の中で、円の外側の部分の面積は何cm²ですか。（円周率は3.14）`, answer: String(ans),
+        choices: buildChoicesFromSet(String(ans), [String(round2Tk_(s * s - 3.14 * s * s)).replace('-', ''), String(round2Tk_(3.14 * (s / 2) * (s / 2))), String(round2Tk_(s * s - 3.14 * s))]), steps: [`正方形 ${s} × ${s} = ${s * s}cm²`, `円 (半径${s / 2}) ${s / 2} × ${s / 2} × 3.14 = ${round2Tk_(3.14 * (s / 2) * (s / 2))}cm²`, `${s * s} − ${round2Tk_(3.14 * (s / 2) * (s / 2))} = ${ans}cm²`] };
+    }
+    if (pat === 2) {
+      const s = pickTk_([2, 4, 6, 10, 20]), ans = round2Tk_(0.57 * s * s);
+      return { category: C, question: `1辺${s}cmの正方形ABCDの中に、Aを中心とする半径${s}cmの円の一部（おうぎ形）と、Cを中心とする半径${s}cmのおうぎ形をかきました。2つのおうぎ形が重なった「葉っぱの形」の面積は何cm²ですか。（円周率は3.14）`, answer: String(ans),
+        choices: buildChoicesFromSet(String(ans), [String(round2Tk_(0.785 * s * s)), String(round2Tk_(0.285 * s * s)), String(round2Tk_(1.57 * s * s))]), steps: [`おうぎ形1つ：${s} × ${s} × 3.14 ÷ 4 = ${round2Tk_(0.785 * s * s)}cm²`, `おうぎ形 − 直角二等辺三角形(${s} × ${s} ÷ 2 = ${s * s / 2}) = ${round2Tk_(0.285 * s * s)}cm²`, `それが2つ分で ${ans}cm²`] };
+    }
+    if (pat === 3) {
+      const a = randInt(4, 20), b = randInt(4, 20) * 2, ans = a * b / 2;
+      return { category: C, question: `たて${a}cm、横${b}cmの長方形ABCDがあります。辺AD上のどこかに点Pをとり、三角形PBCをつくります。三角形PBCの面積は何cm²ですか。`, answer: String(ans),
+        choices: buildChoices(ans, [a * b, a * b / 4, a + b]), steps: [`三角形PBCの底辺はBC = ${b}cm、高さはいつも長方形のたて ${a}cm（Pがどこでも同じ）`, `${b} × ${a} ÷ 2 = ${ans}cm²`] };
+    }
+    const a = randInt(5, 20), b = randInt(5, 20), ans = 2 * (a + b);
+    return { category: C, question: `たて${a}cm、横${b}cmの長方形の角を、階段のような形に切り取りました（どの辺もたてか横で、内側にへこんだところはありません）。できた図形のまわりの長さは何cmですか。`, answer: String(ans),
+      choices: buildChoices(ans, [a * b, a + b, ans + 4]), steps: [`階段の横の辺を上（下）に、たての辺を右（左）に寄せると、もとの長方形のまわりと同じになる`, `(${a} + ${b}) × 2 = ${ans}cm`] };
+  }
+
+  // 🎓 高校入試：関数 y=ax² と図形（中3）
+  function genExamFuncFig3() {
+    const C = 'examFuncFig3';
+    const aSet = [{ s: '1/2', v: 0.5 }, { s: '1', v: 1 }, { s: '2', v: 2 }];
+    for (let g = 0; g < 80; g++) {
+      const A = pickTk_(aSet), p = -randInt(1, 4) * (A.v === 0.5 ? 2 : 1), q = randInt(1, 4) * (A.v === 0.5 ? 2 : 1);
+      if (-p === q) continue;
+      const yp = A.v * p * p, yq = A.v * q * q, slope = A.v * (p + q), icpt = -A.v * p * q, area = icpt * (q - p) / 2;
+      if (![yp, yq, slope, icpt, area].every(Number.isInteger)) continue;
+      const fx = A.s === '1' ? 'y = x²' : `y = ${A.s}x²`;
+      const head = `関数 ${fx} のグラフ上に、x座標が ${p} の点A と x座標が ${q} の点B があります。`;
+      const pat = randInt(0, 3);
+      if (pat === 0) return { category: C, question: head + `直線ABの式を y = mx + n とするとき、n（直線ABの切片）の値を求めなさい。`, answer: String(icpt),
+        choices: buildChoices(icpt, [-icpt, slope, yp]), steps: [`A(${p}, ${yp})、B(${q}, ${yq})`, `傾き m = (${yq} − ${yp}) ÷ (${q} − (${p})) = ${slope}`, `y = ${slope === 1 ? '' : slope === -1 ? '−' : slope}x + n に B を代入：${yq} = ${slope} × ${q} + n`, `n = ${icpt}`] };
+      if (pat === 1) return { category: C, question: head + `原点をOとするとき、三角形OABの面積を求めなさい。`, answer: String(area),
+        choices: buildChoices(area, [area * 2, icpt * q, Math.abs(icpt * p)]), steps: [`直線ABの切片は ${icpt}（直線とy軸の交点を C(0, ${icpt}) とする）`, `△OAB = △OAC + △OBC = ${icpt} × ${-p} ÷ 2 + ${icpt} × ${q} ÷ 2`, `= ${icpt} × ${q - p} ÷ 2 = ${area}`] };
+      if (pat === 2) return { category: C, question: `関数 ${fx} について、x の値が ${p} から ${q} まで増加するときの変化の割合を求めなさい。`, answer: String(slope),
+        choices: buildChoices(slope, [yq - yp, A.v * (q - p), -slope]), steps: [`x = ${p} のとき y = ${yp}、x = ${q} のとき y = ${yq}`, `変化の割合 = (${yq} − ${yp}) ÷ (${q} − (${p})) = ${slope}`] };
+      const den = p * p, num = yp; // y = a x² が (p, yp) を通る → a = yp / p²
+      return { category: C, question: `関数 y = ax² のグラフが点(${p}, ${yp})を通るとき、a の値を求めなさい。`, answer: fracTk_(num, den),
+        choices: buildChoicesFromSet(fracTk_(num, den), [fracTk_(den, num), String(yp / -p === Math.round(yp / -p) ? yp / -p : yp), fracTk_(num * 2, den)]), steps: [`${yp} = a × (${p})²`, `${yp} = ${den}a`, `a = ${fracTk_(num, den)}`] };
+    }
+    return genExamFuncFig3();
+  }
+
+  // 🎓 高校入試：確率（中3）
+  function genExamProb3() {
+    const C = 'examProb3';
+    const pat = randInt(0, 4);
+    const dice = (f) => { let c = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (f(a, b)) c++; return c; };
+    const mk = (question, cnt, tot, steps) => {
+      const ans = fracTk_(cnt, tot);
+      return { category: C, question, answer: ans, choices: buildChoicesFromSet(ans, [fracTk_(tot - cnt, tot), fracTk_(cnt + 1, tot), fracTk_(Math.max(1, cnt - 1), tot), `${cnt}/${tot * 2}`]), steps };
+    };
+    if (pat === 0) {
+      const s = randInt(4, 10), cnt = dice((a, b) => a + b === s);
+      return mk(`大小2つのさいころを同時に投げるとき、出た目の数の和が${s}になる確率を求めなさい。`, cnt, 36, [`目の出方は全部で 6 × 6 = 36通り`, `和が${s}になるのは ${cnt}通り`, `確率は ${cnt}/36 = ${fracTk_(cnt, 36)}`]);
+    }
+    if (pat === 1) {
+      const k = pickTk_([3, 4, 5]), cnt = dice((a, b) => (a + b) % k === 0);
+      return mk(`大小2つのさいころを同時に投げるとき、出た目の数の和が${k}の倍数になる確率を求めなさい。`, cnt, 36, [`全部で36通り`, `和が${k}の倍数になるのは ${cnt}通り`, `${cnt}/36 = ${fracTk_(cnt, 36)}`]);
+    }
+    if (pat === 2) {
+      const k = pickTk_([4, 6]), cnt = dice((a, b) => (a * b) % k === 0);
+      return mk(`大小2つのさいころを同時に投げるとき、出た目の数の積が${k}の倍数になる確率を求めなさい。`, cnt, 36, [`全部で36通り`, `積が${k}の倍数になる組を数えると ${cnt}通り`, `${cnt}/36 = ${fracTk_(cnt, 36)}`]);
+    }
+    if (pat === 3) {
+      const r = randInt(2, 5), w = randInt(1, 4), n = r + w, tot = n * (n - 1) / 2;
+      const both = Math.random() < 0.5, cnt = both ? r * (r - 1) / 2 : r * w;
+      return mk(`袋の中に赤玉が${r}個、白玉が${w}個入っています。この中から同時に2個取り出すとき、${both ? '2個とも赤玉' : '赤玉と白玉が1個ずつ'}である確率を求めなさい。`, cnt, tot,
+        [`玉に番号をつけると、2個の取り出し方は ${n} × ${n - 1} ÷ 2 = ${tot}通り`, both ? `赤玉2個の取り出し方は ${r} × ${r - 1} ÷ 2 = ${cnt}通り` : `赤1個・白1個の取り出し方は ${r} × ${w} = ${cnt}通り`, `${cnt}/${tot} = ${fracTk_(cnt, tot)}`]);
+    }
+    const k = randInt(0, 2);
+    const t = [{ q: '3回とも表', c: 1 }, { q: 'ちょうど2回表', c: 3 }, { q: '少なくとも1回は表', c: 7 }][k];
+    return mk(`1枚の硬貨を3回投げるとき、${t.q}が出る確率を求めなさい。`, t.c, 8, [`表裏の出方は 2 × 2 × 2 = 8通り`, `${t.q}になるのは ${t.c}通り`, `${t.c}/8`]);
+  }
+
+  // 🎓 高校入試：規則性（中3）
+  function genExamPattern3() {
+    const C = 'examPattern3';
+    const pat = randInt(0, 4);
+    if (pat === 0) {
+      const n = randInt(8, 30), ans = 4 * n - 4;
+      return { category: C, question: `碁石を、1辺に${n}個ずつ並ぶように正方形の形に並べます（正方形のまわりだけに並べ、中には置きません）。碁石は全部で何個いりますか。`, answer: String(ans),
+        choices: buildChoices(ans, [4 * n, n * n, 4 * n - 2]), steps: [`4辺 × ${n}個 = ${4 * n}個 だと、4つの角を2回ずつ数えている`, `${4 * n} − 4 = ${ans}個`] };
+    }
+    if (pat === 1) {
+      const a = randInt(2, 5), d = randInt(2, 4), n = randInt(20, 60), ans = a + d * (n - 1);
+      return { category: C, question: `ある図形の列で、1番目は${a}個、2番目は${a + d}個、3番目は${a + 2 * d}個、…と、タイルの数が同じ数ずつふえていきます。${n}番目の図形のタイルは何個ですか。`, answer: String(ans),
+        choices: buildChoices(ans, [a + d * n, d * n, a * n]), steps: [`${d}個ずつふえるので、n番目は ${a} + ${d}(n − 1) = ${d}n + ${a - d}`, `n = ${n} を代入：${ans}個`] };
+    }
+    if (pat === 2) {
+      const n = randInt(10, 30), ans = n * (n + 1) / 2;
+      return { category: C, question: `碁石を、1段目に1個、2段目に2個、3段目に3個、…と三角形の形に並べていきます。${n}段目まで並べたとき、碁石は全部で何個ですか。`, answer: String(ans),
+        choices: buildChoices(ans, [n * n, n * (n - 1) / 2, n * (n + 1)]), steps: [`1 + 2 + … + ${n}`, `= ${n} × (${n} + 1) ÷ 2 = ${ans}個`] };
+    }
+    if (pat === 3) {
+      const n = randInt(8, 20), ans = n * n + 2 * n;
+      return { category: C, question: `ある規則で碁石を並べた図形で、1番目は3個、2番目は8個、3番目は15個、4番目は24個です。この規則で並べると、${n}番目の図形の碁石は何個ですか。`, answer: String(ans),
+        choices: buildChoices(ans, [n * n, ans - 1, 3 + 5 * (n - 1)]), steps: [`3 = 1×3、8 = 2×4、15 = 3×5、24 = 4×6 なので、n番目は n(n + 2)個`, `${n} × ${n + 2} = ${ans}個`] };
+    }
+    const a = randInt(1, 5), d = randInt(2, 5), lim = randInt(8, 30) * 10;
+    const n = Math.floor((lim - a) / d) + 2; // a + d(n−1) > lim となる最小の n
+    let nn = 1; while (a + d * (nn - 1) <= lim) nn++;
+    return { category: C, question: `1番目が${a}個、2番目が${a + d}個、3番目が${a + 2 * d}個、…と${d}個ずつふえていく図形の列があります。タイルの数がはじめて${lim}個をこえるのは何番目ですか。`, answer: String(nn),
+      choices: buildChoices(nn, [nn - 1, nn + 1, Math.round(lim / d)]), steps: [`n番目は ${a} + ${d}(n − 1)個`, `${a} + ${d}(n − 1) > ${lim} を満たす最小の n`, `n = ${nn}（${nn}番目は ${a + d * (nn - 1)}個）`] };
+  }
+
+  // 🎓 高校入試：方程式の文章題（中3）
+  function genExamEqWord3() {
+    const C = 'examEqWord3';
+    const pat = randInt(0, 3);
+    if (pat === 0) {
+      for (let g = 0; g < 80; g++) {
+        const x = randInt(5, 15) * 20, y = randInt(5, 15) * 20, a = pickTk_([5, 10, 15]), b = pickTk_([5, 10]);
+        const chg = x * a / 100 - y * b / 100;
+        if (!Number.isInteger(chg) || chg === 0) continue;
+        const T = x + y;
+        return { category: C, question: `ある中学校の昨年度の生徒数は${T}人でした。今年度は、昨年度とくらべて男子が${a}%増え、女子が${b}%減ったので、全体で${Math.abs(chg)}人${chg > 0 ? '増え' : '減り'}ました。昨年度の男子の人数を求めなさい。`, answer: String(x),
+          choices: buildChoices(x, [y, x + x * a / 100, T / 2]), steps: [`昨年度の男子を x人、女子を y人とする`, `x + y = ${T}`, `${a / 100}x − ${b / 100}y = ${chg}`, `これを解いて x = ${x}、y = ${y}`] };
+      }
+      return genExamEqWord3();
+    }
+    if (pat === 1) {
+      const a = pickTk_([60, 70, 80]), b = pickTk_([150, 180, 200, 240]), t = randInt(10, 20), w = randInt(3, t - 3), D = a * w + b * (t - w);
+      return { category: C, question: `家から駅まで${D}mあります。はじめは分速${a}mで歩き、途中から分速${b}mで走ったところ、家を出てから${t}分で駅に着きました。歩いた道のりは何mですか。`, answer: String(a * w),
+        choices: buildChoices(a * w, [b * (t - w), D - a * t, a * (t - w)]), steps: [`歩いた時間を x分とすると、${a}x + ${b}(${t} − x) = ${D}`, `${a - b}x = ${D - b * t}、x = ${w}`, `歩いた道のりは ${a} × ${w} = ${a * w}m`] };
+    }
+    if (pat === 2) {
+      const n = randInt(5, 30), P = n * (n + 1);
+      return { category: C, question: `連続する2つの正の整数があり、その積は${P}です。小さいほうの整数を求めなさい。`, answer: String(n),
+        choices: buildChoices(n, [n + 1, Math.round(Math.sqrt(P)) + 2, n - 1]), steps: [`小さいほうを x とすると x(x + 1) = ${P}`, `x² + x − ${P} = 0`, `(x − ${n})(x + ${n + 1}) = 0、x は正なので x = ${n}`] };
+    }
+    const x = randInt(8, 25), a = randInt(1, 5), b = randInt(1, 5), S = (x - a) * (x + b);
+    return { category: C, question: `正方形の土地があります。この土地のたてを${a}m短くし、横を${b}m長くした長方形の土地の面積は${S}m²になりました。もとの正方形の1辺の長さを求めなさい。`, answer: String(x),
+      choices: buildChoices(x, [x - a, x + b, Math.round(Math.sqrt(S))]), steps: [`1辺を x m とすると (x − ${a})(x + ${b}) = ${S}`, `x² + ${b - a}x − ${a * b + S} = 0`.replace('+ -', '− ').replace('+ 0x ', ''), `x > ${a} なので x = ${x}`] };
   }
 
   function genSumDiffWordProblem4() {
@@ -21654,7 +21963,7 @@
   // 同じく10問連続正解で敵を倒す通常ルールのままだが、勝利時の報酬だけ特別扱いにする
   // 単元グループ。MPは学年に関わらず固定40(2026-11-14〜。1日の文章題上限40に合わせた。バグ報告#51)、経験値は通常どおり+10、さらにおまけで
   // 新ステータス「HP」も+10稼げる。
-  const WORD_PROBLEM_CATEGORY_IDS = ['propApplyRanking1', 'decWordProblem5', 'fracWordProblem6', 'timesWordProblem4', 'eqWordProblem1', 'eqWordProblemAdv1', 'simulEqWordProblem2', 'simulEqWordProblemAdv2', 'quadEqWordProblem3', 'quartileBoxplot2']; // 箱ひげ図はバグ報告#169で文章題に(2026-12-12 先生のOK);
+  const WORD_PROBLEM_CATEGORY_IDS = ['thinkTsurukame5', 'thinkTravel5', 'thinkAgeWork6', 'examEqWord3', 'propApplyRanking1', 'decWordProblem5', 'fracWordProblem6', 'timesWordProblem4', 'eqWordProblem1', 'eqWordProblemAdv1', 'simulEqWordProblem2', 'simulEqWordProblemAdv2', 'quadEqWordProblem3', 'quartileBoxplot2']; // 箱ひげ図はバグ報告#169で文章題に(2026-12-12 先生のOK);
   const WORD_PROBLEM_FIXED_MP = 10; // 2026-12-21 先生の指示：3問連続正解で10MP(前は10問で40MP)
   // 約数と倍数：中学入試レベル(小5)は、文章題グループには入れず(HPは付与しない)、
   // 勝利報酬のMPだけ学年に関わらず固定20とする。
@@ -21665,7 +21974,7 @@
     return (String(grade || '').charAt(0) === '中') ? WORD_PROBLEM_HP_GAIN_MIDDLE : WORD_PROBLEM_HP_GAIN;
   }
   // 文章題ではないが、同じように❤️HPが貯まる単元(MPは通常どおりの計算式のまま)。
-  const HP_ONLY_CATEGORY_IDS = ['planeFigureComposite1', 'unitRateWordProblem5', 'coneDevelopment1', 'circleSector6', 'speedApp5', 'decWordProblem4', 'divWordProblem4', 'sumDiffWordProblem4', 'percentWordProblemAdvanced5', 'speedFrac6', 'figureArea5', 'angleApplication2', 'angleApplicationFig2', 'workMeetingPassage6', 'mathSummary456', 'diffFocus4', 'roundEstimateWordProblem4', 'functionTable4', 'volumeRect5', 'figureAreaInverse5', 'baseAmountPercent5', 'patternRelation6', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2', 'decTimes4', 'decDivRound4'];
+  const HP_ONLY_CATEGORY_IDS = ['thinkFigureCount5', 'thinkFigureArea6', 'examFuncFig3', 'planeFigureComposite1', 'unitRateWordProblem5', 'coneDevelopment1', 'circleSector6', 'speedApp5', 'decWordProblem4', 'divWordProblem4', 'sumDiffWordProblem4', 'percentWordProblemAdvanced5', 'speedFrac6', 'figureArea5', 'angleApplication2', 'angleApplicationFig2', 'workMeetingPassage6', 'mathSummary456', 'diffFocus4', 'roundEstimateWordProblem4', 'functionTable4', 'volumeRect5', 'figureAreaInverse5', 'baseAmountPercent5', 'patternRelation6', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2', 'decTimes4', 'decDivRound4'];
   // 連続正解の報酬の種類(2026-11-10 バグ報告#3：ふつうの計算を9問のあと文章題を1問解くと、10問目の文章題の
   // 報酬(50MP・HP)がもらえてしまった)。連続正解の間ずっと同じ種類のときだけ、その種類の特別報酬にする。
   function streakRewardClass_(catId) {
