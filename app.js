@@ -31464,6 +31464,77 @@
 
   // 🎰 ごほうびガチャ(2026-11-19 先生の指示)：2周目からの周のごほうび。何が出るかはサーバー(usaCrossingGacha)で決める。
   var usaGachaBusy_ = false;
+  // 🙏四国88ヶ所の国をまわりきったごほうびの残り回数(サーバー shikoku.js の bonus)。阿波→ユルユルUFO・土佐→超高速UFO・伊予→日本のごほうびガチャ・讃岐→バスケ
+  var shikokuBonus_ = { yuru: 0, ufo: 0, gacha: 0, basket: 0 };
+  var jpGachaBusy_ = false, jpGachaPlayed_ = false;
+  function renderJpGacha_() {
+    var box = document.getElementById('jpGachaBox');
+    if (!box) return;
+    var left = Number(shikokuBonus_.gacha) || 0;
+    box.hidden = !loadSession() || !(left > 0 || isAdminSession_() || jpGachaPlayed_ || jpGachaBusy_);
+    var btn = document.getElementById('jpGachaBtn');
+    if (btn) { btn.disabled = jpGachaBusy_ || (left <= 0 && !isAdminSession_()); btn.textContent = isAdminSession_() ? '🎰 ガチャをまわす（🧪先生のテスト：何回でも）' : left > 0 ? '🎰 ガチャをまわす（のこり' + left + '回）' : '🎰 もうまわしたよ'; }
+  }
+  // ガチャのページを開いたとき：四国のごほうびの残りを聞いて、日本のガチャ・ユルユルUFOを出す
+  function shikokuBonusRefresh_() {
+    var session = loadSession();
+    if (!session || !session.id) return;
+    apiPost('shikokuStatus', { id: session.id }).then(function (res) {
+      if (!res || !res.ok || !res.bonus) return;
+      shikokuBonus_ = res.bonus;
+      renderJpGacha_();
+      try { yuruRefresh_(); } catch (eY) { }
+    }).catch(function () { });
+  }
+  function spinJpGacha_() {
+    var session = loadSession();
+    if (!session || !session.id || jpGachaBusy_ || (!isAdminSession_() && !(shikokuBonus_.gacha > 0))) return;
+    jpGachaBusy_ = true;
+    renderJpGacha_();
+    var out = document.getElementById('jpGachaResult');
+    var cap = document.getElementById('jpGachaCapsule');
+    var mach = document.getElementById('jpGachaMachine');
+    if (cap) { cap.className = 'gm-cap'; cap.textContent = ''; cap.style.removeProperty('--c'); }
+    if (mach) { mach.classList.remove('is-spinning'); void mach.offsetWidth; mach.classList.add('is-spinning'); }
+    if (out) out.innerHTML = 'ガチャ…ガチャ…';
+    try { playSfx_('spin'); } catch (e) { }
+    var started = Date.now();
+    apiPost('shikokuGacha', { id: session.id }).then(function (res) {
+      setTimeout(function () {
+        if (mach) mach.classList.remove('is-spinning');
+        if (!res || !res.ok) {
+          jpGachaBusy_ = false;
+          if (out) out.innerHTML = res && res.error === 'no_spins' ? '今まわせるガチャはないよ。' : 'まわせませんでした。少したってから、もう一度ためしてね。';
+          renderJpGacha_(); return;
+        }
+        if (res.bonus) shikokuBonus_ = res.bonus;
+        jpGachaPlayed_ = true;
+        var label = applyUsaGachaPrize_(res);
+        usaGachaLadyGem_ = null; // 謎のおばさんはアメリカ横断だけ
+        var rare = res.prize === 'gem5' || res.prize === 'gem4' || res.prize === 'gem3' || res.prize === 'chestRainbow' || res.prize === 'dragonSword';
+        saveGameState(state);
+        syncPointsNow_(session.id);
+        try { updateGameHud(); } catch (e) { }
+        var capColors = ['#fca5a5', '#fde68a', '#f9a8d4'];
+        if (cap) { cap.style.setProperty('--c', rare ? '#facc15' : capColors[randInt(0, capColors.length - 1)]); cap.classList.add('is-drop'); }
+        if (out) out.innerHTML = rare ? '✨ 金色のカプセルが出てきた！✨' : 'カプセルが出てきた！';
+        setTimeout(function () {
+          var icon = { chestRainbow: '🌈', chestGold: '🥇', chestSilver: '🥈', key: '🗝️', gem5: '💎', gem4: '💎', gem3: '💎', dragonSword: '⚔️', seed: '🌱', onigiri: '🍙', steak: '🥩' }[res.prize] || '🎁';
+          if (res.prize === 'seed' && ZERO_DRAGON_SEED_INFO_[res.seedKind]) icon = ZERO_DRAGON_SEED_INFO_[res.seedKind].label.split(' ')[0];
+          if (cap) { cap.textContent = icon; cap.classList.add('is-open'); }
+          if (out) out.innerHTML = (rare ? '🎉 <b>大当たり！</b> ' : '') + '<b>' + label + '</b> が出た！';
+          try { playSfx_(rare ? 'jackpot' : 'reveal'); } catch (e) { }
+          jpGachaBusy_ = false;
+          renderJpGacha_();
+        }, 900);
+      }, Math.max(0, 1300 - (Date.now() - started)));
+    }).catch(function () {
+      jpGachaBusy_ = false;
+      if (mach) mach.classList.remove('is-spinning');
+      if (out) out.innerHTML = '通信に失敗しました。もう一度ためしてね（回数はへっていません）。';
+      renderJpGacha_();
+    });
+  }
   function usaGachaLeft_() {
     if (isAdminSession_()) return 5; // 先生はテスト用に何回でも
     return Math.max(0, usaGachaGranted_(Number(state.usaCrossingLaps) || 0) + (Number(state.usaMedalSpins) || 0) - (Number(state.usaGachaUsed) || 0));
@@ -35943,6 +36014,7 @@
   if (els.usaCrossingPauseBtn) els.usaCrossingPauseBtn.addEventListener('click', pauseUsaCrossing_);
   if (els.usaCrossingTestTemptationBtn) els.usaCrossingTestTemptationBtn.addEventListener('click', testUsaCrossingTemptation_);
   (function () { var gb = document.getElementById('usaGachaBtn'); if (gb) gb.addEventListener('click', spinUsaGacha_); })();
+  (function () { var jb = document.getElementById('jpGachaBtn'); if (jb) jb.addEventListener('click', spinJpGacha_); })();
   // アメリカ横断のカードから、ガチャのページのごほうびガチャへ
   (function () {
     var go = document.getElementById('usaGachaGoBtn');
@@ -39730,9 +39802,9 @@
   })();
 
   /* ---------- 🙏四国88ヶ所めぐり(2026-12-26〜2027-01-07。2026-12-13 先生の指示) ----------
-     自分の学年の算数(数学)と理科がランダムに出る専用の問題で、10問連続正解するごとに次の札所へ(1番→88番)。
+     自分の学年の算数(数学)と理科がランダムに出る専用の問題で、5問連続正解するごとに次の札所へ(1番→88番。2026-12-21 先生の指示で10→5)。
      88番のあとに最後のボス「アキラメソーダ」(30問連続正解で撃破)。倒すと「賢者の杖」。めぐれるのは1回だけ。参加は無料。
-     札所に着くと+1MP(1日の上限とは別)、国(阿波・土佐・伊予・讃岐)をまわりきるとランダムな宝箱。まちがえるとHP-1・連続は0に。
+     札所に着くと+1MP(1日の上限とは別)、国をまわりきると国ごとのごほうび(12/21〜：阿波→ユルユルUFO・土佐→超高速UFO・伊予→日本のごほうびガチャ・讃岐→バスケ)。まちがえるとHP-1・連続は0に。
      進み具合はサーバー(lib/handlers/shikoku.js・shikoku_progress)に保存するので、別の端末でも続きから。札所のデータは shikoku-data.js。 */
   var SHIKOKU_START_ = '2026-12-26', SHIKOKU_END_ = '2027-01-07';
   function shikokuOpen_() { if (isAdminSession_()) return true; var t = todayKey(); return t >= SHIKOKU_START_ && t <= SHIKOKU_END_; }
@@ -39858,10 +39930,10 @@
           extra += '<div class="item-gain-banner">🙏 ' + t.no + '番 <b>' + t.name + '</b> に到着！（' + t.place + '）+1MP<br><small>' + t.trivia + '</small></div>';
           if (res.provinceDone >= 0) {
             var pv = SHIKOKU_PROVINCES[res.provinceDone];
-            var tier = USA_CROSSING_CHEST_TIERS_[randInt(0, USA_CROSSING_CHEST_TIERS_.length - 1)];
-            extra += addTreasureChest_(tier)
-              ? '<div class="item-gain-banner">🎉 ' + pv.name + '（' + pv.dojo + '）の札所をすべてまわった！' + TREASURE_TIER_EMOJI_[tier] + ' ' + TREASURE_TIER_LABEL_[tier] + 'の宝箱をゲット！</div>'
-              : '<div class="item-gain-banner">🎉 ' + pv.name + '（' + pv.dojo + '）の札所をすべてまわった！</div>' + treasureChestFullHtml_();
+            // 2026-12-21 先生の指示：宝箱ではなく、国ごとに1つ(阿波→ユルユルUFO・土佐→超高速UFO・伊予→日本のごほうびガチャ・讃岐→バスケ)
+            var SK_GIFT_ = ['🕹️ <b>アームユルユルUFOキャッチャー</b>が1回できる！（「🎰ガチャ」のページ）', '🛸 <b>超高速UFOキャッチャー</b>が1回できる！（「🎰ガチャ」のページ）', '🎰 <b>日本のごほうびガチャ</b>が1回まわせる！（「🎰ガチャ」のページ）', '🏀 <b>バスケ</b>が1回できる！（バスケはただいま準備中。できたら遊べるよ）'];
+            if (res.bonus) shikokuBonus_ = res.bonus;
+            extra += '<div class="item-gain-banner">🎉 ' + pv.name + '（' + pv.dojo + '）の札所をすべてまわった！<br>🎁 ごほうび：' + (SK_GIFT_[res.provinceDone] || '') + '</div>';
           }
           if (res.arrived === 88) extra += '<div class="enemy-quote-banner">' + BOSS_IMG_ + '🥤 88番 大窪寺に着いたそのとき…最後のボス「' + BOSS_NAME_ + '」があらわれた！<br>「あきらめろ〜…ここまで来ても、どうせ' + prog.bossNeed + '問連続なんて無理だ〜…」</div>';
         }
@@ -39870,9 +39942,9 @@
           extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 ' + BOSS_NAME_ + 'を倒した！「あきらめなかった…だと…しゅわ〜…」<br>🙏 <b>結願</b>おめでとう！88ヶ所をすべてまわりきった！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで呪文「アキラメルーラ」が使えるよ）</div>';
           cur = null;
         }
-        // 2026-12-21 先生の指示：四国88ヶ所でもレベルが上がる。札所に着くと経験値+10(10問)、アキラメソーダを倒すと+30(30問)。
+        // 2026-12-21 先生の指示：四国88ヶ所でもレベルが上がる。札所に着くと経験値+5(5問。12/21に10問→5問)、アキラメソーダを倒すと+30(30問)。
         // (正解はサーバー(shikoku.js)で logged_correct_count にも数えるので、経験値の上限で戻されない)
-        var skExp = (res.arrived > 0 ? 10 : 0) + (res.bossDefeatedNow ? 30 : 0);
+        var skExp = (res.arrived > 0 ? (Number(res.perTemple) || 5) : 0) + (res.bossDefeatedNow ? 30 : 0);
         if (skExp > 0) {
           state.exp = (Number(state.exp) || 0) + skExp;
           var skLv = Math.min(MAX_LEVEL, Math.floor(((Number(state.exp) || 0) + (Number(state.scienceExp) || 0)) / EXP_PER_LEVEL) + 1);
@@ -41184,8 +41256,8 @@
   var YURU_START_ = '2026-12-10', YURU_END_ = '2026-12-13';
   // 🥋 2027-01-08〜01-20だけ：算数・数学の単元を1つ黒帯にするごとに1回(リクエスト#17、2026-12-16 先生の指示。回数はサーバーが学習記録から数える)
   var YURU_BB_FROM_ = '2027-01-08', YURU_BB_TO_ = '2027-01-20';
-  function yuruBbMode_() { var t = todayKey(); return !isAdminSession_() && t >= YURU_BB_FROM_ && t <= YURU_BB_TO_; }
-  function yuruOpen_() { var t = todayKey(); return isAdminSession_() || (t >= YURU_START_ && t <= YURU_END_) || (t >= YURU_BB_FROM_ && t <= YURU_BB_TO_); }
+  function yuruBbMode_() { var t = todayKey(); return !isAdminSession_() && !((Number(shikokuBonus_.yuru) || 0) > 0) && t >= YURU_BB_FROM_ && t <= YURU_BB_TO_; }
+  function yuruOpen_() { var t = todayKey(); return isAdminSession_() || (t >= YURU_START_ && t <= YURU_END_) || (t >= YURU_BB_FROM_ && t <= YURU_BB_TO_) || (Number(shikokuBonus_.yuru) || 0) > 0 || (Number(yuru_.left) || 0) > 0; }
   function yuruMathIds_() { return CATEGORIES.map(function (c) { return c.id; }); }
   // 告知バナー：今日から13日まで(10日より前は予告)
   function renderYuruBanner_() {
@@ -41462,6 +41534,7 @@
     els.gachaPanel.removeAttribute('hidden');
     renderGacha_();
     try { renderUsaGacha_(); } catch (eUg) { }
+    try { renderJpGacha_(); shikokuBonusRefresh_(); } catch (eJg) { }
     var session = loadSession();
     if (session && session.id) {
       // 解いたばかりの答え(理科の正解数など)を先に送ってから、ガチャの条件を確かめる
