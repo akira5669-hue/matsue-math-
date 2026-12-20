@@ -25790,6 +25790,9 @@
     '🐞【直しました(162)】「折れ線グラフの読み取り」の表が横に長すぎて、画面の外にはみ出していたので、縦向きの表にしました。',
     '🐞【直しました(163)】🐞バグ報告の画面を開いたあと、ほかの画面を開いてもバグ報告の画面が開いたままになることがあったのを直しました。',
     '🐞【直しました(164)】アメリカ横断（20周目〜の時間制限）で、問題を出したままアプリを閉じて次の日に開くと、開いた瞬間に時間切れになってHPが減っていたのを直しました。アプリが止まっていた時間は数えません。',
+    '🐞【直しました(165)】単元を選ぶページで、正答率・黒帯・MP・HPなし などの印が多いと単元名が細くなっていたので、入りきらない印は次の行に出すようにしました。',
+    '🐞【直しました(166)】アンサー10で、−9＋… のように、式のはじめ（や「(」のすぐあと）にマイナスをつけた式もOKにしました。( )のあとに数字をかけるときは「×」を入れてね（例：(2＋3)×2）。',
+    '🐞【直しました(167)】🐞バグ報告の「どこで起きた？」に「アンサー10」を足しました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -36074,6 +36077,8 @@
       if (tk.t === '(') { pos++; var v = expr(); if (!v || !peek() || peek().t !== ')') return null; pos++; return v; }
       // 式のはじめ・「(」のすぐあとの＋は、つけてもつけなくても同じなのでOKにする(バグ報告#93)
       if (tk.t === '+' && (pos === 0 || tokens[pos - 1].t === '(') && tokens[pos + 1] && (tokens[pos + 1].n != null || tokens[pos + 1].t === '(')) { pos++; return factor(); }
+      // 式のはじめ・「(」のすぐあとの−(−9+… のように数をマイナスにする)もOKにする(バグ報告#238)
+      if (tk.t === '-' && (pos === 0 || tokens[pos - 1].t === '(') && tokens[pos + 1] && (tokens[pos + 1].n != null || tokens[pos + 1].t === '(')) { pos++; var nv = factor(); return nv ? [-nv[0], nv[1]] : null; }
       if (tk.n != null) { pos++; return [tk.n, 1]; }
       return null;
     }
@@ -36100,7 +36105,7 @@
       if (a.used[i] || a.solved) return;
       // 数字のすぐあと・「)」のすぐあとには数字を入れられない(2つ並べて25のようにできてしまうので。バグ報告#107)
       var prevTok = a.tokens[a.tokens.length - 1];
-      if (prevTok && (prevTok.n != null || prevTok.t === ')')) { els.answer10Result.innerHTML = '<div class="test-photo-hint">数字と数字はつなげられないよ。間に「＋ − × ÷」を入れてね。</div>'; return; }
+      if (prevTok && (prevTok.n != null || prevTok.t === ')')) { els.answer10Result.innerHTML = '<div class="test-photo-hint">' + (prevTok.t === ')' ? '( )のあとに数字をかけるときは、間に「×」を入れてね（例：(2+3)×2）。' : '数字と数字はつなげられないよ。間に「＋ − × ÷」を入れてね。') + '</div>'; return; }
       a.used[i] = true; a.tokens.push({ n: a.nums[i], idx: i });
       els.answer10Result.innerHTML = '';
     } else if (opBtn) {
