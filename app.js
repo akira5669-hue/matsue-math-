@@ -10494,8 +10494,18 @@
     return h;
   }
   // 日付＋学年で決まる（＝同じ学年の生徒には同じ日は同じミッションが出る）
+  // 2026-12-21 先生の指示：ミッションは文章題と図形(❤️HP UPの単元)だけから選ぶ。
+  // 自分の学年の文章題・図形が3つより少ないとき(中3は1つだけ)は、1つ下の学年の文章題・図形もまぜる。
+  function missionPool_(grade) {
+    let pool = CATEGORIES.filter(c => categoryGrade[c.id] === grade && isHpEarningCategory_(c.id));
+    if (pool.length < 3) {
+      const below = Object.keys(GRADE_RANK).find(k => GRADE_RANK[k] === (GRADE_RANK[grade] || 0) - 1);
+      if (below) pool = pool.concat(CATEGORIES.filter(c => categoryGrade[c.id] === below && isHpEarningCategory_(c.id)));
+    }
+    return pool.length > 0 ? pool : CATEGORIES.filter(c => categoryGrade[c.id] === grade);
+  }
   function pickDailyMissionCategory(grade, dateKey) {
-    const pool = CATEGORIES.filter(c => categoryGrade[c.id] === grade);
+    const pool = missionPool_(grade);
     const src = pool.length > 0 ? pool : CATEGORIES;
     const idx = hashStr(`${dateKey}:${grade}`) % src.length;
     return src[idx];
@@ -24037,7 +24047,9 @@
   function ensureDailyMission(grade) {
     if (!grade) return;
     const today = todayKey();
-    if (state.missionDate !== today || state.missionGrade !== grade) {
+    // 12/21に文章題・図形だけにしたとき、もう決まっていた今日のミッションも、まだ1問も進んでいなければ選び直す
+    const needRepick_ = state.missionDate === today && state.missionGrade === grade && !state.missionClaimed && !(Number(state.missionCorrect) > 0) && state.missionCategoryId && !isHpEarningCategory_(state.missionCategoryId);
+    if (state.missionDate !== today || state.missionGrade !== grade || needRepick_) {
       const cat = pickDailyMissionCategory(grade, today);
       state.missionDate = today;
       state.missionGrade = grade;
