@@ -21668,6 +21668,16 @@
     const c = state.current && state.current.category;
     return !!c && WORD_PROBLEM_CATEGORY_IDS.indexOf(c) !== -1 && categoryGrade[c] === '中1';
   }
+  // 2026-12-21 先生の指示：文章題と図形(❤️HP UPの単元)は、10問連続正解ではなく3問連続正解で敵をたおせる。
+  // 連続正解がぜんぶ同じ種類(文章題どうし・同じ図形の単元)のときだけ。ほかの種類がまざったら、ふつうの敵(10問)にもどる。
+  // 経験値は1問1のまま(3問で3)。サーバーの経験値の上限(正解数×1.4+500)をこえないように。
+  const HP_CLASS_STREAK_ = 3;
+  function hpClassShortRule_() {
+    if (state.rareType) return false;
+    if ((Number(state.streak) || 0) > 0) { var k = state.streakRewardClass; return k === 'word' || HP_ONLY_CATEGORY_IDS.indexOf(k) !== -1; }
+    const c = state.current && state.current.category;
+    return !!c && isHpEarningCategory_(c);
+  }
   function isHpEarningCategory_(catId) {
     return WORD_PROBLEM_CATEGORY_IDS.indexOf(catId) !== -1 || HP_ONLY_CATEGORY_IDS.indexOf(catId) !== -1;
   }
@@ -22718,7 +22728,7 @@
       const complete = isCategoryCompleteToday(state, c.id);
       const completeBadge = complete ? `<span class="cat-complete-badge">🌟コンプリート</span>` : '';
       const hpBadge = isHpEarningCategory_(c.id)
-        ? `<span class="cat-hp-badge" title="10問連続正解でHPが増える単元">❤️HP UP</span>`
+        ? `<span class="cat-hp-badge" title="3問連続正解（同じ種類）でHPが増える単元">❤️HP UP</span>`
         : '';
       const newBadge = isRecentlyAdded(c.addedDate, c.newBadgeDays) ? `<span class="cat-new-badge">NEW🌟</span>` : '';
       const rankBadge = renderCategoryRankBadge_(c.id);
@@ -23775,6 +23785,7 @@
     renderUsaCrossingBanner_();
     try { renderTeamBossBanner_(); } catch (eTbb) { }
     try { renderRewardFreezeBanner_(); } catch (eRfb) { }
+    try { renderHpStreak3Banner_(); } catch (eHs3) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
@@ -23821,7 +23832,7 @@
     const requiredStreak = isFuji ? fujiCurrentLeg_().streak
       : isBossFight ? worldBossCurrentSubBoss(state.worldBossActiveStage, bossSubIndex).streak
       : isOhachi ? OHACHI_REQUIRED_STREAK_
-      : (state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : state.rareType === 'marubatsukun' ? 1 : state.rareType ? 10 : wordChu1Rule_() ? WORD_CHU1_STREAK_ : normalEnemyStreak_());
+      : (state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : state.rareType === 'marubatsukun' ? 1 : state.rareType ? 10 : hpClassShortRule_() ? HP_CLASS_STREAK_ : normalEnemyStreak_());
     const hp = isFuji ? Math.max(0, fujiCurrentLeg_().streak - (Number(state.fujiLegStreak) || 0))
       : isBossFight ? worldBossRemainingHp_(state.worldBossActiveStage, bossSubIndex)
       : isOhachi ? Math.max(0, OHACHI_REQUIRED_STREAK_ - (Number(state.ohachiStreak) || 0))
@@ -23943,14 +23954,14 @@
     els.statExpSub.textContent = `算数・数学の経験値${state.exp}、理科の経験値${state.scienceExp}（Lv.${state.level}）`;
     els.statLevel.textContent = state.level;
     // 経験値は敵をたおしたときにまとめて入る。バーには今の敵への連続正解の分(1問=1)も足して見せる(バグ報告#15)
-    var expPending_ = (!isBossFight && !isFuji && !isFujiDescent && !isOhachi && requiredStreak > 0) ? Math.floor(Math.min(Number(state.streak) || 0, requiredStreak) * ((!state.rareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10) / requiredStreak) : 0;
+    var expPending_ = (!isBossFight && !isFuji && !isFujiDescent && !isOhachi && requiredStreak > 0) ? Math.floor(Math.min(Number(state.streak) || 0, requiredStreak) * ((!state.rareType && requiredStreak === HP_CLASS_STREAK_) ? HP_CLASS_STREAK_ : (!state.rareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10) / requiredStreak) : 0;
     var expInLv_ = Math.min(EXP_PER_LEVEL, ((state.exp + state.scienceExp) % EXP_PER_LEVEL) + expPending_);
     els.expBarInner.style.width = `${(expInLv_ / EXP_PER_LEVEL) * 100}%`;
     // バーの下の「経験値」に数も出す(算数・数学+理科の合計と、次のレベルまであと何か)(バグ報告#10)
     var expLb = document.getElementById('expLabel');
     // 数は今の経験値だけ(たおす前の分は足さない)。「あと」はバーと同じく今の敵への連続正解の分を引いて数え(バグ報告#55〜#57)、今の敵をたおせばレベルが上がるところまで来ていたらそう出す(バグ報告#21・#27)
     var expRest_ = EXP_PER_LEVEL - ((state.exp + state.scienceExp) % EXP_PER_LEVEL);
-    if (expLb) { var expSum = (Number(state.exp) || 0) + (Number(state.scienceExp) || 0); var enemyExpFull_ = state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!state.rareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10; var expCarry_ = Math.max(0, (expSum % EXP_PER_LEVEL) + enemyExpFull_ - EXP_PER_LEVEL) % EXP_PER_LEVEL; expLb.textContent = '経験値 ' + expSum + (state.level < MAX_LEVEL ? (expPending_ >= expRest_ ? '\nこの敵をたおすとLvアップ！' + (expCarry_ > 0 ? String.fromCharCode(10) + '（あまり' + expCarry_ + 'は次のLvへ）' : '') : '\n次のLvまであと' + (expRest_ - expPending_)) : ''); }
+    if (expLb) { var expSum = (Number(state.exp) || 0) + (Number(state.scienceExp) || 0); var enemyExpFull_ = state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!state.rareType && requiredStreak === HP_CLASS_STREAK_) ? HP_CLASS_STREAK_ : (!state.rareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10; var expCarry_ = Math.max(0, (expSum % EXP_PER_LEVEL) + enemyExpFull_ - EXP_PER_LEVEL) % EXP_PER_LEVEL; expLb.textContent = '経験値 ' + expSum + (state.level < MAX_LEVEL ? (expPending_ >= expRest_ ? '\nこの敵をたおすとLvアップ！' + (expCarry_ > 0 ? String.fromCharCode(10) + '（あまり' + expCarry_ + 'は次のLvへ）' : '') : '\n次のLvまであと' + (expRest_ - expPending_)) : ''); }
     updateUserAvatarBadge();
     updateWorldToggleVisibility();
     updateFujiToggleVisibility();
@@ -24672,7 +24683,7 @@
       : state.worldBossActiveStage ? worldBossCurrentSubBoss(state.worldBossActiveStage, bossSubIndexForWin).streak
       : state.ohachiActive ? OHACHI_REQUIRED_STREAK_
       : state.ohachiEasyActive ? OHACHI_EASY_REQUIRED_CORRECT_
-      : (state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : state.rareType === 'marubatsukun' ? 1 : state.rareType ? 10 : wordChu1Rule_() ? WORD_CHU1_STREAK_ : normalEnemyStreak_());
+      : (state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : state.rareType === 'marubatsukun' ? 1 : state.rareType ? 10 : hpClassShortRule_() ? HP_CLASS_STREAK_ : normalEnemyStreak_());
     if (isCorrect && state.ohachiActive && (Number(state.ohachiStreak) || 0) >= OHACHI_REQUIRED_STREAK_) {
       // お鉢巡り達成：MP/経験値の通常報酬ではなく、かかった時間に応じたHP
       // ボーナスの特別演出。
@@ -24747,7 +24758,7 @@
       // 経験値上限(正解数×1.4+500)を超えてレベルが戻されるため。
       // ごーまじは20問連続正解で倒すので経験値も20(1問あたり1。バグ報告#60)
       // ゼロドラゴンは15問で倒すので経験値も15(バグ報告#122・#123)
-      const expGainedThisWin_ = wasRareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : wasRareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!wasRareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10;
+      const expGainedThisWin_ = wasRareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : wasRareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!wasRareType && requiredStreak === HP_CLASS_STREAK_) ? HP_CLASS_STREAK_ : (!wasRareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10;
       state.exp += expGainedThisWin_;
       // レベルは算数・数学の経験値(exp)と理科の経験値(scienceExp)を合算して決まる。
       // 経験値そのものは科目ごとに別集計だが、レベルは1つに統一する。
@@ -25939,6 +25950,17 @@
       : '📢【大事なお知らせ】今月末で、📦宝箱は最大15個までになります。15個以上持っている人は、それまでに宝箱を開けてね。開けないと、15個以上の人は自動で15個に減ります。')
       + '宝箱を開けてもらえるMPは、1日の上限の100MPと関係なく入ります。'
       + (today < '2027-01-01' && have > 15 ? '（今あなたは宝箱を' + have + '個持っています）' : '');
+  }
+  // ⚡文章題・図形(❤️HP UPの単元)は3問連続正解でたおせる(2026-12-21〜)の告知。1月10日まで出す。
+  function renderHpStreak3Banner_() {
+    var b = document.getElementById('hpStreak3Banner');
+    if (!b) return;
+    if (todayKey() > '2027-01-10') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('hpStreak3BannerText');
+    if (t) t.textContent = '📢【変わりました】文章題と図形（「出題範囲を選ぶ」で❤️HP UPの印がついている単元）は、10問連続正解ではなく、3問連続正解で敵をたおせるようになりました！もらえるMP・HPは今までと同じです（文章題は40MP（中1の文章題は20MP）、HPは小学生+10・中学生+20）。'
+      + 'ただし、3問とも同じ種類（文章題どうし、または同じ図形の単元）のときだけです。ほかの単元がまざると、ふつうの敵（10問）になります。まちがえるとHPが1減って、連続正解は0にもどります。'
+      + '🥋黒帯の単元（小学生の単元は300問以上、中学生の単元は500問以上も）は、今までどおりMP・HPなしです。';
   }
   function renderRewardFreezeBanner_() {
     var b = document.getElementById('rewardFreezeBanner');

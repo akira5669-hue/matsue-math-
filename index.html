@@ -311,6 +311,10 @@
     </section>
 
     <!-- 🔒黒帯・500問以上の単元はMP・HPなし(2026-12-20〜)の告知(2026-12-06 先生の指示) -->
+    <!-- ⚡文章題・図形は3問連続正解でたおせる(2026-12-21〜)の告知 -->
+    <section class="mp-cap-banner eye-catch-frame" id="hpStreak3Banner" hidden>
+      <p class="mp-cap-banner-text" id="hpStreak3BannerText"></p>
+    </section>
     <section class="mp-cap-banner eye-catch-frame" id="rewardFreezeBanner" hidden>
       <p class="mp-cap-banner-text" id="rewardFreezeBannerText"></p>
     </section>
@@ -558,7 +562,7 @@
         <button type="button" class="login-tab" id="rankingTabStudyReportMonth" role="tab" aria-selected="false">勉強時間ランキング(今月累計)</button>
         <button type="button" class="login-tab" id="rankingTabReading" role="tab" aria-selected="false">読書ランキング</button>
       </div>
-      <p class="ranking-hp-hint" id="rankingHpHint" hidden>❤️ HPは、文章題（❤️HP UPマークのついた単元）を10問連続正解するごとに貯まります。今後、世界一周を進めるときにも使う予定です。</p>
+      <p class="ranking-hp-hint" id="rankingHpHint" hidden>❤️ HPは、文章題・図形（❤️HP UPマークのついた単元）を3問連続正解するごとに貯まります。今後、世界一周を進めるときにも使う予定です。</p>
       <div class="ken-levels" id="rankingKenTabs" hidden><button type="button" class="ghost-btn" data-n="3">かんたん</button><button type="button" class="ghost-btn" data-n="4">ふつう</button><button type="button" class="ghost-btn" data-n="5">むずかしい</button><button type="button" class="ghost-btn" data-n="6">超むずかしい</button></div>
       <p class="history-summary" id="rankingSummary">読み込み中…</p>
       <div class="ranking-list" id="rankingList"></div>
@@ -1322,7 +1326,7 @@
         <details class="manual-sec"><summary>❤️ HP（体力）</summary>
           <ul>
             <li>問題を間違えると<b>HPが1減ります</b>。</li>
-            <li>❤️HP UPマークのついた単元（文章題など）で敵を倒すと、<b>HP+10</b>（中学の単元は+20）。</li>
+            <li>❤️HP UPマークのついた単元（文章題など）で敵を倒すと（同じ種類の問題を<b>3問連続正解</b>で倒せる）、<b>HP+10</b>（中学の単元は+20）。</li>
             <li>🧊超絶！図形！トレーニング！！と🎓中学受験問題！は、正解でHP+1、間違えるとHP-1です。</li>
             <li><b>HPが0になるとゲームオーバー</b>になり、問題に答えられなくなります。ログアウトして、もう一度ログインし、文章題に1問正解するとHPが3回復します。</li>
             <li>🏪なんでも屋で回復アイテムが買えます：🍙おにぎり（HP+10）・🥩ステーキ（+30）・🌿薬草（+100）・爆裂薬草（+400）・超絶薬草（+1500）・命の水（+3000）。</li>
@@ -1777,7 +1781,7 @@
 <script src="news-data.js?v=20261217a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261221b"></script>
+<script src="app.js?v=20261221c"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
