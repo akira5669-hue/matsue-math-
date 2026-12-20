@@ -23803,6 +23803,7 @@
     try { renderTeamBossBanner_(); } catch (eTbb) { }
     try { renderRewardFreezeBanner_(); } catch (eRfb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
+    try { renderMpCap1226Banner_(); } catch (eMc) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
@@ -25978,6 +25979,21 @@
       + (today < '2027-01-01' && have > 15 ? '（今あなたは宝箱を' + have + '個持っています）' : '');
   }
   // ⚡文章題・図形(❤️HP UPの単元)は3問連続正解でたおせる(2026-12-21〜)の告知。1月10日まで出す。
+  // 📢 1日のMPの上限が12/26から変わるお知らせ(2026-12-21 先生の指示。1/10まで出す)
+  function renderMpCap1226Banner_() {
+    var b = document.getElementById('mpCap1226Banner');
+    if (!b) return;
+    var td = todayKey();
+    if (td > '2027-01-10') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('mpCap1226BannerText');
+    if (t) t.innerHTML = (td < CAP_CHANGE_DAY_1226_ ? '📢【12月26日（土）から】' : '📢【12月26日から変わりました】') + '<b>1日にもらえるMPの上限</b>が変わります！<br>'
+      + '🧮 計算問題：40MP → <b>30MP</b><br>'
+      + '📝📐 文章題と図形（❤️HP UPの単元）：あわせて <b>60MP</b>（今までは文章題40MP。図形は計算の枠でした）<br>'
+      + '🔬 理科：20MP（変わりません）<br>'
+      + '合計 100MP → <b>110MP</b>。文章題と図形をたくさん解くと、MPがもっとたまるよ！<br>'
+      + '<small>※ログインでもらえるMPは文章題・図形の枠、かずのかんかく・首都クイズ・アンサー10は計算の枠に入ります。</small>';
+  }
   function renderHpStreak3Banner_() {
     var b = document.getElementById('hpStreak3Banner');
     if (!b) return;
