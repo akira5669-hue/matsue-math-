@@ -3141,8 +3141,9 @@ img { -webkit-touch-callout: none; }
 /* 今の手順だけ太い枠。終わった手順はうすく、まだの手順はもっとうすく */
 .bk-step { margin: 10px 0; padding: 8px 6px; border: 3px solid transparent; border-radius: 16px; transition: border-color .2s, opacity .2s; }
 .bk-step.is-current { border-color: #f97316; background: #fff7ed; box-shadow: 0 0 0 3px rgba(249,115,22,.15); }
-.bk-step.is-done { opacity: .75; }
-.bk-step.is-later { opacity: .35; }
+/* うすくするのは中の文字やボタンだけ(シュートの場面の絵はうすくしない) */
+.bk-step.is-done > *:not(.bk-court) { opacity: .75; }
+.bk-step.is-later > *:not(.bk-court) { opacity: .35; }
 .bk-card .pk-btn.is-on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; outline: 3px solid #93c5fd; }
 .bk-card .pk-btn.is-on::before { content: '✔ '; }
 .bk-next { margin-top: 6px; font-weight: 900; }

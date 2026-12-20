@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261221b" />
+<link rel="stylesheet" href="style.css?v=20261221c" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -1228,7 +1228,20 @@
         <div class="gacha-title">🏀 バスケ 県大会決勝！</div>
         <div class="gacha-desc">🙏四国88ヶ所めぐりで讃岐（香川）の札所（88番まで）をすべてまわると<b>1回</b>できるよ。<br>残り1秒、<b>88対89</b>で1点負けている！最後のシュートを決めれば逆転勝ち！<b>入れば10MP</b>（1日の上限とは別）。<br>動くゲージを「ストップ！」で止めよう。<b>10割に近いほど入りやすい</b>（10割でちょうど50%）。HPを使うと、入る確率がもっと上がるよ。</div>
         <div class="bk-score"><span class="bk-team">松江塾</span> <b id="bkHome">88</b> − <b id="bkAway">89</b> <span class="bk-team">ライバル校</span><span class="bk-clock">⏱ 0:01</span></div>
-        <!-- 🏀シュートの場面(2026-12-21 先生の指示：もう少しリアルに)。右にゴール、選手はシュートの種類で位置がかわる -->
+        <div class="bk-step" data-bk-step="1">
+          <p class="survey-label">① シュートをえらぶ</p>
+          <div class="pk-btns" id="bkShots"><button type="button" class="ghost-btn pk-btn" data-bk-shot="layup">🏃 レイアップ</button><button type="button" class="ghost-btn pk-btn" data-bk-shot="shot">🏀 シュート</button><button type="button" class="ghost-btn pk-btn" data-bk-shot="three">🎯 3ポイント</button></div>
+        </div>
+        <div class="bk-step" data-bk-step="2">
+          <p class="survey-label">② HPを使う？（使わなくてもいいよ）</p>
+          <div class="pk-btns" id="bkShoes"><button type="button" class="ghost-btn pk-btn" data-bk-shoes="1">👟 スーパーシューズ<br><small>HP10 → +10%</small></button></div>
+          <div class="pk-btns" id="bkMoves"><button type="button" class="ghost-btn pk-btn" data-bk-move="none">わざなし<br><small>HP0</small></button><button type="button" class="ghost-btn pk-btn" data-bk-move="feint">🌀 フェイント<br><small>HP20 → +20%</small></button><button type="button" class="ghost-btn pk-btn" data-bk-move="double">💫 ダブルクラッチ<br><small>HP30 → +30%</small></button><button type="button" class="ghost-btn pk-btn" data-bk-move="dunk">💥 ダンク<br><small>HP50 → +50%</small></button></div>
+          <button type="button" class="ghost-btn bk-next" id="bkNext">これで決定 → ③へ</button>
+        </div>
+        <div class="bk-step" data-bk-step="3">
+          <p class="survey-label">③ ゲージを止めてシュート！</p>
+          <div class="bk-gauge-wrap"><div class="bk-gauge"><div class="bk-gauge-fill" id="bkFill"></div><div class="bk-gauge-mark">10割</div><div class="bk-gauge-zero">0</div></div><div class="bk-gauge-pct" id="bkPct">0割</div></div>
+        <!-- 🏀シュートの場面(2026-12-21 先生の指示：もう少しリアルに)。ゲージの下に出す(2026-12-21 先生の指示)。右にゴール、選手はシュートの種類で位置がかわる -->
         <svg class="bk-court" id="bkCourt" viewBox="0 0 320 200" aria-hidden="true">
           <rect x="0" y="0" width="320" height="200" fill="#1e293b"/>
           <rect x="0" y="150" width="320" height="50" fill="#d97706"/>
@@ -1246,19 +1259,6 @@
           <circle id="bkBallSvg" cx="0" cy="0" r="7" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
           <text id="bkCourtMsg" x="160" y="30" fill="#fff" font-size="16" font-weight="900" text-anchor="middle"></text>
         </svg>
-        <div class="bk-step" data-bk-step="1">
-          <p class="survey-label">① シュートをえらぶ</p>
-          <div class="pk-btns" id="bkShots"><button type="button" class="ghost-btn pk-btn" data-bk-shot="layup">🏃 レイアップ</button><button type="button" class="ghost-btn pk-btn" data-bk-shot="shot">🏀 シュート</button><button type="button" class="ghost-btn pk-btn" data-bk-shot="three">🎯 3ポイント</button></div>
-        </div>
-        <div class="bk-step" data-bk-step="2">
-          <p class="survey-label">② HPを使う？（使わなくてもいいよ）</p>
-          <div class="pk-btns" id="bkShoes"><button type="button" class="ghost-btn pk-btn" data-bk-shoes="1">👟 スーパーシューズ<br><small>HP10 → +10%</small></button></div>
-          <div class="pk-btns" id="bkMoves"><button type="button" class="ghost-btn pk-btn" data-bk-move="none">わざなし<br><small>HP0</small></button><button type="button" class="ghost-btn pk-btn" data-bk-move="feint">🌀 フェイント<br><small>HP20 → +20%</small></button><button type="button" class="ghost-btn pk-btn" data-bk-move="double">💫 ダブルクラッチ<br><small>HP30 → +30%</small></button><button type="button" class="ghost-btn pk-btn" data-bk-move="dunk">💥 ダンク<br><small>HP50 → +50%</small></button></div>
-          <button type="button" class="ghost-btn bk-next" id="bkNext">これで決定 → ③へ</button>
-        </div>
-        <div class="bk-step" data-bk-step="3">
-          <p class="survey-label">③ ゲージを止めてシュート！</p>
-          <div class="bk-gauge-wrap"><div class="bk-gauge"><div class="bk-gauge-fill" id="bkFill"></div><div class="bk-gauge-mark">10割</div><div class="bk-gauge-zero">0</div></div><div class="bk-gauge-pct" id="bkPct">0割</div></div>
         <p class="test-photo-hint" id="bkInfo"></p>
         <div class="gacha-out" id="bkOut"></div>
         <button type="button" class="primary-btn" id="bkBtn">▶ スタート</button>
