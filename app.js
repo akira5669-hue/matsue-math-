@@ -281,6 +281,11 @@
   var POINTS_DAILY_CAP_CALC = 40;
   var POINTS_DAILY_CAP_WORD = 40;
   var POINTS_DAILY_CAP_SCIENCE = 20;
+  // 2026-12-26〜(先生の指示 12/21)：計算30・文章題と図形(❤️HP UPの単元)あわせて60。図形のMPは文章題の枠に入れる。
+  // lib/handlers/sync.js の capCalcServer_/capWordServer_ と揃えること。
+  var CAP_CHANGE_DAY_1226_ = '2026-12-26';
+  function capCalc_() { return todayKey() >= CAP_CHANGE_DAY_1226_ ? 30 : POINTS_DAILY_CAP_CALC; }
+  function capWord_() { return todayKey() >= CAP_CHANGE_DAY_1226_ ? 60 : POINTS_DAILY_CAP_WORD; }
   var EXP_PER_LEVEL = 10;
   var MAX_LEVEL = 99999;
 
@@ -24763,10 +24768,12 @@
         state.curseBonusToday = curseBonusTodaySoFar + pointsToAdd;
         state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + pointsToAdd;
       } else {
-        const dailyCapForThis = wordReward ? POINTS_DAILY_CAP_WORD : POINTS_DAILY_CAP_CALC;
-        const todayBucketForThis = wordReward ? state.pointsTodayWord : state.pointsTodayCalc;
+        // 2026-12-26〜：図形(❤️HP UPの単元)のMPも文章題の枠(1日60)に入れる
+        const wordBucket_ = wordReward || (todayKey() >= CAP_CHANGE_DAY_1226_ && isHpEarningCategory_(catId) && pureStreak);
+        const dailyCapForThis = wordBucket_ ? capWord_() : capCalc_();
+        const todayBucketForThis = wordBucket_ ? state.pointsTodayWord : state.pointsTodayCalc;
         pointsToAdd = Math.max(0, Math.min(basePoints, dailyCapForThis - todayBucketForThis));
-        if (wordReward) state.pointsTodayWord += pointsToAdd; else state.pointsTodayCalc += pointsToAdd;
+        if (wordBucket_) state.pointsTodayWord += pointsToAdd; else state.pointsTodayCalc += pointsToAdd;
       }
       // コツコツガメの+10MPは、1日の上限とは別枠(上限を経由しないボーナス)で入れる
       if (wasRareType === 'kotsukotsugame') { pointsToAdd += KOTSUKOTSUGAME_BONUS_MP; state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + KOTSUKOTSUGAME_BONUS_MP; }
@@ -26257,7 +26264,7 @@
     var pointsToAdd = 0;
     var hpBonusAwarded = 0;
     if (!alreadyClaimedLoginBonusToday) {
-      pointsToAdd = Math.max(0, Math.min(LOGIN_GATE_REWARD_MP_, POINTS_DAILY_CAP_WORD - (Number(state.pointsTodayWord) || 0)));
+      pointsToAdd = Math.max(0, Math.min(LOGIN_GATE_REWARD_MP_, capWord_() - (Number(state.pointsTodayWord) || 0)));
       state.points += pointsToAdd;
       state.pointsToday += pointsToAdd;
       state.pointsTodayWord += pointsToAdd;
@@ -29779,7 +29786,7 @@
     var q = state.current;
     var today = todayKey();
     if (state.pointsDate !== today) { state.pointsDate = today; state.pointsToday = 0; state.pointsTodayCalc = 0; state.pointsTodayWord = 0; state.pointsTodayScience = 0; state.pointsTodayBonus = 0; state.curseBonusToday = 0; state.pointsTodayNews = 0; state.pointsTodaySakuzu = 0; }
-    var pointsToAdd = Math.max(0, Math.min(CAPITAL_QUIZ_BONUS_MP_, POINTS_DAILY_CAP_CALC - (Number(state.pointsTodayCalc) || 0)));
+    var pointsToAdd = Math.max(0, Math.min(CAPITAL_QUIZ_BONUS_MP_, capCalc_() - (Number(state.pointsTodayCalc) || 0)));
     state.pointsTodayCalc = (Number(state.pointsTodayCalc) || 0) + pointsToAdd;
     state.points += pointsToAdd;
     state.pointsToday += pointsToAdd;
@@ -35548,7 +35555,7 @@
       els.teamEventBannerText.textContent =
         `🤝 9月のチーム対抗経験値バトルは、${ev.startDate}からスタート予定！お楽しみに！\n` +
         `1チームおよそ30人で、期間中の経験値の上がり方を競います。最終的なチーム編成は開始直前に確定するので、新しく登録した人・最近また遊び始めた人もどこかのチームに入ります。\n` +
-        `📌 MPは1日最大100MP（計算40＋文章題40＋理科20）までで、ログイン時にもらえるMPもこの上限に含まれます（何度もログインし直しても増えません）。`;
+        `📌 MPは1日最大${todayKey() >= CAP_CHANGE_DAY_1226_ ? '110MP（計算30＋文章題と図形60＋理科20）' : '100MP（計算40＋文章題40＋理科20）'}までで、ログイン時にもらえるMPもこの上限に含まれます（何度もログインし直しても増えません）。`;
       return;
     }
     if (!my) {
@@ -36480,7 +36487,7 @@
     a.solved = true;
     var today = todayKey();
     if (state.pointsDate !== today) { state.pointsDate = today; state.pointsToday = 0; state.pointsTodayCalc = 0; state.pointsTodayWord = 0; state.pointsTodayScience = 0; state.pointsTodayBonus = 0; state.curseBonusToday = 0; state.pointsTodayNews = 0; state.pointsTodaySakuzu = 0; }
-    var pointsToAdd = Math.max(0, Math.min(ANSWER10_MP_, POINTS_DAILY_CAP_CALC - (Number(state.pointsTodayCalc) || 0)));
+    var pointsToAdd = Math.max(0, Math.min(ANSWER10_MP_, capCalc_() - (Number(state.pointsTodayCalc) || 0)));
     state.pointsTodayCalc = (Number(state.pointsTodayCalc) || 0) + pointsToAdd;
     state.points += pointsToAdd;
     state.pointsToday += pointsToAdd;
@@ -38990,7 +38997,7 @@
      分数・小数・速さ・図形などを学校で習う前に、本来は家庭で身につくような「数の感覚」を、絵を見ながら身につける。
      先生の指示：計算だけでなく、数の概念まで身につけられるように(例：みかんを分けて分数の考え)。
      テーマ：🍊分数(みかん)・📏小数(1Lます・ものさし)・🚶速さ・📐図形(折り紙)・💴大きな数(お金)。問題は端末で作り、答え合わせも端末。
-     解けるのは小学生だけ(と00001)。MP：1問正解で1MP、1日NS_MP_DAILY_(10)MPまで。計算のMP(pointsTodayCalc、1日POINTS_DAILY_CAP_CALC)に含める(2026-11-10 先生の指示)。
+     解けるのは小学生だけ(と00001)。MP：1問正解で1MP、1日NS_MP_DAILY_(10)MPまで。計算のMP(pointsTodayCalc、1日capCalc_())に含める(2026-11-10 先生の指示)。
      「今日何MPもらったか」はこの端末のlocalStorage(nsMp_<id>)で数える。計算の1日上限はサーバー(sync.js)でも守られる。
      MPが入るのは始まってから1か月(NS_MP_END_の前日 2026-12-09まで)だけ。そのあとも解けるが、1問正解で1HP・1日NS_MP_DAILY_(10)HPまで(nsHp_<id>で数える)(2026-11-11 先生の指示)。
      テーマを増やすときは NS_THEMES_ に足して、gens に問題を作る関数を入れる。 */
@@ -39411,7 +39418,7 @@
       }
       var today = todayKey();
       if (state.pointsDate !== today) { state.pointsDate = today; state.pointsToday = 0; state.pointsTodayCalc = 0; state.pointsTodayWord = 0; state.pointsTodayScience = 0; state.pointsTodayBonus = 0; state.curseBonusToday = 0; state.pointsTodayNews = 0; state.pointsTodaySakuzu = 0; }
-      var add = Math.max(0, Math.min(1, NS_MP_DAILY_ - got, POINTS_DAILY_CAP_CALC - (Number(state.pointsTodayCalc) || 0)));
+      var add = Math.max(0, Math.min(1, NS_MP_DAILY_ - got, capCalc_() - (Number(state.pointsTodayCalc) || 0)));
       if (add <= 0) return 0;
       state.pointsTodayCalc = (Number(state.pointsTodayCalc) || 0) + add;
       state.points += add;
