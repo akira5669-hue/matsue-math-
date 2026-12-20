@@ -21640,7 +21640,7 @@
   // 単元グループ。MPは学年に関わらず固定40(2026-11-14〜。1日の文章題上限40に合わせた。バグ報告#51)、経験値は通常どおり+10、さらにおまけで
   // 新ステータス「HP」も+10稼げる。
   const WORD_PROBLEM_CATEGORY_IDS = ['propApplyRanking1', 'decWordProblem5', 'fracWordProblem6', 'timesWordProblem4', 'eqWordProblem1', 'eqWordProblemAdv1', 'simulEqWordProblem2', 'simulEqWordProblemAdv2', 'quadEqWordProblem3', 'quartileBoxplot2']; // 箱ひげ図はバグ報告#169で文章題に(2026-12-12 先生のOK);
-  const WORD_PROBLEM_FIXED_MP = 40;
+  const WORD_PROBLEM_FIXED_MP = 10; // 2026-12-21 先生の指示：3問連続正解で10MP(前は10問で40MP)
   // 約数と倍数：中学入試レベル(小5)は、文章題グループには入れず(HPは付与しない)、
   // 勝利報酬のMPだけ学年に関わらず固定20とする。
   const DIVISOR_MULTIPLE_ADVANCED5_FIXED_MP = 20;
@@ -21661,7 +21661,7 @@
   // 中1の文章題(2026-11-16 先生の指示)：連続正解がぜんぶ文章題で、いちばん低い学年が中1なら、
   // 5問連続正解で敵を撃破して20MP。1日の文章題のMP上限(POINTS_DAILY_CAP_WORD=40)は同じ。ほかの学年の文章題は今までどおり。
   const WORD_CHU1_STREAK_ = 5;
-  const WORD_CHU1_MP_ = 20;
+  const WORD_CHU1_MP_ = 10; // 2026-12-21 先生の指示：中1の文章題もほかと同じ10MP
   function wordChu1Rule_() {
     if (state.rareType) return false;
     if ((Number(state.streak) || 0) > 0) return state.streakRewardClass === 'word' && state.streakMinGrade === '中1';
@@ -25958,7 +25958,7 @@
     if (todayKey() > '2027-01-10') { b.hidden = true; return; }
     b.hidden = false;
     var t = document.getElementById('hpStreak3BannerText');
-    if (t) t.textContent = '📢【変わりました】文章題と図形（「出題範囲を選ぶ」で❤️HP UPの印がついている単元）は、10問連続正解ではなく、3問連続正解で敵をたおせるようになりました！もらえるMP・HPは今までと同じです（文章題は40MP（中1の文章題は20MP）、HPは小学生+10・中学生+20）。'
+    if (t) t.textContent = '📢【変わりました】文章題と図形（「出題範囲を選ぶ」で❤️HP UPの印がついている単元）は、10問連続正解ではなく、3問連続正解で敵をたおせるようになりました！文章題のMPは、たおすたびに10MP（中1の文章題も10MP。1日40MPまで）。図形のMPは今までどおりです。HPは今までと同じ（小学生+10・中学生+20）です。'
       + 'ただし、3問とも同じ種類（文章題どうし、または同じ図形の単元）のときだけです。ほかの単元がまざると、ふつうの敵（10問）になります。まちがえるとHPが1減って、連続正解は0にもどります。'
       + '🥋黒帯の単元（小学生の単元は300問以上、中学生の単元は500問以上も）は、今までどおりMP・HPなしです。';
   }
