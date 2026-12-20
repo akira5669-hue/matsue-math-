@@ -39218,7 +39218,11 @@
       if (!themes.some(function (t) { return t.id === nw.theme; })) { nw.theme = 'all'; nw.deck = []; }
       var rl = newsRangeLabel_();
       if ($('newsRange')) $('newsRange').textContent = rl;
-      if ($('newsRange2')) $('newsRange2').textContent = rl.replace(/^d+年/, '').replace(/d+年/g, '');
+      if ($('newsRange2')) $('newsRange2').textContent = rl.replace(/^\d+年/, '').replace(/\d+年/g, '');
+      // 2026-12-20 先生の指示：小学生には小学生向けの説明にする(中学生向けは「高校入試の社会でも…」)
+      if ($('newsLead')) $('newsLead').textContent = newsElem_()
+        ? '小学生向けの、やさしい問題が出るよ。ニュースを知ると、日本や世界で今どんなことが起きているかが分かって、社会の勉強がもっとおもしろくなるよ。中学受験でも、時事問題はよく出るよ。わからなかったら、おうちの人にもニュースのことを聞いてみよう！'
+        : '高校入試の社会でも、時事問題はよく出るよ。ニュースと一緒に、教科書で習うしくみ（国会・選挙・憲法・経済）も確認しよう。';
       $('newsThemes').innerHTML = themes.map(function (t) {
         return '<button type="button" class="ghost-btn ns-theme' + (t.id === nw.theme ? ' is-on' : '') + '" data-news-theme="' + t.id + '">' + t.label + '</button>';
       }).join('');
