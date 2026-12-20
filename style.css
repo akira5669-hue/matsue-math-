@@ -3131,8 +3131,24 @@ img { -webkit-touch-callout: none; }
 .bk-score b { font-size: 26px; color: #fff; }
 .bk-team { font-size: 12px; color: #cbd5e1; }
 .bk-clock { display: block; font-size: 13px; color: #f87171; }
-.bk-gauge { position: relative; height: 26px; margin: 8px 0; border-radius: 999px; background: linear-gradient(90deg, #e5e7eb, #fde68a 70%, #f97316); border: 2px solid #334155; overflow: hidden; }
-.bk-gauge-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; background: rgba(37, 99, 235, 0.55); border-right: 4px solid #1d4ed8; }
-.bk-gauge-mark { position: absolute; right: 4px; top: 3px; font-size: 12px; font-weight: 900; color: #7c2d12; }
+/* 2026-12-21 先生の指示：ゲージは縦。下が0割・上が10割 */
+.bk-gauge-wrap { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin: 8px 0; }
+.bk-gauge { position: relative; width: 54px; height: 200px; border-radius: 14px; background: linear-gradient(0deg, #e5e7eb, #fde68a 70%, #f97316); border: 3px solid #334155; overflow: hidden; }
+.bk-gauge-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: rgba(37, 99, 235, 0.6); border-top: 5px solid #1d4ed8; }
+.bk-gauge-mark { position: absolute; left: 0; right: 0; top: 2px; text-align: center; font-size: 12px; font-weight: 900; color: #7c2d12; }
+.bk-gauge-zero { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 12px; font-weight: 900; color: #475569; }
+.bk-gauge-pct { font-family: var(--font-mono); font-size: 28px; font-weight: 900; color: #1d4ed8; min-width: 3.5em; }
+/* 今の手順だけ太い枠。終わった手順はうすく、まだの手順はもっとうすく */
+.bk-step { margin: 10px 0; padding: 8px 6px; border: 3px solid transparent; border-radius: 16px; transition: border-color .2s, opacity .2s; }
+.bk-step.is-current { border-color: #f97316; background: #fff7ed; box-shadow: 0 0 0 3px rgba(249,115,22,.15); }
+.bk-step.is-done { opacity: .75; }
+.bk-step.is-later { opacity: .35; }
+.bk-card .pk-btn.is-on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; outline: 3px solid #93c5fd; }
+.bk-card .pk-btn.is-on::before { content: '✔ '; }
+.bk-next { margin-top: 6px; font-weight: 900; }
 .bk-ball { display: inline-block; font-size: 40px; animation: bkFly 0.9s ease-out; }
 @keyframes bkFly { 0% { transform: translate(-60px, 40px) scale(0.8); } 60% { transform: translate(0, -30px) scale(1.1); } 100% { transform: translate(0, 0) scale(1); } }
+.bk-court { display: block; width: 100%; max-width: 420px; margin: 8px auto; border-radius: 12px; }
+.bk-net { transform-origin: 275px 80px; }
+.bk-net.is-swish { animation: bkSwish .5s ease-out; }
+@keyframes bkSwish { 0% { transform: scaleY(1); } 40% { transform: scaleY(1.35); } 100% { transform: scaleY(1); } }

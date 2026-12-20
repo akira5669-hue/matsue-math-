@@ -31479,7 +31479,80 @@
   // 🏀バスケ 県大会決勝(2026-12-21 先生の指示。サーバー shikoku.js handleShikokuBasket)
   var BK_SHOT_LABEL_ = { layup: '🏃 レイアップ', shot: '🏀 シュート', three: '🎯 3ポイント' };
   var BK_MOVE_ = { none: { hp: 0, add: 0, label: '' }, feint: { hp: 20, add: 20, label: '🌀 フェイント' }, double: { hp: 30, add: 30, label: '💫 ダブルクラッチ' }, dunk: { hp: 50, add: 50, label: '💥 ダンク' } };
-  var bk_ = { shot: 'layup', move: 'none', shoes: false, running: false, busy: false, played: false, v: 0, dir: 1, raf: 0, last: 0 };
+  // step：今の手順(1=シュートをえらぶ・2=HPを使うか・3=ゲージ)。shotは①でえらぶまで空(2026-12-21 先生の指示：えらんだら枠が次の手順へうつる)
+  var bk_ = { step: 1, shot: '', move: 'none', shoes: false, running: false, busy: false, played: false, v: 0, dir: 1, raf: 0, last: 0 };
+  // 🏀シュートの場面(SVG bkCourt)。選手の位置：レイアップはゴールの近く・シュートは真ん中・3ポイントはラインの外
+  var BK_POS_X_ = { '': 150, layup: 225, shot: 160, three: 80 };
+  var BK_RIM_ = { x: 275, y: 80 };
+  function bkPlace_(x, y, ballX, ballY) {
+    var fig = document.getElementById('bkPlayerFig'), ball = document.getElementById('bkBallSvg');
+    if (fig) { fig.setAttribute('x', x.toFixed(1)); fig.setAttribute('y', y.toFixed(1)); }
+    if (ball) { ball.setAttribute('cx', ballX.toFixed(1)); ball.setAttribute('cy', ballY.toFixed(1)); }
+  }
+  function bkCourtIdle_() {
+    if (bk_.anim) return;
+    var x = BK_POS_X_[bk_.shot || ''];
+    bkPlace_(x, 150, x + 12, 128);
+    var m = document.getElementById('bkCourtMsg'); if (m && !bk_.busy) m.textContent = '';
+  }
+  // 結果が決まってから、ボールが飛ぶ動き。made：入る / 入らない。終わったら done()
+  function bkAnimate_(res, done) {
+    var px = BK_POS_X_[res.shot] || 160, dunk = res.move === 'dunk';
+    var msg = document.getElementById('bkCourtMsg');
+    var net = document.getElementById('bkNet');
+    if (net) net.classList.remove('is-swish');
+    var moveTxt = { feint: '🌀 フェイント！', double: '💫 ダブルクラッチ！', dunk: '💥 ダンク！' }[res.move] || (res.shot === 'three' ? '🎯 3ポイント！' : res.shot === 'layup' ? '🏃 レイアップ！' : '🏀 シュート！');
+    if (msg) msg.textContent = moveTxt;
+    bk_.anim = true;
+    var t0 = 0, hitPlayed = false;
+    // 動きの区切り(ミリ秒)：かまえ・ジャンプ → ボールが飛ぶ → 入る/はじかれる
+    var prep = res.move === 'feint' || res.move === 'double' ? 650 : 350, fly = dunk ? 350 : res.shot === 'three' ? 1100 : res.shot === 'shot' ? 950 : 700, after = 900;
+    var startX = dunk ? 250 : px;
+    function step(t) {
+      if (!t0) t0 = t;
+      var e = t - t0, x, y, bx, by;
+      if (e < prep) {
+        var k = e / prep;
+        if (res.move === 'feint') { x = px + Math.sin(k * Math.PI * 2) * 14; y = 150; }
+        else if (res.move === 'double') { x = px; y = 150 - Math.sin(k * Math.PI) * 30; }
+        else if (dunk) { x = px + (250 - px) * k; y = 150 - Math.sin(k * Math.PI / 2) * 70; }
+        else { x = px; y = 150 - Math.sin(k * Math.PI / 2) * (res.shot === 'layup' ? 30 : 18); }
+        bkPlace_(x, y, x + 12, y - 22);
+      } else if (e < prep + fly) {
+        var u = (e - prep) / fly;
+        var pyTop = dunk ? 80 : 150 - (res.shot === 'layup' ? 30 : 18);
+        var sx = startX + 12, sy = pyTop - 22;
+        // 入るときはリングの真ん中、はずれるときはリングの手前のふち(275-14)へ
+        var tx = res.made ? BK_RIM_.x : BK_RIM_.x - 14, ty = BK_RIM_.y - 6;
+        var apex = dunk ? 10 : res.shot === 'three' ? 120 : res.shot === 'shot' ? 95 : 55;
+        bx = sx + (tx - sx) * u;
+        by = sy + (ty - sy) * u - apex * 4 * u * (1 - u);
+        var fx = dunk ? startX + (BK_RIM_.x - 30 - startX) * u : startX;
+        var fy = dunk ? 80 : pyTop + (150 - pyTop) * u;
+        bkPlace_(fx, fy, bx, by);
+      } else if (e < prep + fly + after) {
+        var w = (e - prep - fly) / after;
+        var fx2 = dunk ? BK_RIM_.x - 30 : startX, fy2 = dunk ? 80 + 70 * Math.min(1, w * 2) : 150;
+        if (res.made) {
+          // ネットを通って下に落ちる
+          if (net && !net.classList.contains('is-swish')) { net.classList.add('is-swish'); try { playSfx_('correct'); } catch (e1) { } }
+          bx = BK_RIM_.x; by = BK_RIM_.y - 6 + w * 74;
+        } else {
+          // リングに当たって、はねて外へ
+          if (!hitPlayed) { hitPlayed = true; try { playSfx_('hit'); } catch (e2) { } }
+          bx = BK_RIM_.x - 14 - w * 90; by = BK_RIM_.y - 6 - Math.sin(w * Math.PI) * 45 + w * 70;
+        }
+        bkPlace_(fx2, fy2, bx, Math.min(by, 143));
+      } else {
+        bk_.anim = false;
+        if (msg) msg.textContent = res.made ? '🎉 入った！！' : '💨 はずれた…';
+        done();
+        return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
   function bkCost_() { return (bk_.shoes ? 10 : 0) + BK_MOVE_[bk_.move].hp; }
   function bkRender_() {
     var card = document.getElementById('bkCard');
@@ -31487,6 +31560,14 @@
     var left = Number(shikokuBonus_.basket) || 0;
     card.hidden = !loadSession() || !(left > 0 || isAdminSession_() || bk_.played || bk_.busy || bk_.running);
     if (card.hidden) return;
+    Array.prototype.forEach.call(card.querySelectorAll('[data-bk-step]'), function (st) {
+      var n = Number(st.getAttribute('data-bk-step'));
+      st.classList.toggle('is-current', n === bk_.step);
+      st.classList.toggle('is-done', n < bk_.step);
+      st.classList.toggle('is-later', n > bk_.step);
+    });
+    var nx = document.getElementById('bkNext'); if (nx) nx.hidden = bk_.step !== 2;
+    bkCourtIdle_();
     Array.prototype.forEach.call(card.querySelectorAll('[data-bk-shot]'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-bk-shot') === bk_.shot); b.disabled = bk_.running || bk_.busy; });
     Array.prototype.forEach.call(card.querySelectorAll('[data-bk-move]'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-bk-move') === bk_.move); b.disabled = bk_.running || bk_.busy; });
     Array.prototype.forEach.call(card.querySelectorAll('[data-bk-shoes]'), function (b) { b.classList.toggle('is-on', bk_.shoes); b.disabled = bk_.running || bk_.busy; });
@@ -31496,21 +31577,21 @@
     var btn = document.getElementById('bkBtn');
     if (btn) {
       if (bk_.running) { btn.disabled = false; btn.textContent = '✋ ストップ！（シュート）'; }
-      else { btn.disabled = bk_.busy || (left <= 0 && !isAdminSession_()); btn.textContent = bk_.busy ? '…' : isAdminSession_() ? '▶ スタート（🧪先生のテスト：何回でも）' : left > 0 ? '▶ スタート（あと' + left + '回）' : '🏀 もう試合は終わったよ'; }
+      else { btn.disabled = bk_.busy || bk_.step !== 3 || (left <= 0 && !isAdminSession_()); btn.textContent = bk_.busy ? '…' : isAdminSession_() ? '▶ スタート（🧪先生のテスト：何回でも）' : left > 0 ? '▶ スタート（あと' + left + '回）' : '🏀 もう試合は終わったよ'; }
     }
   }
   function bkFrame_(t) {
     if (!bk_.running) return;
     var dt = bk_.last ? Math.min(50, t - bk_.last) : 16;
     bk_.last = t;
-    bk_.v += bk_.dir * dt * 0.16; // 0→100 が約0.6秒
-    if (bk_.v >= 100) { bk_.v = 100; bk_.dir = -1; }
-    if (bk_.v <= 0) { bk_.v = 0; bk_.dir = 1; }
-    var f = document.getElementById('bkFill'); if (f) f.style.width = bk_.v.toFixed(1) + '%';
+    bk_.v += dt * 0.16; // 0→10割が約0.6秒。10割をこえたら0からまた上がる(2026-12-21 先生の指示)
+    if (bk_.v > 100) bk_.v = 0;
+    var f = document.getElementById('bkFill'); if (f) f.style.height = bk_.v.toFixed(1) + '%';
+    var pc = document.getElementById('bkPct'); if (pc) pc.textContent = (bk_.v / 10).toFixed(1) + '割';
     bk_.raf = requestAnimationFrame(bkFrame_);
   }
   function bkStart_() {
-    if (bk_.running || bk_.busy) return;
+    if (bk_.running || bk_.busy || bk_.step !== 3 || !bk_.shot) return;
     if (!isAdminSession_() && !((Number(shikokuBonus_.basket) || 0) > 0)) return;
     if (bkCost_() > 0 && !((Number(state.hp) || 0) > bkCost_())) { window.alert('HPが足りないよ（HPを' + bkCost_() + '使うには、HPが' + (bkCost_() + 1) + '以上いるよ）。'); return; }
     bk_.running = true; bk_.v = 0; bk_.dir = 1; bk_.last = 0;
@@ -31529,11 +31610,11 @@
     bkRender_();
     var out = document.getElementById('bkOut');
     var moveLabel = BK_MOVE_[bk_.move].label;
-    if (out) out.innerHTML = 'ゲージ <b>' + (gauge / 10).toFixed(1) + '割</b>！' + (bk_.shoes ? '👟' : '') + (moveLabel ? moveLabel + 'から、' : '') + BK_SHOT_LABEL_[bk_.shot] + '…！<br><span class="bk-ball">🏀</span>';
+    if (out) out.innerHTML = 'ゲージ <b>' + (gauge / 10).toFixed(1) + '割</b>！' + (bk_.shoes ? '👟' : '') + (moveLabel ? moveLabel + 'から、' : '') + BK_SHOT_LABEL_[bk_.shot] + '…！';
     try { playSfx_('spin'); } catch (e) { }
     var started = Date.now();
     apiPost('shikokuBasket', { id: session.id, shot: bk_.shot, move: bk_.move, shoes: bk_.shoes, gauge: gauge }).then(function (res) {
-      setTimeout(function () {
+      var showRes_ = function () {
         bk_.busy = false;
         if (!res || !res.ok) {
           if (out) out.innerHTML = res && res.error === 'insufficient_hp' ? 'HPが足りないよ。' : res && res.error === 'no_play' ? '今はできないよ。' : 'うまくできませんでした。もう一度ためしてね（回数はへっていません）。';
@@ -31554,8 +31635,10 @@
           : '<div class="enemy-quote-banner">💨 リングにはじかれた…ブザーが鳴って、88対89で試合終了…</div>')
           + '<small>（入る確率は ' + res.p + '% だったよ）</small>';
         try { playSfx_(res.made ? 'jackpot' : 'wrong'); } catch (e3) { }
+        bk_.step = 1; bk_.shot = ''; bk_.move = 'none'; bk_.shoes = false;
         bkRender_();
-      }, Math.max(0, 1000 - (Date.now() - started)));
+      };
+      if (res && res.ok) bkAnimate_(res, showRes_); else setTimeout(showRes_, Math.max(0, 600 - (Date.now() - started)));
     }).catch(function () {
       bk_.busy = false;
       if (out) out.innerHTML = '通信に失敗しました。もう一度ためしてね（回数はへっていません）。';
@@ -31568,9 +31651,11 @@
     card.addEventListener('click', function (e) {
       if (bk_.running || bk_.busy) { if (e.target.closest('#bkBtn')) bkShoot_(); return; }
       var b;
-      if ((b = e.target.closest('[data-bk-shot]'))) { bk_.shot = b.getAttribute('data-bk-shot'); bkRender_(); return; }
-      if ((b = e.target.closest('[data-bk-move]'))) { bk_.move = b.getAttribute('data-bk-move'); bkRender_(); return; }
-      if (e.target.closest('[data-bk-shoes]')) { bk_.shoes = !bk_.shoes; bkRender_(); return; }
+      // ①をえらぶと②へ、②で「これで決定」を押すと③へ。前の手順を押すと、その手順にもどる
+      if ((b = e.target.closest('[data-bk-shot]'))) { bk_.shot = b.getAttribute('data-bk-shot'); bk_.step = 2; bkRender_(); return; }
+      if ((b = e.target.closest('[data-bk-move]'))) { if (bk_.step < 2) return; bk_.move = b.getAttribute('data-bk-move'); bk_.step = 2; bkRender_(); return; }
+      if (e.target.closest('[data-bk-shoes]')) { if (bk_.step < 2) return; bk_.shoes = !bk_.shoes; bk_.step = 2; bkRender_(); return; }
+      if (e.target.closest('#bkNext')) { if (bk_.shot) { bk_.step = 3; bkRender_(); } return; }
       if (e.target.closest('#bkBtn')) { var home = document.getElementById('bkHome'); if (home) home.textContent = '88'; bkStart_(); }
     });
   })();
