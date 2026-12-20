@@ -39870,6 +39870,14 @@
           extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 ' + BOSS_NAME_ + 'を倒した！「あきらめなかった…だと…しゅわ〜…」<br>🙏 <b>結願</b>おめでとう！88ヶ所をすべてまわりきった！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで呪文「アキラメルーラ」が使えるよ）</div>';
           cur = null;
         }
+        // 2026-12-21 先生の指示：四国88ヶ所でもレベルが上がる。札所に着くと経験値+10(10問)、アキラメソーダを倒すと+30(30問)。
+        // (正解はサーバー(shikoku.js)で logged_correct_count にも数えるので、経験値の上限で戻されない)
+        var skExp = (res.arrived > 0 ? 10 : 0) + (res.bossDefeatedNow ? 30 : 0);
+        if (skExp > 0) {
+          state.exp = (Number(state.exp) || 0) + skExp;
+          var skLv = Math.min(MAX_LEVEL, Math.floor(((Number(state.exp) || 0) + (Number(state.scienceExp) || 0)) / EXP_PER_LEVEL) + 1);
+          if (skLv > state.level) { state.level = skLv; extra += '<div class="win-banner">⬆️ レベルアップ！ Lv.' + skLv + ' になった！</div>'; }
+        }
         lastFb += extra;
         saveGameState(state);
         syncPointsNow_(id);
