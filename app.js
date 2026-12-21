@@ -26264,7 +26264,7 @@
         + (today >= USA_CROSSING_START_ ? '📣【お知らせ】上の学年の問題は10周目から出るよ！（9周目までは自分の学年と下の学年だけ。2つ上の学年はどの周も出ません）' : '')
         + (today >= USA_CROSSING_START_ ? '📣「ごほうびガチャ」は「🎰ガチャ」のページに引っこしたよ！（アメリカ横断のカードのボタンからも行けるよ）' : '')
         + '理科の問題に3問正解するごとに1州進み、全50州の制覇をめざそう！1周目は自分の学年の問題、2周目からは下の学年、10周目からは1つ上の学年の問題もまざるよ。参加は無料。1州進むごとに+1MP（1日のMPの上限とは別にもらえる）。'
-        + '50州を制覇すると、1周目はHP+1000と宝石・宝箱がもらえるよ！何周でも挑戦できて、「ごほうびガチャ」は、毎周 1州目・26州目・ゴール（50州目）で1回ずつまわせるよ（ゴールは4周目から3回）！11州目・36州目では、20MPか50HPを払えば1回まわせるよ。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえるよ。周回のごほうびで🔥ソードももらえるよ！10周目＝🔴レッドソード（攻撃力1500・レベル1000から・使うたびにHP-150）、20周目＝🔵ブルーソード（攻撃力2000・レベル1500から・HP-200）、30周目＝🟣パープルソード（攻撃力2500・レベル2000から・HP-250）。ボス戦で何度でも使えるよ！通った州は地図に色がつくよ。'
+        + '50州を制覇すると、1周目はHP+1000と宝石・宝箱がもらえるよ！何周でも挑戦できて、「ごほうびガチャ」は、毎周 1州目・26州目・ゴール（50州目）で1回ずつまわせるよ（ゴールは4周目から3回）！11州目・36州目では、20MPか50HPを払えば1回まわせるよ。交番に届けたメダルは、次の無料ガチャのところ（1州目・26州目・ゴール）で1枚につき1回ふえるよ（11州目・36州目のお金を払うガチャ屋さんでは、ふえないよ）。周回のごほうびで🔥ソードももらえるよ！10周目＝🔴レッドソード（攻撃力1500・レベル1000から・使うたびにHP-150）、20周目＝🔵ブルーソード（攻撃力2000・レベル1500から・HP-200）、30周目＝🟣パープルソード（攻撃力2500・レベル2000から・HP-250）。ボス戦で何度でも使えるよ！通った州は地図に色がつくよ。'
         + 'まちがえるとHP-5。とちゅうには詐欺や誘惑のわな、道に落ちているガチャのメダルも…！平日は1日1周、土日は1日3周まで。別の端末でも続きから挑戦できます。12月24日まで（ごほうびガチャも24日まで。のこった回数は25日から引けなくなるよ）。';
     }
   }
@@ -31711,7 +31711,7 @@
     else state.usaMedalsKept = (Number(state.usaMedalsKept) || 0) + 1;
     touchUsaRun_();
     return deliver
-      ? '<div class="item-gain-banner">👮 ガチャのメダルを交番に届けた。おまわりさん「えらいね、ありがとう！」</div>'
+      ? '<div class="item-gain-banner">👮 ガチャのメダルを交番に届けた。おまわりさん「えらいね、ありがとう！」<br>（次の無料ガチャのところ（1州目・26州目・ゴール）で、ごほうびガチャが1回ふえるよ。11州目・36州目のお金を払うガチャ屋さんでは、ふえないよ）</div>'
       : '<div class="item-gain-banner">🪙 ガチャのメダルを、そのままポケットに入れた…</div>';
   }
   // 旅の最後(completed=周を達成)：届けたメダルはガチャに、持っていたメダルは落としてなくす。
@@ -31812,6 +31812,7 @@
     var left = Number(shikokuBonus_.gacha) || 0;
     box.hidden = !loadSession() || !(left > 0 || isAdminSession_() || jpGachaPlayed_ || jpGachaBusy_);
     var btn = document.getElementById('jpGachaBtn');
+    gmPriceSet_('jpGachaPrice', left); // バグ報告#244
     if (btn) { btn.disabled = jpGachaBusy_ || (left <= 0 && !isAdminSession_()); btn.textContent = isAdminSession_() ? '🎰 ガチャをまわす（🧪先生のテスト：何回でも）' : left > 0 ? '🎰 ガチャをまわす（のこり' + left + '回）' : '🎰 もうまわしたよ'; }
   }
   // ガチャのページを開いたとき：四国のごほうびの残りを聞いて、日本のガチャ・ユルユルUFOを出す
@@ -32087,6 +32088,10 @@
       renderJpGacha_();
     });
   }
+  function gmPriceSet_(id, left) {
+    var el = document.getElementById(id); if (!el) return;
+    el.textContent = isAdminSession_() ? 'テスト' : 'のこり' + Math.max(0, Number(left) || 0) + '回';
+  }
   function usaGachaLeft_() {
     if (isAdminSession_()) return 5; // 先生はテスト用に何回でも
     return Math.max(0, usaGachaGranted_(Number(state.usaCrossingLaps) || 0) + (Number(state.usaMedalSpins) || 0) - (Number(state.usaGachaUsed) || 0));
@@ -32103,9 +32108,10 @@
     var left = usaGachaLeft_();
     if (go) go.textContent = left > 0 ? '🎰 ごほうびガチャをまわしに行く（のこり' + left + '回）→「🎰ガチャ」のページ' : '🎰 ごほうびガチャは「🎰ガチャ」のページにあるよ';
     var btn = document.getElementById('usaGachaBtn');
+    gmPriceSet_('usaGachaPrice', left); // バグ報告#244：機械の札がいつも「1回」だった
     var info = document.getElementById('usaGachaInfo');
     if (btn) { btn.disabled = left <= 0 || usaGachaBusy_; btn.textContent = isAdminSession_() ? '🎰 ガチャをまわす（🧪先生のテスト：何回でも）' : left > 0 ? '🎰 ガチャをまわす（のこり' + left + '回）' : '🎰 今まわせるガチャはないよ（次の周を達成するとまわせる）'; }
-    if (info) info.textContent = usaLines_('毎周、1州目・26州目・ゴール（50州目）で1回ずつガチャがまわせるよ（ゴールは4周目から3回）。11州目・36州目では、20MPか50HPを払うと1回まわせるよ。交番に届けたメダルは、次のガチャのところで1枚につき1回ふえるよ。' + ((Number(state.usaMedalsDelivered) || 0) > 0 ? '（今、届けたメダル' + state.usaMedalsDelivered + '枚）' : '') + '出るもの：💎宝石（★3〜★5）、🌈虹色・🥇金・🥈銀の宝箱、⚔️ドラゴンソード、🌱種や実、🗝️鍵、🥩ステーキ、🍙おにぎり。🔥ガチャとは別に、10周目で「レッドソード」（攻撃力1500・レベル1000から・HP-150）、20周目で「ブルーソード」（攻撃力2000・レベル1500から・HP-200）、30周目で「パープルソード」（攻撃力2500・レベル2000から・HP-250）がもらえるよ！');
+    if (info) info.textContent = usaLines_('毎周、1州目・26州目・ゴール（50州目）で1回ずつガチャがまわせるよ（ゴールは4周目から3回）。11州目・36州目では、20MPか50HPを払うと1回まわせるよ。交番に届けたメダルは、次の無料ガチャのところ（1州目・26州目・ゴール）で1枚につき1回ふえるよ（11州目・36州目のお金を払うガチャ屋さんでは、ふえないよ）。' + ((Number(state.usaMedalsDelivered) || 0) > 0 ? '（今、届けたメダル' + state.usaMedalsDelivered + '枚）' : '') + '出るもの：💎宝石（★3〜★5）、🌈虹色・🥇金・🥈銀の宝箱、⚔️ドラゴンソード、🌱種や実、🗝️鍵、🥩ステーキ、🍙おにぎり。🔥ガチャとは別に、10周目で「レッドソード」（攻撃力1500・レベル1000から・HP-150）、20周目で「ブルーソード」（攻撃力2000・レベル1500から・HP-200）、30周目で「パープルソード」（攻撃力2500・レベル2000から・HP-250）がもらえるよ！');
   }
   function applyUsaGachaPrize_(res) {
     state.treasureItems = state.treasureItems || {};
