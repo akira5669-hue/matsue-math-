@@ -3106,6 +3106,9 @@
     { id: 'examProb3', label: '🎓高校入試：確率（中3）', gen: genExamProb3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
     { id: 'examPattern3', label: '🎓高校入試：規則性（中3）', gen: genExamPattern3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
     { id: 'examEqWord3', label: '🎓高校入試：方程式の文章題（中3）', gen: genExamEqWord3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    // √タイムアタックの練習用(2026-12-21 先生の指示：タイムをはからず、ふつうの問題として練習。まずは00001だけ)
+    { id: 'sqtSquarePrac3', label: '√練習：2乗（1²〜20²）（中3）', gen: genSqtSquarePrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'sqtRootPrac3', label: '√練習：ルートを簡単に（√1〜√64）（中3）', gen: genSqtRootPrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
   ];
   // adminOnly の算数・数学の単元(プレビュー中)は、00001以外では最初から取りのぞく(出題範囲・ミッション・ボス戦などどこにも出ない)。2026-12-21
   for (let i_ = CATEGORIES.length - 1; i_ >= 0; i_--) { if (CATEGORIES[i_].adminOnly && !isAdminSession_()) CATEGORIES.splice(i_, 1); }
@@ -12394,6 +12397,18 @@
   }
 
   // 🎓 高校入試：規則性（中3）
+  // √タイムアタック(sqtQuestions_)と同じ問題を、ふつうの4択問題として1問ずつ出す(練習用)
+  function genSqtSquarePrac3() {
+    const n = randInt(1, 20), q = sqtQuestions_()[n - 1];
+    return { category: 'sqtSquarePrac3', question: `${q.q} を計算しなさい。`, answer: q.ans, choices: q.choices, steps: [`${n}² = ${n} × ${n} = ${n * n}`] };
+  }
+  function genSqtRootPrac3() {
+    const i = randInt(0, SQT_ROOTS_.length - 1), n = SQT_ROOTS_[i], q = sqtQuestions_()[20 + i], s = sqtSimplify_(n);
+    const steps = s.b === 1 ? [`${n} = ${s.a}² なので、√${n} = ${s.a}`]
+      : s.a === 1 ? [`${n} は、2乗の数（4, 9, 16, …）でわり切れないので、これ以上簡単にできない`]
+      : [`${n} = ${s.a * s.a} × ${s.b} = ${s.a}² × ${s.b}`, `√${n} = √(${s.a}² × ${s.b}) = ${q.ans}`];
+    return { category: 'sqtRootPrac3', question: `${q.q} を簡単にしなさい。`, answer: q.ans, choices: q.choices, steps };
+  }
   function genExamPattern3() {
     const C = 'examPattern3';
     const pat = randInt(0, 4);
