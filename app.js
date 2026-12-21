@@ -28373,7 +28373,7 @@
       }
       qs.push(sqtMake_('√' + n, ans, c));
     });
-    return shuffle(qs);
+    return qs; // 2026-12-21 先生の指示：プリントと同じく1²から順番どおり(選択肢の並びだけシャッフル)
   }
   function sqtTimeText_(ms) { var t = Math.round(ms / 100) / 10, m = Math.floor(t / 60), s = (t - m * 60).toFixed(1); return m > 0 ? m + '分' + (Number(s) < 10 ? '0' : '') + s + '秒' : s + '秒'; }
   function sqtElapsed_() { return sqt_ ? Date.now() - sqt_.start + sqt_.miss * SQT_PENALTY_MS_ : 0; }
