@@ -28357,7 +28357,7 @@
 
   // √ 2乗・ルート タイムアタック(2026-12-21 先生の指示)：1²〜20²と、ルートを簡単にする(√1〜√64の26問)を4択で全部(46問)。
   // 全部解いたタイム(まちがえると+5秒)の自己ベストでランキング(rankingSqrt)。MPはなし。まずは00001だけ(サーバーのSQT_OPEN_ALLと揃えること)。
-  var SQT_OPEN_ALL_ = false;
+  var SQT_OPEN_ALL_ = true; // 2026-12-22 先生の指示で全員に公開
   var SQT_ROOTS_ = [1, 4, 8, 9, 12, 16, 18, 20, 24, 25, 27, 28, 32, 36, 40, 44, 45, 48, 49, 50, 52, 54, 56, 60, 63, 64];
   var SQT_PENALTY_MS_ = 5000;
   var sqt_ = null, sqtTick_ = null;
@@ -28401,7 +28401,7 @@
     var ss = loadSession(); if (!ss || !ss.id) return;
     apiPost('sqrtTimeStatus', { id: ss.id }).then(function (res) {
       var el = document.getElementById('sqtBest');
-      if (el && res && res.ok) el.textContent = res.best ? '🏆 自己ベスト：' + sqtTimeText_(res.best.ms) + (res.best.miss ? '（ミス' + res.best.miss + '）' : '') : '🏆 自己ベスト：まだ記録なし';
+      if (el && res && res.ok) el.textContent = res.best ? '🏆 今月の自己ベスト：' + sqtTimeText_(res.best.ms) + (res.best.miss ? '（ミス' + res.best.miss + '）' : '') : '🏆 今月の自己ベスト：まだ記録なし';
     }).catch(function () { });
   }
   function sqtRender_() {
@@ -28433,7 +28433,7 @@
     try { playSfx_('correct'); } catch (e) { }
     var ss = loadSession(); if (!ss || !ss.id) return;
     apiPost('sqrtTimeSubmit', { id: ss.id, ms: ms, miss: miss, count: n }).then(function (res) {
-      var msg = !res || !res.ok ? (res && res.tooFast ? '速すぎるので記録しなかったよ。' : '記録できなかったよ。') : (res.newBest ? '🏆 自己ベスト更新！' : '自己ベストは ' + sqtTimeText_(res.best.ms)) + '　今の順位：' + res.rank + '位';
+      var msg = !res || !res.ok ? (res && res.tooFast ? '速すぎるので記録しなかったよ。' : '記録できなかったよ。') : (res.newBest ? '🏆 今月の自己ベスト更新！' : '今月の自己ベストは ' + sqtTimeText_(res.best.ms)) + '　今月の順位：' + res.rank + '位';
       out.innerHTML = out.innerHTML.replace('記録中…', msg);
       sqtRefresh_();
     }).catch(function () { out.innerHTML = out.innerHTML.replace('記録中…', '通信に失敗して、記録できなかったよ。'); });
@@ -39435,6 +39435,7 @@
       if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
       Array.prototype.forEach.call(document.querySelectorAll('section[id$="Panel"]'), function (p) { if (p !== panel) p.setAttribute('hidden', ''); });
       panel.removeAttribute('hidden');
+      try { sqtRefresh_(); } catch (eSqt) { }
       var s = loadSession();
       if (s && s.id) apiPost('sqrtQuizStatus', { id: s.id }).then(function (r) { if (r && r.ok) showToday_(r.today); }).catch(function () { });
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });

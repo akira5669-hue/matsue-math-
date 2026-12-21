@@ -3164,3 +3164,4 @@ img { -webkit-touch-callout: none; }
 .sqt-choices button.is-wrong { background: #fecaca; border-color: #ef4444; color: #991b1b; }
 .sqt-choices button.is-right { background: #dcfce7; border-color: #22c55e; }
 .sqt-penalty { color: #dc2626; font-weight: 800; }
+.sqt-card { margin-top: 16px; }
