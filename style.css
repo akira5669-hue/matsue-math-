@@ -3154,3 +3154,13 @@ img { -webkit-touch-callout: none; }
 .bk-net.is-swish { animation: bkSwish .5s ease-out; }
 @keyframes bkSwish { 0% { transform: scaleY(1); } 40% { transform: scaleY(1.35); } 100% { transform: scaleY(1); } }
 .sk-lap { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #7c3aed; color: #fff; font-size: 12px; font-weight: 900; }
+
+/* √ 2乗・ルート タイムアタック(2026-12-21) */
+.sqt-play { margin-top: 10px; }
+.sqt-top { display: flex; justify-content: space-between; font-weight: 800; color: #1e3a8a; font-size: 15px; }
+.sqt-q { text-align: center; font-size: 40px; font-weight: 800; margin: 14px 0; color: #111827; font-family: 'Times New Roman', serif; }
+.sqt-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.sqt-choices button { font-size: 24px; font-weight: 700; padding: 14px 4px; border: 2px solid #cbd5e1; border-radius: 12px; background: #fff; color: #111827; cursor: pointer; font-family: 'Times New Roman', serif; touch-action: manipulation; }
+.sqt-choices button.is-wrong { background: #fecaca; border-color: #ef4444; color: #991b1b; }
+.sqt-choices button.is-right { background: #dcfce7; border-color: #22c55e; }
+.sqt-penalty { color: #dc2626; font-weight: 800; }

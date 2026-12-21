@@ -7,7 +7,7 @@ const { handleLog, handleLogBatch, handleHistory } = require('../lib/handlers/lo
 const { handleSyncPoints, handleSaveAvatar } = require('../lib/handlers/sync');
 const {
   handleRanking, handleRankingGrade, handleRankingToday, handleRankingPoints, handleRankingHp, handleChallengeRanking,
-  handleRankingGem, handleRankingItem, handleRankingWorld, handleRankingUsa, handleRankingWordFig,
+  handleRankingGem, handleRankingItem, handleRankingWorld, handleRankingUsa, handleRankingWordFig, handleRankingSqrt,
   handleHyakuMasuRanking, handleHyakuMasuHistory,
 } = require('../lib/handlers/ranking');
 const { handleGiftCatalog, handleRedeemGift, handleGrantItems } = require('../lib/handlers/gifts');
@@ -36,6 +36,7 @@ const { handleEarlyBirdBonus } = require('../lib/handlers/earlyBird');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
 const { handleYuruUfoStatus, handleYuruUfoPlay } = require('../lib/handlers/yuruUfo');
 const { handleKenStatus, handleKenClear, handleKenRanking } = require('../lib/handlers/kenken');
+const { handleSqrtTimeStatus, handleSqrtTimeSubmit } = require('../lib/handlers/sqrtTime');
 const { handleSurveyStatus, handleSurveySubmit } = require('../lib/handlers/survey');
 const { handleSqrtQuizNext, handleSqrtQuizAnswer, handleSqrtQuizStatus } = require('../lib/handlers/sqrtQuiz');
 const { handleStudyTipsList, handleStudyTipsImage, handleStudyTipsSave, handleStudyTipsDelete, handleStudyTipsLike } = require('../lib/handlers/studyTips');
@@ -183,6 +184,9 @@ const ACTIONS = {
   kenStatus: handleKenStatus,
   kenClear: handleKenClear,
   kenRanking: handleKenRanking,
+  sqrtTimeStatus: handleSqrtTimeStatus,
+  sqrtTimeSubmit: handleSqrtTimeSubmit,
+  rankingSqrt: handleRankingSqrt,
   surveyStatus: handleSurveyStatus,
   teikiTestStatus: handleTeikiTestStatus,
   teikiTestStats: handleTeikiTestStats,

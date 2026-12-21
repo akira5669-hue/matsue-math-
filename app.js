@@ -24114,6 +24114,7 @@
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
     try { renderMpCap1226Banner_(); } catch (eMc) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
+    try { sqtRefresh_(true); } catch (eSqt) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
     if (teamBossRefreshBtn_) { try { teamBossRefreshBtn_(); } catch (eTb) { } }
@@ -28338,6 +28339,110 @@
   // 計算パズルのタイムランキング(レベルごとに上位30位、2026-11-06〜)
   var kenRankData_ = null, kenRankN_ = 3, kenRankMonth_ = '';
   var KEN_RANK_LABEL_ = { 3: 'かんたん（3×3）', 4: 'ふつう（4×4）', 5: 'むずかしい（5×5）', 6: '超むずかしい（6×6）' };
+
+  // √ 2乗・ルート タイムアタック(2026-12-21 先生の指示)：1²〜20²と、ルートを簡単にする(√1〜√64の26問)を4択で全部(46問)。
+  // 全部解いたタイム(まちがえると+5秒)の自己ベストでランキング(rankingSqrt)。MPはなし。まずは00001だけ(サーバーのSQT_OPEN_ALLと揃えること)。
+  var SQT_OPEN_ALL_ = false;
+  var SQT_ROOTS_ = [1, 4, 8, 9, 12, 16, 18, 20, 24, 25, 27, 28, 32, 36, 40, 44, 45, 48, 49, 50, 52, 54, 56, 60, 63, 64];
+  var SQT_PENALTY_MS_ = 5000;
+  var sqt_ = null, sqtTick_ = null;
+  function sqtVisible_() { return SQT_OPEN_ALL_ || isAdminSession_(); }
+  function sqtSimplify_(n) { for (var k = Math.floor(Math.sqrt(n)); k >= 2; k--) if (n % (k * k) === 0) return { a: k, b: n / (k * k) }; return { a: 1, b: n }; }
+  function sqtFmt_(a, b) { return b === 1 ? String(a) : (a === 1 ? '' : String(a)) + '√' + b; }
+  function sqtSquareFree_(n) { return n >= 2 && sqtSimplify_(n).a === 1; }
+  function sqtMake_(q, ans, cands) {
+    var seen = {}; seen[ans] = 1;
+    var w = [];
+    shuffle(cands).forEach(function (x) { x = String(x); if (!seen[x] && w.length < 3) { seen[x] = 1; w.push(x); } });
+    return { q: q, ans: ans, choices: shuffle([ans].concat(w)) };
+  }
+  function sqtQuestions_() {
+    var qs = [];
+    for (var n = 1; n <= 20; n++) {
+      var sq = n * n;
+      qs.push(sqtMake_(n + '²', String(sq), [(n + 1) * (n + 1), (n - 1) * (n - 1), n * 2, sq + 10, sq - 10, sq + n, sq - n, sq + 1, sq - 1].filter(function (x) { return x > 0 && x !== sq; })));
+    }
+    SQT_ROOTS_.forEach(function (n) {
+      var s = sqtSimplify_(n), ans = sqtFmt_(s.a, s.b), c = [];
+      if (s.b === 1) {
+        c = [s.a + 1, s.a - 1, s.a * 2, s.a + 2, s.a + 3, s.a * 3, n, n / 2].filter(function (x) { return x > 0 && Number.isInteger(x) && x !== s.a; });
+      } else {
+        c.push(sqtFmt_(s.a + 1, s.b), sqtFmt_(s.a * 2, s.b));
+        if (s.a > 1) { c.push(sqtFmt_(s.a - 1, s.b)); if (s.a !== s.b) c.push(sqtFmt_(s.b, s.a)); }
+        [s.b + 1, s.b - 1, s.b + 2, s.b * 2].forEach(function (b2) { if (sqtSquareFree_(b2)) c.push(sqtFmt_(s.a, b2)); });
+      }
+      qs.push(sqtMake_('√' + n, ans, c));
+    });
+    return shuffle(qs);
+  }
+  function sqtTimeText_(ms) { var t = Math.round(ms / 100) / 10, m = Math.floor(t / 60), s = (t - m * 60).toFixed(1); return m > 0 ? m + '分' + (Number(s) < 10 ? '0' : '') + s + '秒' : s + '秒'; }
+  function sqtElapsed_() { return sqt_ ? Date.now() - sqt_.start + sqt_.miss * SQT_PENALTY_MS_ : 0; }
+  function sqtRefresh_(noFetch) {
+    var card = document.getElementById('sqtCard');
+    if (card) card.hidden = !sqtVisible_();
+    var tab = document.getElementById('rankingTabSqrt');
+    if (tab) tab.hidden = !sqtVisible_();
+    if (!card || card.hidden || noFetch) return;
+    var ss = loadSession(); if (!ss || !ss.id) return;
+    apiPost('sqrtTimeStatus', { id: ss.id }).then(function (res) {
+      var el = document.getElementById('sqtBest');
+      if (el && res && res.ok) el.textContent = res.best ? '🏆 自己ベスト：' + sqtTimeText_(res.best.ms) + (res.best.miss ? '（ミス' + res.best.miss + '）' : '') : '🏆 自己ベスト：まだ記録なし';
+    }).catch(function () { });
+  }
+  function sqtRender_() {
+    var q = sqt_.qs[sqt_.i];
+    document.getElementById('sqtProg').textContent = (sqt_.i + 1) + ' / ' + sqt_.qs.length + (sqt_.miss ? '　ミス' + sqt_.miss : '');
+    document.getElementById('sqtQ').textContent = q.q + ' ＝';
+    document.getElementById('sqtChoices').innerHTML = q.choices.map(function (c) { return '<button type="button" data-v="' + escHtml(c) + '">' + escHtml(c) + '</button>'; }).join('');
+  }
+  function sqtStop_() { if (sqtTick_) { clearInterval(sqtTick_); sqtTick_ = null; } }
+  function sqtStart_() {
+    sqt_ = { qs: sqtQuestions_(), i: 0, miss: 0, start: Date.now(), done: false };
+    document.getElementById('sqtStart').hidden = true;
+    document.getElementById('sqtPlay').hidden = false;
+    document.getElementById('sqtResult').innerHTML = '';
+    sqtRender_();
+    sqtStop_();
+    sqtTick_ = setInterval(function () { var t = document.getElementById('sqtTimer'); if (t && sqt_) t.textContent = sqtTimeText_(sqtElapsed_()); }, 100);
+  }
+  function sqtEnd_(quit) {
+    sqtStop_();
+    document.getElementById('sqtStart').hidden = false;
+    document.getElementById('sqtStart').textContent = 'もう一度スタート！';
+    document.getElementById('sqtPlay').hidden = true;
+    if (quit) { sqt_ = null; document.getElementById('sqtResult').innerHTML = '<p class="test-photo-hint">とちゅうでやめたよ。</p>'; return; }
+    var ms = sqtElapsed_(), miss = sqt_.miss, n = sqt_.qs.length;
+    sqt_ = null;
+    var out = document.getElementById('sqtResult');
+    out.innerHTML = '<div class="item-gain-banner">🎉 ' + n + '問クリア！タイム <b>' + sqtTimeText_(ms) + '</b>' + (miss ? '（ミス' + miss + '回＝+' + (miss * SQT_PENALTY_MS_ / 1000) + '秒ふくむ）' : '（ノーミス！）') + '<br>記録中…</div>';
+    try { playSfx_('correct'); } catch (e) { }
+    var ss = loadSession(); if (!ss || !ss.id) return;
+    apiPost('sqrtTimeSubmit', { id: ss.id, ms: ms, miss: miss, count: n }).then(function (res) {
+      var msg = !res || !res.ok ? (res && res.tooFast ? '速すぎるので記録しなかったよ。' : '記録できなかったよ。') : (res.newBest ? '🏆 自己ベスト更新！' : '自己ベストは ' + sqtTimeText_(res.best.ms)) + '　今の順位：' + res.rank + '位';
+      out.innerHTML = out.innerHTML.replace('記録中…', msg);
+      sqtRefresh_();
+    }).catch(function () { out.innerHTML = out.innerHTML.replace('記録中…', '通信に失敗して、記録できなかったよ。'); });
+  }
+  (function () {
+    var st = document.getElementById('sqtStart'), ch = document.getElementById('sqtChoices'), qt = document.getElementById('sqtQuit');
+    if (st) st.addEventListener('click', sqtStart_);
+    if (qt) qt.addEventListener('click', function () { if (sqt_) sqtEnd_(true); });
+    if (ch) ch.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !sqt_ || b.disabled) return;
+      var q = sqt_.qs[sqt_.i];
+      if (b.getAttribute('data-v') === q.ans) {
+        sqt_.i++;
+        if (sqt_.i >= sqt_.qs.length) { sqtEnd_(false); return; }
+        sqtRender_();
+      } else {
+        sqt_.miss++;
+        b.classList.add('is-wrong'); b.disabled = true;
+        document.getElementById('sqtProg').innerHTML = (sqt_.i + 1) + ' / ' + sqt_.qs.length + '　<span class="sqt-penalty">ミス' + sqt_.miss + '（+5秒）</span>';
+        try { playSfx_('wrong'); } catch (e2) { }
+      }
+    });
+  })();
+
   function kenRankRowHtml_(r) {
     var youTag = r.isYou ? '<span class="ranking-you-tag">あなた</span>' : '';
     var gradeTag = r.grade ? '<span class="ranking-grade">' + escHtml(r.grade) + '</span>' : '';
@@ -28405,7 +28510,7 @@
     els.rankingTabReading.setAttribute('aria-selected', String(mode === 'reading'));
     els.rankingHpHint.hidden = mode !== 'hp';
     // 💎宝石・⚔️アイテム・🌍世界一周(2026-11-28)
-    [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig']].forEach(function (p) {
+    [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt']].forEach(function (p) {
       var t = document.getElementById(p[0]); if (!t) return;
       t.classList.toggle('is-active', mode === p[1]); t.setAttribute('aria-selected', String(mode === p[1]));
     });
@@ -28469,7 +28574,7 @@
       loadReadingHallOfFame_();
       return;
     }
-    var action = mode === 'wordFig' ? 'rankingWordFig' : mode === 'gem' ? 'rankingGem' : mode === 'item' ? 'rankingItem' : mode === 'world' ? 'rankingWorld' : mode === 'usa' ? 'rankingUsa' : mode === 'today' ? 'rankingToday' : mode === 'points' ? 'rankingPoints' : mode === 'grade' ? 'rankingGrade' : mode === 'hp' ? 'rankingHp' : 'ranking';
+    var action = mode === 'sqrt' ? 'rankingSqrt' : mode === 'wordFig' ? 'rankingWordFig' : mode === 'gem' ? 'rankingGem' : mode === 'item' ? 'rankingItem' : mode === 'world' ? 'rankingWorld' : mode === 'usa' ? 'rankingUsa' : mode === 'today' ? 'rankingToday' : mode === 'points' ? 'rankingPoints' : mode === 'grade' ? 'rankingGrade' : mode === 'hp' ? 'rankingHp' : 'ranking';
     apiPost(action, { id: session.id }).then(function (res) {
       if (!res.ok) { els.rankingSummary.textContent = '読み込みに失敗しました。'; return; }
       renderRanking(res, mode);
@@ -36168,7 +36273,7 @@
   els.rankingTabPoints.addEventListener('click', function () { selectRankingMode('points'); });
   els.rankingTabGrade.addEventListener('click', function () { selectRankingMode('grade'); });
   els.rankingTabHp.addEventListener('click', function () { selectRankingMode('hp'); });
-  [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig']].forEach(function (p) {
+  [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt']].forEach(function (p) {
     var t = document.getElementById(p[0]); if (t) t.addEventListener('click', function () { selectRankingMode(p[1]); });
   });
   els.rankingTabChallenge.addEventListener('click', function () { selectRankingMode('challenge'); });
@@ -36446,6 +36551,7 @@
         if (el) el.setAttribute('hidden', '');
       });
       kp.removeAttribute('hidden');
+      try { sqtRefresh_(); } catch (eSqt) { }
       var ss = loadSession();
       // 自己ベストは端末に残しているが、消えたり別の端末だったりすると遅いタイムが自己ベストになっていた(バグ報告#50)。
       // サーバーの記録の方が速ければ、そちらを自己ベストにする。

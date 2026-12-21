@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261221d" />
+<link rel="stylesheet" href="style.css?v=20261221e" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -562,6 +562,7 @@
         <button type="button" class="login-tab" id="rankingTabChallenge" role="tab" aria-selected="false">チャレンジ問題正解ランキング</button>
         <button type="button" class="login-tab" id="rankingTabHyakuMasu" role="tab" aria-selected="false">100マス計算ランキング</button>
         <button type="button" class="login-tab" id="rankingTabKen" role="tab" aria-selected="false">🧩計算パズルランキング</button>
+        <button type="button" class="login-tab" id="rankingTabSqrt" role="tab" aria-selected="false" hidden>√2乗・ルート タイムランキング</button>
         <button type="button" class="login-tab" id="rankingTabStudyReport" role="tab" aria-selected="false">勉強時間ランキング(本日)</button>
         <button type="button" class="login-tab" id="rankingTabStudyReportMonth" role="tab" aria-selected="false">勉強時間ランキング(今月累計)</button>
         <button type="button" class="login-tab" id="rankingTabReading" role="tab" aria-selected="false">読書ランキング</button>
@@ -1359,6 +1360,20 @@
         <div class="ken-actions"><button type="button" class="primary-btn" id="kenCheck">答え合わせ</button><button type="button" class="ghost-btn" id="kenNew">新しい問題</button></div>
         <div id="kenResult"></div>
       </div>
+      <!-- √ 2乗・ルート タイムアタック(2026-12-21 先生の指示。まずは00001だけ) -->
+      <div class="test-photo-card sqt-card" id="sqtCard" hidden>
+        <h4 class="test-photo-card-title">√ 2乗・ルート タイムアタック</h4>
+        <p class="test-photo-hint">1²〜20²（20問）と、ルートを簡単にする問題（√1〜√64の26問）、<b>全部で46問</b>を4択で答えよう！<br>全部解くまでのタイムで勝負！<b>まちがえると5秒プラス</b>（正しい答えを選ぶまで次に進めないよ）。<br>自己ベストのタイムがランキングにのるよ。</p>
+        <p class="test-photo-hint" id="sqtBest"></p>
+        <button type="button" class="primary-btn" id="sqtStart">スタート！</button>
+        <div class="sqt-play" id="sqtPlay" hidden>
+          <div class="sqt-top"><span id="sqtProg">1 / 46</span><span id="sqtTimer">0.0秒</span></div>
+          <div class="sqt-q" id="sqtQ"></div>
+          <div class="sqt-choices" id="sqtChoices"></div>
+          <button type="button" class="ghost-btn" id="sqtQuit">やめる</button>
+        </div>
+        <div id="sqtResult"></div>
+      </div>
     </section>
 
     <section class="world-panel" id="manualPanel" hidden>
@@ -1862,7 +1877,7 @@
 <script src="news-data.js?v=20261221a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261221zc"></script>
+<script src="app.js?v=20261221zd"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
