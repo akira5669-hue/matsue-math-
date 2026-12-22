@@ -28731,11 +28731,24 @@
         : canAfford
           ? `<button type="button" class="gift-redeem-btn" data-item="${item.itemId}">交換する</button>`
           : `<span class="gift-insufficient">MP不足</span>`;
-      return `<div class="gift-row"><div class="gift-info"><span class="gift-label">${item.label}</span><span class="gift-cost">${item.mp}MP</span></div>${actionHtml}</div>`;
+      var descHtml = item.desc ? `<span class="gift-desc">${escHtml(item.desc)}</span>` : '';
+      var imgHtml = (item.images && item.images.length) ? `<span class="gift-imgs">${item.images.map(function (src) { return `<img class="gift-img" src="${escHtml(src)}" alt="" loading="lazy" data-gift-img="${escHtml(src)}">`; }).join('')}</span>` : '';
+      return `<div class="gift-row"><div class="gift-info"><span class="gift-label">${item.label}</span>${descHtml}${imgHtml}<span class="gift-cost">${item.mp}MP</span></div>${actionHtml}</div>`;
     }).join('');
+    els.giftList.querySelectorAll('.gift-img').forEach(function (img) {
+      img.addEventListener('click', function () { showGiftImage_(img.dataset.giftImg); });
+    });
     els.giftList.querySelectorAll('.gift-redeem-btn').forEach(function (btn) {
       btn.addEventListener('click', function () { handleRedeemGiftClick(btn.dataset.item, btn); });
     });
+  }
+
+  function showGiftImage_(src) {
+    var ov = document.createElement('div');
+    ov.className = 'gift-img-overlay';
+    ov.innerHTML = `<img src="${escHtml(src)}" alt=""><span class="gift-img-close">タップでとじる</span>`;
+    ov.addEventListener('click', function () { ov.remove(); });
+    document.body.appendChild(ov);
   }
 
   function handleRedeemGiftClick(itemId, btn) {

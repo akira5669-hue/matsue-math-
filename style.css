@@ -3180,3 +3180,9 @@ img { -webkit-touch-callout: none; }
 /* 2026-12-22 バグ報告#258：学習記録の印をタップしたときの説明 */
 .tap-tip { position: absolute; z-index: 9999; max-width: 260px; background: #1f2937; color: #fff; font-size: 13px; line-height: 1.5; padding: 8px 10px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
 .tap-tip[hidden] { display: none; }
+.gift-desc { font-size: 12px; color: var(--c-ink-soft); line-height: 1.4; }
+.gift-imgs { display: flex; gap: 6px; margin: 4px 0; }
+.gift-img { width: 96px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; cursor: zoom-in; }
+.gift-img-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; }
+.gift-img-overlay img { max-width: 100%; max-height: 80vh; border-radius: 10px; }
+.gift-img-close { color: #fff; font-size: 13px; }
