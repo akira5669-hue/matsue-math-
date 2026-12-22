@@ -28719,6 +28719,7 @@
   var giftCatalogCache = [];
   var giftIsOpenCache = false;
   var giftWindowTextCache = '';
+  var giftSizePick_ = {};
 
   function renderGiftList(catalog, isOpen, windowText) {
     els.giftSummary.textContent = isOpen
@@ -28733,8 +28734,15 @@
           : `<span class="gift-insufficient">MP不足</span>`;
       var descHtml = item.desc ? `<span class="gift-desc">${escHtml(item.desc)}</span>` : '';
       var imgHtml = (item.images && item.images.length) ? `<span class="gift-imgs">${item.images.map(function (src) { return `<img class="gift-img" src="${escHtml(src)}" alt="" loading="lazy" data-gift-img="${escHtml(src)}">`; }).join('')}</span>` : '';
-      return `<div class="gift-row"><div class="gift-info"><span class="gift-label">${item.label}</span>${descHtml}${imgHtml}<span class="gift-cost">${item.mp}MP</span></div>${actionHtml}</div>`;
+      var sizeHtml = (item.sizes && item.sizes.length) ? `<span class="gift-sizes"><span class="gift-sizes-label">サイズ：</span>${item.sizes.map(function (sz) { return `<button type="button" class="gift-size-btn${giftSizePick_[item.itemId] === sz ? ' is-picked' : ''}" data-item="${escHtml(item.itemId)}" data-size="${escHtml(sz)}">${escHtml(sz)}</button>`; }).join('')}</span>` : '';
+      return `<div class="gift-row"><div class="gift-info"><span class="gift-label">${item.label}</span>${descHtml}${imgHtml}${sizeHtml}<span class="gift-cost">${item.mp}MP</span></div>${actionHtml}</div>`;
     }).join('');
+    els.giftList.querySelectorAll('.gift-size-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        giftSizePick_[b.dataset.item] = b.dataset.size;
+        els.giftList.querySelectorAll('.gift-size-btn[data-item="' + b.dataset.item + '"]').forEach(function (o) { o.classList.toggle('is-picked', o === b); });
+      });
+    });
     els.giftList.querySelectorAll('.gift-img').forEach(function (img) {
       img.addEventListener('click', function () { showGiftImage_(img.dataset.giftImg); });
     });
@@ -28756,14 +28764,20 @@
     if (!session || !session.id) return;
     var item = giftCatalogCache.find(function (c) { return c.itemId === itemId; });
     if (!item) return;
-    if (!window.confirm(`${item.label}（${item.mp}MP）と交換します。よろしいですか？`)) return;
+    var pickedSize = '';
+    if (item.sizes && item.sizes.length) {
+      pickedSize = giftSizePick_[itemId] || '';
+      if (!pickedSize) { window.alert('先にサイズ（' + item.sizes.join('・') + '）をえらんでね。'); return; }
+    }
+    if (!window.confirm(`${item.label}${pickedSize ? '（サイズ ' + pickedSize + '）' : ''}（${item.mp}MP）と交換します。よろしいですか？`)) return;
 
     btn.disabled = true;
-    apiPost('redeemGift', { id: session.id, itemId: itemId }).then(function (res) {
+    apiPost('redeemGift', { id: session.id, itemId: itemId, size: pickedSize }).then(function (res) {
       if (!res.ok) {
         var msg = '交換に失敗しました。もう一度お試しください。';
         if (res.error === 'insufficient_points') msg = 'MPが不足しています。';
         else if (res.error === 'out_of_period') msg = `交換受付期間外です。受付期間: ${res.windowText || giftWindowTextCache}`;
+        else if (res.error === 'size_required') msg = 'サイズをえらんでから交換してね。';
         else if (res.error === 'out_of_stock') msg = '現在この商品の在庫がありません。先生に確認するか、しばらくしてからもう一度お試しください。';
         window.alert(msg);
         btn.disabled = false;
