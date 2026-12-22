@@ -10679,8 +10679,8 @@
       let numStr = String(randInt(1, 9));
       for (let i = 1; i < 16; i++) numStr += String(randInt(0, 9));
       const places = [
-        { label: '億', pow: 8 }, { label: '十億', pow: 9 }, { label: '百億', pow: 10 }, { label: '千億', pow: 11 },
-        { label: '兆', pow: 12 }, { label: '十兆', pow: 13 }, { label: '百兆', pow: 14 }, { label: '千兆', pow: 15 },
+        { label: '一億', pow: 8 }, { label: '十億', pow: 9 }, { label: '百億', pow: 10 }, { label: '千億', pow: 11 },
+        { label: '一兆', pow: 12 }, { label: '十兆', pow: 13 }, { label: '百兆', pow: 14 }, { label: '千兆', pow: 15 },
       ];
       const place = places[randInt(0, places.length - 1)];
       const digit = parseInt(numStr[15 - place.pow], 10);
@@ -11098,7 +11098,7 @@
       for (let i = 1; i < 8; i++) numStr += String(randInt(0, 9));
       const places = [
         { label: '一', pow: 0 }, { label: '十', pow: 1 }, { label: '百', pow: 2 }, { label: '千', pow: 3 },
-        { label: '万', pow: 4 }, { label: '十万', pow: 5 }, { label: '百万', pow: 6 }, { label: '千万', pow: 7 },
+        { label: '一万', pow: 4 }, { label: '十万', pow: 5 }, { label: '百万', pow: 6 }, { label: '千万', pow: 7 },
       ];
       const place = places[randInt(0, places.length - 1)];
       const digit = parseInt(numStr[7 - place.pow], 10);
@@ -16225,7 +16225,7 @@
       const givenDiameter = Math.random() < 0.5;
       const r = randInt(2, 15);
       const areaX100 = r * r * 314;
-      const a = (areaX100 / 100).toFixed(2);
+      const a = (areaX100 / 100).toFixed(2).replace(/\.?0+$/, '');
       let question;
       if (givenDiameter) {
         question = `直径 ${r * 2} cm の円の面積は？（円周率は3.14）`;
@@ -16234,10 +16234,10 @@
       }
       const answer = a;
       const candidates = [
-        ((r * 2 * 314) / 100).toFixed(2),
-        (r * r * 3).toFixed(2),
-        (((r + 1) * (r + 1) * 314) / 100).toFixed(2),
-        ((areaX100 + 100) / 100).toFixed(2),
+        ((r * 2 * 314) / 100).toFixed(2).replace(/\.?0+$/, ''),
+        (r * r * 3).toFixed(2).replace(/\.?0+$/, ''),
+        (((r + 1) * (r + 1) * 314) / 100).toFixed(2).replace(/\.?0+$/, ''),
+        ((areaX100 + 100) / 100).toFixed(2).replace(/\.?0+$/, ''),
       ];
       const steps = givenDiameter
         ? [`半径 = 直径 ÷ 2 = ${r * 2} ÷ 2 = ${r}`, `面積 = ${r} × ${r} × 3.14 = ${a} cm²`]
@@ -16247,30 +16247,30 @@
       // 半径×半径の4分の1の四分円の面積
       const r = randInt(2, 16);
       const areaX100 = r * r * 314;
-      const a = (areaX100 / 400).toFixed(2);
+      const a = (areaX100 / 400).toFixed(2).replace(/\.?0+$/, '');
       const question = `半径 ${r} cm の四分円（円の4分の1のおうぎ形）の面積は？（円周率は3.14）`;
       const answer = a;
       const candidates = [
-        (areaX100 / 100).toFixed(2),
-        (areaX100 / 200).toFixed(2),
-        (((r + 1) * (r + 1) * 314) / 400).toFixed(2),
+        (areaX100 / 100).toFixed(2).replace(/\.?0+$/, ''),
+        (areaX100 / 200).toFixed(2).replace(/\.?0+$/, ''),
+        (((r + 1) * (r + 1) * 314) / 400).toFixed(2).replace(/\.?0+$/, ''),
       ];
-      const steps = [`円の面積 = ${r} × ${r} × 3.14 = ${(areaX100 / 100).toFixed(2)} cm²`, `四分円の面積 = 円の面積 ÷ 4 = ${a} cm²`];
+      const steps = [`円の面積 = ${r} × ${r} × 3.14 = ${(areaX100 / 100).toFixed(2).replace(/\.?0+$/, '')} cm²`, `四分円の面積 = 円の面積 ÷ 4 = ${a} cm²`];
       return { category: 'circleArea6', question, answer, choices: buildChoicesFromList(answer, candidates), steps };
     } else {
       // 大小2つの円がつくる輪(ドーナツ型)の面積
       const inner = randInt(2, 10);
       const outer = inner + randInt(2, 8);
       const areaX100 = (outer * outer - inner * inner) * 314;
-      const a = (areaX100 / 100).toFixed(2);
+      const a = (areaX100 / 100).toFixed(2).replace(/\.?0+$/, '');
       const question = `半径 ${outer} cm の円から、半径 ${inner} cm の円をくりぬいた、輪の形をした図形の面積は？（円周率は3.14）`;
       const answer = a;
       const candidates = [
-        (((outer * outer) - (inner * inner) * 2) * 314 / 100).toFixed(2),
-        ((outer * outer * 314) / 100).toFixed(2),
-        (((outer + 1) * (outer + 1) - inner * inner) * 314 / 100).toFixed(2),
+        (((outer * outer) - (inner * inner) * 2) * 314 / 100).toFixed(2).replace(/\.?0+$/, ''),
+        ((outer * outer * 314) / 100).toFixed(2).replace(/\.?0+$/, ''),
+        (((outer + 1) * (outer + 1) - inner * inner) * 314 / 100).toFixed(2).replace(/\.?0+$/, ''),
       ];
-      const steps = [`外側の円の面積 = ${outer} × ${outer} × 3.14 = ${((outer * outer * 314) / 100).toFixed(2)} cm²`, `内側の円の面積 = ${inner} × ${inner} × 3.14 = ${((inner * inner * 314) / 100).toFixed(2)} cm²`, `輪の面積 = 外側 − 内側 = ${a} cm²`];
+      const steps = [`外側の円の面積 = ${outer} × ${outer} × 3.14 = ${((outer * outer * 314) / 100).toFixed(2).replace(/\.?0+$/, '')} cm²`, `内側の円の面積 = ${inner} × ${inner} × 3.14 = ${((inner * inner * 314) / 100).toFixed(2).replace(/\.?0+$/, '')} cm²`, `輪の面積 = 外側 − 内側 = ${a} cm²`];
       return { category: 'circleArea6', question, answer, choices: buildChoicesFromList(answer, candidates), steps };
     }
   }
@@ -16284,13 +16284,13 @@
       const r = randInt(2, 20);
       const angle = angles[randInt(0, angles.length - 1)];
       const area = (r * r * 3.14 * angle) / 360;
-      answer = area.toFixed(2);
+      answer = area.toFixed(2).replace(/\.?0+$/, '');
       question = `半径${r}cm、中心角${angle}°のおうぎ形の面積は何cm²ですか。（円周率は3.14）`;
       const candidates = [
-        (r * r * 3.14).toFixed(2),
-        ((r * r * 3.14 * angle) / 180).toFixed(2),
-        (((r + 1) * (r + 1) * 3.14 * angle) / 360).toFixed(2),
-        ((2 * r * 3.14 * angle) / 360).toFixed(2),
+        (r * r * 3.14).toFixed(2).replace(/\.?0+$/, ''),
+        ((r * r * 3.14 * angle) / 180).toFixed(2).replace(/\.?0+$/, ''),
+        (((r + 1) * (r + 1) * 3.14 * angle) / 360).toFixed(2).replace(/\.?0+$/, ''),
+        ((2 * r * 3.14 * angle) / 360).toFixed(2).replace(/\.?0+$/, ''),
       ];
       steps = [`面積 = 半径 × 半径 × 3.14 × 中心角/360`, `= ${r} × ${r} × 3.14 × ${angle}/360 = ${answer}cm²`];
       return { category: 'circleSector6', question, answer, choices: buildChoicesFromList(answer, candidates), steps };
@@ -16298,13 +16298,13 @@
       const r = randInt(2, 20);
       const angle = angles[randInt(0, angles.length - 1)];
       const arc = (2 * r * 3.14 * angle) / 360;
-      answer = arc.toFixed(2);
+      answer = arc.toFixed(2).replace(/\.?0+$/, '');
       question = `半径${r}cm、中心角${angle}°のおうぎ形の弧の長さは何cmですか。（円周率は3.14）`;
       const candidates = [
-        (2 * r * 3.14).toFixed(2),
-        ((2 * r * 3.14 * angle) / 180).toFixed(2),
-        ((2 * (r + 1) * 3.14 * angle) / 360).toFixed(2),
-        ((r * 3.14 * angle) / 360).toFixed(2),
+        (2 * r * 3.14).toFixed(2).replace(/\.?0+$/, ''),
+        ((2 * r * 3.14 * angle) / 180).toFixed(2).replace(/\.?0+$/, ''),
+        ((2 * (r + 1) * 3.14 * angle) / 360).toFixed(2).replace(/\.?0+$/, ''),
+        ((r * 3.14 * angle) / 360).toFixed(2).replace(/\.?0+$/, ''),
       ];
       steps = [`弧の長さ = 直径 × 3.14 × 中心角/360`, `= ${2 * r} × 3.14 × ${angle}/360 = ${answer}cm`];
       return { category: 'circleSector6', question, answer, choices: buildChoicesFromList(answer, candidates), steps };
@@ -16313,15 +16313,15 @@
       const angle = angles[randInt(0, angles.length - 1)];
       const arc = (2 * r * 3.14 * angle) / 360;
       const perimeter = arc + 2 * r;
-      answer = perimeter.toFixed(2);
+      answer = perimeter.toFixed(2).replace(/\.?0+$/, '');
       question = `半径${r}cm、中心角${angle}°のおうぎ形のまわりの長さは何cmですか。（円周率は3.14）`;
       const candidates = [
-        arc.toFixed(2),
-        (perimeter + 2).toFixed(2),
-        (perimeter - 2).toFixed(2),
-        (arc + r).toFixed(2),
+        arc.toFixed(2).replace(/\.?0+$/, ''),
+        (perimeter + 2).toFixed(2).replace(/\.?0+$/, ''),
+        (perimeter - 2).toFixed(2).replace(/\.?0+$/, ''),
+        (arc + r).toFixed(2).replace(/\.?0+$/, ''),
       ];
-      steps = [`弧の長さ = ${2 * r} × 3.14 × ${angle}/360 = ${arc.toFixed(2)}cm`, `まわりの長さ = 弧の長さ + 半径 × 2 = ${arc.toFixed(2)} + ${2 * r} = ${answer}cm`];
+      steps = [`弧の長さ = ${2 * r} × 3.14 × ${angle}/360 = ${arc.toFixed(2).replace(/\.?0+$/, '')}cm`, `まわりの長さ = 弧の長さ + 半径 × 2 = ${arc.toFixed(2).replace(/\.?0+$/, '')} + ${2 * r} = ${answer}cm`];
       return { category: 'circleSector6', question, answer, choices: buildChoicesFromList(answer, candidates), steps };
     } else {
       const angleSet = [60, 90, 120, 180];
@@ -16332,7 +16332,7 @@
       else if (angle === 120) r = 3 * randInt(1, 6);
       else r = 6 * randInt(1, 3);
       const area = (r * r * 3.14 * angle) / 360;
-      const areaStr = area.toFixed(2);
+      const areaStr = area.toFixed(2).replace(/\.?0+$/, '');
       question = `半径${r}cmのおうぎ形の面積が${areaStr}cm²でした。このおうぎ形の中心角は何度ですか。（円周率は3.14）`;
       answer = angle;
       const wrongs = [angle + 30, angle + 60, Math.max(10, angle - 30), Math.max(10, angle - 60)].filter(v => v !== answer && v > 0);
@@ -26281,7 +26281,7 @@
         + (today >= USA_CROSSING_START_ ? '📣「ごほうびガチャ」は「🎰ガチャ」のページに引っこしたよ！（アメリカ横断のカードのボタンからも行けるよ）' : '')
         + '理科の問題に3問正解するごとに1州進み、全50州の制覇をめざそう！1周目は自分の学年の問題、2周目からは下の学年、10周目からは1つ上の学年の問題もまざるよ。参加は無料。1州進むごとに+1MP（1日のMPの上限とは別にもらえる）。'
         + '50州を制覇すると、1周目はHP+1000と宝石・宝箱がもらえるよ！何周でも挑戦できて、「ごほうびガチャ」は、毎周 1州目・26州目・ゴール（50州目）で1回ずつまわせるよ（ゴールは4周目から3回）！11州目・36州目では、20MPか50HPを払えば1回まわせるよ。交番に届けたメダルは、次の無料ガチャのところ（1州目・26州目・ゴール）で1枚につき1回ふえるよ（11州目・36州目のお金を払うガチャ屋さんでは、ふえないよ）。周回のごほうびで🔥ソードももらえるよ！10周目＝🔴レッドソード（攻撃力1500・レベル1000から・使うたびにHP-150）、20周目＝🔵ブルーソード（攻撃力2000・レベル1500から・HP-200）、30周目＝🟣パープルソード（攻撃力2500・レベル2000から・HP-250）。ボス戦で何度でも使えるよ！通った州は地図に色がつくよ。'
-        + 'まちがえるとHP-5。とちゅうには詐欺や誘惑のわな、道に落ちているガチャのメダルも…！平日は1日1周、土日は1日3周まで。別の端末でも続きから挑戦できます。12月24日まで（ごほうびガチャも24日まで。のこった回数は25日から引けなくなるよ）。';
+        + 'まちがえるとHP-5（20周目からは時間制限あり。23・24周目はHP-8、25・26周目はHP-10、27周目からはHP-15）。とちゅうには詐欺や誘惑のわな、道に落ちているガチャのメダルも…！平日は1日1周、土日は1日3周まで。別の端末でも続きから挑戦できます。12月24日まで（ごほうびガチャも24日まで。のこった回数は25日から引けなくなるよ）。';
     }
   }
 
@@ -31488,7 +31488,7 @@
   // ⏸ アメリカ横断のお休み・再開(2026-12-17 先生の指示)。お休み中はふつうの理科(選んだ単元)が出る。進んだ州・正解の数・メダルはそのまま。
   // 時間制限の問題をお休みでとばせないように、理科の問題に答えてから切りかえる。
   function usaNeedAnswerFirst_() {
-    if (state.subject === 'science' && !state.answered && state.current) { window.alert('今の問題に答えてから、切りかえてね。'); return true; }
+    if (state.subject === 'science' && !state.answered && state.current) { window.alert('今の問題に答えてから、切りかえてね。\n（答えたあと「次の問題へ」を押す前に、お休みのボタンを押してね）'); return true; }
     return false;
   }
   function pauseUsaCrossing_() {
@@ -31506,7 +31506,8 @@
     window.alert('⏸ アメリカ横断をお休みにしました。理科はふつうの問題（選んだ単元）になります。\n進んだ州（' + (Number(state.usaCrossingProgress) || 0) + '/' + USA_CROSSING_GOAL_ + '州）はそのまま。再開するときは「アメリカ横断を再開する」を押してね。');
   }
   function resumeUsaCrossing_() {
-    if (!usaCrossingCardActive_() || state.usaCrossingActive || !state.usaCrossingPaused || usaNeedAnswerFirst_()) return;
+    // 2026-12-22 🐞(246)：再開はふつうの理科から横断にもどるだけなので、答えていなくても切りかえてよい(答えるたびに次の問題が出て、ずっと再開できなかった)。
+    if (!usaCrossingCardActive_() || state.usaCrossingActive || !state.usaCrossingPaused) return;
     state.usaCrossingActive = true;
     state.usaCrossingPaused = false;
     touchUsaRun_();
