@@ -10622,6 +10622,18 @@
     for (let i = 0; i < rev.length; i += 4) groups.push(rev.slice(i, i + 4).reverse().join(''));
     return groups.reverse().join(',');
   }
+  // 2026-12-22 バグ報告#255：「29000兆」ではなく「2京9000兆」のように、1万以上になったら上の位(兆・京)に直して書く。
+  function jpUnitNum_(count, label) {
+    var units = ['', '万', '億', '兆', '京'];
+    var idx = units.indexOf(label), parts = [], n = Number(count);
+    while (n > 0 && idx < units.length) {
+      var g = (idx === units.length - 1) ? n : n % 10000;
+      if (g > 0) parts.unshift(g + units[idx]);
+      n = (idx === units.length - 1) ? 0 : Math.floor(n / 10000);
+      idx++;
+    }
+    return parts.join('') || ('0' + label);
+  }
   function genLargeNum4() {
     const pat = randInt(0, 3);
     let question, answer, wrongs, steps;
@@ -10639,15 +10651,15 @@
         const k = [10, 100, 1000][randInt(0, 2)];
         const resultCount = count * k;
         question = `${baseStr} を ${k}倍すると？`;
-        answer = `${resultCount}${b.label}`;
-        candidates = [`${resultCount / 10}${b.label}`, `${resultCount * 10}${b.label}`, `${resultCount + k}${b.label}`];
-        steps = [`${count} × ${k} = ${resultCount}`, `= ${answer}`];
+        answer = jpUnitNum_(resultCount, b.label);
+        candidates = [jpUnitNum_(resultCount / 10, b.label), jpUnitNum_(resultCount * 10, b.label), jpUnitNum_(resultCount + k, b.label)];
+        steps = [`${count} × ${k} = ${resultCount}`, resultCount >= 10000 ? `${resultCount}${b.label} = ${answer}（1万${b.label} = 1${b.label === '億' ? '兆' : '京'}）` : `= ${answer}`];
       } else {
         const divK = [10, 100][randInt(0, 1)];
         const bigCount = count * divK;
-        question = `${bigCount}${b.label} を ${divK}分の1にすると？`;
+        question = `${jpUnitNum_(bigCount, b.label)} を ${divK}分の1にすると？`;
         answer = `${count}${b.label}`;
-        candidates = [`${bigCount}${b.label}`, `${count + 1}${b.label}`, `${Math.max(1, count - 1)}${b.label}`];
+        candidates = [jpUnitNum_(bigCount, b.label), `${count + 1}${b.label}`, `${Math.max(1, count - 1)}${b.label}`];
         steps = [`${bigCount} ÷ ${divK} = ${count}`, `= ${answer}`];
       }
       return { category: 'largeNum4', question, answer, choices: buildChoicesFromList(answer, candidates), steps };
