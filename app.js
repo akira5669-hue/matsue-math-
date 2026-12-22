@@ -26394,6 +26394,7 @@
       + 'ボスを倒すと、2000MP〜20000MPを、与えたダメージに合わせてみんなで山分け！'
       + '⚠️まちがえるとHPが減る。レベルに関係なく、どのレベルのボスでも、HPが0になったらMPが減る（MPが半分になるか5000減る。どちらか少ないほう）。HPが少ない人は、ボス戦までに薬草や超特訓部屋でHPを増やしておこう！'
       + '⏱Lv500以上のボスは時間制限あり（計算は50秒、中2の連立方程式・中3の二次方程式は1分30秒、文章題や図形は4分以内）。'
+      + '📢【変わりました】ボスを倒すと、次の日のボスはHPが1000ふえるのではなく、1割（10%）アップするよ（倒すたびに前の日のHPの1.1倍。倒せなかった日はふえない）。'
       + '仲間が多いほど倒しやすいから、友だちもさそってね！';
   }
   document.addEventListener('click', function (e) {
@@ -40297,13 +40298,13 @@
         + '<li>💀 <b>レベルに関係なく、どのレベルのボスでも、HPが0になったらMPが減る（MPが半分になるか5000減る。どちらか少ないほう）。</b> HPが少ない人は、ボス戦までに🌿薬草や超特訓部屋でHPを増やしておこう！</li>'
         + '<li>⏱ <b>Lv500以上のボス</b>（大みそか大魔王・除夜の鐘の魔神・百八煩悩の魔神）は時間制限あり！ <b>計算は50秒</b>（中2の連立方程式・中3の二次方程式は<b>1分30秒</b>）、<b>文章題や図形は4分</b>以内に答えよう。時間切れは不正解と同じ。</li>'
         + '<li>ボスを倒したら、<b>その日そのボスに与えたダメージの多さ</b>に合わせてMPを分ける！ たくさんダメージを与えた人ほど、たくさんもらえる（1問正解で1000ダメージの人は、3問正解で300ダメージの人より多い）。</li>'
-        + '<li>ボスは毎日6時30分に満タンで出るよ。<b>倒すと、次の日のボスはHPが1000ふえる</b>（倒せなかった日はふえない）。</li>'
+        + '<li>ボスは毎日6時30分に満タンで出るよ。<b>倒すと、次の日のボスはHPが1割（10%）アップ</b>（倒すたびに、前の日のHPの1.1倍になる。倒せなかった日はふえない）。</li>'
         + '<li>攻撃のボタンを押したら、1回分を使うよ（問題を見てからやめても、その1回はもどらない）。</li></ul>';
       h += '<div class="tb-tiers">' + d.tiers.map(function (t) {
         var b = (d.bosses || [])[t.tier];
         var bar = b ? '<div class="tb-bar"><span style="width:' + Math.max(0, Math.min(100, b.hp / b.max * 100)).toFixed(1) + '%"></span></div><div class="tb-small">HP ' + b.hp + ' / ' + b.max + (b.defeated ? '　🎉 倒した！' : '') + '　ダメージを与えた人 ' + b.hitters + '人</div>' : '';
         return '<div class="tb-tier' + (t.tier === d.tier ? ' tb-mine' : '') + '"><img class="tb-thumb" src="images/tboss_' + t.tier + '.jpg?v=2" alt=""><div class="tb-info"><div class="tb-name">' + t.name + (t.tier === d.tier ? '　<span class="tb-you">あなたのボス</span>' : '') + '</div>'
-          + '<div class="tb-small">' + lvText_(t) + '　HP' + (b ? b.max : t.hp) + (b && b.max > t.hp ? '（倒されるたびに+1000）' : '') + '　山分け' + t.mp + 'MP　不正解でHP-' + t.penalty + (d.tierEntries ? '　申しこみ' + (d.tierEntries[t.tier] || 0) + '人' : '') + '</div>' + bar + '</div></div>';
+          + '<div class="tb-small">' + lvText_(t) + '　HP' + (b ? b.max : t.hp) + (b && b.max > t.hp ? '（倒されるたびに1割アップ）' : '') + '　山分け' + t.mp + 'MP　不正解でHP-' + t.penalty + (d.tierEntries ? '　申しこみ' + (d.tierEntries[t.tier] || 0) + '人' : '') + '</div>' + bar + '</div></div>';
       }).join('') + '</div>';
       h += '<img class="tb-big" src="images/tboss_' + d.tier + '.jpg?v=2" alt="' + escHtml(my.name) + '">';
       h += '<p class="history-summary">あなた：Lv.' + d.level + '（' + my.name + 'と戦う）　' + (d.tierEntries ? my.name + 'に申しこんだ人：' + (d.tierEntries[d.tier] || 0) + '人（全体で' + d.entries + '人）' : '参加を申しこんだ人：' + d.entries + '人') + '</p>';
