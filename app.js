@@ -24761,7 +24761,8 @@
       // られる。呪われている間は間違えた問題ばかり出題され(nextQuestion側)、10問連続
       // 正解のMP報酬も上限5に制限される(handleAnswerのisCorrect側)。なんでも屋で
       // AKRの祈りを受けるまで解除されない。
-      if (!state.worldBossActiveStage && enemyBeforeMiss.name === 'ボンミスコ' && !state.cursed) {
+      // 2026-12-22 バグ報告#253：黒帯など(MP・HPなし🔒)の単元ではまちがえても何も起きないので、呪いもかけない。
+      if (!answerFreeze_ && !state.worldBossActiveStage && enemyBeforeMiss.name === 'ボンミスコ' && !state.cursed) {
         state.cursed = true;
         markAilment_('cursed');
         missLineHtml += `<div class="enemy-quote-banner">😈 ボン・ミスコの呪いをかけられた…！なんでも屋でAKRの祈りを受けるまで、間違えた問題ばかり出題され、MP獲得も${BONMISUKO_CURSE_MP_CAP}に制限されてしまう…</div>`;
@@ -24771,7 +24772,7 @@
       // ゾンビ化している間は、下の共通処理(isCorrect/不正解どちらでも実行)でHPが
       // 毎問1減り続け、文章題のHP獲得(handleAnswerのisCorrect側)も無効になる。
       // なんでも屋でゾンビワクチンを打つまで解除されない。
-      if (!state.worldBossActiveStage && state.rareType === 'zombie' && !state.zombified) {
+      if (!answerFreeze_ && !state.worldBossActiveStage && state.rareType === 'zombie' && !state.zombified) {
         state.zombified = true;
         markAilment_('zombified');
         missLineHtml += `<div class="enemy-quote-banner">🧟 ゾンビ化してしまった…！なんでも屋でゾンビワクチンを打つまで、HPが増えなくなり、正解しても不正解でも1問ごとにHPが${ZOMBIE_HP_DRAIN_}減ってしまう…</div>`;
@@ -26344,7 +26345,7 @@
     if (todayKey() > '2027-01-10') { b.hidden = true; return; }
     b.hidden = false;
     var t = document.getElementById('hpStreak3BannerText');
-    if (t) t.textContent = '📢【変わりました】文章題と図形（「出題範囲を選ぶ」で❤️HP UPの印がついている単元）は、10問連続正解ではなく、3問連続正解で敵をたおせるようになりました！文章題のMPは、たおすたびに10MP（中1の文章題も10MP。1日40MPまで）。図形のMPは今までどおりです。HPは今までと同じ（小学生+10・中学生+20）です。'
+    if (t) t.textContent = '📢【変わりました】文章題と図形（「出題範囲を選ぶ」で❤️HP UPの印がついている単元）は、10問連続正解ではなく、3問連続正解で敵をたおせるようになりました！文章題のMPは、たおすたびに10MP（中1の文章題も10MP。1日40MPまで）。図形のMPは今までどおりです。HPは今までと同じ（小学生+10・中学生+20）です。※レアキャラが出ているときは、そのレアキャラの決まった数（10問連続など）で、3問ではないよ。'
       + 'ただし、3問とも同じ種類（文章題どうし、または同じ図形の単元）のときだけです。ほかの単元がまざると、ふつうの敵（10問）になります。まちがえるとHPが1減って、連続正解は0にもどります。'
       + '🥋黒帯の単元（小学生の単元は300問以上、中学生の単元は500問以上も）は、今までどおりMP・HPなしです。';
   }
@@ -39028,7 +39029,15 @@
         // ふつうは画面の数とサーバーの数の大きい方にする。今の問題がサーバーで数えられなかった(2秒ルール)ときだけ、サーバーの数にする。
         var useServer_ = mySeq === zukei_.seq && res.counted === false;
         var pick_ = function (cur, sv) { sv = Number(sv) || 0; return useServer_ ? sv : Math.max(Number(cur) || 0, sv); };
-        if (mySeq !== zukei_.seq && res.counted === false) return;
+        // 2026-12-22 バグ報告#254：前の問題が2秒ルールで数えられなかったのに、すぐ次の問題に答えていると、画面の数が1多いままになっていた。
+        // その分を画面の数からも引く。
+        if (mySeq !== zukei_.seq && res.counted === false) {
+          if (body.mode === 'koko') { zukei_.kokoAnsweredToday = Math.max(0, zukei_.kokoAnsweredToday - 1); if (ok) zukei_.kokoCorrectToday = Math.max(0, zukei_.kokoCorrectToday - 1); }
+          else { zukei_.answeredToday = Math.max(0, zukei_.answeredToday - 1); if (ok) zukei_.correctToday = Math.max(0, zukei_.correctToday - 1); }
+          renderZukei_();
+          if (ok) els.zukeiResult.insertAdjacentHTML('beforeend', '<div class="test-photo-hint">⏱️ 前の問題は、その前の問題に答えてから2秒たっていなかったので、正解の数に入らなかったよ。問題をよく読んでから答えよう！</div>');
+          return;
+        }
         zukei_.answeredToday = pick_(zukei_.answeredToday, res.answeredToday);
         if (typeof res.correctToday === 'number') zukei_.correctToday = pick_(zukei_.correctToday, res.correctToday);
         if (typeof res.kokoCorrectToday === 'number') zukei_.kokoCorrectToday = pick_(zukei_.kokoCorrectToday, res.kokoCorrectToday);
@@ -40794,6 +40803,7 @@
     var $ = function (id) { return document.getElementById(id); };
     var busy = false;
     var BUG_MAX_IMAGES_ = 3;
+    var bugPicked_ = []; // 選んだ写真(選ぶたびに追加。バグ報告#252)
     function setStatus_(res) {
       var form = $('bugForm'), st = $('bugStatus');
       if (!res || !res.ok) { st.textContent = '読みこめませんでした。もう一度ひらいてね。'; form.hidden = true; return; }
@@ -40834,7 +40844,7 @@
       $('bugSubmit').disabled = true;
       $('bugResult').innerHTML = '<div class="test-photo-hint">送信中…</div>';
       // 写真は3枚まで(リクエスト#18)。1枚のときは今までどおり、2枚以上は送る大きさをおさえるため少し小さくする。
-      var files = Array.prototype.slice.call(($('bugFile').files) || [], 0, BUG_MAX_IMAGES_);
+      var files = bugPicked_.slice(0, BUG_MAX_IMAGES_);
       var dim = files.length > 1 ? 1280 : 1600, q = files.length > 1 ? 0.7 : 0.8;
       Promise.all(files.map(function (f) { return compressImageFileToBase64(f, dim, q); })).then(function (list) {
         list = list.filter(Boolean);
@@ -40850,7 +40860,7 @@
           $('bugResult').innerHTML = '<div class="test-photo-hint">' + msg + '</div>';
           return;
         }
-        $('bugWhat').value = ''; $('bugDetail').value = ''; $('bugFile').value = ''; $('bugFileNote').textContent = ''; syncBugSubmit_();
+        $('bugWhat').value = ''; $('bugDetail').value = ''; $('bugFile').value = ''; bugPicked_ = []; $('bugFileNote').textContent = ''; syncBugSubmit_();
         $('bugResult').innerHTML = '<div class="win-banner">🐞 先生に報告しました！ありがとう！（報告番号 ' + res.reportId + '）</div>';
         setStatus_({ ok: true, allowed: true, perDay: res.perDay, todayCount: res.todayCount, places: [] });
       }).catch(function () { busy = false; syncBugSubmit_(); $('bugResult').innerHTML = '<div class="test-photo-hint">通信に失敗しました。もう一度お試しください。</div>'; });
@@ -40882,12 +40892,22 @@
     }
     tg.addEventListener('click', open_);
     // 選んだ写真の枚数を出す。4枚以上選んだら、はじめの3枚だけ送ることを知らせる。
+    // 2026-12-22 バグ報告#252：端末によっては1回に1枚しか選べないので、選ぶたびに追加していく(3枚まで)。
+    var bugFileNote_ = function () {
+      var n = bugPicked_.length;
+      $('bugFileNote').innerHTML = !n ? '' : '📷 ' + n + '枚選んだよ。' + (n < BUG_MAX_IMAGES_ ? 'もう一度ボタンを押すと、あと' + (BUG_MAX_IMAGES_ - n) + '枚追加できるよ。' : '（3枚まで）') + ' <button type="button" class="ghost-btn" id="bugFileClear">写真を選び直す</button>';
+    };
     if ($('bugFile')) $('bugFile').addEventListener('change', function () {
-      var n = ($('bugFile').files || []).length;
-      $('bugFileNote').textContent = !n ? '' : n > BUG_MAX_IMAGES_ ? '📷 ' + n + '枚選んだけど、送れるのは' + BUG_MAX_IMAGES_ + '枚まで。はじめの' + BUG_MAX_IMAGES_ + '枚を送るよ。' : '📷 ' + n + '枚選んだよ。';
+      var fl = Array.prototype.slice.call($('bugFile').files || []);
+      var over = false;
+      fl.forEach(function (f) { if (bugPicked_.length < BUG_MAX_IMAGES_) bugPicked_.push(f); else over = true; });
+      $('bugFile').value = '';
+      bugFileNote_();
+      if (over) $('bugFileNote').insertAdjacentHTML('afterbegin', '送れるのは' + BUG_MAX_IMAGES_ + '枚までなので、はじめの' + BUG_MAX_IMAGES_ + '枚にしたよ。<br>');
     });
     panel.addEventListener('click', function (e) {
       if (e.target.closest('#bugSubmit')) { submit_(); return; }
+      if (e.target.closest('#bugFileClear')) { bugPicked_ = []; bugFileNote_(); return; }
       if (e.target.closest('#bugAdminReload')) { loadAdmin_(); return; }
       var s = loadSession();
       var ib = e.target.closest('[data-bug-img]');
