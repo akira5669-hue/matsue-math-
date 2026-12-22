@@ -3176,3 +3176,7 @@ img { -webkit-touch-callout: none; }
 .cal-nav-title small { display: block; font-size: 11px; font-weight: 400; color: #6b7280; }
 .cal-nav-btn { font-size: 12px; padding: 4px 10px; }
 .cal-nav-btn[disabled] { opacity: 0.35; }
+
+/* 2026-12-22 バグ報告#258：学習記録の印をタップしたときの説明 */
+.tap-tip { position: absolute; z-index: 9999; max-width: 260px; background: #1f2937; color: #fff; font-size: 13px; line-height: 1.5; padding: 8px 10px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.tap-tip[hidden] { display: none; }

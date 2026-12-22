@@ -24060,6 +24060,10 @@
       window.alert('超特訓部屋は算数・数学だけの部屋です。理科は部屋を出てから解いてね。');
       return;
     }
+    if (state.trainingActive && state.subject !== 'science' && state.usaCrossingActive) {
+      window.alert('🇺🇸 アメリカ横断の途中なので、特訓部屋の中では理科に切りかえられません。部屋を出ると、横断の続きができるよ。');
+      return;
+    }
     state.subject = state.subject === 'science' ? 'math' : 'science';
     syncSubjectUi_();
     saveGameState(state);
@@ -25634,6 +25638,26 @@
     if (!b || b.id === 'logoutBtn' || b.id === 'withdrawToggle') return;
     playSfx_('open');
   }, true);
+  // 2026-12-22 バグ報告#258：学習記録の印(アイテム・レアキャラなど)の説明は、パソコンではマウスを当てると出るが、スマホ・タブレットでは見られなかった。
+  // 学習記録の中の説明つきの印をタップしたら、説明を小さな吹き出しで出す。
+  (function () {
+    var tip = null, tipTimer = null;
+    document.addEventListener('click', function (ev) {
+      var hp = document.getElementById('historyPanel');
+      var el = ev.target && ev.target.closest ? ev.target.closest('[title]') : null;
+      if (!el || !hp || !hp.contains(el) || el.closest('button, a, input, select, label')) return;
+      var text = el.getAttribute('title');
+      if (!text) return;
+      if (!tip) { tip = document.createElement('div'); tip.className = 'tap-tip'; document.body.appendChild(tip); tip.addEventListener('click', function () { tip.hidden = true; }); }
+      tip.textContent = text;
+      tip.hidden = false;
+      var r = el.getBoundingClientRect();
+      tip.style.left = Math.max(8, Math.min(window.innerWidth - 268, r.left)) + 'px';
+      tip.style.top = (r.bottom + 6 + (window.scrollY || 0)) + 'px';
+      if (tipTimer) clearTimeout(tipTimer);
+      tipTimer = setTimeout(function () { tip.hidden = true; }, 5000);
+    });
+  })();
   els.nextBtn.addEventListener('click', function () { nextQuestion(); applyHalloweenPrank_(); });
   els.resetBtn.addEventListener('click', resetStats);
   els.settingsToggle.addEventListener('click', () => {
@@ -31571,6 +31595,7 @@
   function resumeUsaCrossing_() {
     // 2026-12-22 🐞(246)：再開はふつうの理科から横断にもどるだけなので、答えていなくても切りかえてよい(答えるたびに次の問題が出て、ずっと再開できなかった)。
     if (!usaCrossingCardActive_() || state.usaCrossingActive || !state.usaCrossingPaused) return;
+    if (usaBlockedByTraining_()) return;
     state.usaCrossingActive = true;
     state.usaCrossingPaused = false;
     touchUsaRun_();
@@ -31583,7 +31608,14 @@
     renderUsaCrossingCard_();
     nextQuestion();
   }
+  // 2026-12-22 バグ報告#259：特訓部屋・超特訓部屋の中でアメリカ横断を始めたり再開したりすると、理科の横断の問題が特訓部屋の答え方で処理されておかしくなっていた。
+  function usaBlockedByTraining_() {
+    if (!state.trainingActive) return false;
+    window.alert('🇺🇸 ' + (state.trainingSuper ? '超' : '') + '特訓部屋の中では、アメリカ横断はお休みです。部屋を出てから続けてね。');
+    return true;
+  }
   function startUsaCrossing_() {
+    if (usaBlockedByTraining_()) return;
     if (state.usaCrossingPaused && !state.usaCrossingActive) { resumeUsaCrossing_(); return; }
     if (!usaCrossingCardActive_() || state.usaCrossingActive) return;
     if (usaCrossingLapDoneToday_()) { window.alert('🇺🇸 ' + usaLapLimitText_() + '今日の分はもう達成したので、明日また挑戦してね！'); return; }
@@ -34303,7 +34335,7 @@
     { id: 'm015', title: 'てんさい', img: 'images/manga/m015.jpg' },
     { id: 'm014', title: '気づいたらできてる。', img: 'images/manga/m014.jpg' },
     { id: 'm013', title: 'テストの見直しをしろ！', img: 'images/manga/m013.jpg' },
-    { id: 'm012', title: '学校って、最高だ！', img: 'images/manga/m012v2.jpg' },
+    { id: 'm012', title: '学校って、最高だ！', img: 'images/manga/m012v3.jpg' },
     { id: 'm011', title: '松江塾と行く！川越市の魅力', img: 'images/manga/m011.jpg' },
     { id: 'm010', title: '努力の差', img: 'images/manga/m010.jpg' },
     { id: 'm008', title: '話を聞いている子と聞いていない子のちがい', img: 'images/manga/m008.jpg' },
