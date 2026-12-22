@@ -3165,3 +3165,7 @@ img { -webkit-touch-callout: none; }
 .sqt-choices button.is-right { background: #dcfce7; border-color: #22c55e; }
 .sqt-penalty { color: #dc2626; font-weight: 800; }
 .sqt-card { margin-top: 16px; }
+
+/* 2026-12-22 リクエスト#38・#40：文章題・図形のマーク */
+.cat-hp-badge.cat-word-badge { color: #1e40af; background: #dbeafe; border-color: #93c5fd; }
+.cat-hp-badge.cat-fig-badge { color: #065f46; background: #d1fae5; border-color: #6ee7b7; }

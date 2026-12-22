@@ -23052,11 +23052,14 @@
       return;
     }
     els.settingsGrid.classList.add('settings-grid-single');
-    els.settingsDailyLimitNote.textContent = !isDailyCategoryLimitActive()
+    const capLegend_ = todayKey() >= CAP_CHANGE_DAY_1226_
+      ? ' 🏷️「📝文章題」と「📐図形など」のマークの単元は、文章題と図形のMP（1日60MPまで）に入るよ。マークのない単元は計算のMP（1日30MPまで）。'
+      : ' 🏷️「📝文章題」のマークの単元は文章題のMP（1日40MPまで）、それ以外（「📐図形など」もふくむ）は計算のMP（1日40MPまで）に入るよ。12月26日からは「📐図形など」も文章題と図形のMP（1日60MPまで）になるよ。';
+    els.settingsDailyLimitNote.textContent = (!isDailyCategoryLimitActive()
       ? '📢 8月1日から、同じ単元は1日最大100問まで（90問でその日はコンプリート）になります。コンプリートした単元は翌日にまた挑戦できます。ポイント・経験値を稼ぐには、他の単元も解く必要があります。'
       : todayKey() >= DAILY_CATEGORY_LIMIT_V2_START
       ? '📌 同じ単元は1日40問でその日はコンプリート。コンプリートした単元は翌日にまた挑戦できます。ポイント・経験値を稼ぐには、他の単元も解こう！'
-      : '📌 同じ単元は1日最大100問まで（90問でその日はコンプリート）。コンプリートした単元は翌日にまた挑戦できます。ポイント・経験値を稼ぐには、他の単元も解こう！ 📢8月8日から、1日最大50問（40問でコンプリート）に変更されます。';
+      : '📌 同じ単元は1日最大100問まで（90問でその日はコンプリート）。コンプリートした単元は翌日にまた挑戦できます。ポイント・経験値を稼ぐには、他の単元も解こう！ 📢8月8日から、1日最大50問（40問でコンプリート）に変更されます。') + capLegend_;
     els.settingsGrid.innerHTML = CATEGORIES.map((c, i) => {
       const isTerms = isMathTermsCategory_(c.id);
       const prevTerms = i > 0 && isMathTermsCategory_(CATEGORIES[i - 1].id);
@@ -23068,8 +23071,11 @@
         : '';
       const complete = isCategoryCompleteToday(state, c.id);
       const completeBadge = complete ? `<span class="cat-complete-badge">🌟コンプリート</span>` : '';
-      const hpBadge = isHpEarningCategory_(c.id)
-        ? `<span class="cat-hp-badge" title="3問連続正解（同じ種類）でHPが増える単元">❤️HP UP</span>`
+      // 2026-12-22 リクエスト#38・#40：文章題のMPに入る単元と、図形などのMPに入る単元が見てわかるように、マークを分ける。
+      const hpBadge = WORD_PROBLEM_CATEGORY_IDS.indexOf(c.id) !== -1
+        ? `<span class="cat-hp-badge cat-word-badge" title="文章題のMPに入る単元。3問連続正解（同じ種類）で10MP・HPが増える">📝文章題・❤️HP UP</span>`
+        : HP_ONLY_CATEGORY_IDS.indexOf(c.id) !== -1
+        ? `<span class="cat-hp-badge cat-fig-badge" title="図形などの単元。3問連続正解（同じ種類）でHPが増える">📐図形など・❤️HP UP</span>`
         : '';
       const newBadge = isRecentlyAdded(c.addedDate, c.newBadgeDays) ? `<span class="cat-new-badge">NEW🌟</span>` : '';
       const rankBadge = renderCategoryRankBadge_(c.id);
@@ -23597,10 +23603,14 @@
     // 2026-12-20 バグ報告#237：アプリを裏に回したり画面を閉じたりして止まっていた時間(次の日に開いたときなど)まで数えて、
     // 開いた瞬間に時間切れになっていた。前に数えたときから1秒以上あいていたら、その間はアプリが止まっていたとして数えない。
     var lastTick = Date.now(), sleptMs = 0;
+    // 2026-12-22 リクエスト#30：問題(選択肢)が画面に見えてから時間を数え始める(上のほうを見ているうちに時間切れにならないように)。
+    var started = false;
+    var qVisible = function () { if (document.hidden || !els.choices) return false; var r = els.choices.getBoundingClientRect(); return r.height > 0 && r.top < (window.innerHeight || document.documentElement.clientHeight) && r.bottom > 0; };
     usaTimer_ = setInterval(function () {
       // 別の問題になった・算数に切りかえた・もう答えたときは止める
       if (state.current !== q || state.answered || !state.usaCrossingActive || state.subject !== 'science') { stopUsaTimer_(); return; }
       var now = Date.now();
+      if (!started) { if (qVisible()) started = true; else { sleptMs += now - lastTick; lastTick = now; return; } }
       if (now - lastTick > 1000 || document.hidden) sleptMs += now - lastTick;
       lastTick = now;
       var left = Math.max(0, endAt + (usaPausedMs_ - paused0) + sleptMs - now);
@@ -24645,7 +24655,9 @@
       saveGameState(state);
       // すばやさの種：逃げるタイプのレアキャラに間違えて逃げられる直前、所持していれば
       // 自動で1個消費して逃走そのものを取り消す(rareTypeは変えず、そのまま再挑戦できる)。
-      const speedSeedSaved = FLEEING_RARE_TYPES_.indexOf(state.rareType) !== -1 && (Number(state.speedSeedCount) || 0) > 0;
+      // 2026-12-22 リクエスト#25：使いたくないキャラにも自動で使われてしまうので、使うかどうかを聞く。
+      const speedSeedSaved = FLEEING_RARE_TYPES_.indexOf(state.rareType) !== -1 && (Number(state.speedSeedCount) || 0) > 0
+        && window.confirm('🌱 ' + (RARE_TYPES[state.rareType] ? RARE_TYPES[state.rareType].name : 'レアキャラ') + 'に逃げられそう！\nすばやさの種を1個使って追いかける？（のこり' + (Number(state.speedSeedCount) || 0) + '個）\n\nOK：使う\nキャンセル：使わない（逃げられる）');
       if (speedSeedSaved) {
         state.speedSeedCount = (Number(state.speedSeedCount) || 0) - 1;
         missLineHtml += `<div class="enemy-quote-banner">🌱 すばやさの種のおかげで、${RARE_TYPES[state.rareType].name}に追いついた！もう1回挑戦できる！（残り${state.speedSeedCount}個）</div>`;
@@ -25567,6 +25579,7 @@
       else if (kind === 'homerun') { sfxNoise_(c, 0, 0.05, 0.55); [2093, 2637, 3136].forEach(function (f) { sfxTone_(c, f, 0.005, 0.5, 'triangle', 0.13); }); sfxNoise_(c, 0.35, 1.6, 0.09); [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { sfxTone_(c, f, 0.5 + i * 0.12, 0.25, 'square', 0.07); }); }
       else if (kind === 'mitt') { sfxNoise_(c, 0, 0.08, 0.45); sfxSweep_(c, 160, 60, 0, 0.12, 'sine', 0.25); }
       else if (kind === 'out') { [523, 392, 262].forEach(function (f, i) { sfxTone_(c, f, i * 0.18, 0.3, 'triangle', 0.15); }); }
+      else if (kind === 'open') { sfxTone_(c, 660, 0, 0.08, 'triangle', 0.12); sfxTone_(c, 990, 0.06, 0.14, 'triangle', 0.12); }
       else if (kind === 'levelup') { [784, 988, 1175, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.35 + i * 0.07, 0.3, 'sine', 0.16); }); }
     } catch (e) { }
   }
@@ -25598,6 +25611,12 @@
     paint();
   })();
 
+  // 2026-12-22 リクエスト#31：メニューのボタン(なんでも屋・使い方マニュアルなど)を押したときにも効果音を鳴らす。
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('.user-bar-actions button') : null;
+    if (!b || b.id === 'logoutBtn' || b.id === 'withdrawToggle') return;
+    playSfx_('open');
+  }, true);
   els.nextBtn.addEventListener('click', function () { nextQuestion(); applyHalloweenPrank_(); });
   els.resetBtn.addEventListener('click', resetStats);
   els.settingsToggle.addEventListener('click', () => {
@@ -27681,7 +27700,7 @@
     // 表示し、使い切って0個になったら図鑑から消える。
     var speedSeedCount = Number(state.speedSeedCount) || 0;
     if (speedSeedCount > 0) {
-      html += `<div class="badge-item badge-earned" title="逃げるタイプのレアキャラに間違えて逃げられそうになったとき、自動で1個使われて逃走を防ぐ"><span class="badge-icon"><img src="images/speed_seed.jpg" alt=""></span><span class="badge-name">すばやさの種 ×${speedSeedCount}</span>${difficultyStarsHtml_(1)}</div>`;
+      html += `<div class="badge-item badge-earned" title="逃げるタイプのレアキャラに間違えて逃げられそうになったとき、使うかどうか聞かれる。使うと逃走を防ぐ"><span class="badge-icon"><img src="images/speed_seed.jpg" alt=""></span><span class="badge-name">すばやさの種 ×${speedSeedCount}</span>${difficultyStarsHtml_(1)}</div>`;
     }
     // 折り紙の手裏剣も消費アイテムなので所持数で表示する(00001限定プレビュー中)。
     var shurikenCount = Number(state.shurikenCount) || 0;
@@ -28860,7 +28879,7 @@
     var speedSeedActionHtml = speedSeedCanAfford
       ? `<button type="button" class="gift-redeem-btn" id="buySpeedSeedBtn">購入する</button>`
       : `<span class="gift-insufficient">MP不足</span>`;
-    var speedSeedRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/speed_seed.jpg" alt="すばやさの種"><div class="gift-info"><span class="gift-label">🌱 すばやさの種（所持数: ${state.speedSeedCount || 0}個）</span><span class="gift-cost">購入 ${SPEEDSEED_COST_MP}MP／売却 ${SPEED_SEED_SELL_MP_}MP</span><span class="shop-item-note">逃げるタイプのレアキャラに間違えて逃げられそうになったとき、自動で1個使われて逃走を防ぐ</span>${difficultyStarsHtml_(1)}</div><div class="gift-action-group">${speedSeedActionHtml}${(Number(state.speedSeedCount) || 0) > 0 ? '<button type="button" class="gift-redeem-btn" id="sellSpeedSeedBtn">売る</button>' : ''}</div></div>`;
+    var speedSeedRowHtml = `<div class="gift-row"><img class="shop-item-img" src="images/speed_seed.jpg" alt="すばやさの種"><div class="gift-info"><span class="gift-label">🌱 すばやさの種（所持数: ${state.speedSeedCount || 0}個）</span><span class="gift-cost">購入 ${SPEEDSEED_COST_MP}MP／売却 ${SPEED_SEED_SELL_MP_}MP</span><span class="shop-item-note">逃げるタイプのレアキャラに間違えて逃げられそうになったとき、使うかどうか聞かれる。使うと逃走を防ぐ</span>${difficultyStarsHtml_(1)}</div><div class="gift-action-group">${speedSeedActionHtml}${(Number(state.speedSeedCount) || 0) > 0 ? '<button type="button" class="gift-redeem-btn" id="sellSpeedSeedBtn">売る</button>' : ''}</div></div>`;
       // 買う・売るは1行にまとめる(ドラゴンソードと同じ。バグ報告#127・#136)
 
     // 折り紙で作った手裏剣：00001限定プレビュー中。
@@ -29671,7 +29690,7 @@
   function handleBuySpeedSeedClick(btn) {
     var session = loadSession();
     if (!session || !session.id) return;
-    if (!window.confirm(`すばやさの種を購入します（${SPEEDSEED_COST_MP}MP）。逃げるタイプのレアキャラに間違えて逃げられそうになったとき、自動で1個使われて逃走を防ぎます。よろしいですか？`)) return;
+    if (!window.confirm(`すばやさの種を購入します（${SPEEDSEED_COST_MP}MP）。逃げるタイプのレアキャラに間違えて逃げられそうになったとき、使うかどうか聞かれます。使うと逃走を防ぎます。よろしいですか？`)) return;
 
     btn.disabled = true;
     apiPost('buySpeedSeed', { id: session.id }).then(function (res) {
