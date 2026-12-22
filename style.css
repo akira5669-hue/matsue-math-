@@ -3169,3 +3169,10 @@ img { -webkit-touch-callout: none; }
 /* 2026-12-22 リクエスト#38・#40：文章題・図形のマーク */
 .cat-hp-badge.cat-word-badge { color: #1e40af; background: #dbeafe; border-color: #93c5fd; }
 .cat-hp-badge.cat-fig-badge { color: #065f46; background: #d1fae5; border-color: #6ee7b7; }
+
+/* 2026-12-22 リクエスト#37：カレンダーの月の切りかえ */
+.cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 8px; }
+.cal-nav-title { font-weight: 700; font-size: 15px; text-align: center; }
+.cal-nav-title small { display: block; font-size: 11px; font-weight: 400; color: #6b7280; }
+.cal-nav-btn { font-size: 12px; padding: 4px 10px; }
+.cal-nav-btn[disabled] { opacity: 0.35; }

@@ -27624,19 +27624,35 @@
 
   /* ---------- 学習記録 ---------- */
 
+  // 2026-12-22 リクエスト#37：前の月のカレンダーも見られるように(記録はサーバーにずっと残っている)。
+  // calMonthOffset_ = 0 が今月、-1 が先月…。いちばん古い記録の月までさかのぼれる。
+  var calMonthOffset_ = 0, calByDate_ = [];
   function buildCalendarHtml(byDateList) {
+    calByDate_ = byDateList || [];
     const byDateMap = {};
-    (byDateList || []).forEach(function (d) { byDateMap[d.date] = d; });
+    let firstDate = '';
+    calByDate_.forEach(function (d) { byDateMap[d.date] = d; if (d.total > 0 && (!firstDate || d.date < firstDate)) firstDate = d.date; });
 
     const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth();
+    let minOffset = 0;
+    if (firstDate) minOffset = (Number(firstDate.slice(0, 4)) - now.getFullYear()) * 12 + (Number(firstDate.slice(5, 7)) - 1 - now.getMonth());
+    if (calMonthOffset_ < minOffset) calMonthOffset_ = minOffset;
+    if (calMonthOffset_ > 0) calMonthOffset_ = 0;
+    const view = new Date(now.getFullYear(), now.getMonth() + calMonthOffset_, 1);
+    const year = view.getFullYear();
+    const month = view.getMonth();
+    const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+    let monthTotal = 0, monthDays = 0;
+    calByDate_.forEach(function (d) { if (d.date.indexOf(monthPrefix) === 0 && d.total > 0) { monthTotal += d.total; monthDays++; } });
+    const navHtml = `<div class="cal-nav"><button type="button" class="ghost-btn cal-nav-btn" data-cal-move="-1"${calMonthOffset_ <= minOffset ? ' disabled' : ''}>◀ 前の月</button>`
+      + `<span class="cal-nav-title">${year}年${month + 1}月<small>（${monthDays}日・${monthTotal}問）</small></span>`
+      + `<button type="button" class="ghost-btn cal-nav-btn" data-cal-move="1"${calMonthOffset_ >= 0 ? ' disabled' : ''}>次の月 ▶</button></div>`;
     const firstDay = new Date(year, month, 1);
     const startWeekday = firstDay.getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const todayStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-    let html = `<div class="cal-header"><span class="cal-header-bar"></span>カレンダー</div><div class="cal-grid">`;
+    let html = `<div class="cal-header"><span class="cal-header-bar"></span>カレンダー</div>` + navHtml + `<div class="cal-grid">`;
     for (let i = 0; i < startWeekday; i++) html += `<div class="cal-cell cal-empty"></div>`;
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -28020,7 +28036,17 @@
       : `のべ ${data.total} 問中 ${data.correct} 問正解（正答率 ${Math.round((data.correct / data.total) * 100)}%）`;
 
     els.historyStreak.textContent = data.streak > 0 ? `🔥 ${data.streak}日連続で学習中！` : '';
+    calMonthOffset_ = 0;
     els.historyCalendar.innerHTML = buildCalendarHtml(data.byDate);
+    if (!els.historyCalendar.dataset.navBound) {
+      els.historyCalendar.dataset.navBound = '1';
+      els.historyCalendar.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-cal-move]') : null;
+        if (!b || b.disabled) return;
+        calMonthOffset_ += Number(b.getAttribute('data-cal-move')) || 0;
+        els.historyCalendar.innerHTML = buildCalendarHtml(calByDate_);
+      });
+    }
 
     els.historyCats.innerHTML = data.byCategory
       .slice()
