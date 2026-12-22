@@ -24156,6 +24156,7 @@
     renderUsaCrossingBanner_();
     try { renderTeamBossBanner_(); } catch (eTbb) { }
     try { renderRewardFreezeBanner_(); } catch (eRfb) { }
+    try { renderGiftOnceBanner_(); } catch (eGob) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
     try { renderMpCap1226Banner_(); } catch (eMc) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
@@ -26388,6 +26389,18 @@
     if (t) t.textContent = '📢【変わりました】文章題と図形（「出題範囲を選ぶ」で❤️HP UPの印がついている単元）は、10問連続正解ではなく、3問連続正解で敵をたおせるようになりました！文章題のMPは、たおすたびに10MP（中1の文章題も10MP。1日40MPまで）。図形のMPは今までどおりです。HPは今までと同じ（小学生+10・中学生+20）です。※レアキャラが出ているときは、そのレアキャラの決まった数（10問連続など）で、3問ではないよ。'
       + 'ただし、3問とも同じ種類（文章題どうし、または同じ図形の単元）のときだけです。ほかの単元がまざると、ふつうの敵（10問）になります。まちがえるとHPが1減って、連続正解は0にもどります。'
       + '🥋黒帯の単元（小学生の単元は300問以上、中学生の単元は500問以上も）は、今までどおりMP・HPなしです。';
+  }
+  function renderGiftOnceBanner_() {
+    var b = document.getElementById('giftOnceBanner');
+    if (!b) return;
+    var today = todayKey();
+    if (today > '2027-01-01') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('giftOnceBannerText');
+    if (t) t.textContent = '🎁【MP交換のお知らせ】12月30日(水)〜1月1日(金)は、MPをAmazonギフトやスペシャルグッズに交換できるよ！'
+      + 'ただし、交換できるのは1人1回だけ（どれか1つ）です。何に交換するか、今のうちによく考えておこう！'
+      + '「MP交換」のボタンから、スペシャルグッズ（クリアファイル・マグカップ・タオル・Tシャツなど）の写真が見られるようになったよ！写真をタップすると大きくなるよ。Amazonギフトに3000円分もふえたよ。'
+      + '※MPの数や品物は、12月30日までに変わることがあります。';
   }
   function renderRewardFreezeBanner_() {
     var b = document.getElementById('rewardFreezeBanner');
@@ -28725,6 +28738,8 @@
     els.giftSummary.textContent = isOpen
       ? `現在のMP: ${state.points}（交換受付期間中）`
       : `現在のMP: ${state.points}（交換受付期間外です。受付期間: ${windowText}）`;
+    els.giftSummary.textContent += '\n⚠️12月30日〜1月1日に、Amazonギフト・スペシャルグッズに交換できるのは、1人1回だけ（どれか1つ）です。よく考えてえらんでね！（MPの数や品物は、12月30日までに変わることがあります）';
+    els.giftSummary.style.whiteSpace = 'pre-line';
     els.giftList.innerHTML = catalog.map(function (item) {
       var canAfford = state.points >= item.mp;
       var actionHtml = !isOpen
@@ -28777,6 +28792,7 @@
         var msg = '交換に失敗しました。もう一度お試しください。';
         if (res.error === 'insufficient_points') msg = 'MPが不足しています。';
         else if (res.error === 'out_of_period') msg = `交換受付期間外です。受付期間: ${res.windowText || giftWindowTextCache}`;
+        else if (res.error === 'once_only') msg = '12月30日〜1月1日の交換は、1人1回だけだよ。もう交換しているので、今回はここまで！';
         else if (res.error === 'size_required') msg = 'サイズをえらんでから交換してね。';
         else if (res.error === 'out_of_stock') msg = '現在この商品の在庫がありません。先生に確認するか、しばらくしてからもう一度お試しください。';
         window.alert(msg);
