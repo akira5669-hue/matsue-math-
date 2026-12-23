@@ -505,6 +505,11 @@
       <p class="gift-hint">MPをギフト券に交換できます。交換受付期間は5月1日〜3日、12月30日〜31日、1月1日のみです。交換すると、その場でコードが表示されます。</p>
       <div class="gift-code-result" id="giftCodeResult" hidden></div>
       <div class="gift-list" id="giftList"></div>
+      <div class="test-photo-card" id="giftRequestHistoryCard" hidden>
+        <input type="password" id="giftRequestHistoryPw" placeholder="00001のパスワード" autocomplete="current-password" style="width:10em;margin-right:6px">
+        <button type="button" class="ghost-btn" id="giftRequestHistoryBtn">📜 交換した人の一覧（だれが何を交換したか・00001限定）</button>
+        <div id="giftRequestHistoryBox" hidden></div>
+      </div>
     </section>
 
     <section class="gift-panel" id="shopPanel" hidden>
@@ -1887,7 +1892,7 @@
 <script src="news-data.js?v=20261221a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261224d"></script>
+<script src="app.js?v=20261224e"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き

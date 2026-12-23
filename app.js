@@ -26515,8 +26515,8 @@
     if (today > '2027-01-01') { b.hidden = true; return; }
     b.hidden = false;
     var t = document.getElementById('giftOnceBannerText');
-    if (t) t.textContent = '🎁【MP交換のお知らせ】12月30日(水)〜1月1日(金)は、MPをAmazonギフトやスペシャルグッズに交換できるよ！'
-      + 'ただし、交換できるのは1人1回だけ（どれか1つ）です。何に交換するか、今のうちによく考えておこう！'
+    if (t) t.textContent = '🎁【MP交換のお知らせ】スペシャルグッズは12月26日(土)〜1月1日(金)、Amazonギフトは12月30日(水)〜1月1日(金)に交換できるよ！'
+      + 'ただし、12月26日〜1月1日の間に交換できるのは1人1回だけ（どれか1つ）です。何に交換するか、よく考えてえらぼう！👕Tシャツとパーカーはサイズ（S・M・L・XL）もえらべるよ。'
       + '「MP交換」のボタンから、スペシャルグッズ（クリアファイル・マグカップ・タオル・Tシャツなど）の写真が見られるようになったよ！写真をタップすると大きくなるよ。Amazonギフトに3000円分もふえたよ。'
       + '※MPの数や品物は、12月30日までに変わることがあります。';
   }
@@ -28854,14 +28854,19 @@
   var giftSizePick_ = {};
 
   function renderGiftList(catalog, isOpen, windowText) {
+    var ghCard = document.getElementById('giftRequestHistoryCard');
+    if (ghCard) ghCard.hidden = !isAdminSession_();
     els.giftSummary.textContent = isOpen
       ? `現在のMP: ${state.points}（交換受付期間中）`
       : `現在のMP: ${state.points}（交換受付期間外です。受付期間: ${windowText}）`;
-    els.giftSummary.textContent += '\n⚠️12月30日〜1月1日に、Amazonギフト・スペシャルグッズに交換できるのは、1人1回だけ（どれか1つ）です。よく考えてえらんでね！（MPの数や品物は、12月30日までに変わることがあります）';
+    els.giftSummary.textContent += '\n🎁スペシャルグッズは12月26日〜1月1日、Amazonギフトは12月30日〜1月1日に交換できます。'
+      + '\n⚠️12月26日〜1月1日の間に交換できるのは、1人1回だけ（グッズとAmazonギフトの中からどれか1つ）です。よく考えてえらんでね！'
+      + '\n👕Tシャツとパーカーは、サイズ（S・M・L・XL）をえらんでから交換してね。';
     els.giftSummary.style.whiteSpace = 'pre-line';
     els.giftList.innerHTML = catalog.map(function (item) {
       var canAfford = state.points >= item.mp;
-      var actionHtml = !isOpen
+      var itemOpen = typeof item.open === 'boolean' ? item.open : isOpen;
+      var actionHtml = !itemOpen
         ? `<span class="gift-insufficient">受付期間外</span>`
         : canAfford
           ? `<button type="button" class="gift-redeem-btn" data-item="${item.itemId}">交換する</button>`
@@ -28884,6 +28889,32 @@
       btn.addEventListener('click', function () { handleRedeemGiftClick(btn.dataset.item, btn); });
     });
   }
+
+  // 00001限定：MP交換で誰が何を交換したか(直近6ヶ月)。開くたびに取り直す。
+  function toggleGiftRequestHistory_() {
+    var box = document.getElementById('giftRequestHistoryBox');
+    var session = loadSession();
+    if (!box || !session || session.id !== '00001') return;
+    if (!box.hidden) { box.hidden = true; return; }
+    var pwEl = document.getElementById('giftRequestHistoryPw');
+    var pw = pwEl ? pwEl.value : '';
+    if (!pw) { window.alert('00001のパスワードを入れてから押してください。'); return; }
+    box.hidden = false;
+    box.innerHTML = '<p class="test-photo-hint">読み込み中…</p>';
+    apiPost('giftRequestHistory', { id: session.id, password: pw }).then(function (res) {
+      if (res && res.error === 'wrong_password') { box.innerHTML = '<p class="test-photo-hint">パスワードがちがいます。</p>'; return; }
+      if (!res.ok || !Array.isArray(res.rows)) { box.innerHTML = '<p class="test-photo-hint">読み込みに失敗しました。</p>'; return; }
+      if (!res.rows.length) { box.innerHTML = '<p class="test-photo-hint">まだ交換した人はいません。</p>'; return; }
+      box.innerHTML = '<p class="test-photo-hint">全部で' + res.rows.length + '件（新しい順）</p><div class="gift-list">' + res.rows.map(function (r) {
+        var d = new Date(r.ts);
+        var dl = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        return '<div class="gift-row"><div class="gift-info"><span class="gift-label">' + dl + '　' + escHtml(r.grade || '') + ' ' + escHtml(r.name || '') + '（' + escHtml(r.student_id) + '）</span>'
+          + '<span class="gift-cost">' + escHtml(r.item || '') + '　' + r.mp + 'MP</span>'
+          + '<span class="gift-desc">' + escHtml(r.status || '') + '　' + escHtml(r.code || '') + '</span></div></div>';
+      }).join('') + '</div>';
+    }).catch(function () { box.innerHTML = '<p class="test-photo-hint">通信に失敗しました。</p>'; });
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('#giftRequestHistoryBtn')) toggleGiftRequestHistory_(); });
 
   function showGiftImage_(src) {
     var ov = document.createElement('div');
@@ -28920,7 +28951,7 @@
       + '<p class="gift-confirm-item">' + escHtml(item.label) + (item.desc ? '<br><span class="gift-confirm-desc">' + escHtml(item.desc) + '</span>' : '') + '</p>'
       + (pickedSize ? '<p class="gift-confirm-size">サイズ：<b>' + escHtml(pickedSize) + '</b></p>' : '')
       + '<p class="gift-confirm-mp">使うMP：<b>' + item.mp + 'MP</b></p>'
-      + '<p class="gift-confirm-note">⚠️12月30日〜1月1日の交換は1人1回だけ。交換したあとで取り消しはできません。</p>'
+      + '<p class="gift-confirm-note">⚠️12月26日〜1月1日の交換は1人1回だけ。交換したあとで取り消しはできません。</p>'
       + '<div class="gift-confirm-btns"><button type="button" class="gift-confirm-no">いいえ（やめる）</button>'
       + '<button type="button" class="gift-confirm-yes" disabled>はい（交換する）</button></div></div>';
     document.body.appendChild(ov);
@@ -28937,7 +28968,7 @@
         var msg = '交換に失敗しました。もう一度お試しください。';
         if (res.error === 'insufficient_points') msg = 'MPが不足しています。';
         else if (res.error === 'out_of_period') msg = `交換受付期間外です。受付期間: ${res.windowText || giftWindowTextCache}`;
-        else if (res.error === 'once_only') msg = '12月30日〜1月1日の交換は、1人1回だけだよ。もう交換しているので、今回はここまで！';
+        else if (res.error === 'once_only') msg = '12月26日〜1月1日の交換は、1人1回だけだよ。もう交換しているので、今回はここまで！';
         else if (res.error === 'size_required') msg = 'サイズをえらんでから交換してね。';
         else if (res.error === 'out_of_stock') msg = '現在この商品の在庫がありません。先生に確認するか、しばらくしてからもう一度お試しください。';
         window.alert(msg);
@@ -28948,7 +28979,9 @@
       saveGameState(state);
       updateGameHud();
       els.giftCodeResult.hidden = false;
-      els.giftCodeResult.innerHTML = `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${res.itemLabel}</p><p class="gift-code-value">${res.code}</p><p class="gift-code-note">このコードは忘れないよう控えておいてください。</p>`;
+      els.giftCodeResult.innerHTML = res.goods
+        ? `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${escHtml(res.itemLabel)}</p><p class="gift-code-value">${escHtml(res.code)}</p><p class="gift-code-note">グッズは先生から手わたしします。この受付番号を控えておいてね（画面のスクリーンショットでもOK）。</p>`
+        : `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${res.itemLabel}</p><p class="gift-code-value">${res.code}</p><p class="gift-code-note">このコードは忘れないよう控えておいてください。</p>`;
       els.giftCodeResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       renderGiftList(giftCatalogCache, giftIsOpenCache, giftWindowTextCache);
     }).catch(function () {
