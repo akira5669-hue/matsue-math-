@@ -23033,10 +23033,19 @@
     els.numberlineTicks.innerHTML = ticks.join('');
   }
 
+  // リクエスト#41：「出題範囲を選ぶ」に今日もらったMPを出す
+  function todayMpLine_() {
+    var n = function (v) { return Number(v) || 0; };
+    var wordLabel = todayKey() >= CAP_CHANGE_DAY_1226_ ? '文章題と図形' : '文章題';
+    return '💰今日もらったMP：合計' + n(state.pointsToday) + 'MP（計算 ' + n(state.pointsTodayCalc) + '/' + capCalc_()
+      + '・' + wordLabel + ' ' + n(state.pointsTodayWord) + '/' + capWord_()
+      + '・理科 ' + n(state.pointsTodayScience) + '/' + POINTS_DAILY_CAP_SCIENCE + 'MP）\n';
+  }
+
   function renderSettings() {
     if (state.subject === 'science') {
       els.settingsGrid.classList.add('settings-grid-single');
-      els.settingsDailyLimitNote.textContent = '🔬理科の出題単元を選べます。チェックした単元からランダムに出題します。';
+      els.settingsDailyLimitNote.textContent = todayMpLine_() + '🔬理科の出題単元を選べます。チェックした単元からランダムに出題します。';
       // アメリカ横断の挑戦中は、選んだ単元ではなく横断の問題が出る(バグ報告#184)
       if (state.usaCrossingActive) els.settingsDailyLimitNote.textContent += '\n🇺🇸 ただし、アメリカ横断の挑戦中は、選んだ単元ではなく、アメリカ横断の問題（学年の範囲からランダム）が出ます。選んだ単元は、アメリカ横断が終わると出ます。';
       els.settingsGrid.innerHTML = SCIENCE_CATEGORIES.filter(c => !c.adminOnly || isAdminSession_()).map(c => {
@@ -23071,7 +23080,7 @@
     const capLegend_ = todayKey() >= CAP_CHANGE_DAY_1226_
       ? ' 🏷️「📝文章題」と「📐図形など」のマークの単元は、文章題と図形のMP（1日60MPまで）に入るよ。マークのない単元は計算のMP（1日30MPまで）。'
       : ' 🏷️「📝文章題」のマークの単元は文章題のMP（1日40MPまで）、それ以外（「📐図形など」もふくむ）は計算のMP（1日40MPまで）に入るよ。12月26日からは「📐図形など」も文章題と図形のMP（1日60MPまで）になるよ。';
-    els.settingsDailyLimitNote.textContent = (!isDailyCategoryLimitActive()
+    els.settingsDailyLimitNote.textContent = todayMpLine_() + (!isDailyCategoryLimitActive()
       ? '📢 8月1日から、同じ単元は1日最大100問まで（90問でその日はコンプリート）になります。コンプリートした単元は翌日にまた挑戦できます。ポイント・経験値を稼ぐには、他の単元も解く必要があります。'
       : todayKey() >= DAILY_CATEGORY_LIMIT_V2_START
       ? '📌 同じ単元は1日40問でその日はコンプリート。コンプリートした単元は翌日にまた挑戦できます。ポイント・経験値を稼ぐには、他の単元も解こう！'
@@ -26390,6 +26399,28 @@
       + 'ただし、3問とも同じ種類（文章題どうし、または同じ図形の単元）のときだけです。ほかの単元がまざると、ふつうの敵（10問）になります。まちがえるとHPが1減って、連続正解は0にもどります。'
       + '🥋黒帯の単元（小学生の単元は300問以上、中学生の単元は500問以上も）は、今までどおりMP・HPなしです。';
   }
+  // リクエスト#43：12/24・25は画面をクリスマス風に(雪・イルミネーション)。?xmas=1 で確認用に表示。
+  function applyXmasTheme_() {
+    var d = todayKey().slice(5);
+    var on = d === '12-24' || d === '12-25' || /[?&]xmas=1/.test(location.search);
+    var deco = document.getElementById('xmasDeco');
+    document.body.classList.toggle('xmas-theme', on);
+    if (!on) { if (deco) deco.remove(); return; }
+    if (deco) return;
+    deco = document.createElement('div');
+    deco.id = 'xmasDeco';
+    deco.setAttribute('aria-hidden', 'true');
+    var html = '<div class="xmas-lights">';
+    for (var i = 0; i < 24; i++) html += '<span class="xmas-bulb xb' + (i % 4) + '"></span>';
+    html += '</div><div class="xmas-corner xmas-corner-l">🎄</div><div class="xmas-corner xmas-corner-r">⛄🎁</div>';
+    for (var j = 0; j < 18; j++) {
+      html += '<span class="xmas-snow" style="left:' + Math.round(Math.random() * 100) + '%;animation-duration:' + (8 + Math.random() * 10).toFixed(1) + 's;animation-delay:-' + (Math.random() * 15).toFixed(1) + 's;font-size:' + (10 + Math.round(Math.random() * 10)) + 'px">❄</span>';
+    }
+    deco.innerHTML = html;
+    document.body.appendChild(deco);
+  }
+  try { applyXmasTheme_(); setInterval(function () { try { applyXmasTheme_(); } catch (e) { } }, 10 * 60 * 1000); } catch (eXm) { }
+
   function renderGiftOnceBanner_() {
     var b = document.getElementById('giftOnceBanner');
     if (!b) return;
