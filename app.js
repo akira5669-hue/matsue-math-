@@ -26402,7 +26402,7 @@
   // リクエスト#43：12/24・25は画面をクリスマス風に(雪・イルミネーション)。?xmas=1 で確認用に表示。
   function applyXmasTheme_() {
     var d = todayKey().slice(5);
-    var on = d === '12-24' || d === '12-25' || /[?&]xmas=1/.test(location.search);
+    var on = d === '12-24' || d === '12-25' || /[?&]xmas=1/.test(location.search) || (d === '12-23' && isAdminSession_()); // 00001は12/23から先に見られる
     var deco = document.getElementById('xmasDeco');
     document.body.classList.toggle('xmas-theme', on);
     if (!on) { if (deco) deco.remove(); return; }
@@ -26729,6 +26729,7 @@
     window.alert('🎉 ' + clearedText + mpText + (hpBonusAwarded > 0 ? '+' + hpBonusAwarded + 'HP獲得！' : ''));
     if (id) syncPointsNow_(id);
     if (typeof earlyBirdCheck_ === 'function') earlyBirdCheck_(); // 🌅 早起きボーナス(ログインしたとき)
+    try { applyXmasTheme_(); } catch (eXm2) { }
   }
 
   const GUEST_START_HP_ = 20;
