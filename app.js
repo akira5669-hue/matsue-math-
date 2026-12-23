@@ -24190,6 +24190,7 @@
     try { renderTeamBossBanner_(); } catch (eTbb) { }
     try { renderRewardFreezeBanner_(); } catch (eRfb) { }
     try { renderGiftOnceBanner_(); } catch (eGob) { }
+    try { renderEarlyBirdBanner_(); } catch (eEbb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
     try { renderMpCap1226Banner_(); } catch (eMc) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
@@ -26455,6 +26456,16 @@
   }
   try { applyXmasTheme_(); setInterval(function () { try { applyXmasTheme_(); } catch (e) { } }, 10 * 60 * 1000); } catch (eXm) { }
 
+  function renderEarlyBirdBanner_() {
+    var b = document.getElementById('earlyBirdBanner');
+    if (!b) return;
+    var today = todayKey();
+    if (today > '2027-01-07') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('earlyBirdBannerText');
+    if (t) t.textContent = '🌅【早起きボーナスが変わりました】12月25日(金)〜1月7日(木)の毎日、朝6時〜7時30分にアプリを開くと+10MP（1日1回・1日のMPの上限とは別）！'
+      + 'さらに、朝6時〜7時30分の間なら、「🎰ガチャ」のページの🏀バスケ決勝が1日1回無料でできるよ（入れば10MP）！早起きしてチャレンジしよう！';
+  }
   function renderGiftOnceBanner_() {
     var b = document.getElementById('giftOnceBanner');
     if (!b) return;
@@ -32129,7 +32140,7 @@
   // 🎰 ごほうびガチャ(2026-11-19 先生の指示)：2周目からの周のごほうび。何が出るかはサーバー(usaCrossingGacha)で決める。
   var usaGachaBusy_ = false;
   // 🙏四国88ヶ所の国をまわりきったごほうびの残り回数(サーバー shikoku.js の bonus)。阿波→ユルユルUFO・土佐→超高速UFO・伊予→日本のごほうびガチャ・讃岐→バスケ
-  var shikokuBonus_ = { yuru: 0, ufo: 0, gacha: 0, basket: 0 };
+  var shikokuBonus_ = { yuru: 0, ufo: 0, gacha: 0, basket: 0, basketEarly: 0 };
   var jpGachaBusy_ = false, jpGachaPlayed_ = false;
   function renderJpGacha_() {
     var box = document.getElementById('jpGachaBox');
@@ -32270,7 +32281,7 @@
     var btn = document.getElementById('bkBtn');
     if (btn) {
       if (bk_.running) { btn.disabled = false; btn.textContent = '✋ ストップ！（シュート）'; }
-      else { btn.disabled = bk_.busy || bk_.step !== 3 || (left <= 0 && !isAdminSession_()); btn.textContent = bk_.busy ? '…' : isAdminSession_() ? '▶ スタート（🧪先生のテスト：何回でも）' : left > 0 ? '▶ スタート（あと' + left + '回）' : '🏀 もう試合は終わったよ'; }
+      else { btn.disabled = bk_.busy || bk_.step !== 3 || (left <= 0 && !isAdminSession_()); btn.textContent = bk_.busy ? '…' : isAdminSession_() ? '▶ スタート（🧪先生のテスト：何回でも）' : left > 0 ? '▶ スタート（あと' + left + '回' + ((Number(shikokuBonus_.basketEarly) || 0) > 0 ? '・🌅早起きの無料1回をふくむ' : '') + '）' : '🏀 もう試合は終わったよ'; }
     }
   }
   function bkFrame_(t) {
@@ -42573,7 +42584,7 @@
   flushLogQueue_();
   window.addEventListener('online', flushLogQueue_);
 
-  // 🌅 早起きボーナス(2026-11-26 先生の指示)：2026-12-25〜2027-01-07 の毎日、午前6時〜8時にアプリを開いたら +20MP(1日1回)。
+  // 🌅 早起きボーナス(2026-11-26 先生の指示)：2026-12-25〜2027-01-07 の毎日。2026-12-23〜 午前6時〜7時30分にアプリを開いたら +10MP(1日1回)＋その時間はバスケ決勝が1日1回無料。
   // 1日のMP上限(100MP)とは別。時間・日付・1日1回の判定はサーバー(lib/handlers/earlyBird.js)がする。
   // ここでは、期間と時間のおおよそ(端末の時計)で、送るかどうかだけ決める(むだな通信をしないため)。
   var earlyBirdBusy_ = false;
@@ -42585,7 +42596,7 @@
       var j = new Date(Date.now() + 9 * 3600 * 1000);
       var day = j.toISOString().slice(0, 10), mins = j.getUTCHours() * 60 + j.getUTCMinutes();
       if (day < '2026-12-24' || day > '2027-01-08') return;
-      if (mins < 5 * 60 + 50 || mins > 8 * 60 + 10) return;
+      if (mins < 5 * 60 + 50 || mins > 7 * 60 + 40) return;
       var key = 'earlyBird:' + s.id + ':' + day;
       try { if (localStorage.getItem(key)) return; } catch (e0) { }
       earlyBirdBusy_ = true;
@@ -42597,7 +42608,7 @@
           state.points = (Number(state.points) || 0) + res.added; // サーバーではもう足してある(上限の外)
           saveGameState(state);
           try { updateGameHud(); } catch (e2) { }
-          window.alert('🌅 早起きボーナス！ +' + res.added + 'MP\n（12月25日〜1月7日は、朝6時〜8時にアプリを開くと毎日もらえるよ。1日のMPの上限とは別！）');
+          window.alert('🌅 早起きボーナス！ +' + res.added + 'MP\n（12月25日〜1月7日は、朝6時〜7時30分にアプリを開くと毎日もらえるよ。1日のMPの上限とは別！）\n🏀 さらに、7時30分までなら「ガチャ」のページのバスケ決勝が1回無料でできるよ！');
         }
       }).catch(function () { earlyBirdBusy_ = false; });
     } catch (e) { earlyBirdBusy_ = false; }
