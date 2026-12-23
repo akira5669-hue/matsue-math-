@@ -28903,8 +28903,34 @@
       pickedSize = giftSizePick_[itemId] || '';
       if (!pickedSize) { window.alert('先にサイズ（' + item.sizes.join('・') + '）をえらんでね。'); return; }
     }
-    if (!window.confirm(`${item.label}${pickedSize ? '（サイズ ' + pickedSize + '）' : ''}（${item.mp}MP）と交換します。よろしいですか？`)) return;
+    showGiftConfirm_(item, pickedSize, function () { doRedeemGift_(session, item, itemId, pickedSize, btn); });
+  }
 
+  // MP交換の確認画面(2026-12-24 先生の指示：押し間違い防止に「はい」「いいえ」のボタン)。
+  // 外側をタップしても閉じない。「はい」は表示してから1秒たつまで押せない(連打での誤交換を防ぐ)。
+  function showGiftConfirm_(item, pickedSize, onYes) {
+    var old = document.getElementById('giftConfirmOverlay');
+    if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'giftConfirmOverlay';
+    ov.className = 'gift-confirm-overlay';
+    var img = item.images && item.images.length ? '<img class="gift-confirm-img" src="' + escHtml(item.images[0]) + '" alt="">' : '';
+    ov.innerHTML = '<div class="gift-confirm-box" role="dialog" aria-modal="true">'
+      + '<p class="gift-confirm-title">🎁 この品物と交換しますか？</p>' + img
+      + '<p class="gift-confirm-item">' + escHtml(item.label) + (item.desc ? '<br><span class="gift-confirm-desc">' + escHtml(item.desc) + '</span>' : '') + '</p>'
+      + (pickedSize ? '<p class="gift-confirm-size">サイズ：<b>' + escHtml(pickedSize) + '</b></p>' : '')
+      + '<p class="gift-confirm-mp">使うMP：<b>' + item.mp + 'MP</b></p>'
+      + '<p class="gift-confirm-note">⚠️12月30日〜1月1日の交換は1人1回だけ。交換したあとで取り消しはできません。</p>'
+      + '<div class="gift-confirm-btns"><button type="button" class="gift-confirm-no">いいえ（やめる）</button>'
+      + '<button type="button" class="gift-confirm-yes" disabled>はい（交換する）</button></div></div>';
+    document.body.appendChild(ov);
+    var yes = ov.querySelector('.gift-confirm-yes');
+    setTimeout(function () { yes.disabled = false; }, 1000);
+    ov.querySelector('.gift-confirm-no').addEventListener('click', function () { ov.remove(); });
+    yes.addEventListener('click', function () { if (yes.disabled) return; yes.disabled = true; ov.remove(); onYes(); });
+  }
+
+  function doRedeemGift_(session, item, itemId, pickedSize, btn) {
     btn.disabled = true;
     apiPost('redeemGift', { id: session.id, itemId: itemId, size: pickedSize }).then(function (res) {
       if (!res.ok) {

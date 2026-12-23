@@ -3207,3 +3207,17 @@ body.xmas-theme { background-image: linear-gradient(180deg, rgba(198,40,40,.06),
 @media (prefers-reduced-motion: reduce) { .xmas-snow { display: none; } .xmas-bulb { animation: none; } }
 body.xmas-nosnow .xmas-snow { display: none; }
 .xmas-snow-btn { position: absolute; left: 6px; bottom: 44px; pointer-events: auto; font-size: 12px; padding: 4px 8px; border: 1px solid #90caf9; border-radius: 14px; background: rgba(255,255,255,.92); color: #1565c0; box-shadow: 0 1px 3px rgba(0,0,0,.2); cursor: pointer; }
+
+.gift-confirm-overlay { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.gift-confirm-box { background: #fff; color: #222; border-radius: 14px; padding: 18px 16px; max-width: 360px; width: 100%; max-height: 90vh; overflow: auto; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.gift-confirm-title { font-size: 18px; font-weight: bold; margin: 0 0 10px; }
+.gift-confirm-img { max-width: 100%; max-height: 180px; border-radius: 8px; margin-bottom: 8px; }
+.gift-confirm-item { font-weight: bold; margin: 4px 0; }
+.gift-confirm-desc { font-weight: normal; font-size: 13px; color: #555; }
+.gift-confirm-size, .gift-confirm-mp { margin: 4px 0; font-size: 16px; }
+.gift-confirm-note { font-size: 12px; color: #c62828; margin: 8px 0 12px; }
+.gift-confirm-btns { display: flex; gap: 14px; justify-content: space-between; }
+.gift-confirm-btns button { flex: 1; padding: 14px 6px; font-size: 16px; font-weight: bold; border-radius: 10px; border: none; cursor: pointer; }
+.gift-confirm-no { background: #e0e0e0; color: #333; }
+.gift-confirm-yes { background: #e53935; color: #fff; }
+.gift-confirm-yes:disabled { opacity: .45; cursor: default; }
