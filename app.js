@@ -28860,6 +28860,7 @@
       ? `現在のMP: ${state.points}（交換受付期間中）`
       : `現在のMP: ${state.points}（交換受付期間外です。受付期間: ${windowText}）`;
     els.giftSummary.textContent += '\n🎁スペシャルグッズは12月26日〜1月1日、Amazonギフトは12月30日〜1月1日に交換できます。'
+      + '\n📦スペシャルグッズは、先生から手わたしか、塾から郵送でとどけます。'
       + '\n⚠️12月26日〜1月1日の間に交換できるのは、1人1回だけ（グッズとAmazonギフトの中からどれか1つ）です。よく考えてえらんでね！'
       + '\n👕Tシャツとパーカーは、サイズ（S・M・L・XL）をえらんでから交換してね。';
     els.giftSummary.style.whiteSpace = 'pre-line';
@@ -28951,6 +28952,7 @@
       + '<p class="gift-confirm-item">' + escHtml(item.label) + (item.desc ? '<br><span class="gift-confirm-desc">' + escHtml(item.desc) + '</span>' : '') + '</p>'
       + (pickedSize ? '<p class="gift-confirm-size">サイズ：<b>' + escHtml(pickedSize) + '</b></p>' : '')
       + '<p class="gift-confirm-mp">使うMP：<b>' + item.mp + 'MP</b></p>'
+      + (/^special/.test(item.itemId) ? '<p class="gift-confirm-desc">📦 先生から手わたしか、塾から郵送でとどけます。</p>' : '')
       + '<p class="gift-confirm-note">⚠️12月26日〜1月1日の交換は1人1回だけ。交換したあとで取り消しはできません。</p>'
       + '<div class="gift-confirm-btns"><button type="button" class="gift-confirm-no">いいえ（やめる）</button>'
       + '<button type="button" class="gift-confirm-yes" disabled>はい（交換する）</button></div></div>';
@@ -28980,7 +28982,7 @@
       updateGameHud();
       els.giftCodeResult.hidden = false;
       els.giftCodeResult.innerHTML = res.goods
-        ? `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${escHtml(res.itemLabel)}</p><p class="gift-code-value">${escHtml(res.code)}</p><p class="gift-code-note">グッズは先生から手わたしします。この受付番号を控えておいてね（画面のスクリーンショットでもOK）。</p>`
+        ? `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${escHtml(res.itemLabel)}</p><p class="gift-code-value">${escHtml(res.code)}</p><p class="gift-code-note">グッズは、先生から手わたしか、塾から郵送でとどけます。この受付番号を控えておいてね（画面のスクリーンショットでもOK）。</p>`
         : `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${res.itemLabel}</p><p class="gift-code-value">${res.code}</p><p class="gift-code-note">このコードは忘れないよう控えておいてください。</p>`;
       els.giftCodeResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       renderGiftList(giftCatalogCache, giftIsOpenCache, giftWindowTextCache);
