@@ -26453,6 +26453,22 @@
     }
     deco.innerHTML = html;
     document.body.appendChild(deco);
+    // 雪が解くときに邪魔な人向け：雪を止める／降らせるボタン(端末ごとに記憶)
+    var snowOff = false;
+    try { snowOff = localStorage.getItem('xmasSnowOff') === '1'; } catch (eLs) { }
+    document.body.classList.toggle('xmas-nosnow', snowOff);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'xmas-snow-btn';
+    var setLabel = function () { btn.textContent = document.body.classList.contains('xmas-nosnow') ? '❄雪をふらせる' : '❄雪を止める'; };
+    setLabel();
+    btn.addEventListener('click', function () {
+      var off = !document.body.classList.contains('xmas-nosnow');
+      document.body.classList.toggle('xmas-nosnow', off);
+      try { localStorage.setItem('xmasSnowOff', off ? '1' : '0'); } catch (eLs2) { }
+      setLabel();
+    });
+    deco.appendChild(btn);
   }
   try { applyXmasTheme_(); setInterval(function () { try { applyXmasTheme_(); } catch (e) { } }, 10 * 60 * 1000); } catch (eXm) { }
 
