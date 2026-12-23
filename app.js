@@ -106,8 +106,25 @@
     { id: 'hwgirl4', img: 'images/avatar_hw_girl4.jpg', label: 'ドラキュラ（女の子）', hw: true },
     { id: 'hwgirl5', img: 'images/avatar_hw_girl5.jpg', label: 'ミイラ（女の子）', hw: true },
     { id: 'hwgirl6', img: 'images/avatar_hw_girl6.jpg', label: 'おばけ（女の子）', hw: true },
+    // 🎄クリスマス限定(2026-12-24〜)：1つ100MPで購入。12/24・25だけ買える。買ったものはずっと無料で選べる。
+    { id: 'xmboy1', img: 'images/avatar_xmas_boy1.jpg', label: 'サンタ少年', xm: true },
+    { id: 'xmboy2', img: 'images/avatar_xmas_boy2.jpg', label: 'トナカイ少年', xm: true },
+    { id: 'xmboy3', img: 'images/avatar_xmas_boy3.jpg', label: '雪だるま少年', xm: true },
+    { id: 'xmboy4', img: 'images/avatar_xmas_boy4.jpg', label: 'ツリー少年', xm: true },
+    { id: 'xmboy5', img: 'images/avatar_xmas_boy5.jpg', label: 'プレゼント少年', xm: true },
+    { id: 'xmboy6', img: 'images/avatar_xmas_boy6.jpg', label: 'クリスマス魔法使い（男の子）', xm: true },
+    { id: 'xmgirl1', img: 'images/avatar_xmas_girl1.jpg', label: 'サンタ少女', xm: true },
+    { id: 'xmgirl2', img: 'images/avatar_xmas_girl2.jpg', label: 'トナカイ少女', xm: true },
+    { id: 'xmgirl3', img: 'images/avatar_xmas_girl3.jpg', label: '雪だるま少女', xm: true },
+    { id: 'xmgirl4', img: 'images/avatar_xmas_girl4.jpg', label: 'ツリー少女', xm: true },
+    { id: 'xmgirl5', img: 'images/avatar_xmas_girl5.jpg', label: 'プレゼント少女', xm: true },
+    { id: 'xmgirl6', img: 'images/avatar_xmas_girl6.jpg', label: 'クリスマス魔法使い（女の子）', xm: true },
   ];
   var HALLOWEEN_AVATAR_COST_MP_ = 50;
+  var XMAS_AVATAR_COST_MP_ = 100;
+  var XMAS_AVATAR_SALE_DAYS_ = ['2026-12-24', '2026-12-25'];
+  var xmasAvatarOwned_ = null; // サーバーから取得した購入ずみリスト(未取得はnull)
+  function xmasAvatarOpen_() { return XMAS_AVATAR_SALE_DAYS_.indexOf(todayKey()) >= 0; }
   // 00001でログイン中のときだけ、JavaScriptエラーを画面上部に表示する開発用バナー。
   // 端末側でしか再現しない不具合(実際にボス戦のVS表示で発生した)の原因を、
   // スクリーンショットだけで特定できるようにするためのもの。
@@ -24190,6 +24207,7 @@
     try { renderTeamBossBanner_(); } catch (eTbb) { }
     try { renderRewardFreezeBanner_(); } catch (eRfb) { }
     try { renderGiftOnceBanner_(); } catch (eGob) { }
+    try { renderXmasAvatarBanner_(); } catch (eXab) { }
     try { renderEarlyBirdBanner_(); } catch (eEbb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
     try { renderMpCap1226Banner_(); } catch (eMc) { }
@@ -26472,6 +26490,14 @@
   }
   try { applyXmasTheme_(); setInterval(function () { try { applyXmasTheme_(); } catch (e) { } }, 10 * 60 * 1000); } catch (eXm) { }
 
+  function renderXmasAvatarBanner_() {
+    var b = document.getElementById('xmasAvatarBanner');
+    if (!b) return;
+    if (!xmasAvatarOpen_()) { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('xmasAvatarBannerText');
+    if (t) t.textContent = '🎄【クリスマス限定アバター登場！】サンタ・トナカイ・雪だるま・ツリー・プレゼント・クリスマス魔法使い（男の子・女の子 全12種類）。1つ' + XMAS_AVATAR_COST_MP_ + 'MPで買えます。買えるのは12月24日と25日の2日間だけ！買ったアバターは26日からもずっと使えますが、買っていないアバターは26日に消えます。アバターの「イラスト」の下のほうにあります。';
+  }
   function renderEarlyBirdBanner_() {
     var b = document.getElementById('earlyBirdBanner');
     if (!b) return;
@@ -30595,7 +30621,36 @@
   function renderAvatarPresetGrid() {
     els.avatarPresetPreview.innerHTML = avatarPresetDraft ? avatarDisplayHtml_({ preset: avatarPresetDraft }) : '';
     els.avatarPresetGrid.innerHTML = '';
+    if (xmasAvatarOwned_ === null) {
+      xmasAvatarOwned_ = [];
+      var sesX = loadSession();
+      if (sesX && sesX.id) apiPost('xmasAvatarStatus', { id: sesX.id }).then(function (r) {
+        if (r && r.ok && Array.isArray(r.owned)) { xmasAvatarOwned_ = r.owned; renderAvatarPresetGrid(); }
+      }).catch(function () { });
+    }
+    var xmOpen = xmasAvatarOpen_();
+    var xmShown = false;
     AVATAR_PRESETS.forEach(function (preset, idx) {
+      if (preset.xm) {
+        var xmOwned = xmasAvatarOwned_.indexOf(preset.id) >= 0 || (state.avatar && state.avatar.preset === preset.id);
+        if (!xmOpen && !xmOwned) return; // 26日からは、買っていないものは出さない
+        if (!xmShown) {
+          xmShown = true;
+          var headX = document.createElement('div');
+          headX.className = 'avatar-preset-section';
+          headX.textContent = xmOpen
+            ? '🎄 クリスマス限定アバター（1つ' + XMAS_AVATAR_COST_MP_ + 'MPで購入・12月24日と25日だけ）買ったアバターは、26日からもずっと使えます。'
+            : '🎄 クリスマス限定アバター（購入したもの）';
+          els.avatarPresetGrid.appendChild(headX);
+        }
+        var itemX = document.createElement('button');
+        itemX.type = 'button';
+        itemX.className = 'avatar-preset-item' + (avatarPresetDraft === preset.id ? ' is-selected' : '');
+        itemX.innerHTML = '<img src="' + preset.img + '" alt="' + preset.label + '"><span class="avatar-preset-item-label">' + preset.label + '<br>' + (xmOwned ? '✅購入ずみ' : '🎄' + XMAS_AVATAR_COST_MP_ + 'MP') + '</span>';
+        itemX.addEventListener('click', function () { avatarPresetDraft = preset.id; renderAvatarPresetGrid(); });
+        els.avatarPresetGrid.appendChild(itemX);
+        return;
+      }
       if (preset.hw && !(AVATAR_PRESETS[idx - 1] && AVATAR_PRESETS[idx - 1].hw)) {
         var head = document.createElement('div');
         head.className = 'avatar-preset-section';
@@ -36456,6 +36511,20 @@
     var payload = avatarMode === 'photo' ? { photo: avatarPhotoDraft }
       : avatarMode === 'preset' ? { preset: avatarPresetDraft }
       : avatarDraft;
+    var xmPreset = avatarMode === 'preset' ? AVATAR_PRESETS.find(function (p) { return p.id === avatarPresetDraft && p.xm; }) : null;
+    if (xmPreset && (xmasAvatarOwned_ || []).indexOf(xmPreset.id) < 0 && !(state.avatar && state.avatar.preset === xmPreset.id)) {
+      if (!xmasAvatarOpen_()) {
+        els.avatarSaveMsg.hidden = false;
+        els.avatarSaveMsg.textContent = 'クリスマス限定アバターが買えるのは12月24日と25日だけです。';
+        return;
+      }
+      if ((Number(state.points) || 0) < XMAS_AVATAR_COST_MP_) {
+        els.avatarSaveMsg.hidden = false;
+        els.avatarSaveMsg.textContent = 'クリスマス限定アバターを買うには' + XMAS_AVATAR_COST_MP_ + 'MP必要です。';
+        return;
+      }
+      if (!window.confirm('🎄 クリスマス限定アバター「' + xmPreset.label + '」を' + XMAS_AVATAR_COST_MP_ + 'MPで買って、アバターにします。（買ったアバターは、26日からもずっと無料で使えます）よろしいですか？')) return;
+    }
     var hwPreset = avatarMode === 'preset' ? AVATAR_PRESETS.find(function (p) { return p.id === avatarPresetDraft && p.hw; }) : null;
     if (hwPreset && !(state.avatar && state.avatar.preset === hwPreset.id)) {
       if ((Number(state.points) || 0) < HALLOWEEN_AVATAR_COST_MP_) {
@@ -36476,12 +36545,15 @@
             ? '写真アバターは、保護者の方の同意が確認できている場合のみ使えます。'
             : res.error === 'photo_too_large'
               ? '写真のデータが大きすぎました。別の写真でお試しください。'
+              : res.error === 'xmas_closed'
+                ? 'クリスマス限定アバターが買えるのは12月24日と25日だけです。'
               : res.error === 'insufficient_points'
-                ? 'MPが足りません（ハロウィン用アバターは' + HALLOWEEN_AVATAR_COST_MP_ + 'MP）。'
+                ? (xmPreset ? 'MPが足りません（クリスマス限定アバターは' + XMAS_AVATAR_COST_MP_ + 'MP）。' : 'MPが足りません（ハロウィン用アバターは' + HALLOWEEN_AVATAR_COST_MP_ + 'MP）。')
               : '保存に失敗しました。もう一度お試しください。';
         return;
       }
       state.avatar = Object.assign({}, payload);
+      if (Array.isArray(res.owned)) { xmasAvatarOwned_ = res.owned; if (avatarMode === 'preset') renderAvatarPresetGrid(); }
       if (res.costMp && res.remainingPoints != null) {
         state.points = res.remainingPoints;
         updateStats();
@@ -36964,6 +37036,12 @@
   els.grantToggle.addEventListener('click', toggleGrant);
   els.grantForm.addEventListener('submit', handleGrantSubmit);
   els.avatarSaveBtn.addEventListener('click', handleAvatarSave);
+  var xmasAvBtn_ = document.getElementById('xmasAvatarBannerBtn');
+  if (xmasAvBtn_) xmasAvBtn_.addEventListener('click', function () {
+    if (els.avatarPanel.hasAttribute('hidden')) toggleAvatar();
+    if (typeof setAvatarMode_ === 'function') setAvatarMode_('preset');
+    els.avatarPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   if (els.halloweenAvatarBannerBtn) els.halloweenAvatarBannerBtn.addEventListener('click', function () {
     if (els.avatarPanel.hasAttribute('hidden')) toggleAvatar();
     if (typeof setAvatarMode_ === 'function') setAvatarMode_('preset');

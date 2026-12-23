@@ -4,7 +4,7 @@
 const { handleGetPoints } = require('../lib/handlers/points');
 const { handleLogin, handleRegister, handleResetPassword, handleCheckId, handleCheckName, handleTrialCreate, handleTrialList, handleTrialEnroll } = require('../lib/handlers/auth');
 const { handleLog, handleLogBatch, handleHistory } = require('../lib/handlers/logging');
-const { handleSyncPoints, handleSaveAvatar } = require('../lib/handlers/sync');
+const { handleSyncPoints, handleSaveAvatar, handleXmasAvatarStatus } = require('../lib/handlers/sync');
 const {
   handleRanking, handleRankingGrade, handleRankingToday, handleRankingPoints, handleRankingHp, handleChallengeRanking,
   handleRankingGem, handleRankingItem, handleRankingWorld, handleRankingUsa, handleRankingWordFig, handleRankingSqrt,
@@ -59,6 +59,7 @@ const ACTIONS = {
   history: handleHistory,
   syncPoints: handleSyncPoints,
   saveAvatar: handleSaveAvatar,
+  xmasAvatarStatus: handleXmasAvatarStatus,
   ranking: handleRanking,
   rankingGrade: handleRankingGrade,
   rankingToday: handleRankingToday,
