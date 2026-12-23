@@ -3058,6 +3058,13 @@
     { id: 'circleSector6',   label: '円とおうぎ形（小6）',                 gen: genCircleSector6,   defaultOff: true , addedDate: '2026-08-11' },
     { id: 'speedFrac6',      label: '分数を含んだ速さの計算（小6）',       gen: genSpeedFrac6,      defaultOff: true , addedDate: '2026-08-12' },
     { id: 'workMeetingPassage6', label: '仕事算・旅人算・通過算（小6）',   gen: genWorkMeetingPassage6, defaultOff: true , addedDate: '2026-08-12' },
+    // リクエスト#33(2026-12-23 先生OK)：学年ごとのまとめ。その学年の単元からランダムに出題。MP・経験値なし、HPだけ(正解+1・まちがい-1)。
+    { id: 'gradeSum_m_小4', label: '📚小4のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '小4'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_m_小5', label: '📚小5のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '小5'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_m_小6', label: '📚小6のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '小6'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_m_中1', label: '📚中1のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '中1'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_m_中2', label: '📚中2のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '中2'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_m_中3', label: '📚中3のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '中3'); }, defaultOff: true, addedDate: '2026-12-23' },
     { id: 'mathSummary456',  label: '算数のまとめ（小4〜小6）',            gen: genMathSummary456,  defaultOff: true , addedDate: '2026-08-12' },
     { id: 'prismVolume6',    label: '角柱と円柱の体積（小6）',             gen: genPrismVolume6,    defaultOff: true },
     // ---------- 小3 ----------
@@ -3117,6 +3124,12 @@
   // 選択画面を分ける)。MPは算数・数学と共通のプール(state.points/pointsToday、
   // 1日の上限も共通)を使うが、経験値だけは理科専用のstate.scienceExpに分けて集計する。
   const SCIENCE_CATEGORIES = [
+    { id: 'gradeSum_s_小4', label: '📚小4のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('s', '小4'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_s_小5', label: '📚小5のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('s', '小5'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_s_小6', label: '📚小6のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('s', '小6'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_s_中1', label: '📚中1のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('s', '中1'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_s_中2', label: '📚中2のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('s', '中2'); }, defaultOff: true, addedDate: '2026-12-23' },
+    { id: 'gradeSum_s_中3', label: '📚中3のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('s', '中3'); }, defaultOff: true, addedDate: '2026-12-23' },
     { id: 'matterInvestigation1', label: '物の調べ方（中1）', gen: genMatterInvestigation1, addedDate: '2026-08-12' },
     { id: 'whitePowder1', label: '白い粉末の見分け方（中1）', gen: genWhitePowder1, addedDate: '2026-08-12' },
     { id: 'dissolve1', label: '物質が水にとけるようす（中1）', gen: genDissolve1, addedDate: '2026-08-12' },
@@ -3353,6 +3366,17 @@
     var local = (state.catStats && state.catStats[catId]) ? Number(state.catStats[catId].total) || 0 : 0;
     return Math.max(Number(catLifetime_[catId]) || 0, local);
   }
+  // 📚学年ごとのまとめ(リクエスト#33)。出題はその学年の本物の単元の問題(q.categoryはそのまま)で、q.summaryOfにまとめのidを入れる。
+  function isGradeSummaryId_(id) { return /^gradeSum_/.test(String(id || '')); }
+  function genGradeSummary_(kind, grade) {
+    var list = kind === 's' ? SCIENCE_CATEGORIES : CATEGORIES;
+    var pool = list.filter(function (c) { return categoryGrade[c.id] === grade && !c.adminOnly && !isGradeSummaryId_(c.id) && c.id !== 'mathSummary456'; });
+    var pick = pool[randInt(0, pool.length - 1)];
+    var q = pick.gen();
+    q.summaryOf = 'gradeSum_' + kind + '_' + grade;
+    return q;
+  }
+  var GRADE_SUMMARY_HP_ = 1;
   // 期間に関係なく「対象の単元か」だけ(出題範囲の一覧に印を出すのに使う)
   function isRewardFrozenCategory_(catId) {
     if (!catId || catId === 'capitalQuizBonus') return false;
@@ -23842,7 +23866,7 @@
         els.scienceCharBanner.innerHTML = '';
       }
     }
-    els.categoryTag.textContent = categoryLabel[q.category] || q.category;
+    els.categoryTag.textContent = (q.summaryOf ? categoryLabel[q.summaryOf] + '：' : '') + (categoryLabel[q.category] || q.category);
     if (q.questionHtml) {
       els.questionText.innerHTML = q.questionHtml;
     } else {
@@ -24128,7 +24152,7 @@
       q.sutobokeActive = Math.random() < SUTOBOKE_CHANCE;
     }
 
-    els.categoryTag.textContent = categoryLabel[q.category];
+    els.categoryTag.textContent = (q.summaryOf ? categoryLabel[q.summaryOf] + '：' : '') + categoryLabel[q.category];
     const sutobokeBannerHtml = q.sutobokeActive
       ? `<div class="enemy-quote-banner">✨${RARE_TYPES.sutoboke.name}出現！✨ ${RARE_TYPES.sutoboke.lines.appear}</div>`
       : '';
@@ -24501,23 +24525,33 @@
   function handleAnswer(btn, choiceStr) {
     ensureCatLifetime_();
     var catId = state.current && state.current.category;
-    var frozen = !state.trainingActive && !state.answered && rewardFreezeActive_() && isRewardFrozenCategory_(catId);
+    var summaryQ = !state.trainingActive && !state.answered && !!(state.current && state.current.summaryOf);
+    var frozen = summaryQ || (!state.trainingActive && !state.answered && rewardFreezeActive_() && isRewardFrozenCategory_(catId));
     if (!state.answered && catId) catLifetime_[catId] = (Number(catLifetime_[catId]) || 0) + 1;
     if (!frozen) { handleAnswerInner_(btn, choiceStr); return; }
     var snap = {};
-    ANSWER_FREEZE_KEYS_.forEach(function (k) { snap[k] = state[k] === undefined ? undefined : JSON.parse(JSON.stringify(state[k])); });
+    var freezeKeys = summaryQ ? ANSWER_FREEZE_KEYS_.concat(['exp', 'scienceExp', 'level']) : ANSWER_FREEZE_KEYS_;
+    freezeKeys.forEach(function (k) { snap[k] = state[k] === undefined ? undefined : JSON.parse(JSON.stringify(state[k])); });
+    var csBefore = (state.catStats && state.catStats[catId]) ? Number(state.catStats[catId].correct) || 0 : 0;
     answerFreeze_ = true;
     try {
       handleAnswerInner_(btn, choiceStr);
     } finally {
       answerFreeze_ = false;
-      ANSWER_FREEZE_KEYS_.forEach(function (k) { state[k] = snap[k]; });
+      freezeKeys.forEach(function (k) { state[k] = snap[k]; });
+      var summaryHpMsg = '';
+      if (summaryQ && state.answered) {
+        var csAfter = (state.catStats && state.catStats[catId]) ? Number(state.catStats[catId].correct) || 0 : 0;
+        var ok = csAfter > csBefore;
+        state.hp = ok ? (Number(state.hp) || 0) + GRADE_SUMMARY_HP_ : Math.max(0, (Number(state.hp) || 0) - GRADE_SUMMARY_HP_);
+        summaryHpMsg = '📚まとめの問題：' + (ok ? '正解でHP+' : 'まちがいでHP−') + GRADE_SUMMARY_HP_ + '（まとめはMP・経験値なし、HPだけ）';
+      }
       saveGameState(state);
       try { updateGameHud(); } catch (eHud) { }
       if (els.feedback && state.answered) {
         var note = document.createElement('div');
         note.className = 'enemy-quote-banner';
-        note.textContent = '🔒 この単元は' + (isElemCategory_(catId) ? '300問以上解いた単元' : '黒帯で300問以上（または500問以上）解いた単元') + 'なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！';
+        note.textContent = summaryHpMsg ? summaryHpMsg : '🔒 この単元は' + (isElemCategory_(catId) ? '300問以上解いた単元' : '黒帯で300問以上（または500問以上）解いた単元') + 'なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！';
         els.feedback.appendChild(note);
       }
       if (answerFreezeSyncId_) { var sid = answerFreezeSyncId_; answerFreezeSyncId_ = null; syncPointsNow_(sid); }
