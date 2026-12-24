@@ -3404,7 +3404,32 @@
     // 2026-12-22 先生の指示：黒帯でも、その単元を300問解くまではMP・経験値・HPが入る。
     // → 黒帯は300問以上でMP・HPなし。黒帯でなくても中学生の単元は500問以上、小学生の単元は300問以上でMP・HPなし。
     var n_ = catLifetimeCount_(catId);
-    return ((Number(state.categoryRanks[catId]) || 0) >= 4 && n_ >= REWARD_FREEZE_BLACK_MIN_) || n_ >= (isElemCategory_(catId) ? REWARD_FREEZE_COUNT_ELEM_ : REWARD_FREEZE_COUNT_);
+    var byRule = ((Number(state.categoryRanks[catId]) || 0) >= 4 && n_ >= REWARD_FREEZE_BLACK_MIN_) || n_ >= (isElemCategory_(catId) ? REWARD_FREEZE_COUNT_ELEM_ : REWARD_FREEZE_COUNT_);
+    if (byRule && freezeExtraLeft_(catId) > 0) return false; // 🔁自分の学年が全部黒帯なら、あと100問だけMP・HPが入る(リクエスト#46)
+    return byRule;
+  }
+  // リクエスト#46(2026-12-24 先生の指示)：自分の学年の算数・数学の単元が全部黒帯になったら、
+  // 自分の学年の🔒の単元でも、単元ごとにあと100問だけMP・HPが入る(1回だけ。100問解いたらまた🔒)。
+  // 理科も同じ(先生の指示 12/24)：自分の学年の理科の単元が全部黒帯なら、自分の学年の理科の単元であと100問。算数・数学と理科は別々に判定する。
+  var FREEZE_EXTRA_COUNT_ = 100;
+  function ownGradeIds_(science) {
+    var s = loadSession(), g = s && s.grade;
+    if (!g) return [];
+    var list = science ? SCIENCE_CATEGORIES : CATEGORIES;
+    return list.filter(function (c) { return categoryGrade[c.id] === g && !c.adminOnly && !isGradeSummaryId_(c.id); }).map(function (c) { return c.id; });
+  }
+  function ownGradeAllBlack_(science) {
+    var ids = ownGradeIds_(science);
+    return ids.length > 0 && ids.every(function (id) { return (Number(state.categoryRanks[id]) || 0) >= 4; });
+  }
+  // その単元で、あと何問MP・HPが入るか(対象でなければ0)。最初に🔒になっていると分かった時の問題数を基準にする。
+  function freezeExtraLeft_(catId) {
+    var sci = SCIENCE_CATEGORY_ID_SET_.has(catId);
+    if ((!sci && !MATH_CATEGORY_ID_SET_.has(catId)) || ownGradeIds_(sci).indexOf(catId) === -1 || !ownGradeAllBlack_(sci)) return 0;
+    if (!state.freezeExtraBase || typeof state.freezeExtraBase !== 'object') state.freezeExtraBase = {};
+    var n = catLifetimeCount_(catId);
+    if (state.freezeExtraBase[catId] === undefined) { state.freezeExtraBase[catId] = n; try { saveGameState(state); } catch (eFx) { } }
+    return Math.max(0, FREEZE_EXTRA_COUNT_ - (n - Number(state.freezeExtraBase[catId])));
   }
   function isElemCategory_(catId) { return /^小/.test(String(categoryGrade[catId] || '')) || catId === 'mathSummary456'; }
   function rewardFreezeActive_() { return todayKey() >= REWARD_FREEZE_START_ || isAdminSession_(); }
@@ -24209,6 +24234,7 @@
     try { renderTeamBossBanner_(); } catch (eTbb) { }
     try { renderRewardFreezeBanner_(); } catch (eRfb) { }
     try { renderGiftOnceBanner_(); } catch (eGob) { }
+    try { renderFreezeExtraBanner_(); } catch (eFeb) { }
     try { renderXmasAvatarBanner_(); } catch (eXab) { }
     try { renderEarlyBirdBanner_(); } catch (eEbb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
@@ -26520,6 +26546,21 @@
   }
   try { applyXmasTheme_(); setInterval(function () { try { applyXmasTheme_(); } catch (e) { } }, 10 * 60 * 1000); } catch (eXm) { }
 
+  // リクエスト#46の告知(2026-12-24〜1/10)
+  function renderFreezeExtraBanner_() {
+    var b = document.getElementById('freezeExtraBanner');
+    if (!b) return;
+    if (todayKey() > '2027-01-10') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('freezeExtraBannerText');
+    var mine = '';
+    try {
+      var m = ownGradeAllBlack_(false), s = ownGradeAllBlack_(true);
+      if (m || s) mine = '🎉あなたは' + (m && s ? '算数・数学も理科も' : m ? '算数・数学の' : '理科の') + '自分の学年の単元が全部黒帯！「🔁あと〇問MP・HPあり」の単元を解こう！';
+    } catch (eFe) { }
+    if (t) t.textContent = '🔁【新しくなりました】自分の学年の単元が全部🥋黒帯になったら、自分の学年の🔒（MP・HPなし）の単元でも、単元ごとにあと100問だけMP・HPが入るようになったよ（1つの単元につき1回だけ。100問解いたら、また🔒にもどります）。'
+      + '算数・数学と理科は別々で、算数・数学が全部黒帯なら算数・数学の単元、理科が全部黒帯なら理科の単元が対象です。MPは、ふだんの1日の上限の中で入ります。「出題範囲を選ぶ」で「🔁あと〇問MP・HPあり」の印が目じるしだよ。' + mine;
+  }
   function renderXmasAvatarBanner_() {
     var b = document.getElementById('xmasAvatarBanner');
     if (!b) return;
@@ -26561,6 +26602,7 @@
       ? '📢【変わりました（12月22日から）】🥋黒帯の単元でも、その単元を300問解くまでは、MP・経験値・HPが入るようになりました！300問以上解いた黒帯の単元と、500問以上（小学生の単元は300問以上）解いた単元は、問題を解いてもMP・HPが増えも減りもしません。連続正解も数えません（まちがえても連続正解は切れません）。'
       : '📢【大事なお知らせ】12月20日(日)から、🥋黒帯になった単元と、1つの単元で500問以上解いた単元は、問題を解いてもMP・HPが増えも減りもしなくなります。')
       + '「出題範囲を選ぶ」で🔒の印がついている単元が、MP・HPなしの単元です。'
+      + '🔁【新しく（12月24日から）】自分の学年の算数・数学の単元が全部黒帯になったら、自分の学年の🔒の算数・数学の単元でも、単元ごとにあと100問だけMP・HPが入るよ（理科も同じ。自分の学年の理科の単元が全部黒帯になったら、理科の単元であと100問）（1回だけ。「🔁あと〇問MP・HPあり」の印が出ます）。'
       + 'まだ黒帯になっていない単元や、まだ解いていない単元を解こう！いろいろな単元にチャレンジして、黒帯をふやそう！';
   }
   function renderTeamBossBanner_() {
@@ -26708,6 +26750,10 @@
     // 🔒 黒帯・500問以上の単元には「MP・HPなし」の印(12/20より前は「12/20から」)
     var lockHtml = isRewardFrozenCategory_(catId)
       ? '<span class="cat-rank-badge cat-freeze-badge">🔒' + (rewardFreezeActive_() ? '' : '12/20から') + 'MP・HPなし</span>' : '';
+    if (!lockHtml && rewardFreezeActive_() && state.freezeExtraBase && state.freezeExtraBase[catId] !== undefined) {
+      var fxLeft = freezeExtraLeft_(catId);
+      if (fxLeft > 0) lockHtml = '<span class="cat-rank-badge cat-freeze-badge" style="background:#e0f2fe;color:#075985">🔁あと' + fxLeft + '問MP・HPあり</span>';
+    }
     if (level <= 0) return lockHtml;
     return '<span class="cat-rank-badge">' + (CATEGORY_RANK_LABELS_[level] || '') + '</span>' + lockHtml;
   }
