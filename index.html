@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261224c" />
+<link rel="stylesheet" href="style.css?v=20261224d" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -1766,7 +1766,7 @@
       </div>
     </div>
     <div class="enemy-speech" id="enemySpeech" hidden></div>
-    <div class="zero-dragon-choice" id="zeroDragonChoice" hidden><p>🐉 ゼロドラゴンがあらわれた！どうする？</p><button type="button" class="primary-btn" data-zd="fight">⚔️ 戦う<br><small>まちがえるたびにHP-100・倒すと必ず種か実、7回に1回ドラゴンソード</small></button> <button type="button" class="ghost-btn" data-zd="run">🏃 逃げる<br><small>HP-10</small></button></div>
+    <div class="zero-dragon-choice" id="zeroDragonChoice" hidden><p>🐉 ゼロドラゴンがあらわれた！どうする？</p><button type="button" class="primary-btn" data-zd="fight">⚔️ 戦う<br><small>まちがえるたびにHP-100・倒すと必ず種か実、7分の1の確率でドラゴンソード</small></button> <button type="button" class="ghost-btn" data-zd="run">🏃 逃げる<br><small>HP-10</small></button></div>
     <div class="zero-dragon-choice" id="zeroDragonFleeBox" hidden><button type="button" class="ghost-btn" data-zd="run">🏃 ゼロドラゴンから逃げる<br><small>戦いをやめる・HP-50</small></button></div>
     <div class="test-photo-hint" id="rarePreviewAdmin" hidden>🧪 新レアキャラのテスト（00001だけ）：<button type="button" class="ghost-btn" data-rp="kotsukotsugame">🐢コツコツガメを出す</button> <button type="button" class="ghost-btn" data-rp="zerodragon">🐉ゼロドラゴンを出す</button></div>
     <div class="world-spell-row" id="worldSpellRow" hidden></div>
@@ -1892,7 +1892,7 @@
 <script src="news-data.js?v=20261221a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261224g"></script>
+<script src="app.js?v=20261224h"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き

@@ -2190,7 +2190,9 @@
       wrongs = labels.filter((_, i) => i !== correctIdx);
       steps = [`それぞれの点の座標を読み取る`, `(${target.x}, ${target.y}) にあるのは ${labels[correctIdx]}`];
     }
-    return { category: 'coordinate1', question, questionHtml, answer, choices: buildChoices(answer, wrongs), steps };
+    // ①〜④を選ぶ問題は、キーボードの1〜4と合うように順番どおりに並べる(バグ報告#270)
+    const inOrder = ['①', '②', '③', '④'].indexOf(answer) >= 0;
+    return { category: 'coordinate1', question, questionHtml, answer, choices: inOrder ? ['①', '②', '③', '④'] : buildChoices(answer, wrongs), steps };
   }
 
   /* ---------- 比例・反比例のグラフ ---------- */
@@ -24703,7 +24705,8 @@
       // スットボケAKRは正解した問題ごとに(勝利のタイミングを待たず)その場で判定する。
       if (state.current.sutobokeActive) {
         // 答えたあとは「出現！」ではなく名前だけ出す(2026-11-10 バグ報告#8)。
-        const sutobokeTag = `<span class="rare-badge">✨${RARE_TYPES.sutoboke.name}✨</span>`;
+        // 今の敵とは別に、文章題でたまに出てくるおまけのレアキャラだと分かるようにする(バグ報告#267)
+        const sutobokeTag = `<span class="rare-badge">✨${RARE_TYPES.sutoboke.name}✨</span><small>（文章題にたまに出てくるおまけのキャラ）</small> `;
         if (!state.items.includes(SPECIAL_ITEM_SUTOBOKE_SWORD) && Math.random() < SUTOBOKE_ITEM_DROP_CHANCE) {
           state.items.push(SPECIAL_ITEM_SUTOBOKE_SWORD);
           sutobokeHtml = `<div class="enemy-quote-banner">${sutobokeTag}${RARE_TYPES.sutoboke.lines.defeat}</div><div class="item-gain-banner">⚔️ スペシャルアイテム「スットボケの剣」を手に入れた！⚔️</div>`;
@@ -25715,7 +25718,11 @@
       tip.textContent = text;
       tip.hidden = false;
       var r = el.getBoundingClientRect();
-      tip.style.left = Math.max(8, Math.min(window.innerWidth - 268, r.left)) + 'px';
+      // 吹き出しの幅を測って、押した印の真ん中の下に出す(右はしの印でも真ん中に寄らないように。バグ報告#264)
+      tip.style.left = '0px';
+      var tw = tip.offsetWidth || 120;
+      var vw = document.documentElement.clientWidth || window.innerWidth;
+      tip.style.left = Math.max(8, Math.min(vw - tw - 8, r.left + r.width / 2 - tw / 2)) + 'px';
       tip.style.top = (r.bottom + 6 + (window.scrollY || 0)) + 'px';
       if (tipTimer) clearTimeout(tipTimer);
       tipTimer = setTimeout(function () { tip.hidden = true; }, 5000);
@@ -26289,6 +26296,29 @@
     '🐞【直しました(168)】アメリカ横断で詐欺などが出たあと、次の問題でもう一度レベルアップの効果音が鳴っていたのを直しました。',
     '🐞【直しました(169)】🐞バグ報告で、「何が起きた？」を5文字以上書くまでは「送る」ボタンを押せないようにしました。',
     '🐞【わかりやすくしました(170)】🥋黒帯・500問以上の単元では、連続正解も数えません（まちがえても連続正解は切れません）。お知らせと、答えたあとの表示にそう書きました。',
+    '🐞【直しました(170)】ガチャの機械の札が、いつも「1回」になっていたのを、「のこり〇回」と、今まわせる回数が出るようにしました。',
+    '🐞【直しました(171)】交番に届けたメダルのぶんは、次の無料ガチャ（1州目・26州目・ゴール）で回数がふえることを、メダルを届けたときの表示とガチャの説明に書きました。',
+    '🐞【直しました(172)】お知らせに、アメリカ横断20周目からのまちがいのHP（23・24周目-8、25・26周目-10、27周目〜-15）を書きました。',
+    '🐞【直しました(173)】「兆の位」を「一兆の位」（億・万も「一億の位」「一万の位」）にしました。',
+    '🐞【直しました(174)】お休み中から再開するときは、問題に答えていなくても切りかえられるようにしました。',
+    '🐞【直しました(175)】円とおうぎ形の答えの最後につく0（15.70など）を消して、15.7のように出すようにしました。',
+    '🐞【直しました(176)】2秒ルールで数えられなかった正解があったとき、図形トレーニングの画面の数もちゃんと減らして、理由を出すようにしました。',
+    '🐞【直しました(177)】バグ報告の写真を1枚ずつ選んでも、3枚まで追加できるようにしました。',
+    '🐞【直しました(178)】レアキャラが出ているときは、そのキャラの決まった数（10問連続など）で倒すことを、お知らせに書き足しました。',
+    '🐞【直しました(179)】1万兆をこえたら「2京9000兆」のように京を使って書くようにしました（億も1万億をこえたら兆にします）。',
+    '🐞【直しました(180)】特訓部屋・超特訓部屋の中では、アメリカ横断を始めたり再開したり、理科に切りかえたりできないようにしました。',
+    '🐞【直しました(181)】🐞バグ報告の「どこで起きた？」に「学習記録」を足しました。学習記録の印をタップすると、スマホやタブレットでも説明が出るようにしました。',
+    '🐞【直しました(182)】4コマ漫画の「全然できなかったけど」の「な」を直しました。',
+    '🐞【直しました(183)】「これまでに直したバグ」に、12月21日〜23日に直したバグが書かれていなかったので、書き足しました（件数がふえます）。',
+    '🐞【直しました(184)】「点の座標」で①〜④を選ぶ問題は、ボタンを①②③④の順に並べて、キーボードの1〜4と合うようにしました。',
+    '🐞【直しました(185)】パソコン（アニメーションを少なくする設定のとき）で、クリスマスの雪がふらなかったのを直しました。雪は「❄雪を止める」ボタンで止められます。',
+    '🐞【直しました(186)】文章題で出てくるスットボケAKRは、今たたかっている敵とは別の「おまけのキャラ」だと分かるように、表示に書き足しました。',
+    '🐞【直しました(187)】MP交換のスペシャルグッズの下の品物に写真がなかったので、写真と説明を入れました（Hはなくなりました）。',
+    '🐞【直しました(188)】🐞バグ報告の「どこで起きた？」に「バグ報告・リクエスト」と「特訓部屋」を足しました。',
+    '🐞【直しました(189)】学習記録のレアキャラコレクションで、右はしのキャラを押したとき、名前の吹き出しが真ん中に出ていたのを、押したキャラの下に出るようにしました。',
+    '🐞【直しました(190)】MP交換で、新しく入った品物に「🆕NEW」の印をつけました。',
+    '🐞【直しました(191)】特訓部屋・超特訓部屋で、正解・不正解の効果音が鳴らなかったのを直しました。',
+    '🐞【直しました(192)】ゼロドラゴンのドラゴンソードは「7回に1回」ではなく「7分の1の確率」なので、説明をそう直しました（7回倒せば必ずもらえるわけではありません）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -28875,7 +28905,9 @@
       var descHtml = item.desc ? `<span class="gift-desc">${escHtml(item.desc)}</span>` : '';
       var imgHtml = (item.images && item.images.length) ? `<span class="gift-imgs">${item.images.map(function (src) { return `<img class="gift-img" src="${escHtml(src)}" alt="" loading="lazy" data-gift-img="${escHtml(src)}">`; }).join('')}</span>` : '';
       var sizeHtml = (item.sizes && item.sizes.length) ? `<span class="gift-sizes"><span class="gift-sizes-label">サイズ：</span>${item.sizes.map(function (sz) { return `<button type="button" class="gift-size-btn${giftSizePick_[item.itemId] === sz ? ' is-picked' : ''}" data-item="${escHtml(item.itemId)}" data-size="${escHtml(sz)}">${escHtml(sz)}</button>`; }).join('')}</span>` : '';
-      return `<div class="gift-row"><div class="gift-info"><span class="gift-label">${item.label}</span>${descHtml}${imgHtml}${sizeHtml}<span class="gift-cost">${item.mp}MP</span></div>${actionHtml}</div>`;
+      // 新しく入った品物には🆕NEW(追加から14日。バグ報告#263)
+      var giftNew = item.addedDate && isRecentlyAdded(item.addedDate, 14) ? ' <span class="shop-new-badge">🆕NEW</span>' : '';
+      return `<div class="gift-row"><div class="gift-info"><span class="gift-label">${item.label}${giftNew}</span>${descHtml}${imgHtml}${sizeHtml}<span class="gift-cost">${item.mp}MP</span></div>${actionHtml}</div>`;
     }).join('');
     els.giftList.querySelectorAll('.gift-size-btn').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -29190,7 +29222,7 @@
     // ⚔️ドラゴンソード：700MPで買える・100MPで売れる
     var dsHave_ = Number(state.dragonSwordCount) || 0;
     // ドラゴンソードは、ゼロドラゴンが出るようになる日(ZERODRAGON_START_)から店に出す。持っている人には売れるように出す
-    var dragonSwordRowHtml = !(zeroDragonVisible_() || dsHave_ > 0) ? '' : `<div class="gift-row"><img class="shop-item-img" src="images/dragon_sword.jpg" alt="ドラゴンソード"><div class="gift-info"><span class="gift-label">⚔️ ドラゴンソード（所持数: ${dsHave_}本）</span><span class="gift-cost">購入 ${DRAGON_SWORD_COST_MP_}MP／売却 ${DRAGON_SWORD_SELL_MP_}MP</span><span class="shop-item-note">ボス戦で使うと1撃で${DRAGON_SWORD_DAMAGE_}ダメージ！1回で壊れる。何本でも持てる。ゼロドラゴンを倒すと7回に1回手に入る</span>${difficultyStarsHtml_(1)}</div><div class="gift-action-group">${state.points >= DRAGON_SWORD_COST_MP_ ? '<button type="button" class="gift-redeem-btn" id="buyDragonSwordBtn">購入する</button>' : '<span class="gift-insufficient">MP不足</span>'}${dsHave_ > 0 ? '<button type="button" class="gift-redeem-btn" id="sellDragonSwordBtn">売る</button>' : ''}</div></div>`;
+    var dragonSwordRowHtml = !(zeroDragonVisible_() || dsHave_ > 0) ? '' : `<div class="gift-row"><img class="shop-item-img" src="images/dragon_sword.jpg" alt="ドラゴンソード"><div class="gift-info"><span class="gift-label">⚔️ ドラゴンソード（所持数: ${dsHave_}本）</span><span class="gift-cost">購入 ${DRAGON_SWORD_COST_MP_}MP／売却 ${DRAGON_SWORD_SELL_MP_}MP</span><span class="shop-item-note">ボス戦で使うと1撃で${DRAGON_SWORD_DAMAGE_}ダメージ！1回で壊れる。何本でも持てる。ゼロドラゴンを倒すと7分の1の確率で手に入る（7回倒せば必ずもらえるわけではないよ）</span>${difficultyStarsHtml_(1)}</div><div class="gift-action-group">${state.points >= DRAGON_SWORD_COST_MP_ ? '<button type="button" class="gift-redeem-btn" id="buyDragonSwordBtn">購入する</button>' : '<span class="gift-insufficient">MP不足</span>'}${dsHave_ > 0 ? '<button type="button" class="gift-redeem-btn" id="sellDragonSwordBtn">売る</button>' : ''}</div></div>`;
     var shurikenRowHtml = '';
     if (true) { // 2026-12-07 全員に公開(前は00001だけ)
       var shurikenCanAfford = state.points >= SHURIKEN_COST_MP;
@@ -34495,6 +34527,7 @@
     var q = state.current;
     var correctStr = String(q.answer);
     var isCorrect = choiceStr === correctStr;
+    try { playSfx_(isCorrect ? 'correct' : 'wrong'); } catch (eSfx) { } // 効果音(バグ報告#261：特訓部屋・超特訓部屋で鳴っていなかった)
     var catId = q.category;
     var isScience = state.subject === 'science';
 
