@@ -3221,3 +3221,8 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .gift-confirm-no { background: #e0e0e0; color: #333; }
 .gift-confirm-yes { background: #e53935; color: #fff; }
 .gift-confirm-yes:disabled { opacity: .45; cursor: default; }
+
+.gift-deliv-btns { display: flex; gap: 10px; margin: 6px 0 4px; }
+.gift-deliv-btn { flex: 1; padding: 10px 4px; font-size: 15px; font-weight: bold; border: 2px solid #90caf9; border-radius: 10px; background: #f5f9ff; color: #1565c0; cursor: pointer; }
+.gift-deliv-btn small { font-weight: normal; font-size: 11px; }
+.gift-deliv-btn.is-picked { background: #1565c0; color: #fff; border-color: #1565c0; }

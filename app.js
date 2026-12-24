@@ -28935,7 +28935,7 @@
       pickedSize = giftSizePick_[itemId] || '';
       if (!pickedSize) { window.alert('先にサイズ（' + item.sizes.join('・') + '）をえらんでね。'); return; }
     }
-    showGiftConfirm_(item, pickedSize, function () { doRedeemGift_(session, item, itemId, pickedSize, btn); });
+    showGiftConfirm_(item, pickedSize, function (delivery) { doRedeemGift_(session, item, itemId, pickedSize, btn, delivery); });
   }
 
   // MP交換の確認画面(2026-12-24 先生の指示：押し間違い防止に「はい」「いいえ」のボタン)。
@@ -28946,32 +28946,45 @@
     var ov = document.createElement('div');
     ov.id = 'giftConfirmOverlay';
     ov.className = 'gift-confirm-overlay';
+    var isGoods = /^special/.test(item.itemId);
+    var delivery = '';
     var img = item.images && item.images.length ? '<img class="gift-confirm-img" src="' + escHtml(item.images[0]) + '" alt="">' : '';
     ov.innerHTML = '<div class="gift-confirm-box" role="dialog" aria-modal="true">'
       + '<p class="gift-confirm-title">🎁 この品物と交換しますか？</p>' + img
       + '<p class="gift-confirm-item">' + escHtml(item.label) + (item.desc ? '<br><span class="gift-confirm-desc">' + escHtml(item.desc) + '</span>' : '') + '</p>'
       + (pickedSize ? '<p class="gift-confirm-size">サイズ：<b>' + escHtml(pickedSize) + '</b></p>' : '')
       + '<p class="gift-confirm-mp">使うMP：<b>' + item.mp + 'MP</b></p>'
-      + (/^special/.test(item.itemId) ? '<p class="gift-confirm-desc">📦 先生から手わたしか、塾から郵送でとどけます。</p>' : '')
+      + (isGoods ? '<p class="gift-confirm-desc">📦 受け取り方をえらんでね</p><div class="gift-deliv-btns"><button type="button" class="gift-deliv-btn" data-deliv="hand">🤝 手わたし<br><small>先生から</small></button><button type="button" class="gift-deliv-btn" data-deliv="mail">📮 郵送<br><small>塾から家へ</small></button></div>' : '')
       + '<p class="gift-confirm-note">⚠️12月26日〜1月1日の交換は1人1回だけ。交換したあとで取り消しはできません。</p>'
       + '<div class="gift-confirm-btns"><button type="button" class="gift-confirm-no">いいえ（やめる）</button>'
       + '<button type="button" class="gift-confirm-yes" disabled>はい（交換する）</button></div></div>';
     document.body.appendChild(ov);
     var yes = ov.querySelector('.gift-confirm-yes');
-    setTimeout(function () { yes.disabled = false; }, 1000);
+    var waited = false;
+    // 「はい」は1秒たってから。グッズは受け取り方(手わたし・郵送)をえらぶまで押せない。
+    var updateYes = function () { yes.disabled = !waited || (isGoods && !delivery); };
+    setTimeout(function () { waited = true; updateYes(); }, 1000);
+    ov.querySelectorAll('.gift-deliv-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        delivery = b.dataset.deliv;
+        ov.querySelectorAll('.gift-deliv-btn').forEach(function (o) { o.classList.toggle('is-picked', o === b); });
+        updateYes();
+      });
+    });
     ov.querySelector('.gift-confirm-no').addEventListener('click', function () { ov.remove(); });
-    yes.addEventListener('click', function () { if (yes.disabled) return; yes.disabled = true; ov.remove(); onYes(); });
+    yes.addEventListener('click', function () { if (yes.disabled) return; yes.disabled = true; ov.remove(); onYes(delivery); });
   }
 
-  function doRedeemGift_(session, item, itemId, pickedSize, btn) {
+  function doRedeemGift_(session, item, itemId, pickedSize, btn, delivery) {
     btn.disabled = true;
-    apiPost('redeemGift', { id: session.id, itemId: itemId, size: pickedSize }).then(function (res) {
+    apiPost('redeemGift', { id: session.id, itemId: itemId, size: pickedSize, delivery: delivery || '' }).then(function (res) {
       if (!res.ok) {
         var msg = '交換に失敗しました。もう一度お試しください。';
         if (res.error === 'insufficient_points') msg = 'MPが不足しています。';
         else if (res.error === 'out_of_period') msg = `交換受付期間外です。受付期間: ${res.windowText || giftWindowTextCache}`;
         else if (res.error === 'once_only') msg = '12月26日〜1月1日の交換は、1人1回だけだよ。もう交換しているので、今回はここまで！';
         else if (res.error === 'size_required') msg = 'サイズをえらんでから交換してね。';
+        else if (res.error === 'delivery_required') msg = '受け取り方（手わたし・郵送）をえらんでから交換してね。';
         else if (res.error === 'out_of_stock') msg = '現在この商品の在庫がありません。先生に確認するか、しばらくしてからもう一度お試しください。';
         window.alert(msg);
         btn.disabled = false;
@@ -28982,7 +28995,7 @@
       updateGameHud();
       els.giftCodeResult.hidden = false;
       els.giftCodeResult.innerHTML = res.goods
-        ? `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${escHtml(res.itemLabel)}</p><p class="gift-code-value">${escHtml(res.code)}</p><p class="gift-code-note">グッズは、先生から手わたしか、塾から郵送でとどけます。この受付番号を控えておいてね（画面のスクリーンショットでもOK）。</p>`
+        ? `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${escHtml(res.itemLabel)}</p><p class="gift-code-value">${escHtml(res.code)}</p><p class="gift-code-note">${res.delivery === 'mail' ? '📮 グッズは、塾から郵送でとどけます。' : '🤝 グッズは、先生から手わたしします。'}この受付番号を控えておいてね（画面のスクリーンショットでもOK）。</p>`
         : `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${res.itemLabel}</p><p class="gift-code-value">${res.code}</p><p class="gift-code-note">このコードは忘れないよう控えておいてください。</p>`;
       els.giftCodeResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       renderGiftList(giftCatalogCache, giftIsOpenCache, giftWindowTextCache);
