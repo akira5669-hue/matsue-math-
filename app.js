@@ -42077,11 +42077,14 @@
     var sc = out.querySelector('.bb-scene'), ball = sc.querySelector('.bb-ball');
     try { bbKeepInView_(out, ch); } catch (e) { }
     var kmh = Number(st.pend.kmh) || 130;
+    var isCurve = st.pend.pt === 'curve'; // ↪️カーブ(リクエスト#44)：おそくて、とちゅうで横に曲がりながら落ちる
     var L = bbLive_ = { st: st, card: card, done: done, sc: sc, ball: ball, end: bbEndPos_(st.pend.pitch, lefty), T: Math.round(110000 / kmh), t0: 0, off: null, swung: false, resolved: false };
     var now = function () { return window.performance && performance.now ? performance.now() : Date.now(); };
     var place = function (p) {
       var q = Math.min(p, 1.23);
-      ball.style.transform = 'translate(' + (L.end.x * q).toFixed(1) + 'px,' + (L.end.y * q).toFixed(1) + 'px) scale(' + (1 + 1.3 * q * q).toFixed(2) + ')';
+      var bx = L.end.x * q, by = L.end.y * q;
+      if (isCurve) { var bend = Math.sin(Math.PI * Math.min(q, 1)); bx += (lefty ? 1 : -1) * 26 * bend * (1 - q * 0.5); by -= 10 * bend; }
+      ball.style.transform = 'translate(' + bx.toFixed(1) + 'px,' + by.toFixed(1) + 'px) scale(' + (1 + 1.3 * q * q).toFixed(2) + ')';
     };
     var swing = function (e) {
       if (e && e.preventDefault) e.preventDefault();
@@ -42103,7 +42106,7 @@
     var btn = ch.querySelector('[data-bbswing]'); if (btn) btn.addEventListener('pointerdown', swing);
     setTimeout(function () {
       if (bbLive_ !== L) return;
-      var big = out.querySelector('.pk-big'); if (big) big.textContent = '⚾ 投げた！ ' + kmh + 'km/h！';
+      var big = out.querySelector('.pk-big'); if (big) big.textContent = isCurve ? '⚾ 投げた！ ↪️カーブ ' + kmh + 'km/h！（おそい球だよ、よく見て！）' : '⚾ 投げた！ ' + kmh + 'km/h！';
       L.t0 = now();
       var step = function () {
         if (bbLive_ !== L || L.resolved || L.hit) return;
@@ -42602,7 +42605,102 @@
       if (e.target.closest('#yuruBtn')) { if (yuru_.running) yuruStop_(); else yuruStart_(); }
     });
   })();
+  // ---- 🎯射的(リクエスト#45、2026-12-24 先生の指示で00001だけの試作。MPはまだなし) ----
+  var SHATEKI_PRIZES_ = [
+    { e: '🍬', name: 'あめ', x: 14, y: 22, s: 26, p: 0.85 }, { e: '🦆', name: 'アヒル', x: 38, y: 22, s: 30, p: 0.7 }, { e: '🎲', name: 'サイコロ', x: 62, y: 22, s: 26, p: 0.8 }, { e: '🪀', name: 'ヨーヨー', x: 86, y: 22, s: 28, p: 0.75 },
+    { e: '🍫', name: 'チョコ', x: 22, y: 52, s: 30, p: 0.65 }, { e: '🎁', name: 'プレゼント', x: 50, y: 52, s: 36, p: 0.45 }, { e: '🤖', name: 'ロボット', x: 78, y: 52, s: 34, p: 0.5 },
+    { e: '🧸', name: 'くまのぬいぐるみ', x: 30, y: 82, s: 44, p: 0.25 }, { e: '🎮', name: 'ゲーム機', x: 70, y: 82, s: 42, p: 0.15 },
+  ];
+  var shateki_ = null;
+  function shatekiRender_() {
+    var card = document.getElementById('shatekiCard');
+    if (!card) return;
+    card.hidden = !isAdminSession_();
+    if (card.hidden) return;
+    var stall = document.getElementById('shatekiStall');
+    if (!stall.firstChild) shatekiDrawStall_(null);
+  }
+  function shatekiDrawStall_(g) {
+    var stall = document.getElementById('shatekiStall');
+    var h = '<div class="shateki-shelf" style="top:34%"></div><div class="shateki-shelf" style="top:64%"></div><div class="shateki-shelf" style="top:94%"></div>';
+    SHATEKI_PRIZES_.forEach(function (pz, i) {
+      var down = g && g.down[i];
+      h += '<span class="shateki-prize' + (down ? ' is-down' : '') + '" data-pz="' + i + '" style="left:' + pz.x + '%;top:' + pz.y + '%;font-size:' + pz.s + 'px">' + pz.e + '</span>';
+    });
+    h += '<span class="shateki-aim" id="shatekiAim" hidden>＋</span><span class="shateki-pop" id="shatekiPop"></span>';
+    stall.innerHTML = h;
+  }
+  function shatekiStart_() {
+    if (!isAdminSession_()) return;
+    if (shateki_ && shateki_.raf) cancelAnimationFrame(shateki_.raf);
+    var g = shateki_ = { shots: 5, down: {}, got: [], t0: performance.now(), raf: 0, x: 50, y: 50, busy: false };
+    shatekiDrawStall_(g);
+    document.getElementById('shatekiOut').innerHTML = '<div class="gacha-line">のこりのコルク：🟤🟤🟤🟤🟤</div>';
+    document.getElementById('shatekiStartBtn').hidden = true;
+    var sb = document.getElementById('shatekiShootBtn'); sb.hidden = false; sb.disabled = false;
+    var aim = document.getElementById('shatekiAim'); aim.hidden = false;
+    var step = function (now) {
+      if (shateki_ !== g) return;
+      var t = (now - g.t0) / 1000;
+      g.x = 50 + 42 * Math.sin(t * 1.35) * Math.cos(t * 0.31);
+      g.y = 52 + 36 * Math.sin(t * 2.05 + 1);
+      aim.style.left = g.x + '%'; aim.style.top = g.y + '%';
+      g.raf = requestAnimationFrame(step);
+    };
+    g.raf = requestAnimationFrame(step);
+  }
+  function shatekiShoot_() {
+    var g = shateki_;
+    if (!g || g.busy || g.shots <= 0) return;
+    g.busy = true;
+    g.shots--;
+    try { playSfx_('mitt'); } catch (e) { }
+    var stall = document.getElementById('shatekiStall');
+    var W = stall.clientWidth || 300, H = stall.clientHeight || 220;
+    var best = -1, bestD = 1e9;
+    SHATEKI_PRIZES_.forEach(function (pz, i) {
+      if (g.down[i]) return;
+      var dx = (pz.x - g.x) * W / 100, dy = (pz.y - g.y) * H / 100, d = Math.sqrt(dx * dx + dy * dy);
+      if (d < pz.s * 0.6 && d < bestD) { best = i; bestD = d; }
+    });
+    var pop = document.getElementById('shatekiPop');
+    pop.style.left = g.x + '%'; pop.style.top = g.y + '%';
+    pop.textContent = '💥'; pop.classList.remove('is-on'); void pop.offsetWidth; pop.classList.add('is-on');
+    var msg;
+    if (best < 0) msg = 'はずれ…景品に当たらなかった。';
+    else {
+      var pz = SHATEKI_PRIZES_[best];
+      var el = stall.querySelector('[data-pz="' + best + '"]');
+      if (Math.random() < pz.p) {
+        g.down[best] = true; g.got.push(pz);
+        if (el) el.classList.add('is-down');
+        try { playSfx_('reveal'); } catch (e2) { }
+        msg = '🎉 ' + pz.e + pz.name + 'が倒れた！ゲット！';
+      } else {
+        if (el) { el.classList.remove('is-wobble'); void el.offsetWidth; el.classList.add('is-wobble'); }
+        msg = pz.e + pz.name + 'に当たったけど、ぐらっとしただけ…（大きい景品は倒れにくい）';
+      }
+    }
+    var corks = ''; for (var k = 0; k < g.shots; k++) corks += '🟤';
+    var out = document.getElementById('shatekiOut');
+    out.innerHTML = '<div class="gacha-line">' + msg + '</div><div class="gacha-line">のこりのコルク：' + (corks || 'なし') + '</div>';
+    setTimeout(function () {
+      g.busy = false;
+      if (g.shots > 0 || shateki_ !== g) return;
+      cancelAnimationFrame(g.raf);
+      document.getElementById('shatekiAim').hidden = true;
+      document.getElementById('shatekiShootBtn').hidden = true;
+      var st = document.getElementById('shatekiStartBtn'); st.hidden = false; st.textContent = '🔁 もう一度';
+      out.innerHTML += '<div class="pk-big">' + (g.got.length ? '🎯 結果：' + g.got.map(function (p) { return p.e + p.name; }).join('・') + '（' + g.got.length + '個）' : '🎯 結果：景品なし…また挑戦してね！') + '</div><div class="test-photo-hint">（試作なのでMPは入りません。ごほうびや回数は先生と決めてから入れます）</div>';
+    }, 450);
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#shatekiStartBtn')) shatekiStart_();
+    else if (e.target.closest('#shatekiShootBtn')) shatekiShoot_();
+  });
+
   function renderGacha_() {
+    try { shatekiRender_(); } catch (eSk) { }
     Array.prototype.forEach.call(els.gachaPanel.querySelectorAll('[data-gacha]'), function (card) {
       var kind = card.getAttribute('data-gacha');
       card.hidden = !gachaKindOn_(kind);

@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261224d" />
+<link rel="stylesheet" href="style.css?v=20261224e" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -1313,6 +1313,13 @@
         <button type="button" class="primary-btn" id="bkBtn">▶ スタート</button>
         </div>
       </div>
+      <div class="gacha-card shateki-card" id="shatekiCard" hidden>
+        <p class="survey-label">🎯 射的（しゃてき）<span class="new-badge">先生だけ・試作</span></p>
+        <p class="test-photo-hint">ねらいの＋が動くよ。景品に重なったときに「🔫 うつ！」を押そう。コルクの玉は5発。大きい景品ほど倒れにくい！（試作なのでMPは入りません）</p>
+        <div class="shateki-stall" id="shatekiStall"></div>
+        <div class="shateki-ctrl"><button type="button" class="primary-btn" id="shatekiStartBtn">🎯 はじめる</button><button type="button" class="primary-btn" id="shatekiShootBtn" hidden>🔫 うつ！</button></div>
+        <div class="gacha-out" id="shatekiOut"></div>
+      </div>
       <div class="gacha-card ufo-card yuru-card" id="yuruCard" hidden>
         <div class="gacha-title">🕹️ アームユルユルUFOキャッチャー</div>
         <div class="gacha-desc">🙏四国88ヶ所めぐりで阿波（徳島）をまわりきると、そのごほうびで1回できるよ。<br><b>🥋1月8日(金)〜20日(水)だけ：算数・数学の単元を1つ黒帯にするごとに1回</b>できる（1月8日より前から黒帯の単元は数えないよ。20日までに遊んでね）。床に落ちているアイテム（📕魔法の書もあるよ！）をねらおう！左右に動くUFOを、ほしいアイテムの上で「キャッチ！」で止めると、アームが落ちるよ。左の<b>穴</b>まで運べたらゲット！<br>・ふつうのアーム（無料）：キャッチ<b>10分の9</b>・穴まで<b>5分の1</b><br>・💪強力アーム（<b>HP20</b>）：キャッチ<b>10分の10</b>・穴まで<b>2分の1</b><br>・🦾超絶バリカタアーム（<b>HP100</b>）：キャッチ<b>10分の10</b>・穴まで<b>10分の9</b></div>
@@ -1892,7 +1899,7 @@
 <script src="news-data.js?v=20261221a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261224h"></script>
+<script src="app.js?v=20261224i"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き

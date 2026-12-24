@@ -3226,3 +3226,16 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .gift-deliv-btn { flex: 1; padding: 10px 4px; font-size: 15px; font-weight: bold; border: 2px solid #90caf9; border-radius: 10px; background: #f5f9ff; color: #1565c0; cursor: pointer; }
 .gift-deliv-btn small { font-weight: normal; font-size: 11px; }
 .gift-deliv-btn.is-picked { background: #1565c0; color: #fff; border-color: #1565c0; }
+
+.shateki-stall { position: relative; height: 220px; margin: 8px 0; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg, #7f1d1d 0 8%, #fde68a 8% 100%); border: 3px solid #92400e; touch-action: manipulation; user-select: none; }
+.shateki-shelf { position: absolute; left: 3%; right: 3%; height: 7px; background: #92400e; border-radius: 3px; box-shadow: 0 2px 0 #78350f; }
+.shateki-prize { position: absolute; transform: translate(-50%, -100%); line-height: 1; transition: transform .45s ease-in, opacity .45s; }
+.shateki-prize.is-down { transform: translate(-50%, -20%) rotate(85deg); opacity: .25; }
+.shateki-prize.is-wobble { animation: shatekiWobble .5s; }
+@keyframes shatekiWobble { 0%,100% { transform: translate(-50%, -100%) rotate(0); } 30% { transform: translate(-50%, -100%) rotate(-14deg); } 65% { transform: translate(-50%, -100%) rotate(10deg); } }
+.shateki-aim { position: absolute; transform: translate(-50%, -50%); font-size: 34px; font-weight: bold; color: #dc2626; text-shadow: 0 0 3px #fff, 0 0 3px #fff; pointer-events: none; }
+.shateki-pop { position: absolute; transform: translate(-50%, -50%) scale(0); font-size: 28px; opacity: 0; pointer-events: none; }
+.shateki-pop.is-on { animation: shatekiPop .45s; }
+@keyframes shatekiPop { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+.shateki-ctrl { display: flex; gap: 10px; justify-content: center; }
+.shateki-ctrl .primary-btn { min-width: 140px; font-size: 17px; }
