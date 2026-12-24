@@ -3239,3 +3239,4 @@ body.xmas-nosnow .xmas-snow { display: none; }
 @keyframes shatekiPop { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
 .shateki-ctrl { display: flex; gap: 10px; justify-content: center; }
 .shateki-ctrl .primary-btn { min-width: 140px; font-size: 17px; }
+.shateki-mp { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-size: 10px; color: #7c2d12; white-space: nowrap; font-weight: bold; }
