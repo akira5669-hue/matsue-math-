@@ -26346,6 +26346,7 @@
     '🐞【直しました(191)】特訓部屋・超特訓部屋で、正解・不正解の効果音が鳴らなかったのを直しました。',
     '🐞【直しました(192)】ゼロドラゴンのドラゴンソードは「7回に1回」ではなく「7分の1の確率」なので、説明をそう直しました（7回倒せば必ずもらえるわけではありません）。',
     '🐞【直しました(193)】📘使い方マニュアルに、🏀バスケ 県大会決勝と🎯射的の遊び方をのせました。',
+    '🐞【直しました(194)】🎯射的の「今日解いた問題」が、ガチャのページを最初に開いたときの数のまま増えなかったのを直しました。ガチャのページを開くたびに数え直します。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -42720,13 +42721,13 @@
     var pk = SHATEKI_PACKS_.filter(function (x) { return x.n === pack; })[0];
     if (pk && !window.confirm('❤️' + pk.hp + 'HPを使って、コルクを' + pk.n + '発追加します（全部で' + (5 + pk.n) + '発）。よろしいですか？')) return;
     var startBtn = document.getElementById('shatekiStartBtn'); startBtn.disabled = true;
-    apiPost('shatekiStart', { id: session.id, pack: pack }).then(function (r) {
+    Promise.resolve(flushAllLogs_(5)).catch(function () { }).then(function () { return apiPost('shatekiStart', { id: session.id, pack: pack }); }).then(function (r) {
       startBtn.disabled = false;
       if (r && r.ok && r.hp != null) { state.hp = r.hp; saveGameState(state); try { updateGameHud(); } catch (eH) { } }
       if (!r || !r.ok) {
         var out0 = document.getElementById('shatekiOut');
         if (r && r.error === 'insufficient_hp') out0.innerHTML = '<div class="gacha-line">HPが足りません（HPが' + (r.need + 1) + '以上あると追加できるよ）。</div>';
-        else if (r && r.error === 'locked') out0.innerHTML = '<div class="gacha-line">🔒 今日解いた問題が' + r.total + '問。あと' + (r.need - r.total) + '問で射的ができるよ！</div>';
+        else if (r && r.error === 'locked') out0.innerHTML = ((shatekiSt_ && (shatekiSt_.total = r.total)), '') + '<div class="gacha-line">🔒 今日解いた問題が' + r.total + '問。あと' + (r.need - r.total) + '問で射的ができるよ！</div>';
         else if (r && r.error === 'already_played') { if (shatekiSt_) shatekiSt_.game = r.game; shatekiRender_(); }
         else if (r && r.error === 'out_of_period') out0.innerHTML = '<div class="gacha-line">射的は冬休み（12月25日〜1月7日）だけだよ。</div>';
         else out0.innerHTML = '<div class="gacha-line">はじめられませんでした。もう一度お試しください。</div>';
@@ -42877,6 +42878,8 @@
     });
     els.gachaPanel.removeAttribute('hidden');
     renderGacha_();
+    // 🎯射的の「今日解いた問題」は、開くたびに、たまっている答えを送ってから数え直す(バグ報告#272：最初に開いたときの数のままだった)
+    try { if (!(shateki_ && shateki_.playing)) { flushAllLogs_(5).then(function () { if (shateki_ && shateki_.playing) return; shatekiSt_ = null; shatekiLoading_ = false; shatekiRender_(); }); } } catch (eSk2) { }
     try { renderUsaGacha_(); } catch (eUg) { }
     try { renderJpGacha_(); bkRender_(); shikokuBonusRefresh_(); } catch (eJg) { }
     var session = loadSession();
