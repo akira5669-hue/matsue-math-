@@ -13376,7 +13376,8 @@
       // 商を10分の1の位まで求めて、あまりも出す
       const divisorTenths = randInt(11, 60);
       const quotientTenths = randInt(2, 50);
-      const remainderHundredths = randInt(1, divisorTenths * 10 - 1);
+      // 商を10分の1の位まで求めるので、あまりは「わる数×0.1」より小さい(バグ報告#274：1.02÷1.2が商0.4あまり0.54になっていた)
+      const remainderHundredths = randInt(1, divisorTenths - 1);
       const dividendHundredths = quotientTenths * divisorTenths + remainderHundredths;
       const divisor = (divisorTenths / 10).toFixed(1);
       const dividend = (dividendHundredths / 100).toString();
@@ -26366,6 +26367,9 @@
     '🐞【直しました(192)】ゼロドラゴンのドラゴンソードは「7回に1回」ではなく「7分の1の確率」なので、説明をそう直しました（7回倒せば必ずもらえるわけではありません）。',
     '🐞【直しました(193)】📘使い方マニュアルに、🏀バスケ 県大会決勝と🎯射的の遊び方をのせました。',
     '🐞【直しました(194)】🎯射的の「今日解いた問題」が、ガチャのページを最初に開いたときの数のまま増えなかったのを直しました。ガチャのページを開くたびに数え直します。',
+    '🐞【直しました(195)】小数のわり算：あまり・がい数（小5）で、商を10分の1の位まで求める問題のあまりが大きすぎて（例：1.02÷1.2が商0.4あまり0.54）、正しい答えが選べなかったのを直しました。',
+    '🐞【直しました(196)】作図「点Aを中心とし、直線ℓに接する円」で、垂線をひかずにだいたいの場所をタップしても正解になっていたのを直しました。垂線とℓの交点を作ってから円をかくと正解になります。',
+    '🐞【直しました(197)】🇺🇸アメリカ横断が終わったあとも、遊べる試合がない人に⚾野球ガチャ（ピッチャー編）が出ていたのを直しました（のこりの試合がある人には出ます）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -42859,7 +42863,11 @@
       if (card.hidden) return;
       if (kind === 'pk') { pkRender_(card); return; }
       if (kind === 'baseball') { bbRender_(card); return; }
-      if (kind === 'pitcher') { ptRender_(card); return; }
+      if (kind === 'pitcher') {
+        // 🇺🇸アメリカ横断は12/24で終わったので、12/25からは、のこりの試合か途中の試合がある人だけに出す(バグ報告#276)
+        if (!isAdminSession_() && todayKey() >= '2026-12-25' && ptLeft_() <= 0 && !ptBusy_ && !(gacha_.today.pitcher && gacha_.today.pitcher.result)) { card.hidden = true; return; }
+        ptRender_(card); return;
+      }
       var done = gacha_.today[kind];
       var btn = card.querySelector('.gacha-btn');
       var out = card.querySelector('.gacha-out');

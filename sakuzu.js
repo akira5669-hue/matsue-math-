@@ -594,7 +594,7 @@
         var A = { x: rnd(140, 220), y: 0, label: 'A' }; A.y = onLine(L, A.x).y - rnd(90, 130);
         var F = foot(A, L.p, L.q);
         return {
-          points: [A], objs: [L], target: { kind: 'circle', c: A, r: dist(A, F) },
+          points: [A], objs: [L], target: { kind: 'circle', c: A, r: dist(A, F), needPt: F, needMsg: '円の大きさはだいたい合っているけど、目分量ではダメ！まず点Aから直線ℓに<b>垂線</b>をひいて、ℓとの交点Hを作ってから、Hまで開いて円をかこう。' }, // needPt：バグ報告#275(だいたいℓに接する所をタップしても正解になっていた)
           video: (function () {
             var po = vPerpOut(A, L.p, L.q, '点Aからℓに、垂線がひけた。'), a0 = angOf(A, F);
             return [{ t: 'say', say: '接する円の半径は、点Aから直線ℓまでの距離（垂線の長さ）だよ。' }].concat(po.steps, [
@@ -1084,7 +1084,9 @@
           msg((diffR ? '❌ ' : '') + 'その直線は、答えの線ではないよ（作図のとちゅうで使う線なら、そのまま続けてOK）。' + (diffR ? '<b>2つの円の半径がちがう</b>よ。同じ半径の円でかこう（2つめの円は「⭕ 同じ大きさの円」を使うとかんたん）。' : '') + 'まちがえて引いたときは「↩️ 1つもどす」で消してね。');
         }
       } else if (o.type === 'circle' && T.kind === 'circle' && dist(o.c, T.c) < TOL && Math.abs(o.r - T.r) < TOL) {
-        correct(o);
+        // needPt：作図で作った点(交点など)がその位置にないと正解にしない
+        if (T.needPt && !st.points.some(function (q) { return dist(q, T.needPt) < TOL; })) msg('❌ ' + (T.needMsg || '作図に必要な点が、まだできていないよ。') + 'まちがえてかいたときは「↩️ 1つもどす」で消してね。');
+        else correct(o);
       }
     }
 
