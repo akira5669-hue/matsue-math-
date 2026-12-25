@@ -37147,7 +37147,7 @@
       var h = '<p class="survey-label">📝 問題を解いてもらえるMP（1日の上限あり）</p>';
       var wordLabel = today >= CAP_CHANGE_DAY_1226_ ? '✏️ 文章題と図形' : '✏️ 文章題';
       var capped = v('pointsTodayCalc') + v('pointsTodayWord') + v('pointsTodayScience');
-      h += capRow('🔢 計算', v('pointsTodayCalc'), capCalc_(), '敵を倒すともらえる');
+      h += capRow('🔢 計算', v('pointsTodayCalc'), capCalc_(), '敵を倒す・🔟アンサー10（1問正解で2MP）・かずのかんかく・首都クイズ');
       h += capRow(wordLabel, v('pointsTodayWord'), capWord_(), '敵を倒すともらえる');
       h += capRow('🔬 理科', v('pointsTodayScience'), POINTS_DAILY_CAP_SCIENCE, '連続正解でもらえる');
       var nt = document.getElementById('newsToggle');
