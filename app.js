@@ -21804,7 +21804,7 @@
   const KOTSUKOTSUGAME_BONUS_MP = 10;
   const KOTATSUMURI_START_ = '2026-12-25', KOTATSUMURI_END_ = '2027-02-28';
   const KOTATSUMURI_REQUIRED_STREAK = 30, KOTATSUMURI_BONUS_MP = 10, KOTATSUMURI_HP_ = 30;
-  const RARE_CHANCE_KOTATSUMURI = (1 / 20) * RARE_SCALE;
+  const RARE_CHANCE_KOTATSUMURI = 0.02; // 敵1体あたり約2%(2026-12-25 先生の指示。RARE_SCALEで小さくしない固定値)
   function kotatsumuriChance_() { const t = todayKey(); return (isAdminSession_() || (t >= KOTATSUMURI_START_ && t <= KOTATSUMURI_END_)) ? RARE_CHANCE_KOTATSUMURI : 0; }
   const ZERODRAGON_BONUS_MP = 0; // +40MPはなくした(2026-11-11、先生の指示。かわりに種・実とドラゴンソード)
   const ZERODRAGON_REQUIRED_STREAK = 15;
