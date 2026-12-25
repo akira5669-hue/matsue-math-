@@ -37153,6 +37153,8 @@
       var nt = document.getElementById('newsToggle');
       if (nt && !nt.hidden) h += capRow('📰 時事問題', v('pointsTodayNews'), 5, '1問正解で1MP');
       h += capRow('📐 作図', v('pointsTodaySakuzu'), 10, '1問正解で1MP');
+      if (typeof kenVisible_ === 'function' && kenVisible_()) h += srv && srv.ken ? capRow('🧩 計算パズル', srv.ken.mp, n(srv.ken.max) || 10, '3×3で1・4×4で2・5×5で4・6×6で8MP') : row(false, '🧩 計算パズル', '? / 10MP', loading ? '読み込み中…' : '3×3で1・4×4で2・5×5で4・6×6で8MP');
+      h += '<p class="test-photo-hint">🧊図形トレーニング・🎓中学受験問題・🏫高校受験問題は、正解でHP+1（MPはなし）。そのかわり10問正解で🎲サイコロガチャ・⚽サッカーPKガチャができるよ（下の「1日1回のチャンス」を見てね）。</p>';
       h += '<p class="tmp-sum">上限のある計算・文章題と図形・理科の合計：<b>' + capped + ' / ' + (capCalc_() + capWord_() + POINTS_DAILY_CAP_SCIENCE) + 'MP</b></p>';
       h += '<p class="survey-label">🎁 1日1回のチャンス（1日の上限とは別）</p>';
       if (!srv) h += '<p class="test-photo-hint">' + (loading ? '読み込み中…' : '読み込めませんでした。「🔄 最新にする」を押してね。') + '</p>';
