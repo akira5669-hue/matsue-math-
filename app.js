@@ -23954,7 +23954,8 @@
       btn.type = 'button';
       btn.dataset.value = choiceStr;
       btn.innerHTML = stepToHtml(choiceStr);
-      btn.addEventListener('click', () => handleScienceAnswer(btn, choiceStr));
+      // 2026-12-26 バグ報告#283：理科もhandleAnswerを通す(前はhandleScienceAnswerを直接よんでいて、📚まとめのHPだけルールと🔒MP・HPなしが理科で効いていなかった)
+      btn.addEventListener('click', () => { handleAnswer(btn, choiceStr); updateScienceHud(); });
       els.choices.appendChild(btn);
     });
     updateScienceHud();
@@ -26382,6 +26383,8 @@
     '🐞【直しました(197)】🇺🇸アメリカ横断が終わったあとも、遊べる試合がない人に⚾野球ガチャ（ピッチャー編）が出ていたのを直しました（のこりの試合がある人には出ます）。',
     '🐞【直しました(198)】🧊図形トレーニング・中学受験・高校受験問題で、前の答えから2秒たたないと正解の数に入らなかったのを、1.5秒にしました（リクエストありがとう！）。',
     '🐞【直しました(199)】🔬理科で塩酸君・NaOHさん・硫酸王ガルファスが出ているとき、問題文のすぐ下にも「⚠️〇〇が出てきた！まちがえるとHP-〇」と出すようにしました（リクエストありがとう！）。',
+    '🐞【直しました(200)】🔬理科の「〇年のまとめ」で、正解してもHPがふえていなかったのを直しました（まとめは正解でHP+1、まちがいでHP−1。MP・経験値はなし）。🔒の印がついた理科の単元も、ルールどおりMP・HPが変わらないようにしました。',
+    '🐞【直しました(201)】📘使い方マニュアルに、終わったアメリカ横断の説明がのこっていたので、出ないようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -37229,8 +37232,12 @@
     var mt = document.getElementById('manualToggle');
     var mp = document.getElementById('manualPanel');
     if (!mt || !mp) return;
+    // data-until(YYYY-MM-DD)を過ぎた説明は出さない(バグ報告#282：終わったアメリカ横断がのっていた)
+    function hideEnded() { var t = todayKey(); Array.prototype.forEach.call(mp.querySelectorAll('[data-until]'), function (el) { el.hidden = t > el.getAttribute('data-until'); }); }
+    hideEnded();
     mt.addEventListener('click', function () {
       if (!mp.hasAttribute('hidden')) { mp.setAttribute('hidden', ''); return; }
+      hideEnded();
       ['historyPanel', 'rankingPanel', 'giftPanel', 'prefecturePanel', 'avatarPanel', 'worldPanel', 'grantPanel', 'testPhotoPanel', 'weeklyQuizPanel', 'bakuretsuQuizPanel', 'withdrawPanel', 'teamEventPanel', 'shopPanel', 'fujiPanel', 'mangaPanel', 'halloweenPanel'].forEach(function (k) {
         if (els[k]) els[k].setAttribute('hidden', '');
       });
