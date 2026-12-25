@@ -21492,7 +21492,7 @@
     kotatsumuri: {
       id: 'kotatsumuri', name: 'コタツムリ', img: 'images/kotatsumuri.jpg',
       lines: {
-        appear: 'ぬくぬく〜♪ ぼくはコタツムリ。コタツから出たくないから逃げないよ〜。30問連続正解できたら、みかんをあげる！',
+        appear: 'ぬくぬく〜♪ ぼくはコタツムリ。コタツから出たくないから逃げないよ〜。30問連続正解できたら、みかんをあげる！（「逃げる」ボタンで逃げることもできるけど、HPが20減るよ）',
         defeat: 'まいった〜！やくそくどおり、みかんをどうぞ🍊 寒い日も、コタツで勉強がんばってね〜。',
         miss: 'ふぁ〜あ…まちがえたね。連続は0からやりなおしだよ〜。ぼくはここでぬくぬくしてるから、ゆっくりおいで〜。',
       },
@@ -24363,6 +24363,7 @@
     // ゼロドラゴン：出現したら戦うか逃げるかを選ぶ
     var zdBox = document.getElementById('zeroDragonChoice'); if (zdBox) zdBox.hidden = !zeroDragonChoicePending_();
     var zdFlee = document.getElementById('zeroDragonFleeBox'); if (zdFlee) zdFlee.hidden = !zeroDragonFighting_();
+    var ktFlee = document.getElementById('kotatsumuriFleeBox'); if (ktFlee) ktFlee.hidden = !kotatsumuriFleeable_();
     var dsBtn = document.getElementById('dragonSwordBtn');
     if (dsBtn) {
       var dsCount_ = Number(state.dragonSwordCount) || 0;
@@ -33195,6 +33196,28 @@
     if (session && session.id) syncPointsNow_(session.id);
     updateGameHud();
   }
+  // 🐌コタツムリ：戦う前でも途中でも「逃げる」で逃げられる。逃げるとHP-20(2026-12-25 先生の指示)
+  var KOTATSUMURI_FLEE_HP_ = 20;
+  function kotatsumuriFleeable_() {
+    return state.rareType === 'kotatsumuri' && !state.worldBossActiveStage && !state.fujiActive && !state.fujiDescentActive && !state.ohachiActive;
+  }
+  function kotatsumuriFlee_() {
+    if (!kotatsumuriFleeable_()) return;
+    if (!window.confirm('コタツムリから逃げますか？逃げるとHPが' + KOTATSUMURI_FLEE_HP_ + '減ります（' + KOTATSUMURI_FLEE_HP_ + '以下なら0になります）。今のHP ' + (Number(state.hp) || 0))) return;
+    var session = loadSession();
+    state.hp = Math.max(0, (Number(state.hp) || 0) - KOTATSUMURI_FLEE_HP_);
+    state.rareType = null;
+    state.streak = 0;
+    state.enemyIdx = (state.enemyIdx + 1) % ENEMIES.length;
+    els.feedback.innerHTML = '<span class="fb-result">🏃💨 コタツムリから逃げた！HPが' + KOTATSUMURI_FLEE_HP_ + '減った…（今のHP ' + state.hp + '）</span>';
+    saveGameState(state);
+    if (session && session.id) syncPointsNow_(session.id);
+    updateGameHud();
+  }
+  (function () {
+    var kb = document.getElementById('kotatsumuriFleeBox');
+    if (kb) kb.addEventListener('click', function (e) { if (e.target.closest('[data-kt-flee]')) kotatsumuriFlee_(); });
+  })();
   (function () {
     ['zeroDragonChoice', 'zeroDragonFleeBox'].forEach(function (bid) {
       var box = document.getElementById(bid);

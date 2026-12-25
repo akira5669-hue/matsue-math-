@@ -1488,7 +1488,7 @@
             <li>倒すとボーナスMPや特別なアイテムがもらえることがあります。同じレアキャラを5回倒すとコレクションにゲット！</li>
             <li>😈ボン・ミスコの呪いにかかると、間違えた問題ばかり出て、MPが5しかもらえなくなります。🏪なんでも屋の「AKRの祈り」で解いてもらえます。</li>
             <li>🧟ゾンビ化すると、1問ごとにHPが1減ります。</li>
-            <li>🐌<b>コタツムリ</b>（<b>2月28日までの冬限定</b>）：コタツから出たくないので、まちがえても逃げません（連続は0にもどります）。<b>30問連続正解</b>で撃破すると、🍊みかんで<b>HP+30</b>と<b>+10MP</b>（1日の上限とは別）。</li>
+            <li>🐌<b>コタツムリ</b>（<b>2月28日までの冬限定</b>）：コタツから出たくないので、まちがえても逃げません（連続は0にもどります）。戦う前でも途中でも「🏃コタツムリから逃げる」ボタンで逃げられますが、HPが20減ります。<b>30問連続正解</b>で撃破すると、🍊みかんで<b>HP+30</b>と<b>+10MP</b>（1日の上限とは別）。</li>
             <li>🔬<b>理科だけのレアキャラ</b>：理科モードでは、ときどき<b>🧪塩酸君</b>か<b>🧴水酸化ナトリウムさん</b>が出てきます。5問連続正解で撃破（+10MP・HP+30。MPは1日の上限とは別）。1問でもまちがえると、HPを20とかして逃げていきます。同じ日に2体とも倒すと<b>🧂中和成功</b>で、さらに+10MP！強敵の<b>👑硫酸王ガルファス</b>も出ます。10問連続正解で撃破（+15MP・HP+100）、まちがえるとHPを50とかして逃げます。3体とも、出るのは100問に1回くらいです。（アメリカ横断の間は出ません）</li>
           </ul>
         </details>
@@ -1781,6 +1781,7 @@
     </div>
     <div class="enemy-speech" id="enemySpeech" hidden></div>
     <div class="zero-dragon-choice" id="zeroDragonChoice" hidden><p>🐉 ゼロドラゴンがあらわれた！どうする？</p><button type="button" class="primary-btn" data-zd="fight">⚔️ 戦う<br><small>まちがえるたびにHP-100・倒すと必ず種か実、7分の1の確率でドラゴンソード</small></button> <button type="button" class="ghost-btn" data-zd="run">🏃 逃げる<br><small>HP-10</small></button></div>
+    <div class="zero-dragon-choice" id="kotatsumuriFleeBox" hidden><button type="button" class="ghost-btn" data-kt-flee="1">🏃 コタツムリから逃げる<br><small>HP-20</small></button></div>
     <div class="zero-dragon-choice" id="zeroDragonFleeBox" hidden><button type="button" class="ghost-btn" data-zd="run">🏃 ゼロドラゴンから逃げる<br><small>戦いをやめる・HP-50</small></button></div>
     <div class="test-photo-hint" id="rarePreviewAdmin" hidden>🧪 新レアキャラのテスト（00001だけ）：<button type="button" class="ghost-btn" data-rp="kotsukotsugame">🐢コツコツガメを出す</button> <button type="button" class="ghost-btn" data-rp="zerodragon">🐉ゼロドラゴンを出す</button></div>
     <div class="world-spell-row" id="worldSpellRow" hidden></div>
@@ -1906,7 +1907,7 @@
 <script src="news-data.js?v=20261221a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261225c"></script>
+<script src="app.js?v=20261225d"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
