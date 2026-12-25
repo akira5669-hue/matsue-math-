@@ -24250,6 +24250,7 @@
     try { renderRewardFreezeBanner_(); } catch (eRfb) { }
     try { renderGiftOnceBanner_(); } catch (eGob) { }
     try { renderFreezeExtraBanner_(); } catch (eFeb) { }
+    try { var ktB = document.getElementById('kotatsumuriBanner'); if (ktB) ktB.hidden = todayKey() > '2027-01-10'; } catch (eKtb) { }
     try { renderXmasAvatarBanner_(); } catch (eXab) { }
     try { renderEarlyBirdBanner_(); } catch (eEbb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
