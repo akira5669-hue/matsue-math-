@@ -21487,6 +21487,16 @@
     // (HP処理はhandleAnswer内でstate.rareType==='gyoshi'を見て行う)。
     // 新しいレアキャラ(2026-11-11〜、今は00001だけのプレビュー。月1アンケートの「レアモンスターを増やしてほしい」から)。
     // 絵は先生のイラスト(2026-11-11)。
+    // 🐌コタツムリ(2026-12-25 リクエスト#47・先生の絵)：2026-12-25〜2027-02-28だけ出る。30問連続正解で撃破、まちがえても逃げない(連続は0にもどる)。
+    // 倒すと🍊HP+30と+10MP(1日の上限とは別)。5回倒すとレアキャラ図鑑に入る。
+    kotatsumuri: {
+      id: 'kotatsumuri', name: 'コタツムリ', img: 'images/kotatsumuri.jpg',
+      lines: {
+        appear: 'ぬくぬく〜♪ ぼくはコタツムリ。コタツから出たくないから逃げないよ〜。30問連続正解できたら、みかんをあげる！',
+        defeat: 'まいった〜！やくそくどおり、みかんをどうぞ🍊 寒い日も、コタツで勉強がんばってね〜。',
+        miss: 'ふぁ〜あ…まちがえたね。連続は0からやりなおしだよ〜。ぼくはここでぬくぬくしてるから、ゆっくりおいで〜。',
+      },
+    },
     kotsukotsugame: {
       id: 'kotsukotsugame', name: 'コツコツガメ', img: 'images/kotsukotsugame.jpg',
       lines: {
@@ -21758,7 +21768,7 @@
     return WARLORD_IDS[idx];
   }
   const RARE_COLLECTION_THRESHOLD = 5;
-  const RARE_COLLECTIBLE_IDS = ['zombie', 'santa', 'smile', 'nekoda', 'warisu', 'inuda', 'iine', 'nattoman', 'fugoupakkun', 'goumaji', 'angelTears', 'gyoshi', 'superakirametal', 'percentkun', 'marubatsukun', 'ensankun', 'naohsan', 'garufasu'].concat(WARLORD_IDS);
+  const RARE_COLLECTIBLE_IDS = ['zombie', 'santa', 'smile', 'nekoda', 'warisu', 'inuda', 'iine', 'nattoman', 'fugoupakkun', 'goumaji', 'angelTears', 'gyoshi', 'superakirametal', 'percentkun', 'marubatsukun', 'kotatsumuri', 'ensankun', 'naohsan', 'garufasu'].concat(WARLORD_IDS);
   // レアキャラを追加するたびに個別の確率をそのまま積み上げると、合計出現率が
   // 際限なく膨らんでしまう(実際に42%まで積み上がっていた)。各キャラの相対的な
   // 出現しやすさの比率は保ったまま、合計が約20%になるよう一律スケールする。
@@ -21792,6 +21802,10 @@
   const RARE_CHANCE_ZERODRAGON = (1 / 60) * RARE_SCALE;
   // コツコツガメは倒すと+10MP。1日のMP上限(100MP)とは別に入る(2026-11-11、先生の指示)
   const KOTSUKOTSUGAME_BONUS_MP = 10;
+  const KOTATSUMURI_START_ = '2026-12-25', KOTATSUMURI_END_ = '2027-02-28';
+  const KOTATSUMURI_REQUIRED_STREAK = 30, KOTATSUMURI_BONUS_MP = 10, KOTATSUMURI_HP_ = 30;
+  const RARE_CHANCE_KOTATSUMURI = (1 / 20) * RARE_SCALE;
+  function kotatsumuriChance_() { const t = todayKey(); return (isAdminSession_() || (t >= KOTATSUMURI_START_ && t <= KOTATSUMURI_END_)) ? RARE_CHANCE_KOTATSUMURI : 0; }
   const ZERODRAGON_BONUS_MP = 0; // +40MPはなくした(2026-11-11、先生の指示。かわりに種・実とドラゴンソード)
   const ZERODRAGON_REQUIRED_STREAK = 15;
   // ゼロドラゴン(2026-11-11〜)：出現したら「戦う」か「逃げる」を選ぶ。逃げるとHP-10、戦ってから逃げるとHP-50(2026-11-28〜)。
@@ -22235,6 +22249,7 @@
       ['percentkun', RARE_CHANCE_PERCENTKUN],
       ['marubatsukun', maruBatsuKunChance_()],
       ['kotsukotsugame', RARE_CHANCE_KOTSUKOTSUGAME],
+      ['kotatsumuri', kotatsumuriChance_()],
       ['zerodragon', zeroDragonVisible_() ? RARE_CHANCE_ZERODRAGON : 0],
     ];
     let cumulative = 0;
@@ -24286,7 +24301,7 @@
     const requiredStreak = isFuji ? fujiCurrentLeg_().streak
       : isBossFight ? worldBossCurrentSubBoss(state.worldBossActiveStage, bossSubIndex).streak
       : isOhachi ? OHACHI_REQUIRED_STREAK_
-      : (state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : state.rareType === 'marubatsukun' ? 1 : state.rareType ? 10 : hpClassShortRule_() ? HP_CLASS_STREAK_ : normalEnemyStreak_());
+      : (state.rareType === 'kotatsumuri' ? KOTATSUMURI_REQUIRED_STREAK : state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : state.rareType === 'marubatsukun' ? 1 : state.rareType ? 10 : hpClassShortRule_() ? HP_CLASS_STREAK_ : normalEnemyStreak_());
     const hp = isFuji ? Math.max(0, fujiCurrentLeg_().streak - (Number(state.fujiLegStreak) || 0))
       : isBossFight ? worldBossRemainingHp_(state.worldBossActiveStage, bossSubIndex)
       : isOhachi ? Math.max(0, OHACHI_REQUIRED_STREAK_ - (Number(state.ohachiStreak) || 0))
@@ -24415,7 +24430,7 @@
     var expLb = document.getElementById('expLabel');
     // 数は今の経験値だけ(たおす前の分は足さない)。「あと」はバーと同じく今の敵への連続正解の分を引いて数え(バグ報告#55〜#57)、今の敵をたおせばレベルが上がるところまで来ていたらそう出す(バグ報告#21・#27)
     var expRest_ = EXP_PER_LEVEL - ((state.exp + state.scienceExp) % EXP_PER_LEVEL);
-    if (expLb) { var expSum = (Number(state.exp) || 0) + (Number(state.scienceExp) || 0); var enemyExpFull_ = state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!state.rareType && requiredStreak === HP_CLASS_STREAK_) ? HP_CLASS_STREAK_ : (!state.rareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10; var expCarry_ = Math.max(0, (expSum % EXP_PER_LEVEL) + enemyExpFull_ - EXP_PER_LEVEL) % EXP_PER_LEVEL; expLb.textContent = '経験値 ' + expSum + (state.level < MAX_LEVEL ? (expPending_ >= expRest_ ? '\nこの敵をたおすとLvアップ！' + (expCarry_ > 0 ? String.fromCharCode(10) + '（あまり' + expCarry_ + 'は次のLvへ）' : '') : '\n次のLvまであと' + (expRest_ - expPending_)) : ''); }
+    if (expLb) { var expSum = (Number(state.exp) || 0) + (Number(state.scienceExp) || 0); var enemyExpFull_ = state.rareType === 'kotatsumuri' ? KOTATSUMURI_REQUIRED_STREAK : state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!state.rareType && requiredStreak === HP_CLASS_STREAK_) ? HP_CLASS_STREAK_ : (!state.rareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10; var expCarry_ = Math.max(0, (expSum % EXP_PER_LEVEL) + enemyExpFull_ - EXP_PER_LEVEL) % EXP_PER_LEVEL; expLb.textContent = '経験値 ' + expSum + (state.level < MAX_LEVEL ? (expPending_ >= expRest_ ? '\nこの敵をたおすとLvアップ！' + (expCarry_ > 0 ? String.fromCharCode(10) + '（あまり' + expCarry_ + 'は次のLvへ）' : '') : '\n次のLvまであと' + (expRest_ - expPending_)) : ''); }
     updateUserAvatarBadge();
     updateWorldToggleVisibility();
     updateFujiToggleVisibility();
@@ -25158,7 +25173,7 @@
       : state.worldBossActiveStage ? worldBossCurrentSubBoss(state.worldBossActiveStage, bossSubIndexForWin).streak
       : state.ohachiActive ? OHACHI_REQUIRED_STREAK_
       : state.ohachiEasyActive ? OHACHI_EASY_REQUIRED_CORRECT_
-      : (state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : state.rareType === 'marubatsukun' ? 1 : state.rareType ? 10 : hpClassShortRule_() ? HP_CLASS_STREAK_ : normalEnemyStreak_());
+      : (state.rareType === 'kotatsumuri' ? KOTATSUMURI_REQUIRED_STREAK : state.rareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : state.rareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : state.rareType === 'marubatsukun' ? 1 : state.rareType ? 10 : hpClassShortRule_() ? HP_CLASS_STREAK_ : normalEnemyStreak_());
     if (isCorrect && state.ohachiActive && (Number(state.ohachiStreak) || 0) >= OHACHI_REQUIRED_STREAK_) {
       // お鉢巡り達成：MP/経験値の通常報酬ではなく、かかった時間に応じたHP
       // ボーナスの特別演出。
@@ -25227,6 +25242,7 @@
         if (wordBucket_) state.pointsTodayWord += pointsToAdd; else state.pointsTodayCalc += pointsToAdd;
       }
       // コツコツガメの+10MPは、1日の上限とは別枠(上限を経由しないボーナス)で入れる
+      if (wasRareType === 'kotatsumuri') { pointsToAdd += KOTATSUMURI_BONUS_MP; state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + KOTATSUMURI_BONUS_MP; state.hp = (Number(state.hp) || 0) + KOTATSUMURI_HP_; }
       if (wasRareType === 'kotsukotsugame') { pointsToAdd += KOTSUKOTSUGAME_BONUS_MP; state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + KOTSUKOTSUGAME_BONUS_MP; }
       state.points += pointsToAdd;
       state.pointsToday += pointsToAdd;
@@ -25235,7 +25251,7 @@
       // 経験値上限(正解数×1.4+500)を超えてレベルが戻されるため。
       // ごーまじは20問連続正解で倒すので経験値も20(1問あたり1。バグ報告#60)
       // ゼロドラゴンは15問で倒すので経験値も15(バグ報告#122・#123)
-      const expGainedThisWin_ = wasRareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : wasRareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!wasRareType && requiredStreak === HP_CLASS_STREAK_) ? HP_CLASS_STREAK_ : (!wasRareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10;
+      const expGainedThisWin_ = wasRareType === 'kotatsumuri' ? KOTATSUMURI_REQUIRED_STREAK : wasRareType === 'goumaji' ? GOUMAJI_REQUIRED_STREAK : wasRareType === 'zerodragon' ? ZERODRAGON_REQUIRED_STREAK : (!wasRareType && requiredStreak === HP_CLASS_STREAK_) ? HP_CLASS_STREAK_ : (!wasRareType && requiredStreak === NORMAL_ENEMY_STREAK_UPPER_) ? 5 : 10;
       state.exp += expGainedThisWin_;
       // レベルは算数・数学の経験値(exp)と理科の経験値(scienceExp)を合算して決まる。
       // 経験値そのものは科目ごとに別集計だが、レベルは1つに統一する。
@@ -25441,7 +25457,8 @@
           dragonSwordHtml_ = '<div class="item-gain-banner">⚔️ ドラゴンソードを手に入れた！（' + state.dragonSwordCount + '本）ボス戦で使うと1撃でHPを' + DRAGON_SWORD_DAMAGE_ + '減らせる！（1回で壊れる）</div>';
         }
       }
-      const rareTag = wasRareType === 'kotsukotsugame' ? ('<span class="rare-badge">🐢レア撃破！+' + KOTSUKOTSUGAME_BONUS_MP + 'MP（上限とは別）✨</span>')
+      const rareTag = wasRareType === 'kotatsumuri' ? ('<span class="rare-badge">🐌レア撃破！+' + KOTATSUMURI_BONUS_MP + 'MP（上限とは別）・🍊みかんでHP+' + KOTATSUMURI_HP_ + '✨</span>')
+        : wasRareType === 'kotsukotsugame' ? ('<span class="rare-badge">🐢レア撃破！+' + KOTSUKOTSUGAME_BONUS_MP + 'MP（上限とは別）✨</span>')
         : wasRareType === 'zerodragon' ? ('<span class="rare-badge">🐉激レア撃破！✨</span>')
         : wasRareType === 'zombie' ? ('<span class="rare-badge">✨レア撃破！+' + RARE_BONUS_MP + 'MP✨</span>')
         : wasRareType === 'santa' ? '<span class="rare-badge">🎅レア撃破！🎅</span>'
@@ -25469,7 +25486,7 @@
         ? `<div class="enemy-quote-banner">${(rareMpBonus > 0 && pointsToAdd <= 0) ? RARE_TYPES[wasRareType].lines.defeat.replace(/ボーナスMP[^！]*！/, 'でも今日はもうMPの上限だから、MPはあげられないよ…') : RARE_TYPES[wasRareType].lines.defeat}</div>` : ''; // 上限のときは「MPをあげる」と言わない(#216)
       const rareNextTag = state.rareType ? `<span class="rare-badge">✨${RARE_TYPES[state.rareType].name}出現！✨</span>` : '';
       // 1日のMP上限で、ほんとうは10MPのところが5MPだけ入ったときは、そう書く(バグ報告#180)
-      const capCutTag_ = (!state.cursed && pointsToAdd > 0 && pointsToAdd < basePoints && wasRareType !== 'kotsukotsugame') ? '（今日のMP上限まで）' : '';
+      const capCutTag_ = (!state.cursed && pointsToAdd > 0 && pointsToAdd < basePoints && wasRareType !== 'kotsukotsugame' && wasRareType !== 'kotatsumuri') ? '（今日のMP上限まで）' : '';
       const ptText = pointsToAdd > 0 ? `+${pointsToAdd}MP${capCutTag_}${bonusTag}（今 ${(Number(state.points) || 0).toLocaleString()}MP） ` : '(本日のMP上限に到達) '; // 今のMPも出す(リクエスト#4、2026-12-11)
       winHtml = `<div class="win-banner">${lvlMsg}${rareTagShown_}${eIcon(prevEnemy)} 倒した！ ${ptText}+${expGainedThisWin_}exp${hpBonusHtml}<br>次の敵: ${eIcon(nextEnemy)} ${nextEnemy.name}${rareNextTag}</div>${defeatQuoteHtml}${dragonSwordHtml_}${itemGainedHtml}${doubleGainedHtml}${collectionGainedHtml}${treasureChestGainedHtml}${superAkirametalKeyHtml}${prefectureGainedHtml}${worldDiceHtml}${worldGainedHtml}`;
     }
