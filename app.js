@@ -37126,6 +37126,90 @@
       }, 60);
     });
   })();
+  // 💰今日のMP(2026-12-25 リクエスト#48・先生OK)：今日もらったMPと、まだもらえるMPを一覧にする。
+  // 上限のある分は端末のstate、ガチャ・射的・早起きはサーバー(todayMp)から。ほかのボタンを押したら閉じる。
+  (function () {
+    var bt = document.getElementById('todayMpToggle'), pn = document.getElementById('todayMpPanel'), body = document.getElementById('todayMpBody');
+    if (!bt || !pn || !body) return;
+    var srv = null, loading = false;
+    function n(v) { return Number(v) || 0; }
+    function row(ok, label, right, note) {
+      return '<div class="tmp-row' + (ok ? ' is-ok' : '') + '"><span class="tmp-mark">' + (ok ? '✅' : '⬜') + '</span><span class="tmp-label">' + label + (note ? '<small>' + note + '</small>' : '') + '</span><span class="tmp-right">' + right + '</span></div>';
+    }
+    function capRow(label, got, cap, how) {
+      got = Math.min(n(got), cap);
+      return row(got >= cap, label, got + ' / ' + cap + 'MP', got >= cap ? '今日の分はぜんぶもらったよ' : 'あと' + (cap - got) + 'MP（' + how + '）');
+    }
+    function render() {
+      var today = todayKey();
+      var valid = state.pointsDate === today;
+      var v = function (k) { return valid ? n(state[k]) : 0; };
+      var h = '<p class="survey-label">📝 問題を解いてもらえるMP（1日の上限あり）</p>';
+      var wordLabel = today >= CAP_CHANGE_DAY_1226_ ? '✏️ 文章題と図形' : '✏️ 文章題';
+      var capped = v('pointsTodayCalc') + v('pointsTodayWord') + v('pointsTodayScience');
+      h += capRow('🔢 計算', v('pointsTodayCalc'), capCalc_(), '敵を倒すともらえる');
+      h += capRow(wordLabel, v('pointsTodayWord'), capWord_(), '敵を倒すともらえる');
+      h += capRow('🔬 理科', v('pointsTodayScience'), POINTS_DAILY_CAP_SCIENCE, '連続正解でもらえる');
+      var nt = document.getElementById('newsToggle');
+      if (nt && !nt.hidden) h += capRow('📰 時事問題', v('pointsTodayNews'), 5, '1問正解で1MP');
+      h += capRow('📐 作図', v('pointsTodaySakuzu'), 10, '1問正解で1MP');
+      h += '<p class="tmp-sum">上限のある計算・文章題と図形・理科の合計：<b>' + capped + ' / ' + (capCalc_() + capWord_() + POINTS_DAILY_CAP_SCIENCE) + 'MP</b></p>';
+      h += '<p class="survey-label">🎁 1日1回のチャンス（1日の上限とは別）</p>';
+      if (!srv) h += '<p class="test-photo-hint">' + (loading ? '読み込み中…' : '読み込めませんでした。「🔄 最新にする」を押してね。') + '</p>';
+      else {
+        var j = new Date(Date.now() + 9 * 3600 * 1000), mins = j.getUTCHours() * 60 + j.getUTCMinutes(), early = mins >= 360 && mins < 450, late = mins >= 450;
+        var gt = (srv.gacha && srv.gacha.today) || {}, g = srv.gacha || {}, sum = 0;
+        if (srv.early && srv.early.open) {
+          if (srv.early.done) sum += n(srv.early.got);
+          h += row(srv.early.done, '🌅 早起きボーナス', srv.early.done ? '+' + n(srv.early.got) + 'MP' : '+10MP', srv.early.done ? '' : early ? '今アプリを開いているので、もうすぐもらえるよ' : late ? '朝6時〜7時30分にアプリを開くともらえる（また明日）' : '朝6時〜7時30分にアプリを開くともらえる');
+          h += row(srv.early.basketUsed, '🏀 早起きバスケ決勝（無料）', srv.early.basketUsed ? '遊んだ' : '入れば10MP', srv.early.basketUsed ? '' : (early ? '今できる！「🎰ガチャ」のページへ' : '朝6時〜7時30分に「🎰ガチャ」のページで1回'));
+        }
+        var sk = srv.shateki;
+        if (sk && sk.open) {
+          sum += n(sk.mp);
+          h += row(sk.done, '🎯 射的', sk.played ? '+' + n(sk.mp) + 'MP' : '1〜5MP×5発', sk.done ? '' : sk.played ? 'とちゅう！「🎰ガチャ」のページで続きをうとう' : n(sk.total) >= n(sk.need) ? '今できる！「🎰ガチャ」のページへ' : '今日 ' + n(sk.total) + ' / ' + n(sk.need) + '問（あと' + (n(sk.need) - n(sk.total)) + '問）');
+        }
+        var gr = function (kind, label, mpText, cond, condText) {
+          var t = gt[kind];
+          if (t) sum += n(t.mp);
+          return row(!!t, label, t ? '+' + n(t.mp) + 'MP' : mpText, t ? '' : cond ? '今できる！「🎰ガチャ」のページへ' : condText);
+        };
+        h += gr('trivia', '💡 豆知識ガチャ', '+1MP', true, '');
+        h += gr('dice', '🎲 サイコロガチャ', '2〜24MP', n(g.zukeiCorrect) >= n(g.diceUnlock), '図形トレーニング・中学受験問題 今日 ' + n(g.zukeiCorrect) + ' / ' + n(g.diceUnlock) + '問正解');
+        h += gr('pk', '⚽ サッカーPKガチャ', '0〜10MP', n(g.kokoCorrect) >= n(g.pkUnlock), '高校受験問題 今日 ' + n(g.kokoCorrect) + ' / ' + n(g.pkUnlock) + '問正解');
+        h += gr('baseball', '⚾ 野球ガチャ', '0〜100MP', n(g.sciCorrect) >= n(g.bbUnlock) || n(g.sakuzuCorrect) >= n(g.bbSakuzuUnlock), '自分の学年以上の理科 今日 ' + n(g.sciCorrect) + ' / ' + n(g.bbUnlock) + '問正解、または作図 ' + n(g.sakuzuCorrect) + ' / ' + n(g.bbSakuzuUnlock) + '問正解');
+        h += '<p class="tmp-sum">ここでもらったMPの合計：<b>' + sum + 'MP</b></p>';
+      }
+      h += '<p class="survey-label">✨ ときどき・条件つきでもらえるMP（1日の上限とは別）</p><ul class="tmp-list">';
+      h += '<li>🐢 コツコツガメを倒す：+10MP</li>';
+      if (today <= '2027-02-28') h += '<li>🐌 コタツムリを倒す：+10MP・HP+30（2月28日まで）</li>';
+      if (today >= '2026-12-26' && today <= '2027-01-07') h += '<li>🙏 四国88ヶ所めぐり：札所に1つ着くごとに+1MP（1月7日まで）</li>';
+      h += '<li>🔥 連続学習ボーナス：7日連続で50MP・15日で150MP・30日で300MP</li>';
+      h += '<li>🐞 バグ報告：先生（Claude）が直したら30MP</li>';
+      h += '<li>そのほか、今日もらった上限とは別のボーナス（レアキャラ・ミッションなど）：<b>' + v('pointsTodayBonus') + 'MP</b></li>';
+      h += '</ul>';
+      body.innerHTML = h;
+    }
+    function load() {
+      var s = loadSession();
+      if (!s || !s.id || loading) { render(); return; }
+      loading = true; render();
+      Promise.resolve(typeof flushAllLogs_ === 'function' ? flushAllLogs_(3) : null).catch(function () { }).then(function () {
+        return apiPost('todayMp', { id: s.id });
+      }).then(function (r) { loading = false; srv = r && r.ok ? r : null; render(); }).catch(function () { loading = false; render(); });
+    }
+    bt.addEventListener('click', function () {
+      if (!pn.hasAttribute('hidden')) { pn.setAttribute('hidden', ''); return; }
+      ['manualPanel', 'historyPanel', 'rankingPanel', 'giftPanel', 'prefecturePanel', 'avatarPanel', 'worldPanel', 'grantPanel', 'testPhotoPanel', 'weeklyQuizPanel', 'bakuretsuQuizPanel', 'withdrawPanel', 'teamEventPanel', 'shopPanel', 'fujiPanel', 'mangaPanel', 'halloweenPanel'].forEach(function (k) {
+        var el = els[k] || document.getElementById(k); if (el) el.setAttribute('hidden', '');
+      });
+      pn.removeAttribute('hidden');
+      load();
+      pn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    var rl = document.getElementById('todayMpReload'); if (rl) rl.addEventListener('click', load);
+    bt.parentNode.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== bt) pn.setAttribute('hidden', ''); });
+  })();
   // 使い方マニュアル(いつでも読める。ほかのボタンを押したら閉じる)。
   (function () {
     var mt = document.getElementById('manualToggle');

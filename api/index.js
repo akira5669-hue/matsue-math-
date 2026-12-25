@@ -33,6 +33,7 @@ const { handleGachaStatus, handleGachaDraw, handleGachaPkKeep, handleGachaDiceQu
 const { handleSakuzuCorrect } = require('../lib/handlers/sakuzu');
 const { handleTeamBossStatus, handleTeamBossSignup, handleTeamBossStart, handleTeamBossAnswer, handleTeamBossTempt } = require('../lib/handlers/teamBoss');
 const { handleEarlyBirdBonus } = require('../lib/handlers/earlyBird');
+const { handleTodayMp } = require('../lib/handlers/todayMp');
 const { handleShatekiStatus, handleShatekiStart, handleShatekiShot } = require('../lib/handlers/shateki');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
 const { handleYuruUfoStatus, handleYuruUfoPlay } = require('../lib/handlers/yuruUfo');
@@ -138,6 +139,7 @@ const ACTIONS = {
   teamBossAnswer: handleTeamBossAnswer,
   teamBossTempt: handleTeamBossTempt,
   earlyBirdBonus: handleEarlyBirdBonus,
+  todayMp: handleTodayMp,
   shatekiStatus: handleShatekiStatus,
   shatekiStart: handleShatekiStart,
   shatekiShot: handleShatekiShot,

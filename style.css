@@ -3242,3 +3242,13 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .shateki-mp { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-size: 10px; color: #7c2d12; white-space: nowrap; font-weight: bold; }
 .shateki-buy { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
 .shateki-buy .test-photo-hint { width: 100%; text-align: center; margin: 0; }
+
+/* 💰今日のMP(リクエスト#48) */
+.tmp-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin: 6px 0; border-radius: 10px; background: #fff; border: 1px solid #e5e7eb; }
+.tmp-row.is-ok { background: #f0fdf4; border-color: #86efac; }
+.tmp-mark { flex: 0 0 auto; font-size: 18px; }
+.tmp-label { flex: 1 1 auto; font-weight: 700; }
+.tmp-label small { display: block; font-weight: 400; color: #6b7280; font-size: 12px; margin-top: 2px; }
+.tmp-right { flex: 0 0 auto; font-weight: 700; white-space: nowrap; }
+.tmp-sum { text-align: right; margin: 4px 0 14px; }
+.tmp-list { margin: 4px 0 8px; padding-left: 1.2em; line-height: 1.7; }

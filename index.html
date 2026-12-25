@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261224g" />
+<link rel="stylesheet" href="style.css?v=20261225a" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -230,6 +230,7 @@
         <button id="newsToggle" class="ghost-btn is-new" type="button" hidden>📰時事問題<span class="new-badge">NEW</span></button>
         <button id="bugToggle" class="ghost-btn is-new" type="button">🐞バグ報告<span class="new-badge">NEW</span></button>
         <button id="requestToggle" class="ghost-btn is-new" type="button" hidden>💡リクエスト<span class="new-badge">NEW</span></button>
+        <button id="todayMpToggle" class="ghost-btn is-new" type="button">💰今日のMP<span class="new-badge">NEW</span></button>
         <button id="manualToggle" class="ghost-btn" type="button">📘使い方マニュアル</button>
         <button id="subjectToggle" class="ghost-btn" type="button">🔬理科</button>
         <button id="giftToggle" class="ghost-btn" type="button">MP交換</button>
@@ -1407,6 +1408,13 @@
       </div>
     </section>
 
+    <!-- 💰今日のMP(2026-12-25 リクエスト#48) -->
+    <section class="world-panel" id="todayMpPanel" hidden>
+      <h3 class="history-title">💰 今日のMP</h3>
+      <p class="test-photo-hint">今日もらったMPと、まだもらえるMPの一覧だよ。✅はもらったもの、⬜はまだもらっていないもの。</p>
+      <div id="todayMpBody"></div>
+      <div style="text-align:center;margin-top:8px"><button type="button" class="ghost-btn" id="todayMpReload">🔄 最新にする</button></div>
+    </section>
     <section class="world-panel" id="manualPanel" hidden>
       <div class="test-photo-card">
         <h4 class="test-photo-card-title">📘 使い方マニュアル</h4>
@@ -1912,7 +1920,7 @@
 <script src="news-data.js?v=20261221a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261225g"></script>
+<script src="app.js?v=20261225h"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
