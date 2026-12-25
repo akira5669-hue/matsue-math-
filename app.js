@@ -23783,6 +23783,14 @@
     var rt = RARE_TYPES[id];
     return '<img src="' + rt.img + '" class="enemy-char-img-sm" alt=""> <strong>' + rt.name + '</strong>' + (lineKey === 'appear' ? 'があらわれた！' : '') + '「' + rt.lines[lineKey] + '」' + (extra || '');
   }
+  // 2026-12-26 リクエスト#52：上のバナーに気づかずまちがえてHPが急に減らないよう、問題文のすぐ下(選択肢の上)にも出す
+  function sciRareAlertHtml_() {
+    if (!sciRare_) return '';
+    var sp = SCI_RARE_SPEC_[sciRare_], rt = RARE_TYPES[sciRare_];
+    var left = Math.max(0, sp.need - sciRareHits_);
+    return '<div class="sci-rare-alert" id="sciRareAlert">⚠️ <b>' + rt.name + 'が出てきた！</b>まちがえるとHP-' + sp.miss + '（あと' + left + '問連続正解で撃破）</div>';
+  }
+  function removeSciRareAlert_() { var a = document.getElementById('sciRareAlert'); if (a && a.parentNode) a.parentNode.removeChild(a); }
   function showSciRareBanner_() {
     if (!els.scienceCharBanner || !sciRare_) return;
     var left = Math.max(0, SCI_RARE_SPEC_[sciRare_].need - sciRareHits_);
@@ -23933,6 +23941,7 @@
       els.questionText.innerHTML = '';
       els.questionText.appendChild(document.createTextNode(q.question));
     }
+    if (sciRare_) els.questionText.insertAdjacentHTML('beforeend', sciRareAlertHtml_());
     els.feedback.innerHTML = '';
     els.feedback.className = 'feedback';
     els.nextBtn.disabled = true;
@@ -24105,6 +24114,7 @@
     }
     if (sciRareNow_) {
       winHtml += sciRareAfterAnswer_(sciRareNow_, isCorrect);
+      removeSciRareAlert_();
       if (sciRare_) showSciRareBanner_();
       else if (els.scienceCharBanner) { els.scienceCharBanner.hidden = true; els.scienceCharBanner.innerHTML = ''; }
     }
@@ -26370,6 +26380,8 @@
     '🐞【直しました(195)】小数のわり算：あまり・がい数（小5）で、商を10分の1の位まで求める問題のあまりが大きすぎて（例：1.02÷1.2が商0.4あまり0.54）、正しい答えが選べなかったのを直しました。',
     '🐞【直しました(196)】作図「点Aを中心とし、直線ℓに接する円」で、垂線をひかずにだいたいの場所をタップしても正解になっていたのを直しました。垂線とℓの交点を作ってから円をかくと正解になります。',
     '🐞【直しました(197)】🇺🇸アメリカ横断が終わったあとも、遊べる試合がない人に⚾野球ガチャ（ピッチャー編）が出ていたのを直しました（のこりの試合がある人には出ます）。',
+    '🐞【直しました(198)】🧊図形トレーニング・中学受験・高校受験問題で、前の答えから2秒たたないと正解の数に入らなかったのを、1.5秒にしました（リクエストありがとう！）。',
+    '🐞【直しました(199)】🔬理科で塩酸君・NaOHさん・硫酸王ガルファスが出ているとき、問題文のすぐ下にも「⚠️〇〇が出てきた！まちがえるとHP-〇」と出すようにしました（リクエストありがとう！）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -39585,7 +39597,7 @@
           if (body.mode === 'koko') { zukei_.kokoAnsweredToday = Math.max(0, zukei_.kokoAnsweredToday - 1); if (ok) zukei_.kokoCorrectToday = Math.max(0, zukei_.kokoCorrectToday - 1); }
           else { zukei_.answeredToday = Math.max(0, zukei_.answeredToday - 1); if (ok) zukei_.correctToday = Math.max(0, zukei_.correctToday - 1); }
           renderZukei_();
-          if (ok) els.zukeiResult.insertAdjacentHTML('beforeend', '<div class="test-photo-hint">⏱️ 前の問題は、その前の問題に答えてから2秒たっていなかったので、正解の数に入らなかったよ。問題をよく読んでから答えよう！</div>');
+          if (ok) els.zukeiResult.insertAdjacentHTML('beforeend', '<div class="test-photo-hint">⏱️ 前の問題は、その前の問題に答えてから1.5秒たっていなかったので、正解の数に入らなかったよ。問題をよく読んでから答えよう！</div>');
           return;
         }
         zukei_.answeredToday = pick_(zukei_.answeredToday, res.answeredToday);
@@ -39594,7 +39606,7 @@
         if (typeof res.kokoAnsweredToday === 'number') zukei_.kokoAnsweredToday = pick_(zukei_.kokoAnsweredToday, res.kokoAnsweredToday);
         renderZukei_();
         // 前の答えから2秒たたずに答えた分は、サーバーで数えない(連打対策)。正解したのに数が増えない理由を見せる。
-        if (res.counted === false && ok && zukei_.q === q) els.zukeiResult.insertAdjacentHTML('beforeend', '<div class="test-photo-hint">⏱️ 前の問題に答えてから2秒たっていなかったので、今の正解は数に入らなかったよ。問題をよく読んでから答えよう！</div>');
+        if (res.counted === false && ok && zukei_.q === q) els.zukeiResult.insertAdjacentHTML('beforeend', '<div class="test-photo-hint">⏱️ 前の問題に答えてから1.5秒たっていなかったので、今の正解は数に入らなかったよ。問題をよく読んでから答えよう！</div>');
       }).catch(function () { if (retry) setTimeout(function () { send(false); }, 2500); });
     };
     send(true);
