@@ -24262,6 +24262,7 @@
     try { renderRewardFreezeBanner_(); } catch (eRfb) { }
     try { renderGiftOnceBanner_(); } catch (eGob) { }
     try { renderFreezeExtraBanner_(); } catch (eFeb) { }
+    try { var sfB = document.getElementById('sciFreezeFixBanner'); if (sfB) sfB.hidden = todayKey() > '2027-01-10'; } catch (eSfb) { }
     try { var ktB = document.getElementById('kotatsumuriBanner'); if (ktB) ktB.hidden = todayKey() > '2027-01-10'; } catch (eKtb) { }
     try { renderXmasAvatarBanner_(); } catch (eXab) { }
     try { renderEarlyBirdBanner_(); } catch (eEbb) { }
@@ -26182,7 +26183,7 @@
   }
   // 🐞バグ報告で直したバグの一覧(🐞バグ報告の画面にだけ出す)。新しく直したら下に足す。
   var BUG_FIXES_ = [
-    '🐞【バグを直しました】特訓部屋で解いた問題が、単元の「1日40問でコンプリート」に数えられず、部屋の中ではコンプリートできないバグがありました。11月10日に直したので、今は特訓部屋で解いた問題もコンプリートに数えられます。報告してくれた人、ありがとう！',
+    '🐞【バグを直しました①】特訓部屋で解いた問題が、単元の「1日40問でコンプリート」に数えられず、部屋の中ではコンプリートできないバグがありました。11月10日に直したので、今は特訓部屋で解いた問題もコンプリートに数えられます。報告してくれた人、ありがとう！',
     '🐞【バグを直しました②】ふつうの計算を9問のあと文章題を1問だけ解くと、文章題の報酬（MP・HP）がもらえてしまうバグがありました。11月10日に直しました。文章題の報酬は、連続正解がぜんぶ文章題のときだけもらえます（まざっているときは、ふつうの計算の報酬）。報告してくれた人、ありがとう！',
     '🐞【バグを直しました③】わざと2問まちがえるだけで「天使の涙」が何度でも出せたり、最後の1問だけ中3の単元にすると虹色の宝箱になったりするバグがありました。11月10日に直しました。天使の涙は1日1回まで、宝箱の色は連続正解の中でいちばん低い学年の単元で決まります。報告してくれた人、ありがとう！',
     '🐞【バグを直しました④】計算で出た「天使の涙」のセリフが理科の画面に出てしまうバグと、学習記録でまだゲットしていないレアキャラの絵を長押しすると大きく見えてしまうバグを直しました。報告してくれた人、ありがとう！',
@@ -26385,6 +26386,8 @@
     '🐞【直しました(199)】🔬理科で塩酸君・NaOHさん・硫酸王ガルファスが出ているとき、問題文のすぐ下にも「⚠️〇〇が出てきた！まちがえるとHP-〇」と出すようにしました（リクエストありがとう！）。',
     '🐞【直しました(200)】🔬理科の「〇年のまとめ」で、正解してもHPがふえていなかったのを直しました（まとめは正解でHP+1、まちがいでHP−1。MP・経験値はなし）。🔒の印がついた理科の単元も、ルールどおりMP・HPが変わらないようにしました。',
     '🐞【直しました(201)】📘使い方マニュアルに、終わったアメリカ横断の説明がのこっていたので、出ないようにしました。',
+    '🐞【直しました(202)】🙏四国88ヶ所めぐりでレベルが上がったとき、レベル10ごとの🌍世界一周のサイコロがふれなかったのを直しました。',
+    '🐞【直しました(203)】「これまでに直したバグ」の件数と番号がずれていたので、いちばん最初の1件に①の番号をつけました。🐞バグ報告の「どこで起きた？」から、終わったアメリカ横断を外して、「四国88ヶ所めぐり」と「射的」を足しました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -41271,6 +41274,9 @@
         if (skExp > 0) {
           state.exp = (Number(state.exp) || 0) + skExp;
           var skLv = Math.min(MAX_LEVEL, Math.floor(((Number(state.exp) || 0) + (Number(state.scienceExp) || 0)) / EXP_PER_LEVEL) + 1);
+          // バグ報告#285：レベル10ごとの🌍世界一周のサイコロも、ふつうのレベルアップと同じようにふる
+          var skDice = false;
+          if (skLv > state.level) { try { rollWorldCountryDice_(state.level, skLv); skDice = true; } catch (eSkD) { } }
           if (skLv > state.level) { state.level = skLv; extra += '<div class="win-banner">⬆️ レベルアップ！ Lv.' + skLv + ' になった！</div>'; }
         }
         lastFb += extra;
@@ -41282,6 +41288,7 @@
           if (b.getAttribute('data-skv') === correctStr) b.classList.add('is-correct');
           else if (b.getAttribute('data-skv') === v) b.classList.add('is-incorrect');
         });
+        if (typeof skDice !== 'undefined' && skDice) { try { showNextWorldDiceRoll_(); } catch (eSkS) { } }
       }).catch(function () {
         busy = false;
         lastFb += '<div class="enemy-quote-banner">通信に失敗しました。この問題は数えられていません。</div>';
