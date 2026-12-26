@@ -28238,7 +28238,10 @@
   function applyPendingItemGrants(itemIds) {
     var changed = false;
     var grantedNames = [];
+    var diceGranted = 0;
     (itemIds || []).forEach(function (id) {
+      // 🌍世界一周のサイコロ1回(ふれなかった分の補償。バグ報告#285)
+      if (id === 'worldDice') { try { rollOnceWorldCountryDice_(); diceGranted++; changed = true; } catch (eWd) { } return; }
       var specialDef = SPECIAL_ITEMS.find(function (it) { return it.id === id; });
       if (specialDef) {
         if (!state.items.includes(id)) { state.items.push(id); changed = true; }
@@ -28251,7 +28254,12 @@
     if (changed) {
       saveGameState(state);
       updateGameHud();
-      window.alert('🎁 運営より、以前失われたアイテムが復活しました：' + grantedNames.join('、'));
+      if (grantedNames.length) window.alert('🎁 運営より、以前失われたアイテムが復活しました：' + grantedNames.join('、'));
+      if (diceGranted) {
+        window.alert('🎲 先生から：四国88ヶ所めぐりでレベルが上がったときにふれなかった🌍世界一周のサイコロを、' + diceGranted + '回ふれるよ！');
+        var sDw = loadSession(); if (sDw && sDw.id) syncPointsNow_(sDw.id);
+        try { showNextWorldDiceRoll_(); } catch (eWs) { }
+      }
     }
   }
 
@@ -43208,7 +43216,7 @@
     showApp(existingSession.name, !!existingSession.guest);
     document.documentElement.classList.remove('has-session'); // バグ報告#179(index.htmlの<head>を参照)
     if (existingSession.id) {
-      apiPost('getPoints', { id: existingSession.id, keyGrantV1: true, keyGrantV2: true }).then(function (res) {
+      apiPost('getPoints', { id: existingSession.id, keyGrantV1: true, keyGrantV2: true, worldDiceGrantV1: true }).then(function (res) {
         if (res && res.error === 'trial_expired') {
           window.alert('体験期間が終わりました。続けて使いたいときは、先生に聞いてください。');
           finishLogout();
