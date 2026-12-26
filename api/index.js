@@ -35,7 +35,7 @@ const { handleTeamBossStatus, handleTeamBossSignup, handleTeamBossStart, handleT
 const { handleEarlyBirdBonus } = require('../lib/handlers/earlyBird');
 const { handleTodayMp } = require('../lib/handlers/todayMp');
 const { handleGiftSurveyStatus, handleGiftSurveyAnswer } = require('../lib/handlers/giftSurvey');
-const { handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown } = require('../lib/handlers/myhome');
+const { handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown, handleMyhomeTadaima, handleMyhomeFurniture, handleMyhomeRanking, handleMyhomeGreet } = require('../lib/handlers/myhome');
 const { handleShatekiStatus, handleShatekiStart, handleShatekiShot } = require('../lib/handlers/shateki');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
 const { handleYuruUfoStatus, handleYuruUfoPlay } = require('../lib/handlers/yuruUfo');
@@ -148,6 +148,10 @@ const ACTIONS = {
   myhomeBuy: handleMyhomeBuy,
   myhomeDecor: handleMyhomeDecor,
   myhomeTown: handleMyhomeTown,
+  myhomeTadaima: handleMyhomeTadaima,
+  myhomeFurniture: handleMyhomeFurniture,
+  myhomeRanking: handleMyhomeRanking,
+  myhomeGreet: handleMyhomeGreet,
   shatekiStatus: handleShatekiStatus,
   shatekiStart: handleShatekiStart,
   shatekiShot: handleShatekiShot,

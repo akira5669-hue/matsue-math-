@@ -3286,3 +3286,31 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .mh-pick-item { border: 1px solid #ddd; border-radius: 8px; padding: 6px; display: flex; align-items: center; gap: 4px; font-size: .9em; }
 .mh-pick-item.is-on { border-color: #e0b24a; background: #fff8e1; }
 .link-btn { background: none; border: none; color: #2a6fb0; text-decoration: underline; padding: 0; cursor: pointer; font-size: .9em; }
+
+/* 🏠マイホーム 2026-12-27 新機能 */
+.mh-plate { display: inline-block; background: #6b4a2b; color: #fff8e6; border: 3px solid #3e2a17; border-radius: 6px; padding: 2px 12px; margin: 4px 0; font-size: .95em; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.mh-window { position: relative; border: 6px solid #8b6b4a; border-radius: 10px; margin: 8px 0; height: 96px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 8px 18px; }
+.mh-window::before, .mh-window::after { content: ''; position: absolute; background: #8b6b4a; }
+.mh-window::before { left: 50%; top: 0; bottom: 0; width: 4px; transform: translateX(-50%); }
+.mh-window::after { top: 50%; left: 0; right: 0; height: 4px; transform: translateY(-50%); opacity: .6; }
+.mh-sky { font-size: 1.4em; position: relative; z-index: 1; }
+.mh-land { font-size: 1.6em; letter-spacing: 2px; position: relative; z-index: 1; text-align: center; }
+.mh-wcap { position: absolute; left: 6px; bottom: 2px; font-size: .7em; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); z-index: 1; }
+.mh-sky-morning { background: linear-gradient(#ffd6a5, #fff1c9 60%, #b9e1a7); }
+.mh-sky-day { background: linear-gradient(#7ec8ff, #c9ecff 60%, #a8dc8f); }
+.mh-sky-evening { background: linear-gradient(#ff8a5c, #ffc27a 60%, #9a8a6a); }
+.mh-sky-night { background: linear-gradient(#0d1b3d, #29386b 60%, #2b3a2b); }
+.mh-furn-row { font-size: 1.8em; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.mh-rank li.is-me { background: #fff8e1; font-weight: bold; }
+.mh-res li { margin: 4px 0; }
+.mh-key-ov { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.mh-key-card { background: #fffdf5; border: 4px solid #e0b24a; border-radius: 18px; padding: 18px; text-align: center; max-width: 340px; width: 100%; animation: mhPop .4s ease-out; }
+.mh-key-anim { position: relative; height: 110px; font-size: 72px; }
+.mh-door { display: inline-block; transition: transform .6s ease; transform-origin: left center; }
+.mh-key { position: absolute; left: 50%; top: 20px; font-size: 44px; animation: mhKey .9s ease-out forwards; }
+.mh-key-ov.is-open .mh-door { transform: perspective(300px) rotateY(-70deg); }
+.mh-key-ov.is-open .mh-key { opacity: 0; transition: opacity .3s; }
+.mh-key-title { font-size: 1.2em; font-weight: bold; margin: 6px 0; }
+.mh-key-addr { margin: 6px 0 12px; }
+@keyframes mhKey { 0% { transform: translate(120px, -40px) rotate(-60deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: translate(-50%, 0) rotate(0deg); opacity: 1; } }
+@keyframes mhPop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
