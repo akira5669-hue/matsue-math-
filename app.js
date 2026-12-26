@@ -26388,6 +26388,7 @@
     '🐞【直しました(201)】📘使い方マニュアルに、終わったアメリカ横断の説明がのこっていたので、出ないようにしました。',
     '🐞【直しました(202)】🙏四国88ヶ所めぐりでレベルが上がったとき、レベル10ごとの🌍世界一周のサイコロがふれなかったのを直しました。',
     '🐞【直しました(203)】「これまでに直したバグ」の件数と番号がずれていたので、いちばん最初の1件に①の番号をつけました。🐞バグ報告の「どこで起きた？」から、終わったアメリカ横断を外して、「四国88ヶ所めぐり」と「射的」を足しました。',
+    '🐞【直しました(204)】💰今日のMPで、まだの行（⬜）をタップすると、その画面（ガチャ・理科・作図・計算パズルなど）へ行けるようにしました（リクエストありがとう！）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -37159,12 +37160,15 @@
     if (!bt || !pn || !body) return;
     var srv = null, loading = false;
     function n(v) { return Number(v) || 0; }
-    function row(ok, label, right, note) {
-      return '<div class="tmp-row' + (ok ? ' is-ok' : '') + '"><span class="tmp-mark">' + (ok ? '✅' : '⬜') + '</span><span class="tmp-label">' + label + (note ? '<small>' + note + '</small>' : '') + '</span><span class="tmp-right">' + right + '</span></div>';
+    // リクエスト#53(2026-12-26)：まだの行(⬜)をタップすると、その画面へ行ける(go＝ボタンのid、または'math'/'science')
+    function row(ok, label, right, note, go) {
+      var g = !ok && go ? ' tmp-go" data-go="' + go : '';
+      if (g) note = (note ? note + ' ' : '') + '<b class="tmp-go-hint">▶ タップで行く</b>';
+      return '<div class="tmp-row' + (ok ? ' is-ok' : '') + g + '"><span class="tmp-mark">' + (ok ? '✅' : '⬜') + '</span><span class="tmp-label">' + label + (note ? '<small>' + note + '</small>' : '') + '</span><span class="tmp-right">' + right + '</span></div>';
     }
-    function capRow(label, got, cap, how) {
+    function capRow(label, got, cap, how, go) {
       got = Math.min(n(got), cap);
-      return row(got >= cap, label, got + ' / ' + cap + 'MP', got >= cap ? '今日の分はぜんぶもらったよ' : 'あと' + (cap - got) + 'MP（' + how + '）');
+      return row(got >= cap, label, got + ' / ' + cap + 'MP', got >= cap ? '今日の分はぜんぶもらったよ' : 'あと' + (cap - got) + 'MP（' + how + '）', go);
     }
     function render() {
       var today = todayKey();
@@ -37173,13 +37177,13 @@
       var h = '<p class="survey-label">📝 問題を解いてもらえるMP（1日の上限あり）</p>';
       var wordLabel = today >= CAP_CHANGE_DAY_1226_ ? '✏️ 文章題と図形' : '✏️ 文章題';
       var capped = v('pointsTodayCalc') + v('pointsTodayWord') + v('pointsTodayScience');
-      h += capRow('🔢 計算', v('pointsTodayCalc'), capCalc_(), '敵を倒す・🔟アンサー10（1問正解で2MP）・かずのかんかく・首都クイズ');
-      h += capRow(wordLabel, v('pointsTodayWord'), capWord_(), '敵を倒すともらえる');
-      h += capRow('🔬 理科', v('pointsTodayScience'), POINTS_DAILY_CAP_SCIENCE, '連続正解でもらえる');
+      h += capRow('🔢 計算', v('pointsTodayCalc'), capCalc_(), '敵を倒す・🔟アンサー10（1問正解で2MP）・かずのかんかく・首都クイズ', 'math');
+      h += capRow(wordLabel, v('pointsTodayWord'), capWord_(), '敵を倒すともらえる', 'math');
+      h += capRow('🔬 理科', v('pointsTodayScience'), POINTS_DAILY_CAP_SCIENCE, '連続正解でもらえる', 'science');
       var nt = document.getElementById('newsToggle');
-      if (nt && !nt.hidden) h += capRow('📰 時事問題', v('pointsTodayNews'), 5, '1問正解で1MP');
-      h += capRow('📐 作図', v('pointsTodaySakuzu'), 10, '1問正解で1MP');
-      if (typeof kenVisible_ === 'function' && kenVisible_()) h += srv && srv.ken ? capRow('🧩 計算パズル', srv.ken.mp, n(srv.ken.max) || 10, '3×3で1・4×4で2・5×5で4・6×6で8MP') : row(false, '🧩 計算パズル', '? / 10MP', loading ? '読み込み中…' : '3×3で1・4×4で2・5×5で4・6×6で8MP');
+      if (nt && !nt.hidden) h += capRow('📰 時事問題', v('pointsTodayNews'), 5, '1問正解で1MP', 'newsToggle');
+      h += capRow('📐 作図', v('pointsTodaySakuzu'), 10, '1問正解で1MP', 'sakuzuToggle');
+      if (typeof kenVisible_ === 'function' && kenVisible_()) h += srv && srv.ken ? capRow('🧩 計算パズル', srv.ken.mp, n(srv.ken.max) || 10, '3×3で1・4×4で2・5×5で4・6×6で8MP', 'kenToggle') : row(false, '🧩 計算パズル', '? / 10MP', loading ? '読み込み中…' : '3×3で1・4×4で2・5×5で4・6×6で8MP');
       h += '<p class="test-photo-hint">🧊図形トレーニング・🎓中学受験問題・🏫高校受験問題は、正解でHP+1（MPはなし）。そのかわり10問正解で🎲サイコロガチャ・⚽サッカーPKガチャができるよ（下の「1日1回のチャンス」を見てね）。</p>';
       h += '<p class="tmp-sum">上限のある計算・文章題と図形・理科の合計：<b>' + capped + ' / ' + (capCalc_() + capWord_() + POINTS_DAILY_CAP_SCIENCE) + 'MP</b></p>';
       h += '<p class="survey-label">🎁 1日1回のチャンス（1日の上限とは別）</p>';
@@ -37190,22 +37194,22 @@
         if (srv.early && srv.early.open) {
           if (srv.early.done) sum += n(srv.early.got);
           h += row(srv.early.done, '🌅 早起きボーナス', srv.early.done ? '+' + n(srv.early.got) + 'MP' : '+10MP', srv.early.done ? '' : early ? '今アプリを開いているので、もうすぐもらえるよ' : late ? '朝6時〜7時30分にアプリを開くともらえる（また明日）' : '朝6時〜7時30分にアプリを開くともらえる');
-          h += row(srv.early.basketUsed, '🏀 早起きバスケ決勝（無料）', srv.early.basketUsed ? '遊んだ' : '入れば10MP', srv.early.basketUsed ? '' : (early ? '今できる！「🎰ガチャ」のページへ' : '朝6時〜7時30分に「🎰ガチャ」のページで1回'));
+          h += row(srv.early.basketUsed, '🏀 早起きバスケ決勝（無料）', srv.early.basketUsed ? '遊んだ' : '入れば10MP', srv.early.basketUsed ? '' : (early ? '今できる！「🎰ガチャ」のページへ' : '朝6時〜7時30分に「🎰ガチャ」のページで1回'), early ? 'gacha' : '');
         }
         var sk = srv.shateki;
         if (sk && sk.open) {
           sum += n(sk.mp);
-          h += row(sk.done, '🎯 射的', sk.played ? '+' + n(sk.mp) + 'MP' : '1〜5MP×5発', sk.done ? '' : sk.played ? 'とちゅう！「🎰ガチャ」のページで続きをうとう' : n(sk.total) >= n(sk.need) ? '今できる！「🎰ガチャ」のページへ' : '今日 ' + n(sk.total) + ' / ' + n(sk.need) + '問（あと' + (n(sk.need) - n(sk.total)) + '問）');
+          h += row(sk.done, '🎯 射的', sk.played ? '+' + n(sk.mp) + 'MP' : '1〜5MP×5発', sk.done ? '' : sk.played ? 'とちゅう！「🎰ガチャ」のページで続きをうとう' : n(sk.total) >= n(sk.need) ? '今できる！「🎰ガチャ」のページへ' : '今日 ' + n(sk.total) + ' / ' + n(sk.need) + '問（あと' + (n(sk.need) - n(sk.total)) + '問）', (sk.played || n(sk.total) >= n(sk.need)) ? 'gacha' : 'math');
         }
-        var gr = function (kind, label, mpText, cond, condText) {
+        var gr = function (kind, label, mpText, cond, condText, condGo) {
           var t = gt[kind];
           if (t) sum += n(t.mp);
-          return row(!!t, label, t ? '+' + n(t.mp) + 'MP' : mpText, t ? '' : cond ? '今できる！「🎰ガチャ」のページへ' : condText);
+          return row(!!t, label, t ? '+' + n(t.mp) + 'MP' : mpText, t ? '' : cond ? '今できる！「🎰ガチャ」のページへ' : condText, cond ? 'gacha' : condGo);
         };
         h += gr('trivia', '💡 豆知識ガチャ', '+1MP', true, '');
-        h += gr('dice', '🎲 サイコロガチャ', '2〜24MP', n(g.zukeiCorrect) >= n(g.diceUnlock), '図形トレーニング・中学受験問題 今日 ' + n(g.zukeiCorrect) + ' / ' + n(g.diceUnlock) + '問正解');
-        h += gr('pk', '⚽ サッカーPKガチャ', '0〜10MP', n(g.kokoCorrect) >= n(g.pkUnlock), '高校受験問題 今日 ' + n(g.kokoCorrect) + ' / ' + n(g.pkUnlock) + '問正解');
-        h += gr('baseball', '⚾ 野球ガチャ', '0〜100MP', n(g.sciCorrect) >= n(g.bbUnlock) || n(g.sakuzuCorrect) >= n(g.bbSakuzuUnlock), '自分の学年以上の理科 今日 ' + n(g.sciCorrect) + ' / ' + n(g.bbUnlock) + '問正解、または作図 ' + n(g.sakuzuCorrect) + ' / ' + n(g.bbSakuzuUnlock) + '問正解');
+        h += gr('dice', '🎲 サイコロガチャ', '2〜24MP', n(g.zukeiCorrect) >= n(g.diceUnlock), '図形トレーニング・中学受験問題 今日 ' + n(g.zukeiCorrect) + ' / ' + n(g.diceUnlock) + '問正解', 'zukeiToggle');
+        h += gr('pk', '⚽ サッカーPKガチャ', '0〜10MP', n(g.kokoCorrect) >= n(g.pkUnlock), '高校受験問題 今日 ' + n(g.kokoCorrect) + ' / ' + n(g.pkUnlock) + '問正解', 'kokoToggle');
+        h += gr('baseball', '⚾ 野球ガチャ', '0〜100MP', n(g.sciCorrect) >= n(g.bbUnlock) || n(g.sakuzuCorrect) >= n(g.bbSakuzuUnlock), '自分の学年以上の理科 今日 ' + n(g.sciCorrect) + ' / ' + n(g.bbUnlock) + '問正解、または作図 ' + n(g.sakuzuCorrect) + ' / ' + n(g.bbSakuzuUnlock) + '問正解', 'science');
         h += '<p class="tmp-sum">ここでもらったMPの合計：<b>' + sum + 'MP</b></p>';
       }
       h += '<p class="survey-label">✨ ときどき・条件つきでもらえるMP（1日の上限とは別）</p><ul class="tmp-list">';
@@ -37236,6 +37240,24 @@
       pn.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     var rl = document.getElementById('todayMpReload'); if (rl) rl.addEventListener('click', load);
+    var GO_PANEL_ = { gachaToggle: 'gachaPanel', kenToggle: 'kenPanel', sakuzuToggle: 'sakuzuPanel', newsToggle: 'newsPanel', zukeiToggle: 'zukeiPanel', kokoToggle: 'zukeiPanel' };
+    function go(t) {
+      if (t === 'gacha') t = 'gachaToggle';
+      pn.setAttribute('hidden', '');
+      if (t === 'math' || t === 'science') {
+        var wantSci = t === 'science';
+        if ((state.subject === 'science') !== wantSci) { try { toggleSubject(); } catch (eTs) { } }
+        try { (els.questionText || document.body).scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (eSc) { }
+        return;
+      }
+      var b = document.getElementById(t);
+      if (!b || b.hidden) { window.alert('今はその画面を開けません。'); return; }
+      var p = GO_PANEL_[t] && document.getElementById(GO_PANEL_[t]);
+      if (p) p.setAttribute('hidden', ''); // 開いていると、押したときに閉じてしまうので先に閉じておく
+      b.click();
+      if (p && !p.hidden) { try { p.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (eP) { } }
+    }
+    body.addEventListener('click', function (e) { var r = e.target.closest('[data-go]'); if (r) go(r.getAttribute('data-go')); });
     bt.parentNode.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== bt) pn.setAttribute('hidden', ''); });
   })();
   // 使い方マニュアル(いつでも読める。ほかのボタンを押したら閉じる)。

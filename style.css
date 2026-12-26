@@ -3256,3 +3256,8 @@ body.xmas-nosnow .xmas-snow { display: none; }
 /* 理科のレアキャラが出ているときの注意(問題文のすぐ下、リクエスト#52) */
 .sci-rare-alert { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #fff3cd; border: 2px solid #f0ad4e; color: #8a4b00; font-size: 0.95em; animation: sciRareBlink 1s ease-in-out 3; }
 @keyframes sciRareBlink { 50% { background: #ffd27a; } }
+
+/* 💰今日のMP：タップで行ける行(リクエスト#53) */
+.tmp-row.tmp-go { cursor: pointer; }
+.tmp-row.tmp-go:hover, .tmp-row.tmp-go:active { background: #fff6dd; }
+.tmp-go-hint { color: #d9822b; font-weight: bold; white-space: nowrap; }
