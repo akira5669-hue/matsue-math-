@@ -37446,6 +37446,60 @@
     sync();
     setInterval(sync, 5000);
   })();
+  // 🎁MP交換のアンケート(2026-12-26 先生の指示、12/29 23:30まで。サーバー lib/handlers/giftSurvey.js)
+  // 交換する予定の物を1つ選ぶ。答えた人は+10MP(1回だけ)。先生(00001)には選ばれた数を出す。
+  (function () {
+    var bn = document.getElementById('giftSurveyBanner'), bd = document.getElementById('giftSurveyBody');
+    if (!bn || !bd) return;
+    var END_AT_ = Date.parse('2026-12-29T23:30:00+09:00');
+    var st = null, busy = false, loadedFor = '';
+    function render() {
+      if (!st) { bn.hidden = true; return; }
+      if (!st.open && !isAdminSession_()) { bn.hidden = true; return; }
+      bn.hidden = false;
+      var h = '<p class="mp-cap-banner-text">📢【MP交換のアンケート】冬のMP交換で、<b>交換する予定の物</b>を1つ選んでね！答えてくれた人には<b>+' + st.mp + 'MP</b>（1回だけ）。先生が、みんなの答えに合わせてギフトの数を用意するよ。<br>⏰ <b>12月29日（火）夜11時30分まで</b>（🎁グッズは今〜1月1日、Amazonギフト券は12月30日〜1月1日に交換できるよ）</p>';
+      if (st.answered) {
+        var c = st.choices.find(function (x) { return x.itemId === st.answered; });
+        h += '<p class="test-photo-hint">✅ 答えてくれてありがとう！（あなたの答え：' + escHtml(c ? c.label : st.answered) + '）</p>';
+      } else if (st.open) {
+        h += '<select id="giftSurveySel" class="survey-text"><option value="">（えらんでね）</option>' + st.choices.map(function (c) { return '<option value="' + escHtml(c.itemId) + '">' + escHtml(c.label) + (c.mp ? '（' + c.mp + 'MP）' : '') + '</option>'; }).join('') + '</select>'
+          + ' <button type="button" class="primary-btn" id="giftSurveySend">答える（+' + st.mp + 'MP）</button>';
+      }
+      if (st.counts) {
+        var total = 0; Object.keys(st.counts).forEach(function (k) { total += st.counts[k]; });
+        h += '<div class="test-photo-hint">👀 先生だけに見える集計（' + total + '人）：' + st.choices.map(function (c) { return escHtml(c.label) + ' <b>' + (st.counts[c.itemId] || 0) + '</b>'; }).join('、') + (st.open ? '' : '（受付終了）') + '</div>';
+      }
+      bd.innerHTML = h;
+    }
+    function load() {
+      var s = loadSession();
+      if (!s || !s.id) { st = null; render(); return; }
+      if (!isAdminSession_() && Date.now() >= END_AT_) { st = null; render(); return; }
+      loadedFor = s.id;
+      apiPost('giftSurveyStatus', { id: s.id }).then(function (r) { st = r && r.ok ? r : null; render(); }).catch(function () { });
+    }
+    bd.addEventListener('click', function (e) {
+      if (!e.target.closest('#giftSurveySend') || busy || !st) return;
+      var sel = document.getElementById('giftSurveySel'), v = sel && sel.value;
+      if (!v) { window.alert('交換する予定の物を選んでね。'); return; }
+      var s = loadSession(); if (!s || !s.id) return;
+      busy = true;
+      apiPost('giftSurveyAnswer', { id: s.id, choice: v }).then(function (r) {
+        busy = false;
+        if (r && r.ok) {
+          if (r.newTotalPoints != null) { state.points = r.newTotalPoints; saveGameState(state); try { updateGameHud(); } catch (eH) { } }
+          try { playSfx_('correct'); } catch (eS) { }
+          st.answered = v; render();
+          window.alert('🎁 答えてくれてありがとう！+' + r.mp + 'MP');
+        } else if (r && r.error === 'already') { st.answered = v; load(); }
+        else if (r && r.error === 'closed') { window.alert('アンケートの受付は終わりました。'); st.open = false; render(); }
+        else window.alert('送れませんでした。もう一度ためしてね。');
+      }).catch(function () { busy = false; window.alert('通信に失敗しました。'); });
+    });
+    load();
+    // ログインしなおしたときや、期限をすぎたときにそろえる
+    setInterval(function () { var s = loadSession(); var id = s && s.id || ''; if (id !== loadedFor || (!isAdminSession_() && Date.now() >= END_AT_ && !bn.hidden)) load(); }, 10000);
+  })();
   // 使い方マニュアル(いつでも読める。ほかのボタンを押したら閉じる)。
   (function () {
     var mt = document.getElementById('manualToggle');
