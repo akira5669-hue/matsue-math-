@@ -37295,7 +37295,7 @@
     bt.parentNode.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== bt) pn.setAttribute('hidden', ''); });
   })();
   // 🏠マイホーム購入企画(2026-12-26 先生の指示。今は00001だけのプレビュー、サーバー lib/handlers/myhome.js)
-  // レベル500以上で全国の町に家を1軒買える(2000〜10000MP)。部屋に持っている武器や小物を飾れる(飾っても使える)。
+  // レベル500以上で全国の町に家を1軒買える(2000〜12000MP)。部屋に持っている武器や小物を飾れる(飾っても使える)。
   // 引っ越すと今の家は半額で売れる。ほかの人がどの町に住んでいるかは見られる(部屋の中は見られない)。
   (function () {
     var bt = document.getElementById('myhomeToggle'), pn = document.getElementById('myhomePanel'), body = document.getElementById('myhomeBody');
@@ -37370,7 +37370,7 @@
         h += '<div class="mh-buy"><button type="button" class="primary-btn" data-mh-act="decor">🖼️ 飾る物を選ぶ</button><button type="button" class="ghost-btn" data-mh-act="move">🚚 引っ越す（今の家は' + hm.sellMp + 'MPで売れる）</button></div>';
         h += '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
       } else {
-        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜10000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。</p>';
+        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。</p>';
         if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + st.home.sellMp + 'MPで売れる）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
         if (!lvOk) h += '<p class="enemy-quote-banner">🔒 レベル' + st.minLevel + 'になったら買えるよ（今 Lv.' + (Number(state.level) || 0) + '）。どこに住みたいか、先に見ておこう！</p>';
         h += '<p class="test-photo-hint">今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p>' + townListHtml();
