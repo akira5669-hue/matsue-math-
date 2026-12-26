@@ -25768,7 +25768,7 @@
     // 先生(00001)は期間外でもイベントのボタンが出るので、子どもの期間が終わったものは「ほかのメニュー」の中にしまう(2026-12-26 先生の指示)
     function keepIds_() {
       var t = todayKey();
-      var k = KEEP_.filter(function (id) { if (id === 'usaCrossingToggle') return t >= USA_CROSSING_START_ && t <= USA_CROSSING_END_; if (id === 'fujiToggle') return t >= FUJI_START_ && t <= FUJI_END_; return true; });
+      var k = KEEP_.filter(function (id) { if (id === 'usaCrossingToggle') return t >= USA_CROSSING_START_ && t <= USA_CROSSING_END_; if (id === 'fujiToggle') { try { return t >= FUJI_START_ && t <= FUJI_END_; } catch (eF) { return false; } } /* FUJI_START_はconstで後ろにあるので、読みこみ直後はtry */ return true; });
       return giftWindow_() ? k.concat(['giftToggle']) : k;
     }
     var KEY_ = 'menuUnfolded_v1';
