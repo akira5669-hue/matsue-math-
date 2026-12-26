@@ -3261,3 +3261,7 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .tmp-row.tmp-go { cursor: pointer; }
 .tmp-row.tmp-go:hover, .tmp-row.tmp-go:active { background: #fff6dd; }
 .tmp-go-hint { color: #d9822b; font-weight: bold; white-space: nowrap; }
+
+/* 📂 上のメニューをたたむ(リクエスト#55) */
+.user-bar-actions.is-folded > button:not(.menu-keep) { display: none; }
+.menu-fold-btn { margin-top: 8px; width: 100%; font-weight: bold; border-style: dashed; }

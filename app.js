@@ -25756,6 +25756,34 @@
     paint();
   })();
 
+  // 📂 リクエスト#55(2026-12-26 先生OK)：上のメニューは、よく使うボタン(理科・今日のMP・ガチャ・期間のイベント・なんでも屋・世界制覇・都道府県制覇)だけ出し、
+  // ほかは「📂 ほかのメニュー」で開く。ボタンは同じ場所(.user-bar-actions)に置いたままCSSでかくすので、ほかの処理はそのまま動く。
+  (function () {
+    var bar = document.querySelector('.user-bar-actions'), fb = document.getElementById('menuFoldBtn');
+    if (!bar || !fb) return;
+    // いつも出すボタン。期間のイベントのボタンは、期間外はもともとhiddenなので出ない。
+    var KEEP_ = ['subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'worldToggle', 'prefectureToggle',
+      'shikokuToggle', 'teamBossToggle', 'teamEventToggle', 'fujiToggle', 'halloweenToggle', 'usaCrossingToggle'];
+    function giftWindow_() { var md = todayKey().slice(5); return md >= '12-26' || md === '01-01' || (md >= '05-01' && md <= '05-03'); } // MP交換の期間(グッズ12/26〜1/1・5/1〜3)も期間のイベント
+    function keepIds_() { return giftWindow_() ? KEEP_.concat(['giftToggle']) : KEEP_; }
+    var KEY_ = 'menuUnfolded_v1';
+    var open = false;
+    try { open = localStorage.getItem(KEY_) === '1'; } catch (e) { }
+    function paint() {
+      var keep = keepIds_();
+      Array.prototype.forEach.call(bar.children, function (b) { b.classList.toggle('menu-keep', keep.indexOf(b.id) !== -1); });
+      bar.classList.toggle('is-folded', !open);
+      var more = Array.prototype.filter.call(bar.children, function (b) { return !b.hidden && !b.classList.contains('menu-keep'); }).length;
+      fb.hidden = false;
+      fb.textContent = open ? '📂 メニューをとじる ▲' : '📂 ほかのメニュー（' + more + '） ▼';
+    }
+    fb.addEventListener('click', function () { open = !open; try { localStorage.setItem(KEY_, open ? '1' : '0'); } catch (e) { } paint(); try { playSfx_('open'); } catch (e2) { } });
+    // ほかのメニューのボタンを押したら、メニューはまたとじる(開いた画面が上に来て見やすいように)
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && open && !b.classList.contains('menu-keep')) { open = false; try { localStorage.setItem(KEY_, '0'); } catch (e3) { } setTimeout(paint, 0); } });
+    paint();
+    // ボタンの出る・出ないはログインやイベントで変わるので、ときどき数をそろえる
+    try { new MutationObserver(function () { paint(); }).observe(bar, { attributes: true, subtree: true, attributeFilter: ['hidden'] }); } catch (e4) { setInterval(paint, 5000); }
+  })();
   // 2026-12-22 リクエスト#31：メニューのボタン(なんでも屋・使い方マニュアルなど)を押したときにも効果音を鳴らす。
   document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('.user-bar-actions button') : null;
@@ -26389,6 +26417,7 @@
     '🐞【直しました(202)】🙏四国88ヶ所めぐりでレベルが上がったとき、レベル10ごとの🌍世界一周のサイコロがふれなかったのを直しました。',
     '🐞【直しました(203)】「これまでに直したバグ」の件数と番号がずれていたので、いちばん最初の1件に①の番号をつけました。🐞バグ報告の「どこで起きた？」から、終わったアメリカ横断を外して、「四国88ヶ所めぐり」と「射的」を足しました。',
     '🐞【直しました(204)】💰今日のMPで、まだの行（⬜）をタップすると、その画面（ガチャ・理科・作図・計算パズルなど）へ行けるようにしました（リクエストありがとう！）。',
+    '🐞【直しました(205)】上のメニューのボタンが多すぎて分かりにくかったので、よく使うボタン（🔬理科・💰今日のMP・🎰ガチャ・期間のイベント・🏪なんでも屋・🌍世界制覇・🗾都道府県制覇）だけ出すようにしました。ほかのボタンは「📂 ほかのメニュー」を押すと出てきます（リクエストありがとう！）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
