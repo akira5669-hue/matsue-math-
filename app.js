@@ -25762,7 +25762,7 @@
     var bar = document.querySelector('.user-bar-actions'), fb = document.getElementById('menuFoldBtn');
     if (!bar || !fb) return;
     // いつも出すボタン。期間のイベントのボタンは、期間外はもともとhiddenなので出ない。
-    var KEEP_ = ['subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'worldToggle', 'prefectureToggle',
+    var KEEP_ = ['myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'worldToggle', 'prefectureToggle',
       'shikokuToggle', 'teamBossToggle', 'teamEventToggle', 'fujiToggle', 'halloweenToggle', 'usaCrossingToggle'];
     function giftWindow_() { var md = todayKey().slice(5); return md >= '12-26' || md === '01-01' || (md >= '05-01' && md <= '05-03'); } // MP交換の期間(グッズ12/26〜1/1・5/1〜3)も期間のイベント
     // 先生(00001)は期間外でもイベントのボタンが出るので、子どもの期間が終わったものは「ほかのメニュー」の中にしまう(2026-12-26 先生の指示)
@@ -26423,6 +26423,7 @@
     '🐞【直しました(203)】「これまでに直したバグ」の件数と番号がずれていたので、いちばん最初の1件に①の番号をつけました。🐞バグ報告の「どこで起きた？」から、終わったアメリカ横断を外して、「四国88ヶ所めぐり」と「射的」を足しました。',
     '🐞【直しました(204)】💰今日のMPで、まだの行（⬜）をタップすると、その画面（ガチャ・理科・作図・計算パズルなど）へ行けるようにしました（リクエストありがとう！）。',
     '🐞【直しました(205)】上のメニューのボタンが多すぎて分かりにくかったので、よく使うボタン（🔬理科・💰今日のMP・🎰ガチャ・期間のイベント・🏪なんでも屋・🌍世界制覇・🗾都道府県制覇）だけ出すようにしました。ほかのボタンは「📂 ほかのメニュー」を押すと出てきます（リクエストありがとう！）。',
+    '🐞【直しました(206)】🏠マイホーム購入企画（12月27日から）のボタンを、上のメニューのいちばん最初に出すようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -37304,7 +37305,8 @@
     function esc(s) { return escHtml(String(s == null ? '' : s)); }
     function kindLabel(k) { return k === 'u' ? '🏙️都市部（マンション）' : k === 'r' ? '🌾農村部（戸建て）' : '🏘️まちなか（戸建てかマンション）'; }
     function typeLabel(t) { return t === 'mansion' ? '🏢マンション' : '🏡戸建て'; }
-    function visible() { return isAdminSession_(); } // 全員に出すときはここを変える(サーバーのMYHOME_OPEN_ALL_も)
+    var MYHOME_START_ = '2026-12-27'; // 2026-12-26 先生の指示：12月27日から全員(サーバーのMYHOME_START_と揃える)
+    function visible() { return isAdminSession_() || todayKey() >= MYHOME_START_; }
     function sync() { bt.hidden = !visible(); if (bt.hidden) pn.setAttribute('hidden', ''); }
     // 飾れる物：持っているスペシャルアイテム・炎の剣・ドラゴンソード・宝石・レアキャラ図鑑のキャラ(フィギュア)
     function decorOptions() {
@@ -37443,8 +37445,24 @@
       try { pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
     });
     bt.parentNode.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== bt) pn.setAttribute('hidden', ''); });
+    // お知らせ(12/27までは予告、12/27〜1/10は「スタート！」)
+    function banner() {
+      var b = document.getElementById('myhomeBanner'), t = document.getElementById('myhomeBannerText'), bb = document.getElementById('myhomeBannerBtn');
+      if (!b || !t) return;
+      var d = todayKey();
+      if (d > '2027-01-10') { b.hidden = true; return; }
+      b.hidden = false;
+      var started = d >= MYHOME_START_;
+      t.innerHTML = (started ? '🏠【新企画スタート！】<b>マイホーム購入企画</b>が始まったよ！' : '🏠【予告】<b>12月27日（日）から、マイホーム購入企画</b>がスタート！')
+        + '<br>全国47都道府県、245の町から、好きなところにマイホームを買えるよ（<b>レベル500以上</b>）。<br>🏙️都市部はマンション、🌾農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は今の地価に合わせて<b>2000〜12000MP</b>。<br>🖼️買うと自分の部屋が持てて、持っている武器や宝石、レアキャラのフィギュアを飾れるよ（飾っても使える）。<br>🚚1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。👥みんながどの町に住んでいるかも見られるよ。'
+        + (started ? '<br>上の「🏠マイホーム」ボタンから見てね！' : '');
+      if (bb) bb.hidden = !started;
+    }
+    var bbtn = document.getElementById('myhomeBannerBtn');
+    if (bbtn) bbtn.addEventListener('click', function () { if (pn.hasAttribute('hidden')) bt.click(); else pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    banner();
     sync();
-    setInterval(sync, 5000);
+    setInterval(function () { sync(); banner(); }, 5000);
   })();
   // 🎁MP交換のアンケート(2026-12-26 先生の指示、12/29 23:30まで。サーバー lib/handlers/giftSurvey.js)
   // 交換する予定の物を1つ選ぶ。答えた人は+10MP(1回だけ)。先生(00001)には選ばれた数を出す。

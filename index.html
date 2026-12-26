@@ -210,6 +210,7 @@
     <section class="user-bar">
       <p class="user-greeting"><span class="user-avatar-badge" id="userAvatarBadge" hidden></span>こんにちは、<span id="userName"></span> さん</p>
       <div class="user-bar-actions">
+        <button id="myhomeToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🏠マイホーム<span class="new-badge">NEW</span></button>
         <button id="jukenToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🎓中学受験問題！<span class="new-badge">NEW</span></button>
         <button id="kokoToggle" class="ghost-btn is-new" type="button" hidden>🏫高校受験問題！数学<span class="new-badge">NEW</span></button>
         <button id="trainingToggle" class="ghost-btn is-new" type="button" hidden>🏋️特訓部屋<span class="new-badge">NEW</span></button>
@@ -226,7 +227,6 @@
         <button id="usaCrossingToggle" class="ghost-btn is-new" type="button" hidden>🇺🇸アメリカ横断<span class="new-badge">NEW</span></button>
         <button id="sakuzuToggle" class="ghost-btn is-new" type="button" hidden>📐作図にチャレンジ<span class="new-badge">準備中</span></button>
         <button id="shikokuToggle" class="ghost-btn is-new" type="button" hidden>🙏四国88ヶ所めぐり<span class="new-badge">準備中</span></button>
-        <button id="myhomeToggle" class="ghost-btn is-new" type="button" hidden>🏠マイホーム<span class="new-badge">準備中</span></button>
         <button id="numSenseToggle" class="ghost-btn is-new" type="button" hidden>🍊かずのかんかく<span class="new-badge">NEW</span></button>
         <button id="newsToggle" class="ghost-btn is-new" type="button" hidden>📰時事問題<span class="new-badge">NEW</span></button>
         <button id="bugToggle" class="ghost-btn is-new" type="button">🐞バグ報告<span class="new-badge">NEW</span></button>
@@ -321,6 +321,11 @@
     </section>
     <section class="mp-cap-banner eye-catch-frame" id="hpStreak3Banner" hidden>
       <p class="mp-cap-banner-text" id="hpStreak3BannerText"></p>
+    </section>
+    <!-- 🏠マイホームのお知らせ(2026-12-26 先生の指示、12/27スタート・1/10まで) -->
+    <section class="mp-cap-banner eye-catch-frame" id="myhomeBanner" hidden>
+      <p class="mp-cap-banner-text" id="myhomeBannerText"></p>
+      <button type="button" class="ghost-btn" id="myhomeBannerBtn" hidden>🏠マイホームを見る</button>
     </section>
     <!-- 🎁MP交換のアンケート(2026-12-26 先生の指示、12/29 23:30まで) -->
     <section class="teiki-banner eye-catch-frame" id="giftSurveyBanner" hidden>
@@ -1936,7 +1941,7 @@
 <script src="news-data.js?v=20261221a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261226l"></script>
+<script src="app.js?v=20261226m"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
