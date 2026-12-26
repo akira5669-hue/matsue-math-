@@ -37294,6 +37294,158 @@
     body.addEventListener('click', function (e) { var r = e.target.closest('[data-go]'); if (r) go(r.getAttribute('data-go')); });
     bt.parentNode.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== bt) pn.setAttribute('hidden', ''); });
   })();
+  // 🏠マイホーム購入企画(2026-12-26 先生の指示。今は00001だけのプレビュー、サーバー lib/handlers/myhome.js)
+  // レベル500以上で全国の町に家を1軒買える(2000〜10000MP)。部屋に持っている武器や小物を飾れる(飾っても使える)。
+  // 引っ越すと今の家は半額で売れる。ほかの人がどの町に住んでいるかは見られる(部屋の中は見られない)。
+  (function () {
+    var bt = document.getElementById('myhomeToggle'), pn = document.getElementById('myhomePanel'), body = document.getElementById('myhomeBody');
+    if (!bt || !pn || !body) return;
+    var st = null, loading = false, msg = '', pickPref = '', townView = null, decorEdit = null, moving = false;
+    function esc(s) { return escHtml(String(s == null ? '' : s)); }
+    function kindLabel(k) { return k === 'u' ? '🏙️都市部（マンション）' : k === 'r' ? '🌾農村部（戸建て）' : '🏘️まちなか（戸建てかマンション）'; }
+    function typeLabel(t) { return t === 'mansion' ? '🏢マンション' : '🏡戸建て'; }
+    function visible() { return isAdminSession_(); } // 全員に出すときはここを変える(サーバーのMYHOME_OPEN_ALL_も)
+    function sync() { bt.hidden = !visible(); if (bt.hidden) pn.setAttribute('hidden', ''); }
+    // 飾れる物：持っているスペシャルアイテム・炎の剣・ドラゴンソード・宝石・レアキャラ図鑑のキャラ(フィギュア)
+    function decorOptions() {
+      var out = [];
+      (state.items || []).forEach(function (id) { var d = SPECIAL_ITEMS.find(function (it) { return it.id === id; }); if (d) out.push({ key: 'item:' + id, icon: d.icon, name: d.name }); });
+      try { flameOwned_().forEach(function (s) { out.push({ key: 'flame:' + s.key, icon: flameIconHtml_(s), name: flameName_(s) }); }); } catch (e) { }
+      if ((Number(state.dragonSwordCount) || 0) > 0) out.push({ key: 'ds:', icon: '🐉⚔️', name: 'ドラゴンソード' });
+      var gi = state.gemItems || {};
+      GEM_ITEM_ALL_KEYS_.forEach(function (k) { if ((Number(gi[k]) || 0) > 0) out.push({ key: 'gem:' + k, icon: GEM_DEFS_[k].emoji, name: GEM_DEFS_[k].label + '（★' + GEM_DEFS_[k].star + '）' }); });
+      (state.rareCollected || []).forEach(function (id) { var rt = RARE_TYPES[id]; if (rt) out.push({ key: 'fig:' + id, icon: rt.img ? '<img src="' + rt.img + '" alt="">' : '🧸', name: rt.name + 'のフィギュア' }); });
+      return out;
+    }
+    function decorLookup(key, opts) { return (opts || decorOptions()).find(function (o) { return o.key === key; }) || null; }
+    function roomHtml(h) {
+      var opts = decorOptions();
+      var slots = '';
+      for (var i = 0; i < (st.decorMax || 12); i++) {
+        var o = h.decor[i] ? decorLookup(h.decor[i], opts) : null;
+        slots += '<div class="mh-slot' + (o ? ' is-on' : '') + '">' + (o ? '<span class="mh-icon">' + o.icon + '</span><small>' + esc(o.name) + '</small>' : '<small>（あき）</small>') + '</div>';
+      }
+      return '<div class="mh-room mh-' + h.type + '"><p class="mh-room-title">' + (h.type === 'mansion' ? '🏢' : '🏡') + ' あなたの部屋　<small>' + esc(h.pref + h.city) + 'の' + typeLabel(h.type).slice(2) + '</small></p><div class="mh-slots">' + slots + '</div></div>';
+    }
+    function townListHtml() {
+      var prefs = [];
+      st.towns.forEach(function (t) { if (prefs.indexOf(t.pref) === -1) prefs.push(t.pref); });
+      var h = '<p class="survey-label">🗾 都道府県を選んでね</p><select id="mhPref" class="survey-text"><option value="">（えらぶ）</option>' + prefs.map(function (p) { return '<option' + (p === pickPref ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select>';
+      if (!pickPref) return h;
+      var cur = st.home, sell = cur ? cur.sellMp : 0;
+      h += '<div class="mh-towns">';
+      st.towns.filter(function (t) { return t.pref === pickPref; }).forEach(function (t) {
+        var types = t.kind === 'u' ? ['mansion'] : t.kind === 'r' ? ['house'] : ['mansion', 'house'];
+        h += '<div class="mh-town"><div><b>' + esc(t.city) + '</b>　<small>' + kindLabel(t.kind) + '</small><br><b class="mh-price">' + t.mp + 'MP</b>' + (cur ? '<small>（今の家を' + sell + 'MPで売るので、はらうのは' + (t.mp - sell) + 'MP）</small>' : '')
+          + '<br><button type="button" class="link-btn" data-mh-town="' + t.key + '">👥 住んでいる人 ' + t.residents + '人</button></div><div class="mh-buy">';
+        types.forEach(function (ty) {
+          var same = cur && cur.key === t.key && cur.type === ty;
+          h += '<button type="button" class="ghost-btn" data-mh-buy="' + t.key + '" data-mh-type="' + ty + '"' + (same ? ' disabled' : '') + '>' + (same ? '今の家' : typeLabel(ty) + 'を買う') + '</button>';
+        });
+        h += '</div></div>';
+      });
+      return h + '</div>';
+    }
+    function render() {
+      if (!st) { body.innerHTML = '<p class="test-photo-hint">' + (loading ? '読み込み中…' : '読み込めませんでした。もう一度ボタンを押してね。') + '</p>'; return; }
+      var h = msg ? '<div class="item-gain-banner">' + msg + '</div>' : '';
+      if (townView) {
+        h += '<p class="survey-label">👥 ' + esc(townView.pref + townView.city) + 'に住んでいる人（' + townView.residents.length + '人）</p>';
+        h += townView.residents.length ? '<ul class="tmp-list">' + townView.residents.map(function (r) { return '<li>' + esc(r.name) + (r.me ? '（あなた）' : '') + '　' + typeLabel(r.type) + '</li>'; }).join('') + '</ul>' : '<p class="test-photo-hint">まだだれも住んでいないよ。</p>';
+        h += '<p class="test-photo-hint">部屋の中は見られないよ。</p><button type="button" class="ghost-btn" data-mh-act="back">← もどる</button>';
+        body.innerHTML = h; return;
+      }
+      if (decorEdit) {
+        var opts = decorOptions();
+        h += '<p class="survey-label">🖼️ 部屋に飾る物を選んでね（' + (st.decorMax || 12) + 'こまで。飾っても、ボス戦などでそのまま使えるよ）</p>';
+        h += opts.length ? '<div class="mh-pick">' + opts.map(function (o) { var on = decorEdit.indexOf(o.key) !== -1; return '<label class="mh-pick-item' + (on ? ' is-on' : '') + '"><input type="checkbox" data-mh-dec="' + o.key + '"' + (on ? ' checked' : '') + '> <span class="mh-icon">' + o.icon + '</span> ' + esc(o.name) + '</label>'; }).join('') + '</div>' : '<p class="test-photo-hint">飾れる物をまだ持っていないよ。レアキャラを倒したり、宝石を手に入れたりしよう！</p>';
+        h += '<div class="mh-buy"><button type="button" class="primary-btn" data-mh-act="decSave">💾 これで飾る</button><button type="button" class="ghost-btn" data-mh-act="decCancel">やめる</button></div>';
+        body.innerHTML = h; return;
+      }
+      var lvOk = isAdminSession_() || (Number(state.level) || 0) >= st.minLevel;
+      if (st.home && !moving) {
+        var hm = st.home;
+        h += '<p class="mh-addr">🏠 あなたの家：<b>' + esc(hm.pref + hm.city) + '</b>の' + typeLabel(hm.type) + '（' + hm.price + 'MPで購入）</p>';
+        h += roomHtml(hm);
+        h += '<div class="mh-buy"><button type="button" class="primary-btn" data-mh-act="decor">🖼️ 飾る物を選ぶ</button><button type="button" class="ghost-btn" data-mh-act="move">🚚 引っ越す（今の家は' + hm.sellMp + 'MPで売れる）</button></div>';
+        h += '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
+      } else {
+        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜10000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。</p>';
+        if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + st.home.sellMp + 'MPで売れる）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
+        if (!lvOk) h += '<p class="enemy-quote-banner">🔒 レベル' + st.minLevel + 'になったら買えるよ（今 Lv.' + (Number(state.level) || 0) + '）。どこに住みたいか、先に見ておこう！</p>';
+        h += '<p class="test-photo-hint">今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p>' + townListHtml();
+      }
+      body.innerHTML = h;
+    }
+    function load() {
+      var s = loadSession();
+      if (!s || !s.id) return;
+      loading = true; render();
+      apiPost('myhomeStatus', { id: s.id }).then(function (r) { loading = false; st = r && r.ok ? r : null; render(); }).catch(function () { loading = false; render(); });
+    }
+    function buy(key, type) {
+      var s = loadSession(); if (!s || !s.id || !st) return;
+      var t = st.towns.find(function (x) { return x.key === key; }); if (!t) return;
+      if (!isAdminSession_() && (Number(state.level) || 0) < st.minLevel) { window.alert('レベル' + st.minLevel + 'になったら買えるよ。'); return; }
+      var sell = st.home ? st.home.sellMp : 0, net = t.mp - sell;
+      if (net > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + net + 'MP必要）。'); return; }
+      var q = st.home ? '🚚 ' + st.home.pref + st.home.city + 'の家を' + sell + 'MPで売って、' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + '（' + t.mp + 'MP）に引っ越しますか？\nはらうMP：' + net + 'MP'
+        : '🏠 ' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + 'を' + t.mp + 'MPで買いますか？';
+      if (!window.confirm(q)) return;
+      apiPost('myhomeBuy', { id: s.id, key: key, type: type }).then(function (r) {
+        if (!r || !r.ok) { window.alert(r && r.error === 'insufficient_points' ? 'MPが足りないよ。' : r && r.error === 'level' ? 'レベル' + r.minLevel + 'になったら買えるよ。' : '買えませんでした。もう一度ためしてね。'); return; }
+        state.points = r.newTotalPoints; saveGameState(state); try { updateGameHud(); } catch (e) { }
+        try { playSfx_('correct'); } catch (e2) { }
+        msg = r.sold ? '🚚 引っ越し完了！前の家を' + r.sold + 'MPで売って、' + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'に住んだよ！' : '🎉 マイホームを買った！' + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'があなたの家だよ！';
+        moving = false; pickPref = ''; load();
+      }).catch(function () { window.alert('通信に失敗しました。'); });
+    }
+    function saveDecor() {
+      var s = loadSession(); if (!s || !s.id) return;
+      apiPost('myhomeDecor', { id: s.id, decor: decorEdit }).then(function (r) {
+        if (!r || !r.ok) { window.alert('保存できませんでした。'); return; }
+        st.home = r.home; decorEdit = null; msg = '🖼️ 部屋に飾ったよ！'; render();
+      }).catch(function () { window.alert('通信に失敗しました。'); });
+    }
+    body.addEventListener('change', function (e) {
+      if (e.target.id === 'mhPref') { pickPref = e.target.value; msg = ''; render(); return; }
+      var dk = e.target.getAttribute && e.target.getAttribute('data-mh-dec');
+      if (dk && decorEdit) {
+        var i = decorEdit.indexOf(dk);
+        if (e.target.checked && i === -1) { if (decorEdit.length >= (st.decorMax || 12)) { e.target.checked = false; window.alert((st.decorMax || 12) + 'こまでだよ。'); return; } decorEdit.push(dk); }
+        if (!e.target.checked && i !== -1) decorEdit.splice(i, 1);
+        e.target.parentNode.classList.toggle('is-on', e.target.checked);
+      }
+    });
+    body.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-mh-buy')) { buy(b.getAttribute('data-mh-buy'), b.getAttribute('data-mh-type')); return; }
+      if (b.hasAttribute('data-mh-town')) {
+        var s = loadSession(); if (!s || !s.id) return;
+        apiPost('myhomeTown', { id: s.id, key: b.getAttribute('data-mh-town') }).then(function (r) { if (r && r.ok) { townView = r; msg = ''; render(); } });
+        return;
+      }
+      var a = b.getAttribute('data-mh-act');
+      if (a === 'back') { townView = null; render(); }
+      else if (a === 'decor') { var keep = decorOptions().map(function (o) { return o.key; }); decorEdit = st.home.decor.filter(function (k) { return keep.indexOf(k) !== -1; }); msg = ''; render(); }
+      else if (a === 'decSave') saveDecor();
+      else if (a === 'decCancel') { decorEdit = null; render(); }
+      else if (a === 'move') { moving = true; msg = ''; render(); }
+      else if (a === 'moveCancel') { moving = false; render(); }
+    });
+    bt.addEventListener('click', function () {
+      if (!pn.hasAttribute('hidden')) { pn.setAttribute('hidden', ''); return; }
+      ['giftPanel', 'shopPanel', 'rankingPanel', 'teamEventPanel', 'prefecturePanel', 'worldPanel', 'halloweenPanel', 'mangaPanel', 'fujiPanel', 'answer10Panel', 'zukeiPanel', 'surveyPanel', 'gachaPanel', 'kenPanel', 'bugPanel', 'numSensePanel',
+        'grantPanel', 'testPhotoPanel', 'weeklyQuizPanel', 'bakuretsuQuizPanel', 'withdrawPanel', 'avatarPanel', 'historyPanel', 'todayMpPanel', 'manualPanel', 'shikokuPanel'].forEach(function (pid) { var p = document.getElementById(pid); if (p) p.setAttribute('hidden', ''); });
+      pn.removeAttribute('hidden');
+      townView = null; decorEdit = null; moving = false; msg = '';
+      load();
+      try { pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+    });
+    bt.parentNode.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== bt) pn.setAttribute('hidden', ''); });
+    sync();
+    setInterval(sync, 5000);
+  })();
   // 使い方マニュアル(いつでも読める。ほかのボタンを押したら閉じる)。
   (function () {
     var mt = document.getElementById('manualToggle');

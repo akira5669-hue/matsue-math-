@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261226c" />
+<link rel="stylesheet" href="style.css?v=20261226d" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -226,6 +226,7 @@
         <button id="usaCrossingToggle" class="ghost-btn is-new" type="button" hidden>🇺🇸アメリカ横断<span class="new-badge">NEW</span></button>
         <button id="sakuzuToggle" class="ghost-btn is-new" type="button" hidden>📐作図にチャレンジ<span class="new-badge">準備中</span></button>
         <button id="shikokuToggle" class="ghost-btn is-new" type="button" hidden>🙏四国88ヶ所めぐり<span class="new-badge">準備中</span></button>
+        <button id="myhomeToggle" class="ghost-btn is-new" type="button" hidden>🏠マイホーム<span class="new-badge">準備中</span></button>
         <button id="numSenseToggle" class="ghost-btn is-new" type="button" hidden>🍊かずのかんかく<span class="new-badge">NEW</span></button>
         <button id="newsToggle" class="ghost-btn is-new" type="button" hidden>📰時事問題<span class="new-badge">NEW</span></button>
         <button id="bugToggle" class="ghost-btn is-new" type="button">🐞バグ報告<span class="new-badge">NEW</span></button>
@@ -1421,6 +1422,11 @@
       <div id="todayMpBody"></div>
       <div style="text-align:center;margin-top:8px"><button type="button" class="ghost-btn" id="todayMpReload">🔄 最新にする</button></div>
     </section>
+    <!-- 🏠マイホーム購入企画(2026-12-26 先生の指示、今は00001だけ) -->
+    <section class="world-panel" id="myhomePanel" hidden>
+      <h3 class="history-title">🏠 マイホーム</h3>
+      <div id="myhomeBody"></div>
+    </section>
     <section class="world-panel" id="manualPanel" hidden>
       <div class="test-photo-card">
         <h4 class="test-photo-card-title">📘 使い方マニュアル</h4>
@@ -1926,7 +1932,7 @@
 <script src="news-data.js?v=20261221a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261226g"></script>
+<script src="app.js?v=20261226h"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
