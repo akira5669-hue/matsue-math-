@@ -3316,3 +3316,4 @@ body.xmas-nosnow .xmas-snow { display: none; }
 @keyframes mhPop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 .mh-villa-box { border: 2px solid #5fb3d9; border-radius: 12px; padding: 8px; margin: 10px 0; background: #f2fbff; }
+.mh-rent-btn { border-style: dashed; }

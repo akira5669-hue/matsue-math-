@@ -26434,6 +26434,7 @@
     '🐞【直しました(203)】「これまでに直したバグ」の件数と番号がずれていたので、いちばん最初の1件に①の番号をつけました。🐞バグ報告の「どこで起きた？」から、終わったアメリカ横断を外して、「四国88ヶ所めぐり」と「射的」を足しました。',
     '🐞【直しました(204)】💰今日のMPで、まだの行（⬜）をタップすると、その画面（ガチャ・理科・作図・計算パズルなど）へ行けるようにしました（リクエストありがとう！）。',
     '🐞【直しました(205)】上のメニューのボタンが多すぎて分かりにくかったので、よく使うボタン（🔬理科・💰今日のMP・🎰ガチャ・期間のイベント・🏪なんでも屋・🌍世界制覇・🗾都道府県制覇）だけ出すようにしました。ほかのボタンは「📂 ほかのメニュー」を押すと出てきます（リクエストありがとう！）。',
+    '🐞【直しました(212)】🔑マイホームを「借りる（賃貸）」こともできるようになりました。家賃は値段の100分の1で、住み始めた日と毎月1日に引き落とされます。賃貸の家は売れません。',
     '🐞【直しました(211)】🏝️マイホームで「海外の別荘」が買えるようになりました。世界制覇（世界一周を1周）してレベル1000以上で、日本に家がある人が買えます。国や地域の物価で1000〜30000MP（リクエスト#58）。',
     '🐞【直しました(210)】🌅「早起きランキング」ができました（ランキングの中）。朝6:00からスタートで、その日アプリを早く開いた順です。6:00より前に開いてもカウントしません（リクエスト#56）。🎁スットボケAKRに正解すると毎回+2MP（1日のMP上限とは別）になりました（リクエスト#57）。',
     '🐞【直しました(209)】小数のわり算（あまり）の文章題を「できるだけ多くの人に配ったとき、何mあまりますか」に直しました（バグ報告#286）。',
@@ -37469,14 +37470,16 @@
       var h = '<p class="survey-label">🗾 都道府県を選んでね</p><select id="mhPref" class="survey-text"><option value="">（えらぶ）</option>' + prefs.map(function (p) { return '<option' + (p === pickPref ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select>';
       if (!pickPref) return h;
       var cur = st.home, sell = cur ? cur.sellMp : 0;
+      function rentOf(mp) { return Math.max(1, Math.floor(mp / 100)); }
       h += '<div class="mh-towns">';
       st.towns.filter(function (t) { return t.pref === pickPref; }).forEach(function (t) {
         var types = t.kind === 'u' ? ['mansion'] : t.kind === 'r' ? ['house'] : ['mansion', 'house'];
-        h += '<div class="mh-town"><div><b>' + esc(t.city) + '</b>　<small>' + kindLabel(t.kind) + '</small><br><b class="mh-price">' + t.mp + 'MP</b>' + (cur ? '<small>（今の家を' + sell + 'MPで売るので、はらうのは' + (t.mp - sell) + 'MP）</small>' : '')
+        h += '<div class="mh-town"><div><b>' + esc(t.city) + '</b>　<small>' + kindLabel(t.kind) + '</small><br>🏠買う <b class="mh-price">' + t.mp + 'MP</b>　🔑借りる <b class="mh-price">毎月' + rentOf(t.mp) + 'MP</b>' + (cur && sell ? '<br><small>（今の家を' + sell + 'MPで売るので、買うときにはらうのは' + (t.mp - sell) + 'MP）</small>' : '')
           + '<br><button type="button" class="link-btn" data-mh-town="' + t.key + '">👥 住んでいる人 ' + t.residents + '人</button>　<small>にぎわい ' + nigiwai(t.residents) + '</small></div><div class="mh-buy">';
         types.forEach(function (ty) {
-          var same = cur && cur.key === t.key && cur.type === ty;
-          h += '<button type="button" class="ghost-btn" data-mh-buy="' + t.key + '" data-mh-type="' + ty + '"' + (same ? ' disabled' : '') + '>' + (same ? '今の家' : typeLabel(ty) + 'を買う') + '</button>';
+          var sameOwn = cur && cur.key === t.key && cur.type === ty && cur.tenure !== 'rent', sameRent = cur && cur.key === t.key && cur.type === ty && cur.tenure === 'rent';
+          h += '<button type="button" class="ghost-btn" data-mh-buy="' + t.key + '" data-mh-type="' + ty + '"' + (sameOwn ? ' disabled' : '') + '>' + (sameOwn ? '今の家' : typeLabel(ty) + 'を買う') + '</button>';
+          h += '<button type="button" class="ghost-btn mh-rent-btn" data-mh-buy="' + t.key + '" data-mh-type="' + ty + '" data-mh-rent="1"' + (sameRent ? ' disabled' : '') + '>' + (sameRent ? '今の家（賃貸）' : '🔑' + typeLabel(ty).slice(2) + 'を借りる') + '</button>';
         });
         h += '</div></div>';
       });
@@ -37493,7 +37496,7 @@
         h += tn ? '<ul class="tmp-list mh-res">' + townView.residents.map(function (r) {
           var gb = townView.iLive && !r.me && !townView.greetedToday ? ' <button type="button" class="ghost-btn" data-mh-greet="' + r.addrNo + '">👋 あいさつ</button>' : (r.greeted ? ' <small>👋あいさつ済み</small>' : '');
           if (townView.villa) return '<li>🏝️ <b>' + esc(r.name) + '</b> さんの別荘' + (r.me ? '（あなた）' : '') + '</li>';
-          return '<li>🪧 <b>' + esc(r.name) + '</b> さんの家' + (r.me ? '（あなた）' : '') + '　<small>' + r.addrNo + '番地・' + typeLabel(r.type) + '</small>' + gb + '</li>';
+          return '<li>🪧 <b>' + esc(r.name) + '</b> さんの家' + (r.me ? '（あなた）' : '') + '　<small>' + r.addrNo + '番地・' + typeLabel(r.type) + (r.rent ? '（賃貸）' : '') + '</small>' + gb + '</li>';
         }).join('') + '</ul>' : '<p class="test-photo-hint">まだだれも住んでいないよ。</p>';
         h += '<p class="test-photo-hint">部屋の中は見られないよ。</p><button type="button" class="ghost-btn" data-mh-act="back">← もどる</button>';
         body.innerHTML = h; return;
@@ -37525,17 +37528,18 @@
       var lvOk = isAdminSession_() || (Number(state.level) || 0) >= st.minLevel;
       if (st.home && !moving) {
         var hm = st.home;
-        h += '<p class="mh-addr">📮 住所：<b>' + esc(addrText(hm)) + '</b>　<small>' + typeLabel(hm.type) + '（' + hm.price + 'MPで購入）・豪華さ ' + hm.score + '点</small></p>';
+        h += '<p class="mh-addr">📮 住所：<b>' + esc(addrText(hm)) + '</b>　<small>' + typeLabel(hm.type) + (hm.tenure === 'rent' ? '（🔑賃貸・家賃は毎月1日に' + hm.rentMp + 'MP）' : '（' + hm.price + 'MPで購入）') + '・豪華さ ' + hm.score + '点</small></p>';
         h += roomHtml(hm);
         h += '<p class="test-photo-hint">🏠 ただいまボーナス：1日1回、おうちに帰ると HP+' + (st.tadaimaHp || 10) + ((hm.furniture || []).indexOf('kotatsu') !== -1 ? '＋🍊こたつで1' : '') + (hm.tadaimaDone ? '（今日はもらったよ）' : '') + '</p>';
         if (st.greet && st.greet.received && st.greet.received.length) h += '<p class="item-gain-banner">👋 今日あいさつしてくれた人：' + st.greet.received.map(esc).join('、') + '（1人につき+' + (st.greetMp || 1) + 'MP）</p>';
         h += '<div class="mh-buy"><button type="button" class="primary-btn" data-mh-act="decor">🖼️ 飾る物を選ぶ</button><button type="button" class="primary-btn" data-mh-act="furn">🛋️ 家具ショップ</button><button type="button" class="ghost-btn" data-mh-act="rank">🏆 豪邸ランキング</button>'
-          + '<button type="button" class="ghost-btn" data-mh-town="' + hm.key + '">👋 ご近所さん</button><button type="button" class="ghost-btn" data-mh-act="move">🚚 引っ越す（今の家は' + hm.sellMp + 'MPで売れる）</button></div>';
+          + '<button type="button" class="ghost-btn" data-mh-town="' + hm.key + '">👋 ご近所さん</button><button type="button" class="ghost-btn" data-mh-act="move">🚚 引っ越す（' + (hm.tenure === 'rent' ? '賃貸なので売れないよ' : '今の家は' + hm.sellMp + 'MPで売れる') + '）</button></div>';
         h += villaSectionHtml();
         h += '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
       } else {
-        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。<br>🏝️ 日本に家を持っていて、世界制覇・レベル1000以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
-        if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + st.home.sellMp + 'MPで売れる）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
+        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。<br>🔑 買わずに<b>借りる（賃貸）</b>こともできるよ。家賃は値段の100分の1（6000MPの家なら60MP）で、住み始めた日と毎月1日にMPから引き落とされるよ。賃貸の家は売れないよ。<br>🏝️ 日本に家を持っていて、世界制覇・レベル1000以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
+        if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + (st.home.tenure === 'rent' ? '賃貸なので売れない' : st.home.sellMp + 'MPで売れる') + '）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
+        if (st.evicted && !moving) h += '<p class="enemy-quote-banner">🔑 家賃がはらえなかったので、賃貸の家から退去したよ。家具や飾り物はそのままのこっているから、また家を買うか借りてね。</p>';
         if (!lvOk) h += '<p class="enemy-quote-banner">🔒 レベル' + st.minLevel + 'になったら買えるよ（今 Lv.' + (Number(state.level) || 0) + '）。どこに住みたいか、先に見ておこう！</p>';
         h += '<p class="test-photo-hint">今のMP：<b>' + (Number(state.points) || 0) + 'MP</b>　<button type="button" class="link-btn" data-mh-act="rank">🏆 豪邸ランキングを見る</button></p>' + townListHtml();
       }
@@ -37545,23 +37549,27 @@
       var s = loadSession();
       if (!s || !s.id) return;
       loading = true; render();
-      apiPost('myhomeStatus', { id: s.id }).then(function (r) { loading = false; st = r && r.ok ? r : null; if (st) setKotatsu(st.home); render(); if (st && st.home && !st.home.tadaimaDone && !document.querySelector('.mh-key-ov')) tadaima(); }).catch(function () { loading = false; render(); });
+      apiPost('myhomeStatus', { id: s.id }).then(function (r) { loading = false; st = r && r.ok ? r : null; if (st) setKotatsu(st.home);
+        if (st && st.rentCharge && st.rentCharge.paid) { state.points = st.rentCharge.points; saveGameState(state); try { updateGameHud(); } catch (eU) { } msg = '🔑 今月（' + st.rentCharge.month.slice(5).replace(/^0/, '') + '月）の家賃 ' + st.rentCharge.paid + 'MP をはらったよ。'; }
+        render(); if (st && st.home && !st.home.tadaimaDone && !document.querySelector('.mh-key-ov')) tadaima(); }).catch(function () { loading = false; render(); });
     }
-    function buy(key, type) {
+    function buy(key, type, rent) {
       var s = loadSession(); if (!s || !s.id || !st) return;
       var t = st.towns.find(function (x) { return x.key === key; }); if (!t) return;
       if (!isAdminSession_() && (Number(state.level) || 0) < st.minLevel) { window.alert('レベル' + st.minLevel + 'になったら買えるよ。'); return; }
-      var sell = st.home ? st.home.sellMp : 0, net = t.mp - sell;
+      var sell = st.home ? st.home.sellMp : 0, cost = rent ? Math.max(1, Math.floor(t.mp / 100)) : t.mp, net = cost - sell;
       if (net > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + net + 'MP必要）。'); return; }
-      var q = st.home ? '🚚 ' + st.home.pref + st.home.city + 'の家を' + sell + 'MPで売って、' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + '（' + t.mp + 'MP）に引っ越しますか？\nはらうMP：' + net + 'MP'
+      var q = rent ? '🔑 ' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + 'を借りますか？\n家賃：毎月1日に' + cost + 'MP（今日、はじめの家賃' + cost + 'MPをはらいます）\n※賃貸の家は売れません。家賃がはらえないと、退去になります。' + (st.home && sell ? '\n今の家は' + sell + 'MPで売ります。' : '')
+        : st.home ? '🚚 ' + st.home.pref + st.home.city + 'の家を' + sell + 'MPで売って、' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + '（' + t.mp + 'MP）に引っ越しますか？\nはらうMP：' + net + 'MP'
         : '🏠 ' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + 'を' + t.mp + 'MPで買いますか？';
       if (!window.confirm(q)) return;
-      apiPost('myhomeBuy', { id: s.id, key: key, type: type }).then(function (r) {
+      apiPost('myhomeBuy', { id: s.id, key: key, type: type, rent: !!rent }).then(function (r) {
         if (!r || !r.ok) { window.alert(r && r.error === 'insufficient_points' ? 'MPが足りないよ。' : r && r.error === 'level' ? 'レベル' + r.minLevel + 'になったら買えるよ。' : '買えませんでした。もう一度ためしてね。'); return; }
         state.points = r.newTotalPoints; saveGameState(state); try { updateGameHud(); } catch (e) { }
         try { playSfx_('correct'); } catch (e2) { }
-        msg = r.sold ? '🚚 引っ越し完了！前の家を' + r.sold + 'MPで売って、' + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'に住んだよ！' : '🎉 マイホームを買った！' + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'があなたの家だよ！';
-        moving = false; pickPref = ''; keyShow(r.home, !!r.sold); load();
+        msg = r.rent ? '🔑 ' + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'を借りて住んだよ！家賃は毎月1日に' + r.home.rentMp + 'MP。' + (r.sold ? '（前の家は' + r.sold + 'MPで売ったよ）' : '')
+          : r.moved ? '🚚 引っ越し完了！' + (r.sold ? '前の家を' + r.sold + 'MPで売って、' : '') + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'に住んだよ！' : '🎉 マイホームを買った！' + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'があなたの家だよ！';
+        moving = false; pickPref = ''; keyShow(r.home, !!r.moved); load();
       }).catch(function () { window.alert('通信に失敗しました。'); });
     }
     function saveDecor() {
@@ -37584,7 +37592,7 @@
     });
     body.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.hasAttribute('data-mh-buy')) { buy(b.getAttribute('data-mh-buy'), b.getAttribute('data-mh-type')); return; }
+      if (b.hasAttribute('data-mh-buy')) { buy(b.getAttribute('data-mh-buy'), b.getAttribute('data-mh-type'), b.getAttribute('data-mh-rent') === '1'); return; }
       if (b.hasAttribute('data-mh-villa')) { buyVilla(b.getAttribute('data-mh-villa')); return; }
       if (b.hasAttribute('data-mh-furn')) {
         var sf = loadSession(); if (!sf || !sf.id || !st) return;
@@ -37652,7 +37660,7 @@
       var started = d >= MYHOME_START_;
       t.innerHTML = (started ? '🏠【新企画スタート！】<b>マイホーム購入企画</b>が始まったよ！' : '🏠【予告】<b>12月27日（日）から、マイホーム購入企画</b>がスタート！')
         + '<br>全国47都道府県、245の町から、好きなところにマイホームを買えるよ（<b>レベル500以上</b>）。<br>🏙️都市部はマンション、🌾農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は今の地価に合わせて<b>2000〜12000MP</b>。<br>🖼️買うと自分の部屋が持てて、持っている武器や宝石、レアキャラのフィギュアを飾れるよ（飾っても使える）。<br>🚚1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。👥みんながどの町に住んでいるかも見られるよ。'
-        + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+10）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+1）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！<br>🏝️<b>海外の別荘</b>：世界制覇（世界一周1周）＋レベル1000以上で、日本に家がある人は、海外に別荘も買えるよ（1000〜30000MP）！'
+        + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+10）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+1）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！<br>🔑<b>賃貸もOK</b>：買わずに借りることもできるよ。家賃は値段の100分の1（6000MPなら毎月60MP）、住み始めた日と毎月1日に引き落とし。賃貸は売れないよ。<br>🏝️<b>海外の別荘</b>：世界制覇（世界一周1周）＋レベル1000以上で、日本に家がある人は、海外に別荘も買えるよ（1000〜30000MP）！'
         + (started ? '<br>上の「🏠マイホーム」ボタンから見てね！' : '');
       if (bb) bb.hidden = !started;
     }
