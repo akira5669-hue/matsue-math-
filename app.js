@@ -3132,6 +3132,9 @@
     { id: 'examProb3', label: '🎓高校入試：確率（中3）', gen: genExamProb3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
     { id: 'examPattern3', label: '🎓高校入試：規則性（中3）', gen: genExamPattern3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
     { id: 'examEqWord3', label: '🎓高校入試：方程式の文章題（中3）', gen: genExamEqWord3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'examRatioArea3', label: '🎓高校入試：線分の比・面積比（中3）', gen: genExamRatioArea3, defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
+    { id: 'examCircleSim3', label: '🎓高校入試：円と相似（中3）', gen: genExamCircleSim3, defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
+    { id: 'examPythSpace3', label: '🎓高校入試：三平方の定理・空間図形（中3）', gen: genExamPythSpace3, defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
     // √タイムアタックの練習用(2026-12-21 先生の指示：タイムをはからず、ふつうの問題として練習。まずは00001だけ)
     { id: 'sqtSquarePrac3', label: '√練習：2乗（1²〜20²）（中3）', gen: genSqtSquarePrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
     { id: 'sqtRootPrac3', label: '√練習：ルートを簡単に（√1〜√64）（中3）', gen: genSqtRootPrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
@@ -12421,6 +12424,131 @@
     const a = randInt(5, 20), b = randInt(5, 20), ans = 2 * (a + b);
     return { category: C, question: `たて${a}cm、横${b}cmの長方形の角を、階段のような形に切り取りました（どの辺もたてか横で、内側にへこんだところはありません）。できた図形のまわりの長さは何cmですか。`, answer: String(ans),
       choices: buildChoices(ans, [a * b, a + b, ans + 4]), steps: [`階段の横の辺を上（下）に、たての辺を右（左）に寄せると、もとの長方形のまわりと同じになる`, `(${a} + ${b}) × 2 = ${ans}cm`] };
+  }
+
+  // 🎓 高校入試(ハイレベル図形)：塾でよく教える「技」を使う問題(2026-12-27 先生の指示。問題は本から写さず、数字を毎回変えて作る)。今は00001だけ。
+  function rtEx_(n) { const s = sqtSimplify_(n); return sqtFmt_(s.a, s.b); }
+  function fmtRtEx_(c, r) { return (c === 1 ? '' : String(c)) + '√' + r; }
+  // 選択肢：0・マイナス・√の中がマイナスのものは使わず、足りなければ近い数でうめる
+  function chEx_(ans, wrongs) {
+    const a = String(ans), out = [a];
+    const ok = (w) => { w = String(w); return !!w && !/NaN|undefined|Infinity|-|^0$|^0[:π]|:0$|√0|√1$/.test(w) && out.indexOf(w) === -1; };
+    wrongs.forEach((w) => { if (out.length < 4 && ok(w)) out.push(String(w)); });
+    const n = Number(a);
+    for (let k = 1; out.length < 4 && k < 40; k++) { if (Number.isFinite(n)) [n + k, n - k].forEach((v) => { if (out.length < 4 && v > 0 && ok(v)) out.push(String(v)); }); }
+    return shuffle(out);
+  }
+  function ratioEx_(a, b) { const g = gcdTk_(a, b); return (a / g) + ':' + (b / g); }
+  // 🎓 線分の比・面積比（中3）
+  function genExamRatioArea3() {
+    const C = 'examRatioArea3';
+    const pat = randInt(0, 4);
+    let m = randInt(1, 4), n = randInt(1, 4);
+    while (gcdTk_(m, n) !== 1 || m === n) { m = randInt(1, 4); n = randInt(1, 4); }
+    if (pat === 0) {
+      const b = (m + n) * randInt(2, 5), ans = b * m / (m + n);
+      return { category: C, question: `三角形ABCで、辺AB上に点Dを AD:DB = ${m}:${n} となるようにとり、Dを通り辺BCに平行な直線と辺ACとの交点をEとします。BC = ${b}cm のとき、DEの長さは何cmですか。`, answer: String(ans),
+        choices: chEx_(ans, [b * n / (m + n), b * m / n === Math.round(b * m / n) ? b * m / n : ans + 2, b - ans === ans ? ans + 1 : b - ans]), steps: [`DE∥BC なので △ADE ∽ △ABC`, `相似比は AD:AB = ${m}:${m + n}`, `DE = ${b} × ${m}/${m + n} = ${ans}cm`] };
+    }
+    if (pat === 1) {
+      const S = m * m * randInt(1, 4), big = S * (m + n) * (m + n) / (m * m), ans = big - S;
+      return { category: C, question: `三角形ABCで、辺AB上に点Dを AD:DB = ${m}:${n} となるようにとり、Dを通り辺BCに平行な直線と辺ACとの交点をEとします。三角形ADEの面積が ${S}cm² のとき、四角形DBCEの面積は何cm²ですか。`, answer: String(ans),
+        choices: chEx_(ans, [big, S * n / m === Math.round(S * n / m) ? S * n / m : ans + 3, S * (m + n) / m === Math.round(S * (m + n) / m) ? S * (m + n) / m - S : ans - 2]), steps: [`△ADE ∽ △ABC で、相似比は ${m}:${m + n}`, `面積比は相似比の2乗で ${m * m}:${(m + n) * (m + n)}`, `△ABC = ${S} × ${(m + n) * (m + n)}/${m * m} = ${big}cm²`, `四角形DBCE = ${big} − ${S} = ${ans}cm²`] };
+    }
+    if (pat === 2) {
+      let p = randInt(1, 4), q = randInt(1, 4);
+      while (gcdTk_(p, q) !== 1) { p = randInt(1, 4); q = randInt(1, 4); }
+      const T = (m + n) * (p + q) * randInt(1, 3), abd = T * m / (m + n), ans = abd * p / (p + q);
+      return { category: C, question: `面積が ${T}cm² の三角形ABCがあります。辺BC上に点Dを BD:DC = ${m}:${n}、線分AD上に点Eを AE:ED = ${p}:${q} となるようにとります。三角形ABEの面積は何cm²ですか。`, answer: String(ans),
+        choices: chEx_(ans, [abd, T * p / (p + q), abd - ans === ans ? ans + 2 : abd - ans]), steps: [`高さが同じ三角形の面積の比は、底辺の比と同じ`, `△ABD = ${T} × ${m}/${m + n} = ${abd}cm²（BD:BC = ${m}:${m + n}）`, `△ABE = ${abd} × ${p}/${p + q} = ${ans}cm²（AE:AD = ${p}:${p + q}）`] };
+    }
+    if (pat === 3) {
+      const ans = ratioEx_(m, m + n);
+      return { category: C, question: `平行四辺形ABCDで、辺AD上に点Eを AE:ED = ${m}:${n} となるようにとります。線分BEと対角線ACとの交点をFとするとき、AF:FC を最も簡単な整数の比で答えなさい。`, answer: ans,
+        choices: chEx_(ans, [ratioEx_(m, n), ratioEx_(n, m + n), ratioEx_(m + n, m), ratioEx_(m, m + 2 * n), ratioEx_(m + 1, m + n), ratioEx_(m, m + n + 1), ratioEx_(2 * m + 1, m + n)]), steps: [`AE∥BC なので △AEF ∽ △CBF（ちょうちょ形）`, `AF:FC = AE:CB`, `AD = BC なので AE:BC = ${m}:${m + n}`, `AF:FC = ${ans}`] };
+    }
+    const V = m * m * m * randInt(1, 3), ans = V * n * n * n / (m * m * m);
+    if (m > n) return genExamRatioArea3();
+    return { category: C, question: `相似な2つの立体P、Qがあり、相似比は P:Q = ${m}:${n} です。Pの体積が ${V}cm³ のとき、Qの体積は何cm³ですか。`, answer: String(ans),
+      choices: chEx_(ans, [V * n / m, V * n * n / (m * m), ans * 2]), steps: [`体積比は相似比の3乗`, `${m}³:${n}³ = ${m * m * m}:${n * n * n}`, `Q = ${V} × ${n * n * n}/${m * m * m} = ${ans}cm³`] };
+  }
+  // 🎓 円と相似（中3）
+  function genExamCircleSim3() {
+    const C = 'examCircleSim3';
+    const pat = randInt(0, 4);
+    if (pat === 0) {
+      const a = randInt(4, 16) * 5, ans = 90 - a;
+      if (ans <= 0) return genExamCircleSim3();
+      return { category: C, question: `線分ABを直径とする円Oの周上に点Cがあります。∠CAB = ${a}° のとき、∠ABC は何度ですか。`, answer: String(ans),
+        choices: chEx_(ans, [180 - a, a, 2 * a <= 180 ? 180 - 2 * a : ans + 10]), steps: [`直径に対する円周角は90°なので ∠ACB = 90°`, `∠ABC = 180° − 90° − ${a}° = ${ans}°`] };
+    }
+    if (pat === 1) {
+      const x = randInt(14, 34) * 5, y = randInt(4, Math.floor(x / 10)) * 5, ans = 180 - x;
+      return { category: C, question: `円に内接する四角形ABCDで、∠ABC = ${x}°、∠BAC = ${y}° です。∠ADC は何度ですか。`, answer: String(ans),
+        choices: chEx_(ans, [x, 180 - y, 180 - x - y > 0 ? 180 - x - y : ans + 10]), steps: [`円に内接する四角形の向かい合う角の和は180°`, `∠ADC = 180° − ${x}° = ${ans}°`, `（∠BACは使わない。まどわされないように）`] };
+    }
+    if (pat === 2) {
+      for (let g = 0; g < 80; g++) {
+        const a = randInt(2, 12), b = randInt(2, 12), c = randInt(2, 12);
+        if ((a * b) % c || a * b / c === c) continue;
+        const ans = a * b / c;
+        return { category: C, question: `円の2本の弦ABとCDが、円の内部の点Pで交わっています。PA = ${a}cm、PB = ${b}cm、PC = ${c}cm のとき、PDの長さは何cmですか。`, answer: String(ans),
+          choices: chEx_(ans, [a + b - c > 0 ? a + b - c : ans + 1, c * a / b === Math.round(c * a / b) ? c * a / b : ans + 2, b]), steps: [`△PAC と △PDB で、∠APC = ∠DPB（対頂角）、∠PAC = ∠PDB（弧BCに対する円周角）`, `2組の角がそれぞれ等しいので △PAC ∽ △PDB`, `PA:PD = PC:PB より PA × PB = PC × PD`, `${a} × ${b} = ${c} × PD、PD = ${ans}cm`] };
+      }
+    }
+    if (pat === 3) {
+      for (let g = 0; g < 80; g++) {
+        const pa = randInt(2, 9), ab = randInt(2, 16), pb = pa + ab, sq = pa * pb, t = Math.round(Math.sqrt(sq));
+        if (t * t !== sq) continue;
+        return { category: C, question: `円の外にある点Pから円に接線をひき、接点をTとします。また、Pを通る直線が円と2点A、B（PA < PB）で交わっています。PA = ${pa}cm、AB = ${ab}cm のとき、PTの長さは何cmですか。`, answer: String(t),
+          choices: chEx_(t, [Math.round(Math.sqrt(pa * ab)) === Math.sqrt(pa * ab) ? Math.sqrt(pa * ab) : t + 1, ab, pa + 1 === t ? t + 2 : pa + 1]), steps: [`△PTA と △PBT で、∠P は共通、∠PTA = ∠PBT（接線と弦のつくる角＝円周角）`, `△PTA ∽ △PBT より PT:PB = PA:PT`, `PT² = PA × PB = ${pa} × ${pb} = ${sq}`, `PT = ${t}cm`] };
+      }
+      return genExamCircleSim3();
+    }
+    for (let g = 0; g < 80; g++) {
+      const pa = randInt(2, 8), ab = randInt(2, 10), pc = randInt(2, 10), pb = pa + ab;
+      if ((pa * pb) % pc || pa * pb / pc <= pc || pc === pa) continue;
+      const pd = pa * pb / pc, ans = pd - pc;
+      return { category: C, question: `円の外にある点Pから2本の直線をひき、1本は円と点A、B（PA < PB）で、もう1本は円と点C、D（PC < PD）で交わっています。PA = ${pa}cm、AB = ${ab}cm、PC = ${pc}cm のとき、CDの長さは何cmですか。`, answer: String(ans),
+        choices: chEx_(ans, [pd, ab, pa * ab / pc === Math.round(pa * ab / pc) ? pa * ab / pc : ans + 2]), steps: [`△PAC と △PDB で、∠P は共通、∠PCA = ∠PBD（円に内接する四角形ABDCの外角）`, `△PAC ∽ △PDB より PA × PB = PC × PD`, `${pa} × ${pb} = ${pc} × PD、PD = ${pd}cm`, `CD = ${pd} − ${pc} = ${ans}cm`] };
+    }
+    return genExamCircleSim3();
+  }
+  // 🎓 三平方の定理（空間）（中3）
+  function genExamPythSpace3() {
+    const C = 'examPythSpace3';
+    const pat = randInt(0, 4);
+    if (pat === 0) {
+      const a = randInt(1, 8), b = randInt(1, 8), c = randInt(1, 8), s = a * a + b * b + c * c, ans = rtEx_(s);
+      return { category: C, question: `たて${a}cm、横${b}cm、高さ${c}cmの直方体があります。この直方体の対角線の長さは何cmですか。`, answer: ans,
+        choices: chEx_(ans, [rtEx_(a * a + b * b), String(a + b + c), rtEx_(s + 2), rtEx_(Math.max(2, s - 3)), rtEx_(s + 1), rtEx_(s + 5), String(a + b + c + 1)]), steps: [`底面の対角線の2乗：${a}² + ${b}² = ${a * a + b * b}`, `対角線の2乗：${a * a + b * b} + ${c}² = ${s}`, `対角線 = √${s} = ${ans}cm`] };
+    }
+    if (pat === 1) {
+      for (let g = 0; g < 80; g++) {
+        const a = randInt(1, 6) * 2, l = randInt(a / 2 + 2, 14), h2 = l * l - a * a / 2;
+        if (h2 <= 0) continue;
+        const ans = rtEx_(h2);
+        return { category: C, question: `底面が1辺${a}cmの正方形で、側面の辺（側辺）がすべて${l}cmの正四角錐があります。この正四角錐の高さは何cmですか。`, answer: ans,
+          choices: chEx_(ans, [rtEx_(l * l - a * a / 4), rtEx_(l * l - a * a), rtEx_(l * l + a * a / 2), rtEx_(h2 + 1), rtEx_(h2 + 3), rtEx_(h2 + 2 * a)]), steps: [`底面の対角線は ${a}√2cm、その半分は ${rtEx_(a * a / 2)}cm`, `高さの2乗 = ${l}² − (${rtEx_(a * a / 2)})² = ${l * l} − ${a * a / 2} = ${h2}`, `高さ = ${ans}cm`] };
+      }
+    }
+    if (pat === 2) {
+      const T = pickTk_([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [9, 12, 15], [12, 9, 15], [15, 8, 17]]);
+      const r = T[0], h = T[1], l = T[2], v = r * r * h / 3;
+      if (!Number.isInteger(v)) return genExamPythSpace3();
+      const ans = v + 'π';
+      return { category: C, question: `底面の半径が${r}cm、母線の長さが${l}cmの円錐があります。この円錐の体積は何cm³ですか。（円周率はπ）`, answer: ans,
+        choices: chEx_(ans, [r * r * h + 'π', (r * r * l / 3 === Math.round(r * r * l / 3) ? r * r * l / 3 : r * r * l) + 'π', (r * h * h / 3 === Math.round(r * h * h / 3) ? r * h * h / 3 : v * 2) + 'π', (v + r) + 'π', (v * 3) + 'π']), steps: [`高さの2乗 = ${l}² − ${r}² = ${l * l - r * r}、高さ = ${h}cm`, `体積 = ${r}² × π × ${h} × 1/3 = ${ans}cm³`] };
+    }
+    if (pat === 3) {
+      const ds = [randInt(1, 6), randInt(1, 6), randInt(1, 8)].sort((x, y) => x - y), a = ds[0], b = ds[1], c = ds[2];
+      const best = (a + b) * (a + b) + c * c, ans = rtEx_(best);
+      return { category: C, question: `たて${a}cm、横${b}cm、高さ${c}cmの直方体の箱があります。箱の表面を通って、頂点Aから、Aからいちばん遠い頂点Gまで糸をはります。糸の長さがいちばん短くなるときの長さは何cmですか。`, answer: ans,
+        choices: chEx_(ans, [rtEx_(a * a + b * b + c * c), rtEx_((b + c) * (b + c) + a * a), String(a + b + c), rtEx_((a + c) * (a + c) + b * b), rtEx_(best + 1), rtEx_(best + 4), rtEx_(best + 9)]), steps: [`展開図にして、AとGを直線で結ぶ`, `いちばん長い辺(${c}cm)を、ほかの2辺の和(${a} + ${b} = ${a + b}cm)と組み合わせると最短`, `長さの2乗 = ${a + b}² + ${c}² = ${best}`, `長さ = ${ans}cm`] };
+    }
+    const a = randInt(1, 6) * 2, ans = (a * a / 2) + '√3';
+    return { category: C, question: `1辺${a}cmの立方体ABCD-EFGHを、3つの頂点A、C、Fを通る平面で切ります。切り口の三角形AFCの面積は何cm²ですか。`, answer: ans,
+      choices: chEx_(ans, [fmtRtEx_(a * a, 3), fmtRtEx_(a * a / 4, 3), fmtRtEx_(a * a / 2, 2), fmtRtEx_(a * a, 2)]), steps: [`AF、FC、CAはどれも正方形の対角線で ${a}√2cm → 三角形AFCは正三角形`, `1辺${a}√2の正三角形の高さは ${a}√2 × √3/2 = ${rtEx_(a * a * 6 / 4)}`, `面積 = ${a}√2 × ${rtEx_(a * a * 6 / 4)} ÷ 2 = ${ans}cm²`] };
   }
 
   // 🎓 高校入試：関数 y=ax² と図形（中3）
@@ -22088,7 +22216,7 @@
     return (String(grade || '').charAt(0) === '中') ? WORD_PROBLEM_HP_GAIN_MIDDLE : WORD_PROBLEM_HP_GAIN;
   }
   // 文章題ではないが、同じように❤️HPが貯まる単元(MPは通常どおりの計算式のまま)。
-  const HP_ONLY_CATEGORY_IDS = ['thinkFigureCount5', 'thinkFigureArea6', 'examFuncFig3', 'planeFigureComposite1', 'unitRateWordProblem5', 'coneDevelopment1', 'circleSector6', 'speedApp5', 'decWordProblem4', 'divWordProblem4', 'sumDiffWordProblem4', 'percentWordProblemAdvanced5', 'speedFrac6', 'figureArea5', 'angleApplication2', 'angleApplicationFig2', 'workMeetingPassage6', 'mathSummary456', 'diffFocus4', 'roundEstimateWordProblem4', 'functionTable4', 'volumeRect5', 'figureAreaInverse5', 'baseAmountPercent5', 'patternRelation6', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2', 'decTimes4', 'decDivRound4'];
+  const HP_ONLY_CATEGORY_IDS = ['thinkFigureCount5', 'thinkFigureArea6', 'examFuncFig3', 'examRatioArea3', 'examCircleSim3', 'examPythSpace3', 'planeFigureComposite1', 'unitRateWordProblem5', 'coneDevelopment1', 'circleSector6', 'speedApp5', 'decWordProblem4', 'divWordProblem4', 'sumDiffWordProblem4', 'percentWordProblemAdvanced5', 'speedFrac6', 'figureArea5', 'angleApplication2', 'angleApplicationFig2', 'workMeetingPassage6', 'mathSummary456', 'diffFocus4', 'roundEstimateWordProblem4', 'functionTable4', 'volumeRect5', 'figureAreaInverse5', 'baseAmountPercent5', 'patternRelation6', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2', 'decTimes4', 'decDivRound4'];
   // 連続正解の報酬の種類(2026-11-10 バグ報告#3：ふつうの計算を9問のあと文章題を1問解くと、10問目の文章題の
   // 報酬(50MP・HP)がもらえてしまった)。連続正解の間ずっと同じ種類のときだけ、その種類の特別報酬にする。
   function streakRewardClass_(catId) {
