@@ -37562,6 +37562,8 @@
       return out;
     }
     function decorLookup(key, opts) { return (opts || decorOptions()).find(function (o) { return o.key === key; }) || null; }
+    // 家具の絵：絵文字がない家具(こたつ)は絵(img)を使う(2026-12-27 先生の指示「コタツは、コタツの絵にして」)
+    function furnIc(x) { return x.img ? '<img class="mh-furn-img" src="' + esc(x.img) + '" alt="' + esc(x.name) + '">' : x.icon; }
     function roomHtml(h) {
       var opts = decorOptions();
       var slots = '';
@@ -37570,7 +37572,7 @@
         slots += '<div class="mh-slot' + (o ? ' is-on' : '') + '">' + (o ? '<span class="mh-icon">' + o.icon + '</span><small>' + esc(o.name) + '</small>' : '<small>（あき）</small>') + '</div>';
       }
       var furn = (st.furnitureList || []).filter(function (x) { return (h.furniture || []).indexOf(x.id) !== -1; });
-      var furnH = furn.length ? '<div class="mh-furn-row">' + furn.map(function (x) { return '<div class="mh-furn" title="' + esc(x.name) + '"><span class="mh-furn-ic">' + x.icon + '</span></div>'; }).join('') + '</div>' : '<p class="test-photo-hint">（家具はまだないよ。「🛋️ 家具ショップ」で買えるよ）</p>';
+      var furnH = furn.length ? '<div class="mh-furn-row">' + furn.map(function (x) { return '<div class="mh-furn" title="' + esc(x.name) + '"><span class="mh-furn-ic">' + furnIc(x) + '</span></div>'; }).join('') + '</div>' : '<p class="test-photo-hint">（家具はまだないよ。「🛋️ 家具ショップ」で買えるよ）</p>';
       return '<div class="mh-plate">🪧 <b>' + esc(st.name || '') + '</b> さんの家</div>' + windowHtml(h)
         + '<div class="mh-room mh-' + h.type + '"><p class="mh-room-title">' + (h.type === 'mansion' ? '🏢' : '🏡') + ' あなたの部屋　<small>' + esc(h.pref + h.city) + 'の' + typeLabel(h.type).slice(2) + '</small></p>' + furnH + '<div class="mh-slots">' + slots + '</div></div>';
     }
@@ -37654,7 +37656,7 @@
         h += '<p class="survey-label">🛋️ 家具ショップ</p><p class="test-photo-hint">買った家具は部屋に置かれるよ（引っ越しても持っていける）。豪邸ランキングの点数も上がるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
         (st.furnitureList || []).forEach(function (x) {
           var own = (st.home.furniture || []).indexOf(x.id) !== -1;
-          h += '<div class="mh-town"><div><span class="mh-icon">' + x.icon + '</span> <b>' + esc(x.name) + '</b>　<b class="mh-price">' + x.mp + 'MP</b>　<small>豪華さ+' + x.score + '</small>' + (x.note ? '<br><small>✨ ' + esc(x.note) + '</small>' : '') + '</div>'
+          h += '<div class="mh-town"><div><span class="mh-icon">' + furnIc(x) + '</span> <b>' + esc(x.name) + '</b>　<b class="mh-price">' + x.mp + 'MP</b>　<small>豪華さ+' + x.score + '</small>' + (x.note ? '<br><small>✨ ' + esc(x.note) + '</small>' : '') + '</div>'
             + '<div class="mh-buy"><button type="button" class="ghost-btn" data-mh-furn="' + x.id + '"' + (own ? ' disabled' : '') + '>' + (own ? '持っている' : '買う') + '</button></div></div>';
         });
         h += '</div><button type="button" class="ghost-btn" data-mh-act="furnBack">← 部屋にもどる</button>';
@@ -37743,12 +37745,12 @@
         var sf = loadSession(); if (!sf || !sf.id || !st) return;
         var fx = (st.furnitureList || []).find(function (x) { return x.id === b.getAttribute('data-mh-furn'); }); if (!fx) return;
         if (fx.mp > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + fx.mp + 'MP必要）。'); return; }
-        if (!window.confirm(fx.icon + ' ' + fx.name + 'を' + fx.mp + 'MPで買いますか？')) return;
+        if (!window.confirm((fx.img ? '' : fx.icon + ' ') + fx.name + 'を' + fx.mp + 'MPで買いますか？')) return;
         b.disabled = true;
         apiPost('myhomeFurniture', { id: sf.id, fid: fx.id }).then(function (r) {
           if (!r || !r.ok) { b.disabled = false; window.alert(r && r.error === 'insufficient_points' ? 'MPが足りないよ。' : r && r.error === 'owned' ? 'もう持っているよ。' : '買えませんでした。もう一度ためしてね。'); return; }
           state.points = r.newTotalPoints; saveGameState(state); try { updateGameHud(); } catch (eU) { }
-          st.home = r.home; setKotatsu(st.home); msg = fx.icon + ' ' + esc(fx.name) + 'を部屋に置いたよ！' + (fx.id === 'kotatsu' ? '（明日から、ただいまボーナスがHP+5ふえるよ🍊）' : fx.id === 'bed' ? '（明日から、ただいまボーナスがHP+8ふえるよ🛏️）' : ''); furnView = false;
+          st.home = r.home; setKotatsu(st.home); msg = furnIc(fx) + ' ' + esc(fx.name) + 'を部屋に置いたよ！' + (fx.id === 'kotatsu' ? '（明日から、ただいまボーナスがHP+5ふえるよ🍊）' : fx.id === 'bed' ? '（明日から、ただいまボーナスがHP+8ふえるよ🛏️）' : ''); furnView = false;
           try { playSfx_('correct'); } catch (eP) { }
           render();
         }).catch(function () { b.disabled = false; window.alert('通信に失敗しました。'); });
