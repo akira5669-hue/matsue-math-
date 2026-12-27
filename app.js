@@ -26441,7 +26441,7 @@
     '🐞【直しました(210)】🌅「早起きランキング」ができました（ランキングの中）。朝6:00からスタートで、その日アプリを早く開いた順です。6:00より前に開いてもカウントしません（リクエスト#56）。🎁スットボケAKRに正解すると毎回+2MP（1日のMP上限とは別）になりました（リクエスト#57）。',
     '🐞【直しました(209)】小数のわり算（あまり）の文章題を「できるだけ多くの人に配ったとき、何mあまりますか」に直しました（バグ報告#286）。',
     '🐞【直しました(208)】🏠マイホームの🍊こたつは、ただいまボーナスがHP+1ふえるようにしました（コタツムリの出やすさは前と同じ）。',
-    '🐞【直しました(207)】🏠マイホームに新機能：🔑カギと住所・🪟窓の景色・🪧表札・ただいまボーナス（1日1回HP+10）・🛋️家具ショップ・🏆豪邸ランキング・👋ご近所あいさつ・🎁名物。',
+    '🐞【直しました(207)】🏠マイホームに新機能：🔑カギと住所・🪟窓の景色・🪧表札・ただいまボーナス（1日1回HP+5）・🛋️家具ショップ・🏆豪邸ランキング・👋ご近所あいさつ・🎁名物。',
     '🐞【直しました(206)】🏠マイホーム購入企画（12月27日から）のボタンを、上のメニューのいちばん最初に出すようにしました。',
   ];
   function renderBugFixList_() {
@@ -37537,7 +37537,7 @@
         st.home.tadaimaDone = true;
         if (r.added > 0) {
           state.hp = (Number(state.hp) || 0) + r.added; saveGameState(state); try { syncPointsNow_(s.id); } catch (eS) { } try { updateGameHud(); } catch (eH) { }
-          msg = '🏠 ただいま！おうちでひと休みして <b>HP+' + r.added + '</b>' + (r.kotatsu ? '（🍊こたつで+' + (r.kotatsuHp || 10) + '）' : '') + (r.bed ? '（🛏️ベッドで+' + (r.bedHp || 3) + '）' : '') + '（今のHP ' + state.hp + '）。また明日も帰ってきてね！';
+          msg = '🏠 ただいま！おうちでひと休みして <b>HP+' + r.added + '</b>' + (r.kotatsu ? '（🍊こたつで+' + (r.kotatsuHp || 5) + '）' : '') + (r.bed ? '（🛏️ベッドで+' + (r.bedHp || 8) + '）' : '') + '（今のHP ' + state.hp + '）。また明日も帰ってきてね！';
           try { playSfx_('correct'); } catch (eP) { }
           render();
         }
@@ -37672,7 +37672,7 @@
         var hm = st.home;
         h += '<p class="mh-addr">📮 住所：<b>' + esc(addrText(hm)) + '</b>　<small>' + typeLabel(hm.type) + (hm.tenure === 'rent' ? '（🔑賃貸・家賃は毎月1日に' + hm.rentMp + 'MP）' : '（' + hm.price + 'MPで購入）') + '・豪華さ ' + hm.score + '点</small></p>';
         h += roomHtml(hm);
-        h += '<p class="test-photo-hint">🏠 ただいまボーナス：1日1回、おうちに帰ると HP+' + (st.tadaimaHp || 10) + ((hm.furniture || []).indexOf('kotatsu') !== -1 ? '＋🍊こたつで10' : '') + ((hm.furniture || []).indexOf('bed') !== -1 ? '＋🛏️ベッドで3' : '') + (hm.tadaimaDone ? '（今日はもらったよ）' : '') + '</p>';
+        h += '<p class="test-photo-hint">🏠 ただいまボーナス：1日1回、おうちに帰ると HP+' + (st.tadaimaHp || 5) + ((hm.furniture || []).indexOf('kotatsu') !== -1 ? '＋🍊こたつで5' : '') + ((hm.furniture || []).indexOf('bed') !== -1 ? '＋🛏️ベッドで8' : '') + (hm.tadaimaDone ? '（今日はもらったよ）' : '') + '</p>';
         if (st.greet && st.greet.received && st.greet.received.length) h += '<p class="item-gain-banner">👋 今日あいさつしてくれた人：' + st.greet.received.map(esc).join('、') + '（1人につき+' + (st.greetMp || 1) + 'MP）</p>';
         h += '<div class="mh-buy"><button type="button" class="primary-btn" data-mh-act="decor">🖼️ 飾る物を選ぶ</button><button type="button" class="primary-btn" data-mh-act="furn">🛋️ 家具ショップ</button><button type="button" class="ghost-btn" data-mh-act="rank">🏆 豪邸ランキング</button>'
           + '<button type="button" class="ghost-btn" data-mh-town="' + hm.key + '">👋 ご近所さん</button><button type="button" class="ghost-btn" data-mh-act="move">🚚 引っ越す（' + (hm.tenure === 'rent' ? '賃貸なので売れないよ' : '今の家は' + hm.sellMp + 'MPで売れる') + '）</button></div>';
@@ -37748,7 +37748,7 @@
         apiPost('myhomeFurniture', { id: sf.id, fid: fx.id }).then(function (r) {
           if (!r || !r.ok) { b.disabled = false; window.alert(r && r.error === 'insufficient_points' ? 'MPが足りないよ。' : r && r.error === 'owned' ? 'もう持っているよ。' : '買えませんでした。もう一度ためしてね。'); return; }
           state.points = r.newTotalPoints; saveGameState(state); try { updateGameHud(); } catch (eU) { }
-          st.home = r.home; setKotatsu(st.home); msg = fx.icon + ' ' + esc(fx.name) + 'を部屋に置いたよ！' + (fx.id === 'kotatsu' ? '（明日から、ただいまボーナスがHP+10ふえるよ🍊）' : fx.id === 'bed' ? '（明日から、ただいまボーナスがHP+3ふえるよ🛏️）' : ''); furnView = false;
+          st.home = r.home; setKotatsu(st.home); msg = fx.icon + ' ' + esc(fx.name) + 'を部屋に置いたよ！' + (fx.id === 'kotatsu' ? '（明日から、ただいまボーナスがHP+5ふえるよ🍊）' : fx.id === 'bed' ? '（明日から、ただいまボーナスがHP+8ふえるよ🛏️）' : ''); furnView = false;
           try { playSfx_('correct'); } catch (eP) { }
           render();
         }).catch(function () { b.disabled = false; window.alert('通信に失敗しました。'); });
@@ -37805,7 +37805,7 @@
       var started = d >= MYHOME_START_;
       t.innerHTML = (started ? '🏠【新企画スタート！】<b>マイホーム購入企画</b>が始まったよ！' : '🏠【予告】<b>12月27日（日）から、マイホーム購入企画</b>がスタート！')
         + '<br>全国47都道府県、245の町から、好きなところにマイホームを買えるよ（<b>レベル500以上</b>）。<br>🏙️都市部はマンション、🌾農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は今の地価に合わせて<b>2000〜12000MP</b>。<br>🖼️買うと自分の部屋が持てて、持っている武器や宝石、レアキャラのフィギュアを飾れるよ（飾っても使える）。<br>🚚1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。👥みんながどの町に住んでいるかも見られるよ。'
-        + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+10）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+10・ベッドはHP+3）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！<br>🏝️<b>海外の別荘</b>：世界制覇（世界一周1周）＋レベル1000以上で、日本に家がある人は、海外に別荘も買えるよ（1000〜30000MP）！'
+        + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+5）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+5・ベッドはHP+8）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！<br>🏝️<b>海外の別荘</b>：世界制覇（世界一周1周）＋レベル1000以上で、日本に家がある人は、海外に別荘も買えるよ（1000〜30000MP）！'
         + (started ? '<br>上の「🏠マイホーム」ボタンから見てね！' : '');
       if (bb) bb.hidden = !started;
     }
