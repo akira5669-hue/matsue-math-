@@ -37570,7 +37570,7 @@
         slots += '<div class="mh-slot' + (o ? ' is-on' : '') + '">' + (o ? '<span class="mh-icon">' + o.icon + '</span><small>' + esc(o.name) + '</small>' : '<small>（あき）</small>') + '</div>';
       }
       var furn = (st.furnitureList || []).filter(function (x) { return (h.furniture || []).indexOf(x.id) !== -1; });
-      var furnH = furn.length ? '<div class="mh-furn-row">' + furn.map(function (x) { return '<span title="' + esc(x.name) + '">' + x.icon + '</span>'; }).join('') + '</div>' : '<p class="test-photo-hint">（家具はまだないよ。「🛋️ 家具ショップ」で買えるよ）</p>';
+      var furnH = furn.length ? '<div class="mh-furn-row">' + furn.map(function (x) { return '<div class="mh-furn" title="' + esc(x.name) + '"><span class="mh-furn-ic">' + x.icon + '</span></div>'; }).join('') + '</div>' : '<p class="test-photo-hint">（家具はまだないよ。「🛋️ 家具ショップ」で買えるよ）</p>';
       return '<div class="mh-plate">🪧 <b>' + esc(st.name || '') + '</b> さんの家</div>' + windowHtml(h)
         + '<div class="mh-room mh-' + h.type + '"><p class="mh-room-title">' + (h.type === 'mansion' ? '🏢' : '🏡') + ' あなたの部屋　<small>' + esc(h.pref + h.city) + 'の' + typeLabel(h.type).slice(2) + '</small></p>' + furnH + '<div class="mh-slots">' + slots + '</div></div>';
     }
