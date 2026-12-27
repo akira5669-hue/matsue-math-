@@ -3128,13 +3128,13 @@
     { id: 'thinkFigureCount5', label: '🧠思考力：図形の規則・数え上げ（小5）', gen: genThinkFigureCount5, defaultOff: true, addedDate: '2026-12-21' },
     { id: 'thinkAgeWork6', label: '🧠思考力：年齢算・仕事算・ニュートン算（小6）', gen: genThinkAgeWork6, defaultOff: true, addedDate: '2026-12-21' },
     { id: 'thinkFigureArea6', label: '🧠思考力：面積・長さのくふう（小6）', gen: genThinkFigureArea6, defaultOff: true, addedDate: '2026-12-21' },
-    { id: 'examFuncFig3', label: '🎓高校入試：関数 y=ax² と図形（中3）', gen: genExamFuncFig3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
-    { id: 'examProb3', label: '🎓高校入試：確率（中3）', gen: genExamProb3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
-    { id: 'examPattern3', label: '🎓高校入試：規則性（中3）', gen: genExamPattern3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'examFuncFig3', label: '🎓高校入試：関数 y=ax² と図形（中3）', gen: exFig_(genExamFuncFig3), defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'examProb3', label: '🎓高校入試：確率（中3）', gen: exFig_(genExamProb3), defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'examPattern3', label: '🎓高校入試：規則性（中3）', gen: exFig_(genExamPattern3), defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
     { id: 'examEqWord3', label: '🎓高校入試：方程式の文章題（中3）', gen: genExamEqWord3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
-    { id: 'examRatioArea3', label: '🎓高校入試：線分の比・面積比（中3）', gen: genExamRatioArea3, defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
-    { id: 'examCircleSim3', label: '🎓高校入試：円と相似（中3）', gen: genExamCircleSim3, defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
-    { id: 'examPythSpace3', label: '🎓高校入試：三平方の定理・空間図形（中3）', gen: genExamPythSpace3, defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
+    { id: 'examRatioArea3', label: '🎓高校入試：線分の比・面積比（中3）', gen: exFig_(genExamRatioArea3), defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
+    { id: 'examCircleSim3', label: '🎓高校入試：円と相似（中3）', gen: exFig_(genExamCircleSim3), defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
+    { id: 'examPythSpace3', label: '🎓高校入試：三平方の定理・空間図形（中3）', gen: exFig_(genExamPythSpace3), defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
     // √タイムアタックの練習用(2026-12-21 先生の指示：タイムをはからず、ふつうの問題として練習。まずは00001だけ)
     { id: 'sqtSquarePrac3', label: '√練習：2乗（1²〜20²）（中3）', gen: genSqtSquarePrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
     { id: 'sqtRootPrac3', label: '√練習：ルートを簡単に（√1〜√64）（中3）', gen: genSqtRootPrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
@@ -12429,6 +12429,228 @@
   }
 
   // 🎓 高校入試(ハイレベル図形)：塾でよく教える「技」を使う問題(2026-12-27 先生の指示。問題は本から写さず、数字を毎回変えて作る)。今は00001だけ。
+  // 🎓 高校入試の問題に図をつける(2026-12-28 先生の指示：文章だけでなく図もいっしょに出す)。
+  // 各問題は fig(SVG) を持ち、exFig_ で questionHtml(図＋問題文)にする。図は形を分かりやすくするためのもので、長さは正確ではない。
+  const EXF_ = {
+    open(w, h) { return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block;margin:0 auto 8px;max-width:100%" font-family="sans-serif">'; },
+    r(v) { return Math.round(v * 10) / 10; },
+    L(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; },
+    ln(a, b, o) { o = o || {}; return '<line x1="' + EXF_.r(a[0]) + '" y1="' + EXF_.r(a[1]) + '" x2="' + EXF_.r(b[0]) + '" y2="' + EXF_.r(b[1]) + '" stroke="' + (o.c || '#1c2127') + '" stroke-width="' + (o.w || 2) + '"' + (o.d ? ' stroke-dasharray="5 4"' : '') + '/>'; },
+    pg(pts, fill, o) { o = o || {}; return '<polygon points="' + pts.map(function (p) { return EXF_.r(p[0]) + ',' + EXF_.r(p[1]); }).join(' ') + '" fill="' + (fill || 'none') + '" stroke="' + (o.c || '#1c2127') + '" stroke-width="' + (o.w == null ? 2 : o.w) + '"' + (o.d ? ' stroke-dasharray="5 4"' : '') + '/>'; },
+    ci(c, r, o) { o = o || {}; return '<circle cx="' + EXF_.r(c[0]) + '" cy="' + EXF_.r(c[1]) + '" r="' + EXF_.r(r) + '" fill="' + (o.f || 'none') + '" stroke="' + (o.c || '#1c2127') + '" stroke-width="' + (o.w || 2) + '"/>'; },
+    dot(p, c) { return '<circle cx="' + EXF_.r(p[0]) + '" cy="' + EXF_.r(p[1]) + '" r="3" fill="' + (c || '#1c2127') + '"/>'; },
+    tx(p, s, o) { o = o || {}; return '<text x="' + EXF_.r(p[0]) + '" y="' + EXF_.r(p[1]) + '" font-size="' + (o.s || 15) + '" font-weight="' + (o.n ? 'normal' : 'bold') + '" fill="' + (o.c || '#1c2127') + '" text-anchor="middle" dominant-baseline="middle">' + escHtml(String(s)) + '</text>'; },
+    // 点pの名前を、図の中心cenから外側に少しはなして書く
+    lab(p, s, cen, k) { const dx = p[0] - cen[0], dy = p[1] - cen[1], d = Math.sqrt(dx * dx + dy * dy) || 1, kk = k || 14; return EXF_.tx([p[0] + dx / d * kk, p[1] + dy / d * kk], s); },
+    // 辺の長さなどを、辺のまん中から外側に書く
+    edge(a, b, s, cen, k) { const m = EXF_.L(a, b, 0.5); return EXF_.lab(m, s, cen, k || 14).replace('font-size="15" font-weight="bold" fill="#1c2127"', 'font-size="13" font-weight="normal" fill="#b45309"'); },
+    cen(pts) { let x = 0, y = 0; pts.forEach(function (p) { x += p[0]; y += p[1]; }); return [x / pts.length, y / pts.length]; },
+    cross(a, b, c, d) { const d1 = [b[0] - a[0], b[1] - a[1]], d2 = [d[0] - c[0], d[1] - c[1]], den = d1[0] * d2[1] - d1[1] * d2[0]; const t = ((c[0] - a[0]) * d2[1] - (c[1] - a[1]) * d2[0]) / den; return [a[0] + d1[0] * t, a[1] + d1[1] * t]; },
+    on(c, r, deg) { const t = deg * Math.PI / 180; return [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]; },
+    // 直方体：たて(奥行き)a・横b・高さc。上の面ABCD(Aが手前左)、下の面EFGH(EはAの下)
+    box(a, b, c, o) {
+      o = o || {};
+      const mx = Math.max(a, b, c), k = 120 / mx, W = 30 + b * k, H = 25 + c * k, D = (18 + a * k) * 0.55;
+      const x0 = 30, y0 = 20 + D;
+      const P = { A: [x0, y0], B: [x0 + W, y0], C: [x0 + W + D, y0 - D], D: [x0 + D, y0 - D] };
+      P.E = [P.A[0], P.A[1] + H]; P.F = [P.B[0], P.B[1] + H]; P.G = [P.C[0], P.C[1] + H]; P.H = [P.D[0], P.D[1] + H];
+      const w = x0 + W + D + 40, h = y0 + H + 34;
+      let s = '';
+      [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['E', 'F'], ['F', 'G'], ['A', 'E'], ['B', 'F'], ['C', 'G']].forEach(function (e) { s += EXF_.ln(P[e[0]], P[e[1]]); });
+      [['D', 'H'], ['H', 'E'], ['H', 'G']].forEach(function (e) { s += EXF_.ln(P[e[0]], P[e[1]], { d: true, c: '#888', w: 1.5 }); });
+      return { P: P, w: w, h: h, s: s, cen: EXF_.cen([P.A, P.B, P.C, P.D, P.E, P.F, P.G, P.H]) };
+    },
+  };
+  function exFig_(gen) {
+    return function () {
+      const q = gen();
+      if (q && q.fig && !q.questionHtml) { q.questionHtml = q.fig + '<span style="display:block">' + escHtml(q.question) + '</span>'; }
+      if (q) delete q.fig;
+      return q;
+    };
+  }
+  // 三角形ABC(Aが上)
+  function exTri_() { return { A: [150, 22], B: [30, 192], C: [272, 192] }; }
+  function exFigRatio_(pat, v) {
+    const L = EXF_.L, ln = EXF_.ln, lab = EXF_.lab;
+    if (pat === 0 || pat === 1) {
+      const T = exTri_(), t = v.m / (v.m + v.n), D = L(T.A, T.B, t), E = L(T.A, T.C, t), cen = EXF_.cen([T.A, T.B, T.C]);
+      let s = EXF_.open(300, 225);
+      if (pat === 1) s += EXF_.pg([T.A, D, E], '#fde68a', { w: 0 }) + EXF_.pg([D, T.B, T.C, E], '#bfdbfe', { w: 0 });
+      s += EXF_.pg([T.A, T.B, T.C]) + ln(D, E);
+      s += lab(T.A, 'A', cen) + lab(T.B, 'B', cen) + lab(T.C, 'C', cen) + EXF_.tx([D[0] - 14, D[1]], 'D') + EXF_.tx([E[0] + 14, E[1]], 'E');
+      s += EXF_.edge(T.A, D, v.m, [T.C[0], D[1] - 30]) + EXF_.edge(D, T.B, v.n, [T.C[0], D[1]]);
+      if (pat === 0) s += EXF_.edge(T.B, T.C, v.b + 'cm', cen, 12);
+      else s += EXF_.tx(EXF_.cen([T.A, D, E]), v.S + 'cm²', { s: 12, n: true });
+      return s + '</svg>';
+    }
+    if (pat === 2) {
+      const T = exTri_(), D = L(T.B, T.C, v.m / (v.m + v.n)), E = L(T.A, D, v.p / (v.p + v.q)), cen = EXF_.cen([T.A, T.B, T.C]);
+      let s = EXF_.open(300, 225) + EXF_.pg([T.A, T.B, E], '#fde68a', { w: 0 }) + EXF_.pg([T.A, T.B, T.C]) + ln(T.A, D) + ln(T.B, E);
+      s += lab(T.A, 'A', cen) + lab(T.B, 'B', cen) + lab(T.C, 'C', cen) + EXF_.tx([D[0], D[1] + 14], 'D') + EXF_.tx([E[0] + 13, E[1] - 4], 'E');
+      s += EXF_.tx([(T.B[0] + D[0]) / 2, 212], v.m, { s: 13, n: true, c: '#b45309' }) + EXF_.tx([(D[0] + T.C[0]) / 2, 212], v.n, { s: 13, n: true, c: '#b45309' });
+      return s + '</svg>';
+    }
+    if (pat === 3) {
+      const A = [80, 30], Dd = [285, 30], B = [20, 180], C = [225, 180], E = L(A, Dd, v.m / (v.m + v.n)), F = EXF_.cross(B, E, A, C), cen = [152, 105];
+      let s = EXF_.open(310, 215) + EXF_.pg([A, B, C, Dd]) + ln(A, C) + ln(B, E);
+      s += lab(A, 'A', cen) + lab(B, 'B', cen) + lab(C, 'C', cen) + lab(Dd, 'D', cen) + EXF_.tx([E[0], E[1] - 13], 'E') + EXF_.tx([F[0] + 4, F[1] + 15], 'F') + EXF_.dot(F);
+      s += EXF_.tx([(A[0] + E[0]) / 2, 16], v.m, { s: 13, n: true, c: '#b45309' }) + EXF_.tx([(E[0] + Dd[0]) / 2, 16], v.n, { s: 13, n: true, c: '#b45309' });
+      return s + '</svg>';
+    }
+    // 相似な立体P・Q(立方体の形でかく)
+    const cube = function (x, sz, name) {
+      const yb = 225, dp = sz * 0.4, A = [x, yb - sz], B = [x + sz, yb - sz], C = [x + sz + dp, yb - sz - dp], D = [x + dp, yb - sz - dp], E = [x, yb], F = [x + sz, yb], G = [x + sz + dp, yb - dp], H = [x + dp, yb - dp];
+      let s = EXF_.pg([A, B, F, E]) + EXF_.ln(A, D) + EXF_.ln(D, C) + EXF_.ln(B, C) + EXF_.ln(C, G) + EXF_.ln(F, G);
+      s += EXF_.ln(D, H, { d: true, c: '#888', w: 1.5 }) + EXF_.ln(H, E, { d: true, c: '#888', w: 1.5 }) + EXF_.ln(H, G, { d: true, c: '#888', w: 1.5 });
+      return s + EXF_.tx([x + sz / 2, yb + 18], name);
+    };
+    const sP = 30 + 22 * v.m, sQ = 30 + 22 * v.n;
+    return EXF_.open(40 + sP * 1.4 + sQ * 1.4 + 20, 255) + cube(15, sP, 'P') + cube(40 + sP * 1.4, sQ, 'Q') + '</svg>';
+  }
+  function exFigCircle_(pat, v) {
+    const O = [150, 118], R = 88, on = function (d) { return EXF_.on(O, R, d); }, ln = EXF_.ln, lab = EXF_.lab;
+    let s;
+    if (pat === 0) {
+      const A = on(180), B = on(0), C = on(-62);
+      s = EXF_.open(300, 230) + EXF_.ci(O, R) + EXF_.pg([A, B, C]) + EXF_.dot(O) + EXF_.tx([O[0], O[1] + 14], 'O');
+      s += lab(A, 'A', O) + lab(B, 'B', O) + lab(C, 'C', O) + EXF_.tx([A[0] + 34, A[1] - 9], v.a + '°', { s: 13, c: '#dc2626' });
+      return s + '</svg>';
+    }
+    if (pat === 1) {
+      const A = on(222), B = on(140), C = on(25), D = on(300), cen = O;
+      s = EXF_.open(300, 230) + EXF_.ci(O, R) + EXF_.pg([A, B, C, D]) + ln(A, C);
+      s += lab(A, 'A', cen) + lab(B, 'B', cen) + lab(C, 'C', cen) + lab(D, 'D', cen);
+      s += EXF_.tx(EXF_.L(B, O, 0.22), v.x + '°', { s: 13, c: '#dc2626' }) + EXF_.tx([A[0] + 4, A[1] + 26], v.y + '°', { s: 13, c: '#dc2626' });
+      return s + '</svg>';
+    }
+    if (pat === 2) {
+      const A = on(195), B = on(15), C = on(245), D = on(95), P = EXF_.cross(A, B, C, D);
+      s = EXF_.open(300, 230) + EXF_.ci(O, R) + ln(A, B) + ln(C, D) + EXF_.dot(P);
+      s += lab(A, 'A', O) + lab(B, 'B', O) + lab(C, 'C', O) + lab(D, 'D', O) + EXF_.tx([P[0] + 13, P[1] + 12], 'P');
+      s += EXF_.tx([(A[0] + P[0]) / 2, (A[1] + P[1]) / 2 - 10], v.a, { s: 13, n: true, c: '#b45309' }) + EXF_.tx([(B[0] + P[0]) / 2, (B[1] + P[1]) / 2 - 10], v.b, { s: 13, n: true, c: '#b45309' }) + EXF_.tx([(C[0] + P[0]) / 2 - 11, (C[1] + P[1]) / 2], v.c, { s: 13, n: true, c: '#b45309' });
+      return s + '</svg>';
+    }
+    // 円の外の点P(左)。円は右がわ
+    const O2 = [215, 118], R2 = 72, P = [22, 150];
+    const hits = function (dir) { // Pからdir方向の直線と円の交点(近い順)
+      const fx = P[0] - O2[0], fy = P[1] - O2[1], b = fx * dir[0] + fy * dir[1], c = fx * fx + fy * fy - R2 * R2, dd = Math.sqrt(Math.max(0, b * b - c));
+      return [[P[0] + dir[0] * (-b - dd), P[1] + dir[1] * (-b - dd)], [P[0] + dir[0] * (-b + dd), P[1] + dir[1] * (-b + dd)]];
+    };
+    const unit = function (to) { const dx = to[0] - P[0], dy = to[1] - P[1], d = Math.sqrt(dx * dx + dy * dy); return [dx / d, dy / d]; };
+    s = EXF_.open(310, 230) + EXF_.ci(O2, R2) + EXF_.dot(P) + EXF_.tx([P[0] - 4, P[1] + 15], 'P');
+    const AB = hits(unit([O2[0], O2[1] + 20]));
+    s += ln(P, AB[1]) + EXF_.tx([AB[0][0] - 2, AB[0][1] + 15], 'A') + EXF_.tx([AB[1][0] + 12, AB[1][1] + 6], 'B');
+    if (pat === 3) {
+      const dx = O2[0] - P[0], dy = O2[1] - P[1], d = Math.sqrt(dx * dx + dy * dy), al = Math.acos(R2 / d), ph = Math.atan2(P[1] - O2[1], P[0] - O2[0]) + al;
+      const T = [O2[0] + R2 * Math.cos(ph), O2[1] + R2 * Math.sin(ph)];
+      s += ln(P, EXF_.L(P, T, 1.15)) + EXF_.dot(T) + EXF_.tx([T[0] - 2, T[1] - 13], 'T');
+      s += EXF_.tx([(P[0] + AB[0][0]) / 2, (P[1] + AB[0][1]) / 2 + 12], v.pa, { s: 13, n: true, c: '#b45309' }) + EXF_.tx([(AB[0][0] + AB[1][0]) / 2, (AB[0][1] + AB[1][1]) / 2 + 12], v.ab, { s: 13, n: true, c: '#b45309' });
+    } else {
+      const CD = hits(unit([O2[0] - 10, O2[1] - 45]));
+      s += ln(P, CD[1]) + EXF_.tx([CD[0][0] - 4, CD[0][1] - 13], 'C') + EXF_.tx([CD[1][0] + 10, CD[1][1] - 8], 'D');
+      s += EXF_.tx([(P[0] + AB[0][0]) / 2, (P[1] + AB[0][1]) / 2 + 12], v.pa, { s: 13, n: true, c: '#b45309' }) + EXF_.tx([(AB[0][0] + AB[1][0]) / 2, (AB[0][1] + AB[1][1]) / 2 + 12], v.ab, { s: 13, n: true, c: '#b45309' })
+        + EXF_.tx([(P[0] + CD[0][0]) / 2, (P[1] + CD[0][1]) / 2 - 12], v.pc, { s: 13, n: true, c: '#b45309' });
+    }
+    return s + '</svg>';
+  }
+  function exFigPyth_(pat, v) {
+    const ln = EXF_.ln;
+    if (pat === 0 || pat === 3) {
+      const b = EXF_.box(v.a, v.b, v.c), P = b.P;
+      let s = EXF_.open(b.w, b.h) + b.s;
+      if (pat === 0) s += ln(P.A, P.G, { c: '#dc2626', d: true });
+      else { const M = EXF_.L(P.B, P.F, v.a / (v.a + v.b)); s += ln(P.A, M, { c: '#dc2626' }) + ln(M, P.G, { c: '#dc2626' }); }
+      s += EXF_.lab(P.A, 'A', b.cen) + EXF_.lab(P.G, 'G', b.cen);
+      s += EXF_.edge(P.E, P.F, v.b + 'cm', b.cen) + EXF_.edge(P.F, P.G, v.a + 'cm', b.cen) + EXF_.edge(P.B, P.F, v.c + 'cm', [P.A[0], P.B[1] + 30], 18);
+      return s + '</svg>';
+    }
+    if (pat === 4) {
+      const b = EXF_.box(1, 1, 1), P = b.P;
+      let s = EXF_.open(b.w, b.h) + EXF_.pg([P.A, P.F, P.C], '#fecaca', { c: '#dc2626' }) + b.s + EXF_.pg([P.A, P.F, P.C], 'none', { c: '#dc2626' });
+      'ABCDEFGH'.split('').forEach(function (k) { s += EXF_.lab(P[k], k, b.cen, 12); });
+      return s + '</svg>';
+    }
+    if (pat === 1) {
+      const A = [40, 190], B = [200, 190], C = [260, 145], D = [100, 145], H = EXF_.cen([A, B, C, D]), O = [H[0], 25];
+      let s = EXF_.open(300, 220) + ln(A, B) + ln(B, C) + ln(C, D, { d: true, c: '#888', w: 1.5 }) + ln(D, A, { d: true, c: '#888', w: 1.5 });
+      s += ln(O, A) + ln(O, B) + ln(O, C) + ln(O, D, { d: true, c: '#888', w: 1.5 }) + ln(O, H, { d: true, c: '#dc2626' }) + ln(A, C, { d: true, c: '#888', w: 1 }) + EXF_.dot(H);
+      s += EXF_.edge(A, B, v.a + 'cm', [A[0] + 80, 150]) + EXF_.edge(O, C, v.l + 'cm', [100, 110]) + EXF_.tx([H[0] - 22, (O[1] + H[1]) / 2], '高さ', { s: 12, n: true, c: '#dc2626' });
+      return s + '</svg>';
+    }
+    // 円錐
+    const C0 = [150, 180], rx = 85, ry = 22, O = [150, 28], L0 = [C0[0] - rx, C0[1]], R0 = [C0[0] + rx, C0[1]];
+    let s = EXF_.open(300, 220);
+    s += '<path d="M' + L0[0] + ' ' + L0[1] + ' A' + rx + ' ' + ry + ' 0 0 0 ' + R0[0] + ' ' + R0[1] + '" fill="none" stroke="#1c2127" stroke-width="2"/>';
+    s += '<path d="M' + L0[0] + ' ' + L0[1] + ' A' + rx + ' ' + ry + ' 0 0 1 ' + R0[0] + ' ' + R0[1] + '" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    s += ln(O, L0) + ln(O, R0) + ln(O, C0, { d: true, c: '#dc2626' }) + ln(C0, R0, { d: true, c: '#888', w: 1.5 }) + EXF_.dot(C0);
+    s += EXF_.tx([(C0[0] + R0[0]) / 2, C0[1] - 9], v.r + 'cm', { s: 13, n: true, c: '#b45309' }) + EXF_.edge(O, R0, v.l + 'cm', C0) + EXF_.tx([C0[0] - 20, (O[1] + C0[1]) / 2 + 10], '高さ', { s: 12, n: true, c: '#dc2626' });
+    return s + '</svg>';
+  }
+  // y = ax² のグラフ(A・Bの点、直線AB、三角形OAB)
+  function exFigFunc_(v) {
+    const W = 300, Hh = 240, ox = 150, oy = 215, xm = Math.max(Math.abs(v.p), Math.abs(v.q || 0), 1) + 1, kx = 125 / xm;
+    const ymax = v.a * xm * xm, ky = Math.min(kx * 6, 190 / Math.max(ymax, 0.5));
+    const X = function (x) { return ox + x * kx; }, Y = function (y) { return oy - y * ky; }, P = function (x, y) { return [X(x), Y(y)]; };
+    let s = EXF_.open(W, Hh);
+    s += '<line x1="8" y1="' + oy + '" x2="' + (W - 8) + '" y2="' + oy + '" stroke="#555" stroke-width="1.5"/><line x1="' + ox + '" y1="' + (Hh - 4) + '" x2="' + ox + '" y2="10" stroke="#555" stroke-width="1.5"/>';
+    s += EXF_.tx([W - 14, oy - 10], 'x', { s: 13 }) + EXF_.tx([ox + 12, 16], 'y', { s: 13 }) + EXF_.tx([ox - 10, oy + 12], 'O', { s: 13 });
+    let d = '';
+    for (let i = 0; i <= 60; i++) { const x = -xm + 2 * xm * i / 60, y = v.a * x * x; if (Y(y) < 6) continue; d += (d ? ' L' : 'M') + EXF_.r(X(x)) + ' ' + EXF_.r(Y(y)); }
+    s += '<path d="' + d + '" fill="none" stroke="#2563eb" stroke-width="2.2"/>';
+    const A = P(v.p, v.a * v.p * v.p);
+    if (v.q != null) {
+      const B = P(v.q, v.a * v.q * v.q);
+      if (v.tri) s += EXF_.pg([[ox, oy], A, B], '#fde68a', { w: 1.5 });
+      if (v.line) { const t1 = -0.25, t2 = 1.25; s += EXF_.ln(EXF_.L(A, B, t1), EXF_.L(A, B, t2), { c: '#dc2626' }); }
+      s += EXF_.dot(B) + EXF_.tx([B[0] + 12, B[1] - 6], 'B') + '<line x1="' + EXF_.r(B[0]) + '" y1="' + EXF_.r(B[1]) + '" x2="' + EXF_.r(B[0]) + '" y2="' + oy + '" stroke="#999" stroke-dasharray="3 3"/>' + EXF_.tx([B[0], oy + 12], v.q, { s: 12, n: true });
+    }
+    s += EXF_.dot(A) + EXF_.tx([A[0] - 12, A[1] - 6], v.q != null ? 'A' : '') + '<line x1="' + EXF_.r(A[0]) + '" y1="' + EXF_.r(A[1]) + '" x2="' + EXF_.r(A[0]) + '" y2="' + oy + '" stroke="#999" stroke-dasharray="3 3"/>' + EXF_.tx([A[0], oy + 12], v.p, { s: 12, n: true });
+    if (v.q == null) s += EXF_.tx([A[0] + 4, A[1] - 12], '(' + v.p + ', ' + v.yp + ')', { s: 12, n: true });
+    return s + '</svg>';
+  }
+  // 規則性の図(碁石・タイルのならび方の例)
+  function exFigPattern_(pat, v) {
+    const st = function (x, y, c) { return '<circle cx="' + x + '" cy="' + y + '" r="6" fill="' + (c || '#1c2127') + '"/>'; };
+    let s;
+    if (pat === 0) {
+      const n = 5, g = 18; s = EXF_.open(300, 140);
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i === 0 || j === 0 || i === n - 1 || j === n - 1) s += st(40 + j * g, 25 + i * g);
+      s += EXF_.tx([220, 60], '（例）1辺に5個', { s: 13, n: true }) + EXF_.tx([220, 82], 'のときは16個', { s: 13, n: true });
+      return s + '</svg>';
+    }
+    if (pat === 2) {
+      s = EXF_.open(300, 130);
+      for (let r = 1; r <= 5; r++) for (let k = 0; k < r; k++) s += st(80 - (r - 1) * 9 + k * 18, 16 + (r - 1) * 18);
+      s += EXF_.tx([150, 120], '1段目・2段目・3段目…（図は5段目まで）', { s: 12, n: true }).replace('text-anchor="middle"', 'text-anchor="middle"');
+      return s + '</svg>';
+    }
+    if (pat === 3) {
+      s = EXF_.open(320, 150); let x = 10;
+      for (let n = 1; n <= 4; n++) {
+        for (let i = 0; i < n; i++) for (let j = 0; j < n + 2; j++) s += st(x + 8 + j * 12, 18 + i * 12, '#1c2127');
+        s += EXF_.tx([x + 8 + (n + 1) * 6, 130], n + '番目', { s: 12, n: true });
+        x += (n + 2) * 12 + 14;
+      }
+      return s + '</svg>';
+    }
+    // タイルの数が d 個ずつふえる(1〜3番目)
+    s = EXF_.open(320, 150);
+    const sq = 12;
+    for (let n = 0; n < 3; n++) {
+      const cnt = v.a + v.d * n, x0 = 10 + n * 105, cols = 6;
+      for (let k = 0; k < cnt; k++) s += '<rect x="' + (x0 + (k % cols) * (sq + 2)) + '" y="' + (14 + Math.floor(k / cols) * (sq + 2)) + '" width="' + sq + '" height="' + sq + '" fill="#93c5fd" stroke="#1e3a8a"/>';
+      s += EXF_.tx([x0 + 40, 132], (n + 1) + '番目：' + cnt + '個', { s: 12, n: true });
+    }
+    return s + '</svg>';
+  }
+  // 袋の中の玉
+  function exFigBag_(r, w) {
+    let s = EXF_.open(260, 130) + '<path d="M60 30 Q40 120 130 122 Q220 120 200 30 Z" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>';
+    const all = []; for (let i = 0; i < r; i++) all.push('#ef4444'); for (let i = 0; i < w; i++) all.push('#ffffff');
+    all.forEach(function (c, i) { s += '<circle cx="' + (82 + (i % 5) * 24) + '" cy="' + (60 + Math.floor(i / 5) * 26) + '" r="10" fill="' + c + '" stroke="#555" stroke-width="1.5"/>'; });
+    return s + '</svg>';
+  }
   function rtEx_(n) { const s = sqtSimplify_(n); return sqtFmt_(s.a, s.b); }
   function fmtRtEx_(c, r) { return (c === 1 ? '' : String(c)) + '√' + r; }
   // 選択肢：0・マイナス・√の中がマイナスのものは使わず、足りなければ近い数でうめる
@@ -12449,29 +12671,29 @@
     while (gcdTk_(m, n) !== 1 || m === n) { m = randInt(1, 4); n = randInt(1, 4); }
     if (pat === 0) {
       const b = (m + n) * randInt(2, 5), ans = b * m / (m + n);
-      return { category: C, question: `三角形ABCで、辺AB上に点Dを AD:DB = ${m}:${n} となるようにとり、Dを通り辺BCに平行な直線と辺ACとの交点をEとします。BC = ${b}cm のとき、DEの長さは何cmですか。`, answer: String(ans),
+      return { category: C, fig: exFigRatio_(0, { m, n, b }), question: `三角形ABCで、辺AB上に点Dを AD:DB = ${m}:${n} となるようにとり、Dを通り辺BCに平行な直線と辺ACとの交点をEとします。BC = ${b}cm のとき、DEの長さは何cmですか。`, answer: String(ans),
         choices: chEx_(ans, [b * n / (m + n), b * m / n === Math.round(b * m / n) ? b * m / n : ans + 2, b - ans === ans ? ans + 1 : b - ans]), steps: [`DE∥BC なので △ADE ∽ △ABC`, `相似比は AD:AB = ${m}:${m + n}`, `DE = ${b} × ${m}/${m + n} = ${ans}cm`] };
     }
     if (pat === 1) {
       const S = m * m * randInt(1, 4), big = S * (m + n) * (m + n) / (m * m), ans = big - S;
-      return { category: C, question: `三角形ABCで、辺AB上に点Dを AD:DB = ${m}:${n} となるようにとり、Dを通り辺BCに平行な直線と辺ACとの交点をEとします。三角形ADEの面積が ${S}cm² のとき、四角形DBCEの面積は何cm²ですか。`, answer: String(ans),
+      return { category: C, fig: exFigRatio_(1, { m, n, S }), question: `三角形ABCで、辺AB上に点Dを AD:DB = ${m}:${n} となるようにとり、Dを通り辺BCに平行な直線と辺ACとの交点をEとします。三角形ADEの面積が ${S}cm² のとき、四角形DBCEの面積は何cm²ですか。`, answer: String(ans),
         choices: chEx_(ans, [big, S * n / m === Math.round(S * n / m) ? S * n / m : ans + 3, S * (m + n) / m === Math.round(S * (m + n) / m) ? S * (m + n) / m - S : ans - 2]), steps: [`△ADE ∽ △ABC で、相似比は ${m}:${m + n}`, `面積比は相似比の2乗で ${m * m}:${(m + n) * (m + n)}`, `△ABC = ${S} × ${(m + n) * (m + n)}/${m * m} = ${big}cm²`, `四角形DBCE = ${big} − ${S} = ${ans}cm²`] };
     }
     if (pat === 2) {
       let p = randInt(1, 4), q = randInt(1, 4);
       while (gcdTk_(p, q) !== 1) { p = randInt(1, 4); q = randInt(1, 4); }
       const T = (m + n) * (p + q) * randInt(1, 3), abd = T * m / (m + n), ans = abd * p / (p + q);
-      return { category: C, question: `面積が ${T}cm² の三角形ABCがあります。辺BC上に点Dを BD:DC = ${m}:${n}、線分AD上に点Eを AE:ED = ${p}:${q} となるようにとります。三角形ABEの面積は何cm²ですか。`, answer: String(ans),
+      return { category: C, fig: exFigRatio_(2, { m, n, p, q }), question: `面積が ${T}cm² の三角形ABCがあります。辺BC上に点Dを BD:DC = ${m}:${n}、線分AD上に点Eを AE:ED = ${p}:${q} となるようにとります。三角形ABEの面積は何cm²ですか。`, answer: String(ans),
         choices: chEx_(ans, [abd, T * p / (p + q), abd - ans === ans ? ans + 2 : abd - ans]), steps: [`高さが同じ三角形の面積の比は、底辺の比と同じ`, `△ABD = ${T} × ${m}/${m + n} = ${abd}cm²（BD:BC = ${m}:${m + n}）`, `△ABE = ${abd} × ${p}/${p + q} = ${ans}cm²（AE:AD = ${p}:${p + q}）`] };
     }
     if (pat === 3) {
       const ans = ratioEx_(m, m + n);
-      return { category: C, question: `平行四辺形ABCDで、辺AD上に点Eを AE:ED = ${m}:${n} となるようにとります。線分BEと対角線ACとの交点をFとするとき、AF:FC を最も簡単な整数の比で答えなさい。`, answer: ans,
+      return { category: C, fig: exFigRatio_(3, { m, n }), question: `平行四辺形ABCDで、辺AD上に点Eを AE:ED = ${m}:${n} となるようにとります。線分BEと対角線ACとの交点をFとするとき、AF:FC を最も簡単な整数の比で答えなさい。`, answer: ans,
         choices: chEx_(ans, [ratioEx_(m, n), ratioEx_(n, m + n), ratioEx_(m + n, m), ratioEx_(m, m + 2 * n), ratioEx_(m + 1, m + n), ratioEx_(m, m + n + 1), ratioEx_(2 * m + 1, m + n)]), steps: [`AE∥BC なので △AEF ∽ △CBF（ちょうちょ形）`, `AF:FC = AE:CB`, `AD = BC なので AE:BC = ${m}:${m + n}`, `AF:FC = ${ans}`] };
     }
     const V = m * m * m * randInt(1, 3), ans = V * n * n * n / (m * m * m);
     if (m > n) return genExamRatioArea3();
-    return { category: C, question: `相似な2つの立体P、Qがあり、相似比は P:Q = ${m}:${n} です。Pの体積が ${V}cm³ のとき、Qの体積は何cm³ですか。`, answer: String(ans),
+    return { category: C, fig: exFigRatio_(4, { m, n }), question: `相似な2つの立体P、Qがあり、相似比は P:Q = ${m}:${n} です。Pの体積が ${V}cm³ のとき、Qの体積は何cm³ですか。`, answer: String(ans),
       choices: chEx_(ans, [V * n / m, V * n * n / (m * m), ans * 2]), steps: [`体積比は相似比の3乗`, `${m}³:${n}³ = ${m * m * m}:${n * n * n}`, `Q = ${V} × ${n * n * n}/${m * m * m} = ${ans}cm³`] };
   }
   // 🎓 円と相似（中3）
@@ -12481,12 +12703,12 @@
     if (pat === 0) {
       const a = randInt(4, 16) * 5, ans = 90 - a;
       if (ans <= 0) return genExamCircleSim3();
-      return { category: C, question: `線分ABを直径とする円Oの周上に点Cがあります。∠CAB = ${a}° のとき、∠ABC は何度ですか。`, answer: String(ans),
+      return { category: C, fig: exFigCircle_(0, { a }), question: `線分ABを直径とする円Oの周上に点Cがあります。∠CAB = ${a}° のとき、∠ABC は何度ですか。`, answer: String(ans),
         choices: chEx_(ans, [180 - a, a, 2 * a <= 180 ? 180 - 2 * a : ans + 10]), steps: [`直径に対する円周角は90°なので ∠ACB = 90°`, `∠ABC = 180° − 90° − ${a}° = ${ans}°`] };
     }
     if (pat === 1) {
       const x = randInt(14, 34) * 5, y = randInt(4, Math.floor(x / 10)) * 5, ans = 180 - x;
-      return { category: C, question: `円に内接する四角形ABCDで、∠ABC = ${x}°、∠BAC = ${y}° です。∠ADC は何度ですか。`, answer: String(ans),
+      return { category: C, fig: exFigCircle_(1, { x, y }), question: `円に内接する四角形ABCDで、∠ABC = ${x}°、∠BAC = ${y}° です。∠ADC は何度ですか。`, answer: String(ans),
         choices: chEx_(ans, [x, 180 - y, 180 - x - y > 0 ? 180 - x - y : ans + 10]), steps: [`円に内接する四角形の向かい合う角の和は180°`, `∠ADC = 180° − ${x}° = ${ans}°`, `（∠BACは使わない。まどわされないように）`] };
     }
     if (pat === 2) {
@@ -12494,7 +12716,7 @@
         const a = randInt(2, 12), b = randInt(2, 12), c = randInt(2, 12);
         if ((a * b) % c || a * b / c === c) continue;
         const ans = a * b / c;
-        return { category: C, question: `円の2本の弦ABとCDが、円の内部の点Pで交わっています。PA = ${a}cm、PB = ${b}cm、PC = ${c}cm のとき、PDの長さは何cmですか。`, answer: String(ans),
+        return { category: C, fig: exFigCircle_(2, { a, b, c }), question: `円の2本の弦ABとCDが、円の内部の点Pで交わっています。PA = ${a}cm、PB = ${b}cm、PC = ${c}cm のとき、PDの長さは何cmですか。`, answer: String(ans),
           choices: chEx_(ans, [a + b - c > 0 ? a + b - c : ans + 1, c * a / b === Math.round(c * a / b) ? c * a / b : ans + 2, b]), steps: [`△PAC と △PDB で、∠APC = ∠DPB（対頂角）、∠PAC = ∠PDB（弧BCに対する円周角）`, `2組の角がそれぞれ等しいので △PAC ∽ △PDB`, `PA:PD = PC:PB より PA × PB = PC × PD`, `${a} × ${b} = ${c} × PD、PD = ${ans}cm`] };
       }
     }
@@ -12502,7 +12724,7 @@
       for (let g = 0; g < 80; g++) {
         const pa = randInt(2, 9), ab = randInt(2, 16), pb = pa + ab, sq = pa * pb, t = Math.round(Math.sqrt(sq));
         if (t * t !== sq) continue;
-        return { category: C, question: `円の外にある点Pから円に接線をひき、接点をTとします。また、Pを通る直線が円と2点A、B（PA < PB）で交わっています。PA = ${pa}cm、AB = ${ab}cm のとき、PTの長さは何cmですか。`, answer: String(t),
+        return { category: C, fig: exFigCircle_(3, { pa, ab }), question: `円の外にある点Pから円に接線をひき、接点をTとします。また、Pを通る直線が円と2点A、B（PA < PB）で交わっています。PA = ${pa}cm、AB = ${ab}cm のとき、PTの長さは何cmですか。`, answer: String(t),
           choices: chEx_(t, [Math.round(Math.sqrt(pa * ab)) === Math.sqrt(pa * ab) ? Math.sqrt(pa * ab) : t + 1, ab, pa + 1 === t ? t + 2 : pa + 1]), steps: [`△PTA と △PBT で、∠P は共通、∠PTA = ∠PBT（接線と弦のつくる角＝円周角）`, `△PTA ∽ △PBT より PT:PB = PA:PT`, `PT² = PA × PB = ${pa} × ${pb} = ${sq}`, `PT = ${t}cm`] };
       }
       return genExamCircleSim3();
@@ -12511,7 +12733,7 @@
       const pa = randInt(2, 8), ab = randInt(2, 10), pc = randInt(2, 10), pb = pa + ab;
       if ((pa * pb) % pc || pa * pb / pc <= pc || pc === pa) continue;
       const pd = pa * pb / pc, ans = pd - pc;
-      return { category: C, question: `円の外にある点Pから2本の直線をひき、1本は円と点A、B（PA < PB）で、もう1本は円と点C、D（PC < PD）で交わっています。PA = ${pa}cm、AB = ${ab}cm、PC = ${pc}cm のとき、CDの長さは何cmですか。`, answer: String(ans),
+      return { category: C, fig: exFigCircle_(4, { pa, ab, pc }), question: `円の外にある点Pから2本の直線をひき、1本は円と点A、B（PA < PB）で、もう1本は円と点C、D（PC < PD）で交わっています。PA = ${pa}cm、AB = ${ab}cm、PC = ${pc}cm のとき、CDの長さは何cmですか。`, answer: String(ans),
         choices: chEx_(ans, [pd, ab, pa * ab / pc === Math.round(pa * ab / pc) ? pa * ab / pc : ans + 2]), steps: [`△PAC と △PDB で、∠P は共通、∠PCA = ∠PBD（円に内接する四角形ABDCの外角）`, `△PAC ∽ △PDB より PA × PB = PC × PD`, `${pa} × ${pb} = ${pc} × PD、PD = ${pd}cm`, `CD = ${pd} − ${pc} = ${ans}cm`] };
     }
     return genExamCircleSim3();
@@ -12522,7 +12744,7 @@
     const pat = randInt(0, 4);
     if (pat === 0) {
       const a = randInt(1, 8), b = randInt(1, 8), c = randInt(1, 8), s = a * a + b * b + c * c, ans = rtEx_(s);
-      return { category: C, question: `たて${a}cm、横${b}cm、高さ${c}cmの直方体があります。この直方体の対角線の長さは何cmですか。`, answer: ans,
+      return { category: C, fig: exFigPyth_(0, { a, b, c }), question: `たて${a}cm、横${b}cm、高さ${c}cmの直方体があります。この直方体の対角線の長さは何cmですか。`, answer: ans,
         choices: chEx_(ans, [rtEx_(a * a + b * b), String(a + b + c), rtEx_(s + 2), rtEx_(Math.max(2, s - 3)), rtEx_(s + 1), rtEx_(s + 5), String(a + b + c + 1)]), steps: [`底面の対角線の2乗：${a}² + ${b}² = ${a * a + b * b}`, `対角線の2乗：${a * a + b * b} + ${c}² = ${s}`, `対角線 = √${s} = ${ans}cm`] };
     }
     if (pat === 1) {
@@ -12530,7 +12752,7 @@
         const a = randInt(1, 6) * 2, l = randInt(a / 2 + 2, 14), h2 = l * l - a * a / 2;
         if (h2 <= 0) continue;
         const ans = rtEx_(h2);
-        return { category: C, question: `底面が1辺${a}cmの正方形で、側面の辺（側辺）がすべて${l}cmの正四角錐があります。この正四角錐の高さは何cmですか。`, answer: ans,
+        return { category: C, fig: exFigPyth_(1, { a, l }), question: `底面が1辺${a}cmの正方形で、側面の辺（側辺）がすべて${l}cmの正四角錐があります。この正四角錐の高さは何cmですか。`, answer: ans,
           choices: chEx_(ans, [rtEx_(l * l - a * a / 4), rtEx_(l * l - a * a), rtEx_(l * l + a * a / 2), rtEx_(h2 + 1), rtEx_(h2 + 3), rtEx_(h2 + 2 * a)]), steps: [`底面の対角線は ${a}√2cm、その半分は ${rtEx_(a * a / 2)}cm`, `高さの2乗 = ${l}² − (${rtEx_(a * a / 2)})² = ${l * l} − ${a * a / 2} = ${h2}`, `高さ = ${ans}cm`] };
       }
     }
@@ -12539,17 +12761,17 @@
       const r = T[0], h = T[1], l = T[2], v = r * r * h / 3;
       if (!Number.isInteger(v)) return genExamPythSpace3();
       const ans = v + 'π';
-      return { category: C, question: `底面の半径が${r}cm、母線の長さが${l}cmの円錐があります。この円錐の体積は何cm³ですか。（円周率はπ）`, answer: ans,
+      return { category: C, fig: exFigPyth_(2, { r, l }), question: `底面の半径が${r}cm、母線の長さが${l}cmの円錐があります。この円錐の体積は何cm³ですか。（円周率はπ）`, answer: ans,
         choices: chEx_(ans, [r * r * h + 'π', (r * r * l / 3 === Math.round(r * r * l / 3) ? r * r * l / 3 : r * r * l) + 'π', (r * h * h / 3 === Math.round(r * h * h / 3) ? r * h * h / 3 : v * 2) + 'π', (v + r) + 'π', (v * 3) + 'π']), steps: [`高さの2乗 = ${l}² − ${r}² = ${l * l - r * r}、高さ = ${h}cm`, `体積 = ${r}² × π × ${h} × 1/3 = ${ans}cm³`] };
     }
     if (pat === 3) {
       const ds = [randInt(1, 6), randInt(1, 6), randInt(1, 8)].sort((x, y) => x - y), a = ds[0], b = ds[1], c = ds[2];
       const best = (a + b) * (a + b) + c * c, ans = rtEx_(best);
-      return { category: C, question: `たて${a}cm、横${b}cm、高さ${c}cmの直方体の箱があります。箱の表面を通って、頂点Aから、Aからいちばん遠い頂点Gまで糸をはります。糸の長さがいちばん短くなるときの長さは何cmですか。`, answer: ans,
+      return { category: C, fig: exFigPyth_(3, { a, b, c }), question: `たて${a}cm、横${b}cm、高さ${c}cmの直方体の箱があります。箱の表面を通って、頂点Aから、Aからいちばん遠い頂点Gまで糸をはります。糸の長さがいちばん短くなるときの長さは何cmですか。`, answer: ans,
         choices: chEx_(ans, [rtEx_(a * a + b * b + c * c), rtEx_((b + c) * (b + c) + a * a), String(a + b + c), rtEx_((a + c) * (a + c) + b * b), rtEx_(best + 1), rtEx_(best + 4), rtEx_(best + 9)]), steps: [`展開図にして、AとGを直線で結ぶ`, `いちばん長い辺(${c}cm)を、ほかの2辺の和(${a} + ${b} = ${a + b}cm)と組み合わせると最短`, `長さの2乗 = ${a + b}² + ${c}² = ${best}`, `長さ = ${ans}cm`] };
     }
     const a = randInt(1, 6) * 2, ans = (a * a / 2) + '√3';
-    return { category: C, question: `1辺${a}cmの立方体ABCD-EFGHを、3つの頂点A、C、Fを通る平面で切ります。切り口の三角形AFCの面積は何cm²ですか。`, answer: ans,
+    return { category: C, fig: exFigPyth_(4, {}), question: `1辺${a}cmの立方体ABCD-EFGHを、3つの頂点A、C、Fを通る平面で切ります。切り口の三角形AFCの面積は何cm²ですか。`, answer: ans,
       choices: chEx_(ans, [fmtRtEx_(a * a, 3), fmtRtEx_(a * a / 4, 3), fmtRtEx_(a * a / 2, 2), fmtRtEx_(a * a, 2)]), steps: [`AF、FC、CAはどれも正方形の対角線で ${a}√2cm → 三角形AFCは正三角形`, `1辺${a}√2の正三角形の高さは ${a}√2 × √3/2 = ${rtEx_(a * a * 6 / 4)}`, `面積 = ${a}√2 × ${rtEx_(a * a * 6 / 4)} ÷ 2 = ${ans}cm²`] };
   }
 
@@ -12565,14 +12787,14 @@
       const fx = A.s === '1' ? 'y = x²' : `y = ${A.s}x²`;
       const head = `関数 ${fx} のグラフ上に、x座標が ${p} の点A と x座標が ${q} の点B があります。`;
       const pat = randInt(0, 3);
-      if (pat === 0) return { category: C, question: head + `直線ABの式を y = mx + n とするとき、n（直線ABの切片）の値を求めなさい。`, answer: String(icpt),
+      if (pat === 0) return { category: C, fig: exFigFunc_({ a: A.v, p, q, line: true }), question: head + `直線ABの式を y = mx + n とするとき、n（直線ABの切片）の値を求めなさい。`, answer: String(icpt),
         choices: buildChoices(icpt, [-icpt, slope, yp]), steps: [`A(${p}, ${yp})、B(${q}, ${yq})`, `傾き m = (${yq} − ${yp}) ÷ (${q} − (${p})) = ${slope}`, `y = ${slope === 1 ? '' : slope === -1 ? '−' : slope}x + n に B を代入：${yq} = ${slope} × ${q} + n`, `n = ${icpt}`] };
-      if (pat === 1) return { category: C, question: head + `原点をOとするとき、三角形OABの面積を求めなさい。`, answer: String(area),
+      if (pat === 1) return { category: C, fig: exFigFunc_({ a: A.v, p, q, line: true, tri: true }), question: head + `原点をOとするとき、三角形OABの面積を求めなさい。`, answer: String(area),
         choices: buildChoices(area, [area * 2, icpt * q, Math.abs(icpt * p)]), steps: [`直線ABの切片は ${icpt}（直線とy軸の交点を C(0, ${icpt}) とする）`, `△OAB = △OAC + △OBC = ${icpt} × ${-p} ÷ 2 + ${icpt} × ${q} ÷ 2`, `= ${icpt} × ${q - p} ÷ 2 = ${area}`] };
-      if (pat === 2) return { category: C, question: `関数 ${fx} について、x の値が ${p} から ${q} まで増加するときの変化の割合を求めなさい。`, answer: String(slope),
+      if (pat === 2) return { category: C, fig: exFigFunc_({ a: A.v, p, q }), question: `関数 ${fx} について、x の値が ${p} から ${q} まで増加するときの変化の割合を求めなさい。`, answer: String(slope),
         choices: buildChoices(slope, [yq - yp, A.v * (q - p), -slope]), steps: [`x = ${p} のとき y = ${yp}、x = ${q} のとき y = ${yq}`, `変化の割合 = (${yq} − ${yp}) ÷ (${q} − (${p})) = ${slope}`] };
       const den = p * p, num = yp; // y = a x² が (p, yp) を通る → a = yp / p²
-      return { category: C, question: `関数 y = ax² のグラフが点(${p}, ${yp})を通るとき、a の値を求めなさい。`, answer: fracTk_(num, den),
+      return { category: C, fig: exFigFunc_({ a: A.v, p, yp, q: null }), question: `関数 y = ax² のグラフが点(${p}, ${yp})を通るとき、a の値を求めなさい。`, answer: fracTk_(num, den),
         choices: buildChoicesFromSet(fracTk_(num, den), [fracTk_(den, num), String(yp / -p === Math.round(yp / -p) ? yp / -p : yp), fracTk_(num * 2, den)]), steps: [`${yp} = a × (${p})²`, `${yp} = ${den}a`, `a = ${fracTk_(num, den)}`] };
     }
     return genExamFuncFig3();
@@ -12602,8 +12824,8 @@
     if (pat === 3) {
       const r = randInt(2, 5), w = randInt(1, 4), n = r + w, tot = n * (n - 1) / 2;
       const both = Math.random() < 0.5, cnt = both ? r * (r - 1) / 2 : r * w;
-      return mk(`袋の中に赤玉が${r}個、白玉が${w}個入っています。この中から同時に2個取り出すとき、${both ? '2個とも赤玉' : '赤玉と白玉が1個ずつ'}である確率を求めなさい。`, cnt, tot,
-        [`玉に番号をつけると、2個の取り出し方は ${n} × ${n - 1} ÷ 2 = ${tot}通り`, both ? `赤玉2個の取り出し方は ${r} × ${r - 1} ÷ 2 = ${cnt}通り` : `赤1個・白1個の取り出し方は ${r} × ${w} = ${cnt}通り`, `${cnt}/${tot} = ${fracTk_(cnt, tot)}`]);
+      return Object.assign({ fig: exFigBag_(r, w) }, mk(`袋の中に赤玉が${r}個、白玉が${w}個入っています。この中から同時に2個取り出すとき、${both ? '2個とも赤玉' : '赤玉と白玉が1個ずつ'}である確率を求めなさい。`, cnt, tot,
+        [`玉に番号をつけると、2個の取り出し方は ${n} × ${n - 1} ÷ 2 = ${tot}通り`, both ? `赤玉2個の取り出し方は ${r} × ${r - 1} ÷ 2 = ${cnt}通り` : `赤1個・白1個の取り出し方は ${r} × ${w} = ${cnt}通り`, `${cnt}/${tot} = ${fracTk_(cnt, tot)}`]));
     }
     const k = randInt(0, 2);
     const t = [{ q: '3回とも表', c: 1 }, { q: 'ちょうど2回表', c: 3 }, { q: '少なくとも1回は表', c: 7 }][k];
@@ -12628,28 +12850,28 @@
     const pat = randInt(0, 4);
     if (pat === 0) {
       const n = randInt(8, 30), ans = 4 * n - 4;
-      return { category: C, question: `碁石を、1辺に${n}個ずつ並ぶように正方形の形に並べます（正方形のまわりだけに並べ、中には置きません）。碁石は全部で何個いりますか。`, answer: String(ans),
+      return { category: C, fig: exFigPattern_(0, {}), question: `碁石を、1辺に${n}個ずつ並ぶように正方形の形に並べます（正方形のまわりだけに並べ、中には置きません）。碁石は全部で何個いりますか。`, answer: String(ans),
         choices: buildChoices(ans, [4 * n, n * n, 4 * n - 2]), steps: [`4辺 × ${n}個 = ${4 * n}個 だと、4つの角を2回ずつ数えている`, `${4 * n} − 4 = ${ans}個`] };
     }
     if (pat === 1) {
       const a = randInt(2, 5), d = randInt(2, 4), n = randInt(20, 60), ans = a + d * (n - 1);
-      return { category: C, question: `ある図形の列で、1番目は${a}個、2番目は${a + d}個、3番目は${a + 2 * d}個、…と、タイルの数が同じ数ずつふえていきます。${n}番目の図形のタイルは何個ですか。`, answer: String(ans),
+      return { category: C, fig: exFigPattern_(1, { a, d }), question: `ある図形の列で、1番目は${a}個、2番目は${a + d}個、3番目は${a + 2 * d}個、…と、タイルの数が同じ数ずつふえていきます。${n}番目の図形のタイルは何個ですか。`, answer: String(ans),
         choices: buildChoices(ans, [a + d * n, d * n, a * n]), steps: [`${d}個ずつふえるので、n番目は ${a} + ${d}(n − 1) = ${d}n + ${a - d}`, `n = ${n} を代入：${ans}個`] };
     }
     if (pat === 2) {
       const n = randInt(10, 30), ans = n * (n + 1) / 2;
-      return { category: C, question: `碁石を、1段目に1個、2段目に2個、3段目に3個、…と三角形の形に並べていきます。${n}段目まで並べたとき、碁石は全部で何個ですか。`, answer: String(ans),
+      return { category: C, fig: exFigPattern_(2, {}), question: `碁石を、1段目に1個、2段目に2個、3段目に3個、…と三角形の形に並べていきます。${n}段目まで並べたとき、碁石は全部で何個ですか。`, answer: String(ans),
         choices: buildChoices(ans, [n * n, n * (n - 1) / 2, n * (n + 1)]), steps: [`1 + 2 + … + ${n}`, `= ${n} × (${n} + 1) ÷ 2 = ${ans}個`] };
     }
     if (pat === 3) {
       const n = randInt(8, 20), ans = n * n + 2 * n;
-      return { category: C, question: `ある規則で碁石を並べた図形で、1番目は3個、2番目は8個、3番目は15個、4番目は24個です。この規則で並べると、${n}番目の図形の碁石は何個ですか。`, answer: String(ans),
+      return { category: C, fig: exFigPattern_(3, {}), question: `ある規則で碁石を並べた図形で、1番目は3個、2番目は8個、3番目は15個、4番目は24個です。この規則で並べると、${n}番目の図形の碁石は何個ですか。`, answer: String(ans),
         choices: buildChoices(ans, [n * n, ans - 1, 3 + 5 * (n - 1)]), steps: [`3 = 1×3、8 = 2×4、15 = 3×5、24 = 4×6 なので、n番目は n(n + 2)個`, `${n} × ${n + 2} = ${ans}個`] };
     }
     const a = randInt(1, 5), d = randInt(2, 5), lim = randInt(8, 30) * 10;
     const n = Math.floor((lim - a) / d) + 2; // a + d(n−1) > lim となる最小の n
     let nn = 1; while (a + d * (nn - 1) <= lim) nn++;
-    return { category: C, question: `1番目が${a}個、2番目が${a + d}個、3番目が${a + 2 * d}個、…と${d}個ずつふえていく図形の列があります。タイルの数がはじめて${lim}個をこえるのは何番目ですか。`, answer: String(nn),
+    return { category: C, fig: exFigPattern_(4, { a, d }), question: `1番目が${a}個、2番目が${a + d}個、3番目が${a + 2 * d}個、…と${d}個ずつふえていく図形の列があります。タイルの数がはじめて${lim}個をこえるのは何番目ですか。`, answer: String(nn),
       choices: buildChoices(nn, [nn - 1, nn + 1, Math.round(lim / d)]), steps: [`n番目は ${a} + ${d}(n − 1)個`, `${a} + ${d}(n − 1) > ${lim} を満たす最小の n`, `n = ${nn}（${nn}番目は ${a + d * (nn - 1)}個）`] };
   }
 
