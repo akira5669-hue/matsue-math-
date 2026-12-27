@@ -22127,6 +22127,7 @@
   // ゲットできる(斬鉄剣と同様、確実ではなく確率ドロップ)。
   const SUTOBOKE_CHANCE = 0.05;
   const SUTOBOKE_ITEM_DROP_CHANCE = 1 / 10;
+  const SUTOBOKE_BONUS_MP_ = 2; // リクエスト#57：正解すると毎回+2MP(上限とは別)
   // いいねAKRを撃破した時、5分の1の確率で斬鉄剣をゲットできる。
   const IINE_ITEM_DROP_CHANCE = 1 / 5;
   // イヌダは期間限定キャラ(2026-07-30〜2026-08-31)。この期間だけ出現する。
@@ -24763,11 +24764,21 @@
         // 答えたあとは「出現！」ではなく名前だけ出す(2026-11-10 バグ報告#8)。
         // 今の敵とは別に、文章題でたまに出てくるおまけのレアキャラだと分かるようにする(バグ報告#267)
         const sutobokeTag = `<span class="rare-badge">✨${RARE_TYPES.sutoboke.name}✨</span><small>（文章題にたまに出てくるおまけのキャラ）</small> `;
+        // リクエスト#57(2026-12-27 先生の指示)：スットボケAKRに正解すると毎回+2MP(1日のMP上限とは別)。🔒の単元ではなし。
+        let stbMpHtml_ = '';
+        let stbFrozen_ = false; try { stbFrozen_ = !state.trainingActive && rewardFreezeActive_() && isRewardFrozenCategory_(catId); } catch (eSf) { }
+        if (!stbFrozen_ && !state.trainingActive) {
+          const tdS = todayKey();
+          if (state.pointsDate !== tdS) { state.pointsDate = tdS; state.pointsToday = 0; state.pointsTodayCalc = 0; state.pointsTodayWord = 0; state.pointsTodayScience = 0; state.pointsTodayBonus = 0; state.curseBonusToday = 0; state.pointsTodayNews = 0; state.pointsTodaySakuzu = 0; }
+          state.points = (Number(state.points) || 0) + SUTOBOKE_BONUS_MP_;
+          state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + SUTOBOKE_BONUS_MP_;
+          stbMpHtml_ = `<div class="item-gain-banner">🎁 スットボケAKRボーナス +${SUTOBOKE_BONUS_MP_}MP（1日のMP上限とは別）</div>`;
+        }
         if (!state.items.includes(SPECIAL_ITEM_SUTOBOKE_SWORD) && Math.random() < SUTOBOKE_ITEM_DROP_CHANCE) {
           state.items.push(SPECIAL_ITEM_SUTOBOKE_SWORD);
-          sutobokeHtml = `<div class="enemy-quote-banner">${sutobokeTag}${RARE_TYPES.sutoboke.lines.defeat}</div><div class="item-gain-banner">⚔️ スペシャルアイテム「スットボケの剣」を手に入れた！⚔️</div>`;
+          sutobokeHtml = `<div class="enemy-quote-banner">${sutobokeTag}${RARE_TYPES.sutoboke.lines.defeat}</div><div class="item-gain-banner">⚔️ スペシャルアイテム「スットボケの剣」を手に入れた！⚔️</div>` + stbMpHtml_;
         } else {
-          sutobokeHtml = `<div class="enemy-quote-banner">${sutobokeTag}${RARE_TYPES.sutoboke.lines.defeat}</div>`;
+          sutobokeHtml = `<div class="enemy-quote-banner">${sutobokeTag}${RARE_TYPES.sutoboke.lines.defeat}</div>` + stbMpHtml_;
         }
       }
       saveGameState(state);
@@ -26423,6 +26434,7 @@
     '🐞【直しました(203)】「これまでに直したバグ」の件数と番号がずれていたので、いちばん最初の1件に①の番号をつけました。🐞バグ報告の「どこで起きた？」から、終わったアメリカ横断を外して、「四国88ヶ所めぐり」と「射的」を足しました。',
     '🐞【直しました(204)】💰今日のMPで、まだの行（⬜）をタップすると、その画面（ガチャ・理科・作図・計算パズルなど）へ行けるようにしました（リクエストありがとう！）。',
     '🐞【直しました(205)】上のメニューのボタンが多すぎて分かりにくかったので、よく使うボタン（🔬理科・💰今日のMP・🎰ガチャ・期間のイベント・🏪なんでも屋・🌍世界制覇・🗾都道府県制覇）だけ出すようにしました。ほかのボタンは「📂 ほかのメニュー」を押すと出てきます（リクエストありがとう！）。',
+    '🐞【直しました(210)】🌅「早起きランキング」ができました（ランキングの中）。朝6:00からスタートで、その日アプリを早く開いた順です。6:00より前に開いてもカウントしません（リクエスト#56）。🎁スットボケAKRに正解すると毎回+2MP（1日のMP上限とは別）になりました（リクエスト#57）。',
     '🐞【直しました(209)】小数のわり算（あまり）の文章題を「できるだけ多くの人に配ったとき、何mあまりますか」に直しました（バグ報告#286）。',
     '🐞【直しました(208)】🏠マイホームの🍊こたつは、ただいまボーナスがHP+1ふえるようにしました（コタツムリの出やすさは前と同じ）。',
     '🐞【直しました(207)】🏠マイホームに新機能：🔑カギと住所・🪟窓の景色・🪧表札・ただいまボーナス（1日1回HP+10）・🛋️家具ショップ・🏆豪邸ランキング・👋ご近所あいさつ・🎁名物。',
@@ -26975,6 +26987,7 @@
     window.alert('🎉 ' + clearedText + mpText + (hpBonusAwarded > 0 ? '+' + hpBonusAwarded + 'HP獲得！' : ''));
     if (id) syncPointsNow_(id);
     if (typeof earlyBirdCheck_ === 'function') earlyBirdCheck_(); // 🌅 早起きボーナス(ログインしたとき)
+    if (typeof earlyRiseCheck_ === 'function') earlyRiseCheck_(); // 🌅 早起きランキング(ログインしたとき)
     try { applyXmasTheme_(); } catch (eXm2) { }
   }
 
@@ -28911,7 +28924,7 @@
     els.rankingTabReading.setAttribute('aria-selected', String(mode === 'reading'));
     els.rankingHpHint.hidden = mode !== 'hp';
     // 💎宝石・⚔️アイテム・🌍世界一周(2026-11-28)
-    [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt']].forEach(function (p) {
+    [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt'], ['rankingTabEarly', 'early']].forEach(function (p) {
       var t = document.getElementById(p[0]); if (!t) return;
       t.classList.toggle('is-active', mode === p[1]); t.setAttribute('aria-selected', String(mode === p[1]));
     });
@@ -28944,6 +28957,24 @@
       }).catch(function () {
         els.rankingSummary.textContent = '読み込みに失敗しました。';
       });
+      return;
+    }
+    // 🌅早起きランキング(リクエスト#56、2026-12-27 先生の指示：6:00からスタート、それより前はカウントしない)
+    if (mode === 'early') {
+      els.rankingChallengeElementary.hidden = true; els.rankingChallengeMiddle.hidden = true; els.rankingList.hidden = false; els.rankingNearby.hidden = true;
+      apiPost('earlyRiseRanking', { id: session.id }).then(function (res) {
+        if (currentRankingMode_ !== 'early') return;
+        if (!res || !res.ok) { els.rankingSummary.textContent = '読み込みに失敗しました。'; return; }
+        els.rankingTitle.textContent = '🌅 早起きランキング（本日・上位30位）';
+        var row = function (r) { return rankingRowHtml({ rank: r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank, nickname: escHtml(r.name), isYou: r.me, detail: '🕕 ' + escHtml(r.time) }, 'early'); };
+        var t = res.today;
+        els.rankingSummary.textContent = '朝6:00からスタート！その日、アプリを早く開いた順だよ（6:00より前に開いてもカウントしないよ。お昼12:00まで記録）。\n今日：' + t.total + '人' + (t.mine ? '／あなたは' + t.mine.rank + '位（' + t.mine.time + '）' : '');
+        els.rankingSummary.style.whiteSpace = 'pre-line';
+        var h = t.top.length ? t.top.map(row).join('') : '<p class="test-photo-hint">今日はまだだれもいないよ。明日の朝6:00からがんばろう！</p>';
+        if (t.mine && t.mine.rank > t.top.length) h += row(t.mine);
+        if (res.yesterday && res.yesterday.top.length) h += '<p class="ranking-nearby-title">🌄 きのうの早起きトップ3</p>' + res.yesterday.top.map(row).join('');
+        els.rankingList.innerHTML = h;
+      }).catch(function () { els.rankingSummary.textContent = '読み込みに失敗しました。'; });
       return;
     }
     if (mode === 'hyakuMasu') {
@@ -36858,7 +36889,7 @@
   els.rankingTabPoints.addEventListener('click', function () { selectRankingMode('points'); });
   els.rankingTabGrade.addEventListener('click', function () { selectRankingMode('grade'); });
   els.rankingTabHp.addEventListener('click', function () { selectRankingMode('hp'); });
-  [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt']].forEach(function (p) {
+  [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt'], ['rankingTabEarly', 'early']].forEach(function (p) {
     var t = document.getElementById(p[0]); if (t) t.addEventListener('click', function () { selectRankingMode(p[1]); });
   });
   els.rankingTabChallenge.addEventListener('click', function () { selectRankingMode('challenge'); });
@@ -43580,6 +43611,29 @@
       }).catch(function () { earlyBirdBusy_ = false; });
     } catch (e) { earlyBirdBusy_ = false; }
   }
+  // 🌅 早起きランキング(リクエスト#56)：その日最初にアプリを開いた時刻を記録(6:00〜12:00、時刻はサーバーの時計。6:00より前はカウントしない)
+  var earlyRiseBusy_ = false;
+  function earlyRiseCheck_() {
+    try {
+      if (earlyRiseBusy_ || document.visibilityState !== 'visible') return;
+      var s = loadSession();
+      if (!s || !s.id || s.guest || s.id === '00001') return;
+      var j = new Date(Date.now() + 9 * 3600 * 1000);
+      var day = j.toISOString().slice(0, 10), mins = j.getUTCHours() * 60 + j.getUTCMinutes();
+      if (mins < 5 * 60 + 58 || mins >= 12 * 60 + 2) return;
+      var key = 'earlyRise:' + s.id + ':' + day;
+      try { if (localStorage.getItem(key)) return; } catch (e0) { }
+      earlyRiseBusy_ = true;
+      apiPost('earlyRiseHit', { id: s.id }).then(function (res) {
+        earlyRiseBusy_ = false;
+        if (!res || !res.ok) return;
+        if (res.recorded || res.reason === 'already' || res.reason === 'late') { try { localStorage.setItem(key, '1'); } catch (e1) { } }
+      }).catch(function () { earlyRiseBusy_ = false; });
+    } catch (e) { earlyRiseBusy_ = false; }
+  }
+  earlyRiseCheck_();
+  document.addEventListener('visibilitychange', earlyRiseCheck_);
+  setInterval(earlyRiseCheck_, 60 * 1000);
   earlyBirdCheck_();
   document.addEventListener('visibilitychange', earlyBirdCheck_);
   setInterval(earlyBirdCheck_, 5 * 60 * 1000);
