@@ -5,7 +5,7 @@
 //   node --env-file=.env.local scripts/bug-reports.js list all      … 全部(新しい順50件)
 //   node --env-file=.env.local scripts/bug-reports.js img <番号> <保存先フォルダ>   … 画面の写真をjpgで保存
 //   node --env-file=.env.local scripts/bug-reports.js fix <番号> "直した内容" [MP]  … 修正済みにして、報告した生徒にMP(ふつう30(12/13までは50)、重大なものは100/200/300)とお知らせ
-//   node --env-file=.env.local scripts/bug-reports.js notbug <番号> "理由"          … バグではなかった(生徒へのお知らせなし)
+//   node --env-file=.env.local scripts/bug-reports.js notbug <番号> "理由"          … バグではなかった(理由を生徒にお知らせ。MPなし)
 //   rm -f .env.local
 // 状態(status)：new=未対応 / fixed=修正済み / not_bug=バグではない / done=先生が対応済みにした
 const fs = require('fs');
@@ -68,6 +68,13 @@ function show_(r) {
         "UPDATE students SET points = points + $3, pending_notice = CASE WHEN pending_notice IS NULL OR pending_notice = '' THEN $1 ELSE pending_notice || E'\\n\\n' || $1 END WHERE id = $2 RETURNING points",
         [msg, r[0].student_id, FIX_REWARD_MP]);
       console.log(`${r[0].name}に${FIX_REWARD_MP}MPを入れました（今 ${p.length ? p[0].points : '?'}MP）。`);
+    } else if (cmd === 'notbug' && prev[0].status !== 'not_bug') {
+      // バグではなかったときも、報告してくれた生徒に理由を知らせる(MPなし。2026-12-27 先生の指示「生徒に説明してあげて」)
+      const msg = `🐞 報告（報告番号${r[0].id}）を調べたよ。教えてくれてありがとう。調べた結果、アプリのまちがいではなかったよ。\n${note}`;
+      await sql.query(
+        "UPDATE students SET pending_notice = CASE WHEN pending_notice IS NULL OR pending_notice = '' THEN $1 ELSE pending_notice || E'\\n\\n' || $1 END WHERE id = $2",
+        [msg, r[0].student_id]);
+      console.log(`${r[0].name}にお知らせ（理由）を送りました。`);
     } else if (cmd === 'fix') {
       console.log('この報告は前にも修正済みにしていたので、MPは入れていません（メモだけ更新）。');
     }
