@@ -37679,8 +37679,8 @@
         h += villaSectionHtml();
         h += mapHtml() + '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
       } else {
-        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。' + (rentOn() ? '<br>🔑 買わずに<b>借りる（賃貸）</b>こともできるよ。家賃は値段の100分の1（6000MPの家なら60MP）で、住み始めた日と毎月1日にMPから引き落とされるよ。賃貸の家は売れないよ。' : '') + '<br>🏝️ 日本に家を持っていて、世界制覇・レベル1000以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
-        if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + (st.home.tenure === 'rent' ? '賃貸なので売れない' : st.home.sellMp + 'MPで売れる') + '）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
+        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ（🚚引っ越し代100MPがかかるよ）。' + (rentOn() ? '<br>🔑 買わずに<b>借りる（賃貸）</b>こともできるよ。家賃は値段の100分の1（6000MPの家なら60MP）で、住み始めた日と毎月1日にMPから引き落とされるよ。賃貸の家は売れないよ。' : '') + '<br>🏝️ 日本に家を持っていて、世界制覇・レベル1000以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
+        if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + (st.home.tenure === 'rent' ? '賃貸なので売れない' : st.home.sellMp + 'MPで売れる') + '・🚚引っ越し代' + (st.moveFee || 100) + 'MP）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
         if (st.evicted && !moving) h += '<p class="enemy-quote-banner">🔑 家賃がはらえなかったので、賃貸の家から退去したよ。家具や飾り物はそのままのこっているから、また家を買うか借りてね。</p>';
         if (!lvOk) h += '<p class="enemy-quote-banner">🔒 レベル' + st.minLevel + 'になったら買えるよ（今 Lv.' + (Number(state.level) || 0) + '）。どこに住みたいか、先に見ておこう！</p>';
         h += '<p class="test-photo-hint">今のMP：<b>' + (Number(state.points) || 0) + 'MP</b>　<button type="button" class="link-btn" data-mh-act="rank">🏆 豪邸ランキングを見る</button></p>' + mapHtml() + townListHtml();
@@ -37700,10 +37700,10 @@
       var s = loadSession(); if (!s || !s.id || !st) return;
       var t = st.towns.find(function (x) { return x.key === key; }); if (!t) return;
       if (!isAdminSession_() && (Number(state.level) || 0) < st.minLevel) { window.alert('レベル' + st.minLevel + 'になったら買えるよ。'); return; }
-      var sell = st.home ? st.home.sellMp : 0, cost = rent ? Math.max(1, Math.floor(t.mp / 100)) : t.mp, net = cost - sell;
+      var sell = st.home ? st.home.sellMp : 0, cost = rent ? Math.max(1, Math.floor(t.mp / 100)) : t.mp, net = cost - sell + (st.home ? (st.moveFee || 100) : 0); /* 引っ越し代100MP(2026-12-27 先生の指示) */
       if (net > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + net + 'MP必要）。'); return; }
       var q = rent ? '🔑 ' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + 'を借りますか？\n家賃：毎月1日に' + cost + 'MP（今日、はじめの家賃' + cost + 'MPをはらいます）\n※賃貸の家は売れません。家賃がはらえないと、退去になります。' + (st.home && sell ? '\n今の家は' + sell + 'MPで売ります。' : '')
-        : st.home ? '🚚 ' + st.home.pref + st.home.city + 'の家を' + sell + 'MPで売って、' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + '（' + t.mp + 'MP）に引っ越しますか？\nはらうMP：' + net + 'MP'
+        : st.home ? '🚚 ' + st.home.pref + st.home.city + 'の家を' + sell + 'MPで売って、' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + '（' + t.mp + 'MP）に引っ越しますか？\n🚚 引っ越し代：' + (st.moveFee || 100) + 'MP\nはらうMP：' + net + 'MP'
         : '🏠 ' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + 'を' + t.mp + 'MPで買いますか？';
       if (!window.confirm(q)) return;
       apiPost('myhomeBuy', { id: s.id, key: key, type: type, rent: !!rent }).then(function (r) {
@@ -37711,7 +37711,7 @@
         state.points = r.newTotalPoints; saveGameState(state); try { updateGameHud(); } catch (e) { }
         try { playSfx_('correct'); } catch (e2) { }
         msg = r.rent ? '🔑 ' + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'を借りて住んだよ！家賃は毎月1日に' + r.home.rentMp + 'MP。' + (r.sold ? '（前の家は' + r.sold + 'MPで売ったよ）' : '')
-          : r.moved ? '🚚 引っ越し完了！' + (r.sold ? '前の家を' + r.sold + 'MPで売って、' : '') + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'に住んだよ！' : '🎉 マイホームを買った！' + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'があなたの家だよ！';
+          : r.moved ? '🚚 引っ越し完了！' + (r.sold ? '前の家を' + r.sold + 'MPで売って、' : '') + (r.moveFee ? '引っ越し代' + r.moveFee + 'MPをはらって、' : '') + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'に住んだよ！' : '🎉 マイホームを買った！' + esc(r.home.pref + r.home.city) + 'の' + typeLabel(r.home.type) + 'があなたの家だよ！';
         moving = false; pickPref = ''; keyShow(r.home, !!r.moved); load();
       }).catch(function () { window.alert('通信に失敗しました。'); });
     }
@@ -37804,7 +37804,7 @@
       b.hidden = false;
       var started = d >= MYHOME_START_;
       t.innerHTML = (started ? '🏠【新企画スタート！】<b>マイホーム購入企画</b>が始まったよ！' : '🏠【予告】<b>12月27日（日）から、マイホーム購入企画</b>がスタート！')
-        + '<br>全国47都道府県、245の町から、好きなところにマイホームを買えるよ（<b>レベル500以上</b>）。<br>🏙️都市部はマンション、🌾農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は今の地価に合わせて<b>2000〜12000MP</b>。<br>🖼️買うと自分の部屋が持てて、持っている武器や宝石、レアキャラのフィギュアを飾れるよ（飾っても使える）。<br>🚚1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。👥みんながどの町に住んでいるかも見られるよ。'
+        + '<br>全国47都道府県、245の町から、好きなところにマイホームを買えるよ（<b>レベル500以上</b>）。<br>🏙️都市部はマンション、🌾農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は今の地価に合わせて<b>2000〜12000MP</b>。<br>🖼️買うと自分の部屋が持てて、持っている武器や宝石、レアキャラのフィギュアを飾れるよ（飾っても使える）。<br>🚚1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ（🚚引っ越し代100MPがかかるよ）。👥みんながどの町に住んでいるかも見られるよ。'
         + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+5）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+5・ベッドはHP+8）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！<br>🏝️<b>海外の別荘</b>：世界制覇（世界一周1周）＋レベル1000以上で、日本に家がある人は、海外に別荘も買えるよ（1000〜30000MP）！'
         + (started ? '<br>上の「🏠マイホーム」ボタンから見てね！' : '');
       if (bb) bb.hidden = !started;
