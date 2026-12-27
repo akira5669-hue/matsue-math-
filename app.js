@@ -3128,13 +3128,13 @@
     { id: 'thinkFigureCount5', label: '🧠思考力：図形の規則・数え上げ（小5）', gen: genThinkFigureCount5, defaultOff: true, addedDate: '2026-12-21' },
     { id: 'thinkAgeWork6', label: '🧠思考力：年齢算・仕事算・ニュートン算（小6）', gen: genThinkAgeWork6, defaultOff: true, addedDate: '2026-12-21' },
     { id: 'thinkFigureArea6', label: '🧠思考力：面積・長さのくふう（小6）', gen: genThinkFigureArea6, defaultOff: true, addedDate: '2026-12-21' },
-    { id: 'examFuncFig3', label: '🎓高校入試：関数 y=ax² と図形（中3）', gen: exFig_(genExamFuncFig3), defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
-    { id: 'examProb3', label: '🎓高校入試：確率（中3）', gen: exFig_(genExamProb3), defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
-    { id: 'examPattern3', label: '🎓高校入試：規則性（中3）', gen: exFig_(genExamPattern3), defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
-    { id: 'examEqWord3', label: '🎓高校入試：方程式の文章題（中3）', gen: genExamEqWord3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
-    { id: 'examRatioArea3', label: '🎓高校入試：線分の比・面積比（中3）', gen: exFig_(genExamRatioArea3), defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
-    { id: 'examCircleSim3', label: '🎓高校入試：円と相似（中3）', gen: exFig_(genExamCircleSim3), defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
-    { id: 'examPythSpace3', label: '🎓高校入試：三平方の定理・空間図形（中3）', gen: exFig_(genExamPythSpace3), defaultOff: true, adminOnly: true, addedDate: '2026-12-27' },
+    { id: 'examFuncFig3', label: '🎓高校入試：関数 y=ax² と図形（中3）', gen: exFig_(genExamFuncFig3), defaultOff: true, addedDate: '2026-12-28' },
+    { id: 'examProb3', label: '🎓高校入試：確率（中3）', gen: exFig_(genExamProb3), defaultOff: true, addedDate: '2026-12-28' },
+    { id: 'examPattern3', label: '🎓高校入試：規則性（中3）', gen: exFig_(genExamPattern3), defaultOff: true, addedDate: '2026-12-28' },
+    { id: 'examEqWord3', label: '🎓高校入試：方程式の文章題（中3）', gen: genExamEqWord3, defaultOff: true, addedDate: '2026-12-28' },
+    { id: 'examRatioArea3', label: '🎓高校入試：線分の比・面積比（中3）', gen: exFig_(genExamRatioArea3), defaultOff: true, addedDate: '2026-12-28' },
+    { id: 'examCircleSim3', label: '🎓高校入試：円と相似（中3）', gen: exFig_(genExamCircleSim3), defaultOff: true, addedDate: '2026-12-28' },
+    { id: 'examPythSpace3', label: '🎓高校入試：三平方の定理・空間図形（中3）', gen: exFig_(genExamPythSpace3), defaultOff: true, addedDate: '2026-12-28' },
     // √タイムアタックの練習用(2026-12-21 先生の指示：タイムをはからず、ふつうの問題として練習。まずは00001だけ)
     { id: 'sqtSquarePrac3', label: '√練習：2乗（1²〜20²）（中3）', gen: genSqtSquarePrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
     { id: 'sqtRootPrac3', label: '√練習：ルートを簡単に（√1〜√64）（中3）', gen: genSqtRootPrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
@@ -22479,6 +22479,14 @@
   // ゲットできる(斬鉄剣と同様、確実ではなく確率ドロップ)。
   const SUTOBOKE_CHANCE = 0.05;
   const SUTOBOKE_ITEM_DROP_CHANCE = 1 / 10;
+  // 🎓 高校入試の7単元(2026-12-28 先生の指示)：正解1問+1MP(上限とは別・1日10MPまで)、まちがえるとMP-5・HP-5
+  const EXAM_MP_IDS_ = ['examFuncFig3', 'examProb3', 'examPattern3', 'examEqWord3', 'examRatioArea3', 'examCircleSim3', 'examPythSpace3'];
+  const EXAM_MP_DAY_MAX_ = 10, EXAM_WRONG_MP_ = 5, EXAM_WRONG_HP_ = 5;
+  function examRewardCall_(sid, correct) {
+    apiPost('examReward', { id: sid, correct: !!correct }).then(function (r) {
+      if (r && r.ok && correct && r.today != null) { state.examMpDate = todayKey(); state.examMpToday = Number(r.today) || 0; saveGameState(state); }
+    }).catch(function () { });
+  }
   const SUTOBOKE_BONUS_MP_ = 2; // リクエスト#57：正解すると毎回+2MP(上限とは別)
   // いいねAKRを撃破した時、5分の1の確率で斬鉄剣をゲットできる。
   const IINE_ITEM_DROP_CHANCE = 1 / 5;
@@ -24620,6 +24628,7 @@
     try { renderXmasAvatarBanner_(); } catch (eXab) { }
     try { renderEarlyBirdBanner_(); } catch (eEbb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
+    try { renderExamOpenBanner_(); } catch (eExB) { }
     try { renderMpCap1226Banner_(); } catch (eMc) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
     try { sqtRefresh_(true); } catch (eSqt) { }
@@ -25014,6 +25023,7 @@
     const isWordProblem = WORD_PROBLEM_CATEGORY_IDS.indexOf(catId) !== -1;
     let missLineHtml = '';
     let sutobokeHtml = '';
+    let examMpHtml_ = '';
     // 都道府県制覇（県庁所在地クイズ）イージーモード：正誤に関係なく10問解く
     // たびに次の3問が県庁所在地クイズになる(他の特別モード中は対象外)。
     // アメリカ横断のとちゅうで算数・数学に切りかえたときも出す(バグ報告#233：横断中は出なかった)
@@ -25110,6 +25120,18 @@
         state.worldBossDamage = (Number(state.worldBossDamage) || 0) + RAIDEN_AXE_DAMAGE_;
         missLineHtml += `<div class="item-gain-banner">⚡ 雷電の斧が命中！ボスに${RAIDEN_AXE_DAMAGE_}ダメージ！⚡</div>`;
         spellFxPending_ = { book: { emoji: '⚡', fx: '#facc15', dmg: RAIDEN_AXE_DAMAGE_ }, phase: 'hit' };
+      }
+      // 🎓 高校入試の単元(2026-12-28 先生の指示)：1問正解ごとに+1MP(1日のMP上限とは別・1日10MPまで)。MPはサーバーでも足す(examReward)。
+      if (EXAM_MP_IDS_.indexOf(catId) !== -1 && !state.trainingActive && session && session.id && !answerFreeze_) {
+        const exTd = todayKey();
+        if (state.examMpDate !== exTd) { state.examMpDate = exTd; state.examMpToday = 0; }
+        if ((Number(state.examMpToday) || 0) < EXAM_MP_DAY_MAX_) {
+          state.examMpToday = (Number(state.examMpToday) || 0) + 1;
+          state.points = (Number(state.points) || 0) + 1;
+          examMpHtml_ = '<div class="item-gain-banner">🎓 高校入試ボーナス +1MP（1日のMP上限とは別・今日 ' + state.examMpToday + '/' + EXAM_MP_DAY_MAX_ + 'MP）</div>';
+        } else examMpHtml_ = '<div class="test-photo-hint">🎓 今日の高校入試ボーナス（' + EXAM_MP_DAY_MAX_ + 'MP）はもうもらったよ。また明日！</div>';
+        saveGameState(state);
+        examRewardCall_(session.id, true);
       }
       // スットボケAKRは正解した問題ごとに(勝利のタイミングを待たず)その場で判定する。
       if (state.current.sutobokeActive) {
@@ -25496,7 +25518,8 @@
       } else if (isHpDamageActive_()) {
         // ボス戦以外の不正解は、8/13からHPが1減る。0になると、なんでも屋で回復するか
         // 再ログイン時の文章題1問正解(HP+3)をするまで、問題に答えられなくなる。
-        state.hp = Math.max(0, (Number(state.hp) || 0) - HP_WRONG_ANSWER_PENALTY_);
+        // 🎓 高校入試の単元はHPが5減る(2026-12-28 先生の指示)
+        state.hp = Math.max(0, (Number(state.hp) || 0) - (EXAM_MP_IDS_.indexOf(catId) !== -1 && !state.trainingActive ? EXAM_WRONG_HP_ : HP_WRONG_ANSWER_PENALTY_));
         if (state.hp <= 0) {
           missLineHtml += `<div class="enemy-quote-banner">💥 HPが0になった…なんでも屋で薬草を買うか、ログアウトして再ログイン後に文章題に1問正解するまで、問題に答えられません。</div>`;
         }
@@ -25504,6 +25527,13 @@
       }
     }
 
+    // 🎓 高校入試の単元をまちがえると、MPも5減る(2026-12-28 先生の指示。MPはサーバーで引く)
+    if (!isCorrect && EXAM_MP_IDS_.indexOf(catId) !== -1 && !state.trainingActive && session && session.id && !answerFreeze_) {
+      state.points = Math.max(0, (Number(state.points) || 0) - EXAM_WRONG_MP_);
+      missLineHtml += '<div class="enemy-quote-banner">🎓 高校入試の問題をまちがえたので、MPが' + EXAM_WRONG_MP_ + '・HPが' + EXAM_WRONG_HP_ + '減った…（のこりMP: ' + state.points + ' / のこりHP: ' + state.hp + '）</div>';
+      saveGameState(state);
+      examRewardCall_(session.id, false);
+    }
     // ゾンビ化中は、正解・不正解を問わず1問答えるたびにHPが減る(なんでも屋で
     // ゾンビワクチンを打つまで持続)。上のisCorrect/不正解いずれの分岐からも
     // 合流するここに置くことで、両方のケースに確実に効かせる。
@@ -25905,7 +25935,7 @@
       (isCorrect
         ? `<span class="fb-result">正解！${streakHtml}</span>`
         : `<span class="fb-result">不正解。正解は <strong>${stepToHtml(correctStr)}</strong> です。</span>`)
-      + categoryJustCompleteHtml_(state, catId) + missLineHtml + sutobokeHtml + winHtml + missionHtml + stepsHtml;
+      + categoryJustCompleteHtml_(state, catId) + missLineHtml + examMpHtml_ + sutobokeHtml + winHtml + missionHtml + stepsHtml;
     els.feedback.classList.add(isCorrect ? 'correct' : 'incorrect');
     halloweenAfterAnswer_();
 
@@ -26798,6 +26828,7 @@
     '🐞【直しました(216)】「これまでに直したバグ」で、206番からあとの順番が逆になっていたのと、170番が2つあって件数と番号がずれていたのを直しました（171番からあとの番号が1つずつ大きくなりました）。',
     '🐞【直しました(217)】👹チームボス戦で、攻撃のボタンを押したあと答える前に画面を読みこみ直すと、1回分（武器も）を使ったまま問題が消えていたのを直しました。もう一度チームボス戦を開くと、同じ問題の続きから答えられます（時間は、ボタンを押したときから進みます）。',
     '🐞【直しました(218)】🎰ガチャと📰時事問題の画面に「✖ 閉じる」ボタンをつけました（いちばん上と、いちばん下）。リクエストしてくれた人、ありがとう！',
+    '🐞【直しました(219)】🎓高校入試の問題（中3・7単元）を、みんなが選べるようにしました。図つきです。正解すると1問+1MP（1日のMP上限とは別・1日10MPまで）、まちがえるとMP-5・HP-5です。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -26950,6 +26981,17 @@
       + '🔬 理科：20MP（変わりません）<br>'
       + '合計 100MP → <b>110MP</b>。文章題と図形をたくさん解くと、MPがもっとたまるよ！<br>'
       + '<small>※ログインでもらえるMPは文章題・図形の枠、かずのかんかく・首都クイズ・アンサー10は計算の枠に入ります。</small>';
+  }
+  // 🎓 高校入試の単元の公開のお知らせ(2026-12-28 先生の指示)。1月11日まで、中学生と00001に出す。
+  function renderExamOpenBanner_() {
+    var b = document.getElementById('examOpenBanner');
+    if (!b) return;
+    var s = loadSession(), g = String((s && s.grade) || '');
+    if (todayKey() > '2027-01-11' || !(g.charAt(0) === '中' || isAdminSession_())) { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('examOpenBannerText');
+    if (t) t.textContent = '📢【NEW】🎓高校入試の問題（中3）が7つ登場！「出題範囲を選ぶ」の🎓のところにあるよ（関数y=ax²と図形・確率・規則性・方程式の文章題・線分の比と面積比・円と相似・三平方の定理と空間図形）。図つきのハイレベルな問題だよ。'
+      + '正解すると1問につき+1MP（1日のMP上限とは別・1日10MPまで）。ただし、まちがえるとMPが5・HPが5減るので、よく考えて答えよう！';
   }
   function renderHpStreak3Banner_() {
     var b = document.getElementById('hpStreak3Banner');
