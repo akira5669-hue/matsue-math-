@@ -37342,7 +37342,7 @@
     // 🏝️海外の別荘(リクエスト#58、2026-12-27 先生の指示)：世界制覇＋Lv1000以上、日本に家がある人だけ。1000〜30000MP。
     var villaRegion = '', villaPicking = false;
     var MH_RENT_OPEN_ = false; // 🔑賃貸：2026-12-27 先生の指示でまだ出さない(今は先生だけ。サーバーの RENT_OPEN_ と揃える)
-    function rentOn() { return MH_RENT_OPEN_ || isAdminSession_(); }
+    function rentOn() { return MH_RENT_OPEN_; } // 2026-12-27 先生の指示：🔑借りるのボタンや家賃の数字は先生の画面にも出さない
     function villaOk() { return st && (isAdminSession_() || (st.worldDone && (Number(state.level) || 0) >= (st.villaMinLevel || 1000))); }
     function phaseNow() { var hr = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours(); return hr >= 5 && hr < 9 ? 'morning' : hr >= 9 && hr < 16 ? 'day' : hr >= 16 && hr < 18 ? 'evening' : 'night'; }
     function villaListHtml() {
