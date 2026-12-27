@@ -26434,6 +26434,7 @@
     '🐞【直しました(203)】「これまでに直したバグ」の件数と番号がずれていたので、いちばん最初の1件に①の番号をつけました。🐞バグ報告の「どこで起きた？」から、終わったアメリカ横断を外して、「四国88ヶ所めぐり」と「射的」を足しました。',
     '🐞【直しました(204)】💰今日のMPで、まだの行（⬜）をタップすると、その画面（ガチャ・理科・作図・計算パズルなど）へ行けるようにしました（リクエストありがとう！）。',
     '🐞【直しました(205)】上のメニューのボタンが多すぎて分かりにくかったので、よく使うボタン（🔬理科・💰今日のMP・🎰ガチャ・期間のイベント・🏪なんでも屋・🌍世界制覇・🗾都道府県制覇）だけ出すようにしました。ほかのボタンは「📂 ほかのメニュー」を押すと出てきます（リクエストありがとう！）。',
+    '🐞【直しました(211)】🏝️マイホームで「海外の別荘」が買えるようになりました。世界制覇（世界一周を1周）してレベル1000以上で、日本に家がある人が買えます。国や地域の物価で1000〜30000MP（リクエスト#58）。',
     '🐞【直しました(210)】🌅「早起きランキング」ができました（ランキングの中）。朝6:00からスタートで、その日アプリを早く開いた順です。6:00より前に開いてもカウントしません（リクエスト#56）。🎁スットボケAKRに正解すると毎回+2MP（1日のMP上限とは別）になりました（リクエスト#57）。',
     '🐞【直しました(209)】小数のわり算（あまり）の文章題を「できるだけ多くの人に配ったとき、何mあまりますか」に直しました（バグ報告#286）。',
     '🐞【直しました(208)】🏠マイホームの🍊こたつは、ただいまボーナスがHP+1ふえるようにしました（コタツムリの出やすさは前と同じ）。',
@@ -37337,6 +37338,61 @@
     if (!bt || !pn || !body) return;
     // 2026-12-27 先生の指示(楽しくする①〜⑦)：①カギの演出・住所 ②窓の景色 ③表札 ④ただいまボーナスHP+10 ⑤家具ショップ ⑥豪邸ランキング ⑦あいさつ・にぎわい度・名物
     var st = null, loading = false, msg = '', pickPref = '', townView = null, decorEdit = null, moving = false, furnView = false, rankView = null, tadaimaBusy = false;
+    // 🏝️海外の別荘(リクエスト#58、2026-12-27 先生の指示)：世界制覇＋Lv1000以上、日本に家がある人だけ。1000〜30000MP。
+    var villaRegion = '', villaPicking = false;
+    function villaOk() { return st && (isAdminSession_() || (st.worldDone && (Number(state.level) || 0) >= (st.villaMinLevel || 1000))); }
+    function phaseNow() { var hr = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours(); return hr >= 5 && hr < 9 ? 'morning' : hr >= 9 && hr < 16 ? 'day' : hr >= 16 && hr < 18 ? 'evening' : 'night'; }
+    function villaListHtml() {
+      var regions = [];
+      (st.villas || []).forEach(function (v) { if (regions.indexOf(v.region) === -1) regions.push(v.region); });
+      var cur = st.home && st.home.villa, sell = cur ? cur.sellMp : 0;
+      var h = '<select id="mhVillaRegion" class="survey-text"><option value="">（地域をえらぶ）</option>' + regions.map(function (r) { return '<option' + (r === villaRegion ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select>';
+      if (!villaRegion) return h;
+      h += '<div class="mh-towns">';
+      (st.villas || []).filter(function (v) { return v.region === villaRegion; }).forEach(function (v) {
+        var same = cur && cur.key === v.key;
+        h += '<div class="mh-town"><div>' + v.flag + ' <b>' + esc(v.place) + '</b>　<small>' + esc(v.country) + '　' + v.view + '</small><br><b class="mh-price">' + v.mp + 'MP</b>' + (cur && !same ? '<small>（今の別荘を' + sell + 'MPで売るので、はらうのは' + (v.mp - sell) + 'MP）</small>' : '')
+          + '<br><button type="button" class="link-btn" data-mh-town="' + v.key + '">👥 別荘を持っている人 ' + v.residents + '人</button></div>'
+          + '<div class="mh-buy"><button type="button" class="ghost-btn" data-mh-villa="' + v.key + '"' + (same ? ' disabled' : '') + '>' + (same ? '今の別荘' : '🏝️ 別荘を買う') + '</button></div></div>';
+      });
+      return h + '</div>';
+    }
+    function villaSectionHtml() {
+      var h = '<div class="mh-villa-box"><p class="survey-label">🏝️ 海外の別荘</p>';
+      var vl = st.home && st.home.villa;
+      if (vl && !villaPicking) {
+        var ph = phaseNow(), sky = { morning: '🌅', day: '☀️　☁️', evening: '🌇', night: '🌙　✨　⭐' }[ph];
+        h += '<p class="mh-addr">' + vl.flag + ' <b>' + esc(vl.country) + '・' + esc(vl.place) + '</b>の別荘　<small>（' + vl.price + 'MPで購入）</small></p>'
+          + '<div class="mh-window mh-sky-' + ph + '"><div class="mh-sky">' + sky + '</div><div class="mh-land">' + vl.view + '</div><small class="mh-wcap">🪟 別荘の窓から</small></div>'
+          + '<div class="mh-buy"><button type="button" class="ghost-btn" data-mh-town="' + vl.key + '">👥 この別荘地の人</button><button type="button" class="ghost-btn" data-mh-act="villaPick">🔁 別荘を買いかえる（今の別荘は' + vl.sellMp + 'MPで売れる）</button></div>';
+      } else if (villaOk()) {
+        if (villaPicking) h += '<p class="mh-addr">🔁 買いかえる別荘を選んでね　<button type="button" class="link-btn" data-mh-act="villaPickCancel">やめる</button></p>';
+        else h += '<p class="test-photo-hint">🌍 世界制覇おめでとう！海外に別荘を1軒持てるよ（国や地域の物価で 1000〜30000MP）。</p>';
+        h += villaListHtml();
+      } else {
+        h += '<p class="enemy-quote-banner">🔒 <b>世界制覇（世界一周を1周）</b>して、<b>レベル' + (st.villaMinLevel || 1000) + '以上</b>になると、海外に別荘を買えるよ！<br><small>今：' + (st.worldDone ? '世界制覇 ✅' : '世界制覇 まだ') + '・Lv.' + (Number(state.level) || 0) + '</small></p>';
+      }
+      return h + '</div>';
+    }
+    function buyVilla(key) {
+      var s = loadSession(); if (!s || !s.id || !st || !st.home) return;
+      var v = (st.villas || []).find(function (x) { return x.key === key; }); if (!v) return;
+      var cur = st.home.villa, sell = cur ? cur.sellMp : 0, net = v.mp - sell;
+      if (net > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + net + 'MP必要）。'); return; }
+      var q = cur ? '🔁 ' + cur.country + '・' + cur.place + 'の別荘を' + sell + 'MPで売って、' + v.country + '・' + v.place + 'の別荘（' + v.mp + 'MP）に買いかえますか？\nはらうMP：' + net + 'MP'
+        : '🏝️ ' + v.country + '・' + v.place + 'の別荘を' + v.mp + 'MPで買いますか？';
+      if (!window.confirm(q)) return;
+      apiPost('myhomeVillaBuy', { id: s.id, key: key }).then(function (r) {
+        if (!r || !r.ok) { window.alert(r && r.error === 'insufficient_points' ? 'MPが足りないよ。' : r && r.error === 'world' ? '世界制覇してから買えるよ。' : r && r.error === 'level' ? 'レベル' + r.minLevel + 'になったら買えるよ。' : r && r.error === 'no_home' ? '先に日本に家を買ってね。' : '買えませんでした。もう一度ためしてね。'); return; }
+        state.points = r.newTotalPoints; saveGameState(state); try { updateGameHud(); } catch (e) { }
+        try { playSfx_('correct'); } catch (e2) { }
+        var nv = r.home.villa;
+        msg = (r.sold ? '🔁 別荘を買いかえた！' : '🏝️ 別荘を買った！') + nv.flag + ' ' + esc(nv.country + '・' + nv.place) + 'に、あなたの別荘ができたよ！';
+        villaPicking = false; villaRegion = '';
+        keyShow(r.home, !!r.sold, nv.flag + ' ' + nv.country + '・' + nv.place + 'の別荘');
+        load();
+      }).catch(function () { window.alert('通信に失敗しました。'); });
+    }
     function nigiwai(n) { return n >= 10 ? '★★★★' : n >= 5 ? '★★★' : n >= 3 ? '★★' : n >= 1 ? '★' : '☆'; }
     function floorOf(h) { return 2 + ((Number(h.addrNo) || 1) * 7) % 18; }
     function addrText(h) { return h.pref + h.city + ' ' + (h.addrNo || 1) + '番地' + (h.type === 'mansion' ? '　' + floorOf(h) + '01号室' : ''); }
@@ -37351,10 +37407,10 @@
       return '<div class="mh-window mh-sky-' + ph + '"><div class="mh-sky">' + sky + '</div><div class="mh-land">' + land + '</div><small class="mh-wcap">🪟 窓の外（' + cap + (h.type === 'mansion' ? '・' + floorOf(h) + '階からのながめ' : '') + '）</small></div>';
     }
     // ①カギの演出
-    function keyShow(h, moved) {
+    function keyShow(h, moved, addrOverride) {
       var ov = document.createElement('div');
       ov.className = 'mh-key-ov';
-      ov.innerHTML = '<div class="mh-key-card"><div class="mh-key-anim"><span class="mh-door">🚪</span><span class="mh-key">🔑</span></div><p class="mh-key-title">' + (moved ? '🚚 引っ越し完了！新しいカギをどうぞ！' : '🎉 カギをどうぞ！') + '</p><p class="mh-key-addr">📮 あなたの住所<br><b>' + esc(addrText(h)) + '</b></p><button type="button" class="primary-btn">🏠 おうちに入る</button></div>';
+      ov.innerHTML = '<div class="mh-key-card"><div class="mh-key-anim"><span class="mh-door">🚪</span><span class="mh-key">🔑</span></div><p class="mh-key-title">' + (moved ? '🚚 引っ越し完了！新しいカギをどうぞ！' : '🎉 カギをどうぞ！') + '</p><p class="mh-key-addr">📮 ' + (addrOverride ? 'あなたの別荘' : 'あなたの住所') + '<br><b>' + esc(addrOverride || addrText(h)) + '</b></p><button type="button" class="primary-btn">🏠 おうちに入る</button></div>';
       document.body.appendChild(ov);
       setTimeout(function () { ov.classList.add('is-open'); }, 900);
       ov.addEventListener('click', function (e) { if (e.target.closest('button') || e.target === ov) { ov.remove(); tadaima(); } });
@@ -37431,11 +37487,12 @@
       var h = msg ? '<div class="item-gain-banner">' + msg + '</div>' : '';
       if (townView) {
         var tn = townView.residents.length, pnT = Number(String(townView.key || '').split('-')[0]) || 0, mbT = st.meibutsuList && st.meibutsuList[pnT - 1];
-        h += '<p class="survey-label">👥 ' + esc(townView.pref + townView.city) + 'に住んでいる人（' + tn + '人）　にぎわい ' + nigiwai(tn) + '</p>';
-        if (mbT) h += '<p class="test-photo-hint">🎁 この町の名物：' + mbT[0] + ' ' + esc(mbT[1]) + '（' + (st.meibutsuMin || 3) + '人以上住むと、住人みんながもらえて部屋に飾れるよ' + (tn >= (st.meibutsuMin || 3) ? '・<b>もらえる！</b>' : '・あと' + ((st.meibutsuMin || 3) - tn) + '人') + '）</p>';
+        h += townView.villa ? '<p class="survey-label">🏝️ ' + esc(townView.pref + townView.city) + 'に別荘を持っている人（' + tn + '人）</p>' : '<p class="survey-label">👥 ' + esc(townView.pref + townView.city) + 'に住んでいる人（' + tn + '人）　にぎわい ' + nigiwai(tn) + '</p>';
+        if (mbT && !townView.villa) h += '<p class="test-photo-hint">🎁 この町の名物：' + mbT[0] + ' ' + esc(mbT[1]) + '（' + (st.meibutsuMin || 3) + '人以上住むと、住人みんながもらえて部屋に飾れるよ' + (tn >= (st.meibutsuMin || 3) ? '・<b>もらえる！</b>' : '・あと' + ((st.meibutsuMin || 3) - tn) + '人') + '）</p>';
         if (townView.iLive) h += '<p class="test-photo-hint">👋 同じ町の人に、1日1回あいさつできるよ（あいさつした人も、された人も +' + (st.greetMp || 1) + 'MP）' + (townView.greetedToday ? '<br><b>今日はもうあいさつしたよ。また明日！</b>' : '') + '</p>';
         h += tn ? '<ul class="tmp-list mh-res">' + townView.residents.map(function (r) {
           var gb = townView.iLive && !r.me && !townView.greetedToday ? ' <button type="button" class="ghost-btn" data-mh-greet="' + r.addrNo + '">👋 あいさつ</button>' : (r.greeted ? ' <small>👋あいさつ済み</small>' : '');
+          if (townView.villa) return '<li>🏝️ <b>' + esc(r.name) + '</b> さんの別荘' + (r.me ? '（あなた）' : '') + '</li>';
           return '<li>🪧 <b>' + esc(r.name) + '</b> さんの家' + (r.me ? '（あなた）' : '') + '　<small>' + r.addrNo + '番地・' + typeLabel(r.type) + '</small>' + gb + '</li>';
         }).join('') + '</ul>' : '<p class="test-photo-hint">まだだれも住んでいないよ。</p>';
         h += '<p class="test-photo-hint">部屋の中は見られないよ。</p><button type="button" class="ghost-btn" data-mh-act="back">← もどる</button>';
@@ -37474,9 +37531,10 @@
         if (st.greet && st.greet.received && st.greet.received.length) h += '<p class="item-gain-banner">👋 今日あいさつしてくれた人：' + st.greet.received.map(esc).join('、') + '（1人につき+' + (st.greetMp || 1) + 'MP）</p>';
         h += '<div class="mh-buy"><button type="button" class="primary-btn" data-mh-act="decor">🖼️ 飾る物を選ぶ</button><button type="button" class="primary-btn" data-mh-act="furn">🛋️ 家具ショップ</button><button type="button" class="ghost-btn" data-mh-act="rank">🏆 豪邸ランキング</button>'
           + '<button type="button" class="ghost-btn" data-mh-town="' + hm.key + '">👋 ご近所さん</button><button type="button" class="ghost-btn" data-mh-act="move">🚚 引っ越す（今の家は' + hm.sellMp + 'MPで売れる）</button></div>';
+        h += villaSectionHtml();
         h += '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
       } else {
-        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。</p>';
+        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。<br>🏝️ 日本に家を持っていて、世界制覇・レベル1000以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
         if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + st.home.sellMp + 'MPで売れる）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
         if (!lvOk) h += '<p class="enemy-quote-banner">🔒 レベル' + st.minLevel + 'になったら買えるよ（今 Lv.' + (Number(state.level) || 0) + '）。どこに住みたいか、先に見ておこう！</p>';
         h += '<p class="test-photo-hint">今のMP：<b>' + (Number(state.points) || 0) + 'MP</b>　<button type="button" class="link-btn" data-mh-act="rank">🏆 豪邸ランキングを見る</button></p>' + townListHtml();
@@ -37515,6 +37573,7 @@
     }
     body.addEventListener('change', function (e) {
       if (e.target.id === 'mhPref') { pickPref = e.target.value; msg = ''; render(); return; }
+      if (e.target.id === 'mhVillaRegion') { villaRegion = e.target.value; msg = ''; render(); return; }
       var dk = e.target.getAttribute && e.target.getAttribute('data-mh-dec');
       if (dk && decorEdit) {
         var i = decorEdit.indexOf(dk);
@@ -37526,6 +37585,7 @@
     body.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-mh-buy')) { buy(b.getAttribute('data-mh-buy'), b.getAttribute('data-mh-type')); return; }
+      if (b.hasAttribute('data-mh-villa')) { buyVilla(b.getAttribute('data-mh-villa')); return; }
       if (b.hasAttribute('data-mh-furn')) {
         var sf = loadSession(); if (!sf || !sf.id || !st) return;
         var fx = (st.furnitureList || []).find(function (x) { return x.id === b.getAttribute('data-mh-furn'); }); if (!fx) return;
@@ -37566,6 +37626,8 @@
       else if (a === 'move') { moving = true; msg = ''; render(); }
       else if (a === 'moveCancel') { moving = false; render(); }
       else if (a === 'furn') { furnView = true; msg = ''; render(); }
+      else if (a === 'villaPick') { villaPicking = true; msg = ''; render(); }
+      else if (a === 'villaPickCancel') { villaPicking = false; render(); }
       else if (a === 'furnBack') { furnView = false; render(); }
       else if (a === 'rankBack') { rankView = null; render(); }
       else if (a === 'rank') { var sr = loadSession(); if (sr && sr.id) apiPost('myhomeRanking', { id: sr.id }).then(function (r) { if (r && r.ok) { rankView = r; msg = ''; render(); } }); }
@@ -37575,7 +37637,7 @@
       ['giftPanel', 'shopPanel', 'rankingPanel', 'teamEventPanel', 'prefecturePanel', 'worldPanel', 'halloweenPanel', 'mangaPanel', 'fujiPanel', 'answer10Panel', 'zukeiPanel', 'surveyPanel', 'gachaPanel', 'kenPanel', 'bugPanel', 'numSensePanel',
         'grantPanel', 'testPhotoPanel', 'weeklyQuizPanel', 'bakuretsuQuizPanel', 'withdrawPanel', 'avatarPanel', 'historyPanel', 'todayMpPanel', 'manualPanel', 'shikokuPanel'].forEach(function (pid) { var p = document.getElementById(pid); if (p) p.setAttribute('hidden', ''); });
       pn.removeAttribute('hidden');
-      townView = null; decorEdit = null; moving = false; furnView = false; rankView = null; msg = '';
+      townView = null; decorEdit = null; moving = false; furnView = false; rankView = null; villaPicking = false; msg = '';
       load();
       try { pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
     });
@@ -37590,7 +37652,7 @@
       var started = d >= MYHOME_START_;
       t.innerHTML = (started ? '🏠【新企画スタート！】<b>マイホーム購入企画</b>が始まったよ！' : '🏠【予告】<b>12月27日（日）から、マイホーム購入企画</b>がスタート！')
         + '<br>全国47都道府県、245の町から、好きなところにマイホームを買えるよ（<b>レベル500以上</b>）。<br>🏙️都市部はマンション、🌾農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は今の地価に合わせて<b>2000〜12000MP</b>。<br>🖼️買うと自分の部屋が持てて、持っている武器や宝石、レアキャラのフィギュアを飾れるよ（飾っても使える）。<br>🚚1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。👥みんながどの町に住んでいるかも見られるよ。'
-        + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+10）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+1）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！'
+        + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+10）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+1）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！<br>🏝️<b>海外の別荘</b>：世界制覇（世界一周1周）＋レベル1000以上で、日本に家がある人は、海外に別荘も買えるよ（1000〜30000MP）！'
         + (started ? '<br>上の「🏠マイホーム」ボタンから見てね！' : '');
       if (bb) bb.hidden = !started;
     }
