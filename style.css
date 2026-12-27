@@ -3329,3 +3329,17 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .mh-leg { display: inline-flex; align-items: center; gap: 3px; }
 .mh-leg i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.2); }
 .mh-leg i.mh-leg-mine { background: #fff; border: 3px solid #1d4ed8; width: 10px; height: 10px; }
+
+/* 🐑 あけおメェー(2027-01-01〜01-11 朝5〜9時) */
+.ak-ov { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, .65); display: flex; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
+.ak-box { background: #fffdf5; border: 3px solid #f59e0b; border-radius: 16px; max-width: 520px; width: 100%; padding: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.35); max-height: 96vh; overflow-y: auto; animation: akPop .4s ease-out; }
+@keyframes akPop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ak-img { width: 100%; border-radius: 10px; display: block; }
+.ak-title { font-weight: 800; color: #b91c1c; text-align: center; margin: 8px 0 4px; font-size: 1.05rem; }
+.ak-line { font-size: .92rem; margin-bottom: 6px; }
+.ak-timer-text { font-size: .9rem; margin: 4px 0; }
+.ak-cat { font-size: .8rem; color: #64748b; margin-top: 8px; }
+.ak-q { font-size: 1.05rem; margin: 6px 0 8px; }
+.ak-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ak-result { margin-top: 8px; }
+.ak-close { display: block; width: 100%; margin-top: 8px; padding: 10px; border-radius: 10px; border: none; background: #f59e0b; color: #fff; font-weight: 700; font-size: 1rem; }

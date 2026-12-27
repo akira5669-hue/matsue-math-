@@ -25421,6 +25421,7 @@
       else if (leveledUp && newLevel % 50 === 0) { state.rareType = warlordForLevel(newLevel); }
       else { state.rareType = assignRareType(state); }
       saveGameState(state);
+      try { akeomeMaybe_(); } catch (eAk) { }
       if (session && session.id) {
         debouncedSyncPoints_(session.id, function (res) {
           if (res && res.categoryRanks && typeof res.categoryRanks === 'object') {
@@ -33321,6 +33322,112 @@
     var kb = document.getElementById('kotatsumuriFleeBox');
     if (kb) kb.addEventListener('click', function (e) { if (e.target.closest('[data-kt-flee]')) kotatsumuriFlee_(); });
   })();
+  // 🐑 あけおメェー(2026-12-27 先生の指示)：2027-01-01〜01-11 の朝5:00〜9:00だけ。敵を倒して次の敵が出るときに10分の1で出現(1日1回まで)。
+  // 問題は1問だけ(出題範囲に関係なく、過去にまちがえた算数・数学の問題から)。計算は20秒(中学の数学は30秒)、文章題・図形は1分30秒(中学の数学は2分)。
+  // 正解で+30MP(1日の上限とは別。サーバーで足す)・HP+20。まちがい・時間切れは逃げるだけ。期間限定なのでレアキャラ図鑑には載らない。
+  var AK_START_ = '2027-01-01', AK_END_ = '2027-01-11', AK_CHANCE_ = 0.1, AK_MP_ = 30, AK_HP_ = 20;
+  var akBusy_ = false;
+  function akeomeWindow_() {
+    if (isAdminSession_()) return true;
+    var t = todayKey();
+    if (t < AK_START_ || t > AK_END_) return false;
+    var d = new Date(Date.now() + 9 * 3600 * 1000), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    return m >= 5 * 60 && m < 9 * 60;
+  }
+  function akeomePickQuestion_() {
+    var pool = [];
+    Object.keys(state.wrongBank || {}).forEach(function (catId) {
+      if (!MATH_CATEGORY_IDS_.has(catId)) return;
+      var bank = state.wrongBank[catId];
+      if (bank && bank.length) bank.forEach(function (snap) { if (snap && Array.isArray(snap.choices) && snap.choices.length) pool.push(snap); });
+    });
+    if (!pool.length) return null;
+    return JSON.parse(JSON.stringify(pool[randInt(0, pool.length - 1)]));
+  }
+  function akeomeLimitSec_(q) {
+    var wf = isHpEarningCategory_(q.category);
+    var jh = /^中/.test(categoryGrade[q.category] || '');
+    return wf ? (jh ? 120 : 90) : (jh ? 30 : 20);
+  }
+  function akeomeMaybe_() {
+    if (akBusy_ || !akeomeWindow_()) return;
+    if (state.worldBossActiveStage || state.fujiActive || state.fujiDescentActive || state.ohachiActive || state.usaCrossingActive || state.trainingActive) return;
+    var session = loadSession();
+    if (!session || !session.id) return;
+    var lsKey = 'akeome:' + session.id + ':' + todayKey();
+    try { if (!isAdminSession_() && localStorage.getItem(lsKey)) return; } catch (e) { }
+    if (Math.random() >= AK_CHANCE_) return;
+    var q = akeomePickQuestion_();
+    if (!q) return;
+    akBusy_ = true;
+    apiPost('akeomeAppear', { id: session.id }).then(function (r) {
+      if (!r || !r.ok || !r.appear) { akBusy_ = false; if (r && r.reason === 'already') { try { localStorage.setItem(lsKey, '1'); } catch (e) { } } return; }
+      try { localStorage.setItem(lsKey, '1'); } catch (e) { }
+      akeomeShow_(session.id, r.day, q);
+    }).catch(function () { akBusy_ = false; });
+  }
+  function akeomeShow_(sid, day, q) {
+    var limit = akeomeLimitSec_(q);
+    var ov = document.createElement('div');
+    ov.className = 'ak-ov';
+    ov.innerHTML = '<div class="ak-box">'
+      + '<img class="ak-img" src="images/akeome.jpg" alt="あけおメェー">'
+      + '<div class="ak-title">🐑✨ レアキャラ「あけおメェー」出現！✨</div>'
+      + '<div class="ak-line">「あけおメェー！前にまちがえた問題、1問だけ勝負だメェ〜！正解したら+' + AK_MP_ + 'MP・HP+' + AK_HP_ + 'あげるメェ！」</div>'
+      + '<div class="ak-timer-text">⏱ <b class="ak-left">' + limit + '</b>秒以内に答えないと逃げちゃうよ！</div>'
+      + '<div class="sqrt-quiz-timer"><span class="sqrt-quiz-timer-bar ak-bar"></span></div>'
+      + '<div class="ak-cat">' + escHtml(categoryLabel[q.category] || '') + '</div>'
+      + '<div class="ak-q"></div><div class="ak-choices"></div><div class="ak-result"></div></div>';
+    document.body.appendChild(ov);
+    var qEl = ov.querySelector('.ak-q');
+    if (q.questionHtml) qEl.innerHTML = q.questionHtml; else qEl.textContent = q.question;
+    var chEl = ov.querySelector('.ak-choices');
+    var done = false, t0 = Date.now(), timer = null;
+    var bar = ov.querySelector('.ak-bar'), left = ov.querySelector('.ak-left');
+    function finish(choiceStr) {
+      if (done) return;
+      done = true;
+      clearInterval(timer);
+      var correct = choiceStr !== null && choiceStr === String(q.answer);
+      try { playSfx_(correct ? 'correct' : 'wrong'); } catch (e) { }
+      Array.prototype.forEach.call(chEl.querySelectorAll('button'), function (b) {
+        b.disabled = true;
+        if (b.dataset.value === String(q.answer)) b.classList.add('is-correct');
+        else if (b.dataset.value === choiceStr) b.classList.add('is-incorrect');
+      });
+      var res = ov.querySelector('.ak-result');
+      var closeBtn = '<button type="button" class="ak-close">とじる</button>';
+      if (!correct) {
+        res.innerHTML = '<div class="enemy-quote-banner">' + (choiceStr === null ? '⏱ 時間切れ！' : '❌ ざんねん！') + '「またメェ〜！」あけおメェーは逃げていった…<br>正解は「' + stepToHtml(String(q.answer)) + '」</div>' + closeBtn;
+        apiPost('akeomeResult', { id: sid, day: day, correct: false }).catch(function () { });
+      } else {
+        state.hp = (Number(state.hp) || 0) + AK_HP_;
+        try { clearWrongQuestion(q); } catch (e) { }
+        saveGameState(state);
+        res.innerHTML = '<div class="win-banner">⭕ 正解！「おめでたいメェ〜！今年もよろしくメェ！」</div><div class="item-gain-banner"><span class="rare-badge">🐑あけおメェー撃破！+' + AK_MP_ + 'MP（上限とは別）・HP+' + AK_HP_ + '✨</span></div>' + closeBtn;
+        apiPost('akeomeResult', { id: sid, day: day, correct: true }).then(function (r) {
+          if (r && r.newTotalPoints != null) state.points = r.newTotalPoints;
+          saveGameState(state);
+          syncPointsNow_(sid);
+          try { updateGameHud(); } catch (e) { }
+        }).catch(function () { syncPointsNow_(sid); });
+        try { updateGameHud(); } catch (e) { }
+      }
+      ov.querySelector('.ak-close').addEventListener('click', function () { ov.remove(); akBusy_ = false; });
+    }
+    q.choices.forEach(function (c) {
+      var s = String(c), b = document.createElement('button');
+      b.type = 'button'; b.className = 'choice-btn'; b.dataset.value = s; b.innerHTML = stepToHtml(s);
+      b.addEventListener('click', function () { finish(s); });
+      chEl.appendChild(b);
+    });
+    timer = setInterval(function () {
+      var rest = limit - (Date.now() - t0) / 1000;
+      if (left) left.textContent = String(Math.max(0, Math.ceil(rest)));
+      if (bar) bar.style.width = Math.max(0, rest / limit * 100) + '%';
+      if (rest <= 0) finish(null);
+    }, 200);
+  }
   (function () {
     ['zeroDragonChoice', 'zeroDragonFleeBox'].forEach(function (bid) {
       var box = document.getElementById(bid);
