@@ -26434,7 +26434,6 @@
     '🐞【直しました(203)】「これまでに直したバグ」の件数と番号がずれていたので、いちばん最初の1件に①の番号をつけました。🐞バグ報告の「どこで起きた？」から、終わったアメリカ横断を外して、「四国88ヶ所めぐり」と「射的」を足しました。',
     '🐞【直しました(204)】💰今日のMPで、まだの行（⬜）をタップすると、その画面（ガチャ・理科・作図・計算パズルなど）へ行けるようにしました（リクエストありがとう！）。',
     '🐞【直しました(205)】上のメニューのボタンが多すぎて分かりにくかったので、よく使うボタン（🔬理科・💰今日のMP・🎰ガチャ・期間のイベント・🏪なんでも屋・🌍世界制覇・🗾都道府県制覇）だけ出すようにしました。ほかのボタンは「📂 ほかのメニュー」を押すと出てきます（リクエストありがとう！）。',
-    '🐞【直しました(212)】🔑マイホームを「借りる（賃貸）」こともできるようになりました。家賃は値段の100分の1で、住み始めた日と毎月1日に引き落とされます。賃貸の家は売れません。',
     '🐞【直しました(211)】🏝️マイホームで「海外の別荘」が買えるようになりました。世界制覇（世界一周を1周）してレベル1000以上で、日本に家がある人が買えます。国や地域の物価で1000〜30000MP（リクエスト#58）。',
     '🐞【直しました(210)】🌅「早起きランキング」ができました（ランキングの中）。朝6:00からスタートで、その日アプリを早く開いた順です。6:00より前に開いてもカウントしません（リクエスト#56）。🎁スットボケAKRに正解すると毎回+2MP（1日のMP上限とは別）になりました（リクエスト#57）。',
     '🐞【直しました(209)】小数のわり算（あまり）の文章題を「できるだけ多くの人に配ったとき、何mあまりますか」に直しました（バグ報告#286）。',
@@ -37341,6 +37340,8 @@
     var st = null, loading = false, msg = '', pickPref = '', townView = null, decorEdit = null, moving = false, furnView = false, rankView = null, tadaimaBusy = false;
     // 🏝️海外の別荘(リクエスト#58、2026-12-27 先生の指示)：世界制覇＋Lv1000以上、日本に家がある人だけ。1000〜30000MP。
     var villaRegion = '', villaPicking = false;
+    var MH_RENT_OPEN_ = false; // 🔑賃貸：2026-12-27 先生の指示でまだ出さない(今は先生だけ。サーバーの RENT_OPEN_ と揃える)
+    function rentOn() { return MH_RENT_OPEN_ || isAdminSession_(); }
     function villaOk() { return st && (isAdminSession_() || (st.worldDone && (Number(state.level) || 0) >= (st.villaMinLevel || 1000))); }
     function phaseNow() { var hr = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours(); return hr >= 5 && hr < 9 ? 'morning' : hr >= 9 && hr < 16 ? 'day' : hr >= 16 && hr < 18 ? 'evening' : 'night'; }
     function villaListHtml() {
@@ -37474,12 +37475,12 @@
       h += '<div class="mh-towns">';
       st.towns.filter(function (t) { return t.pref === pickPref; }).forEach(function (t) {
         var types = t.kind === 'u' ? ['mansion'] : t.kind === 'r' ? ['house'] : ['mansion', 'house'];
-        h += '<div class="mh-town"><div><b>' + esc(t.city) + '</b>　<small>' + kindLabel(t.kind) + '</small><br>🏠買う <b class="mh-price">' + t.mp + 'MP</b>　🔑借りる <b class="mh-price">毎月' + rentOf(t.mp) + 'MP</b>' + (cur && sell ? '<br><small>（今の家を' + sell + 'MPで売るので、買うときにはらうのは' + (t.mp - sell) + 'MP）</small>' : '')
+        h += '<div class="mh-town"><div><b>' + esc(t.city) + '</b>　<small>' + kindLabel(t.kind) + '</small><br>🏠買う <b class="mh-price">' + t.mp + 'MP</b>' + (rentOn() ? '　🔑借りる <b class="mh-price">毎月' + rentOf(t.mp) + 'MP</b>' : '') + (cur && sell ? '<br><small>（今の家を' + sell + 'MPで売るので、買うときにはらうのは' + (t.mp - sell) + 'MP）</small>' : '')
           + '<br><button type="button" class="link-btn" data-mh-town="' + t.key + '">👥 住んでいる人 ' + t.residents + '人</button>　<small>にぎわい ' + nigiwai(t.residents) + '</small></div><div class="mh-buy">';
         types.forEach(function (ty) {
           var sameOwn = cur && cur.key === t.key && cur.type === ty && cur.tenure !== 'rent', sameRent = cur && cur.key === t.key && cur.type === ty && cur.tenure === 'rent';
           h += '<button type="button" class="ghost-btn" data-mh-buy="' + t.key + '" data-mh-type="' + ty + '"' + (sameOwn ? ' disabled' : '') + '>' + (sameOwn ? '今の家' : typeLabel(ty) + 'を買う') + '</button>';
-          h += '<button type="button" class="ghost-btn mh-rent-btn" data-mh-buy="' + t.key + '" data-mh-type="' + ty + '" data-mh-rent="1"' + (sameRent ? ' disabled' : '') + '>' + (sameRent ? '今の家（賃貸）' : '🔑' + typeLabel(ty).slice(2) + 'を借りる') + '</button>';
+          if (rentOn()) h += '<button type="button" class="ghost-btn mh-rent-btn" data-mh-buy="' + t.key + '" data-mh-type="' + ty + '" data-mh-rent="1"' + (sameRent ? ' disabled' : '') + '>' + (sameRent ? '今の家（賃貸）' : '🔑' + typeLabel(ty).slice(2) + 'を借りる') + '</button>';
         });
         h += '</div></div>';
       });
@@ -37537,7 +37538,7 @@
         h += villaSectionHtml();
         h += '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
       } else {
-        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。<br>🔑 買わずに<b>借りる（賃貸）</b>こともできるよ。家賃は値段の100分の1（6000MPの家なら60MP）で、住み始めた日と毎月1日にMPから引き落とされるよ。賃貸の家は売れないよ。<br>🏝️ 日本に家を持っていて、世界制覇・レベル1000以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
+        h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。' + (rentOn() ? '<br>🔑 買わずに<b>借りる（賃貸）</b>こともできるよ。家賃は値段の100分の1（6000MPの家なら60MP）で、住み始めた日と毎月1日にMPから引き落とされるよ。賃貸の家は売れないよ。' : '') + '<br>🏝️ 日本に家を持っていて、世界制覇・レベル1000以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
         if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + (st.home.tenure === 'rent' ? '賃貸なので売れない' : st.home.sellMp + 'MPで売れる') + '）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
         if (st.evicted && !moving) h += '<p class="enemy-quote-banner">🔑 家賃がはらえなかったので、賃貸の家から退去したよ。家具や飾り物はそのままのこっているから、また家を買うか借りてね。</p>';
         if (!lvOk) h += '<p class="enemy-quote-banner">🔒 レベル' + st.minLevel + 'になったら買えるよ（今 Lv.' + (Number(state.level) || 0) + '）。どこに住みたいか、先に見ておこう！</p>';
@@ -37660,7 +37661,7 @@
       var started = d >= MYHOME_START_;
       t.innerHTML = (started ? '🏠【新企画スタート！】<b>マイホーム購入企画</b>が始まったよ！' : '🏠【予告】<b>12月27日（日）から、マイホーム購入企画</b>がスタート！')
         + '<br>全国47都道府県、245の町から、好きなところにマイホームを買えるよ（<b>レベル500以上</b>）。<br>🏙️都市部はマンション、🌾農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は今の地価に合わせて<b>2000〜12000MP</b>。<br>🖼️買うと自分の部屋が持てて、持っている武器や宝石、レアキャラのフィギュアを飾れるよ（飾っても使える）。<br>🚚1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。👥みんながどの町に住んでいるかも見られるよ。'
-        + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+10）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+1）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！<br>🔑<b>賃貸もOK</b>：買わずに借りることもできるよ。家賃は値段の100分の1（6000MPなら毎月60MP）、住み始めた日と毎月1日に引き落とし。賃貸は売れないよ。<br>🏝️<b>海外の別荘</b>：世界制覇（世界一周1周）＋レベル1000以上で、日本に家がある人は、海外に別荘も買えるよ（1000〜30000MP）！'
+        + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+10）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+1）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！<br>🏝️<b>海外の別荘</b>：世界制覇（世界一周1周）＋レベル1000以上で、日本に家がある人は、海外に別荘も買えるよ（1000〜30000MP）！'
         + (started ? '<br>上の「🏠マイホーム」ボタンから見てね！' : '');
       if (bb) bb.hidden = !started;
     }
