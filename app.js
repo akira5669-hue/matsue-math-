@@ -26797,6 +26797,7 @@
     '🐞【直しました(215)】「📂ほかのメニュー」のボタン（学習記録など）を押すと、メニューが自動でとじてしまい、開いた画面をとじるボタンが見つけにくかったのを直しました。メニューは自分でとじるまで開いたままになります。',
     '🐞【直しました(216)】「これまでに直したバグ」で、206番からあとの順番が逆になっていたのと、170番が2つあって件数と番号がずれていたのを直しました（171番からあとの番号が1つずつ大きくなりました）。',
     '🐞【直しました(217)】👹チームボス戦で、攻撃のボタンを押したあと答える前に画面を読みこみ直すと、1回分（武器も）を使ったまま問題が消えていたのを直しました。もう一度チームボス戦を開くと、同じ問題の続きから答えられます（時間は、ボタンを押したときから進みます）。',
+    '🐞【直しました(218)】🎰ガチャと📰時事問題の画面に「✖ 閉じる」ボタンをつけました（いちばん上と、いちばん下）。リクエストしてくれた人、ありがとう！',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -44382,4 +44383,15 @@
   var mo = new MutationObserver(function () { if (pending) return; pending = true; setTimeout(function () { pending = false; render_(); }, 300); });
   Array.prototype.forEach.call(document.querySelectorAll(SEL), function (el) { mo.observe(el, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true, characterData: true }); });
   render_();
+})();
+
+// ✖ 閉じるボタン(ガチャ・時事問題。リクエスト#59 2026-12-28 先生のOK)：押すとその画面を閉じて、いちばん上にもどる
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-close-panel]') : null;
+    if (!b) return;
+    var p = document.getElementById(b.getAttribute('data-close-panel'));
+    if (p) p.setAttribute('hidden', '');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e1) { window.scrollTo(0, 0); }
+  });
 })();

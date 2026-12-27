@@ -3350,3 +3350,6 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .ak-close { display: block; width: 100%; margin-top: 8px; padding: 10px; border-radius: 10px; border: none; background: #f59e0b; color: #fff; font-weight: 700; font-size: 1rem; }
 /* 絵文字がない家具(こたつ・勉強机)の絵 */
 .mh-furn-img { width: 1.15em; height: 1.15em; vertical-align: middle; object-fit: contain; }
+
+/* ✖ 閉じるボタン(リクエスト#59) */
+.panel-close-btn { display: block; margin: 6px 0 8px auto; padding: 6px 14px; font-size: 0.95em; }
