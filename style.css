@@ -3317,3 +3317,15 @@ body.xmas-nosnow .xmas-snow { display: none; }
 
 .mh-villa-box { border: 2px solid #5fb3d9; border-radius: 12px; padding: 8px; margin: 10px 0; background: #f2fbff; }
 .mh-rent-btn { border-style: dashed; }
+/* 🗾 みんなの家マップ 2026-12-27 */
+.mh-map-box { border: 2px solid #e5d3a8; border-radius: 12px; padding: 8px; margin: 10px 0; background: #fffdf6; }
+.mh-map-wrap { max-width: 420px; margin: 0 auto; }
+.mh-map-wrap svg { display: block; width: 100%; height: auto; }
+.mh-map-wrap svg .prefecture { fill: #e6e6e6; stroke: #fff; stroke-width: 1.2; cursor: pointer; transition: fill .4s; }
+.mh-map-wrap svg .prefecture:hover { opacity: .8; }
+.mh-map-wrap svg .prefecture.mh-mine { stroke: #1d4ed8; stroke-width: 3.5; }
+.mh-map-wrap svg .prefecture.mh-picked { stroke: #111; stroke-width: 2.5; }
+.mh-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; font-size: .8em; margin: 6px 0; }
+.mh-leg { display: inline-flex; align-items: center; gap: 3px; }
+.mh-leg i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.2); }
+.mh-leg i.mh-leg-mine { background: #fff; border: 3px solid #1d4ed8; width: 10px; height: 10px; }

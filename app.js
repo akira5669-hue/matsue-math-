@@ -26434,6 +26434,7 @@
     '🐞【直しました(203)】「これまでに直したバグ」の件数と番号がずれていたので、いちばん最初の1件に①の番号をつけました。🐞バグ報告の「どこで起きた？」から、終わったアメリカ横断を外して、「四国88ヶ所めぐり」と「射的」を足しました。',
     '🐞【直しました(204)】💰今日のMPで、まだの行（⬜）をタップすると、その画面（ガチャ・理科・作図・計算パズルなど）へ行けるようにしました（リクエストありがとう！）。',
     '🐞【直しました(205)】上のメニューのボタンが多すぎて分かりにくかったので、よく使うボタン（🔬理科・💰今日のMP・🎰ガチャ・期間のイベント・🏪なんでも屋・🌍世界制覇・🗾都道府県制覇）だけ出すようにしました。ほかのボタンは「📂 ほかのメニュー」を押すと出てきます（リクエストありがとう！）。',
+    '🐞【直しました(212)】🗾マイホームに「みんなの家マップ」ができました。住んでいる人がいる都道府県に色がつき、人数が多いほど赤くなります。都道府県をタップすると、その県の町と住んでいる人が見られます。',
     '🐞【直しました(211)】🏝️マイホームで「海外の別荘」が買えるようになりました。世界制覇（世界一周を1周）してレベル1000以上で、日本に家がある人が買えます。国や地域の物価で1000〜30000MP（リクエスト#58）。',
     '🐞【直しました(210)】🌅「早起きランキング」ができました（ランキングの中）。朝6:00からスタートで、その日アプリを早く開いた順です。6:00より前に開いてもカウントしません（リクエスト#56）。🎁スットボケAKRに正解すると毎回+2MP（1日のMP上限とは別）になりました（リクエスト#57）。',
     '🐞【直しました(209)】小数のわり算（あまり）の文章題を「できるだけ多くの人に配ったとき、何mあまりますか」に直しました（バグ報告#286）。',
@@ -37465,6 +37466,38 @@
       return '<div class="mh-plate">🪧 <b>' + esc(st.name || '') + '</b> さんの家</div>' + windowHtml(h)
         + '<div class="mh-room mh-' + h.type + '"><p class="mh-room-title">' + (h.type === 'mansion' ? '🏢' : '🏡') + ' あなたの部屋　<small>' + esc(h.pref + h.city) + 'の' + typeLabel(h.type).slice(2) + '</small></p>' + furnH + '<div class="mh-slots">' + slots + '</div></div>';
     }
+    // 🗾 みんなの家マップ(2026-12-27 先生の指示)：住んでいる人がいる都道府県に色。人数が多いほど赤く。タップでその県の町を表示。
+    var MH_MAP_LV_ = [[10, '#e03131', '10人以上'], [7, '#ff6b3d', '7〜9人'], [4, '#ffa94d', '4〜6人'], [2, '#ffd166', '2〜3人'], [1, '#fff3b0', '1人'], [0, '#e6e6e6', '0人']];
+    function mapColor(n) { for (var i = 0; i < MH_MAP_LV_.length; i++) if (n >= MH_MAP_LV_[i][0]) return MH_MAP_LV_[i][1]; return '#e6e6e6'; }
+    function prefCounts() {
+      var prefs = [], cnt = {};
+      st.towns.forEach(function (t) { if (prefs.indexOf(t.pref) === -1) prefs.push(t.pref); cnt[t.pref] = (cnt[t.pref] || 0) + (t.residents || 0); });
+      return { prefs: prefs, cnt: cnt };
+    }
+    function mapHtml() {
+      if (typeof PREFECTURE_MAP_SVG_SAFE === 'undefined' || !PREFECTURE_MAP_SVG_SAFE) return '';
+      var pc = prefCounts(), total = 0, ranked = pc.prefs.slice().sort(function (a, b) { return pc.cnt[b] - pc.cnt[a]; }).filter(function (p) { return pc.cnt[p] > 0; });
+      pc.prefs.forEach(function (p) { total += pc.cnt[p]; });
+      var legend = MH_MAP_LV_.map(function (l) { return '<span class="mh-leg"><i style="background:' + l[1] + '"></i>' + l[2] + '</span>'; }).join('');
+      return '<div class="mh-map-box"><p class="survey-label">🗾 みんなの家マップ（' + total + '軒・' + ranked.length + '都道府県）</p><div class="mh-map-wrap" id="mhMapWrap">' + PREFECTURE_MAP_SVG_SAFE + '</div>'
+        + '<div class="mh-legend">' + legend + (st.home ? '<span class="mh-leg"><i class="mh-leg-mine"></i>あなたの家</span>' : '') + '</div>'
+        + (ranked.length ? '<p class="test-photo-hint">🏆 人気の都道府県：' + ranked.slice(0, 5).map(function (p, i) { return (i + 1) + '位 ' + esc(p) + ' ' + pc.cnt[p] + '人'; }).join('　') + '</p>' : '')
+        + '<p class="test-photo-hint">👆 地図の都道府県をタップすると、その県の町と住んでいる人が見られるよ。</p></div>';
+    }
+    function paintMap() {
+      var w = document.getElementById('mhMapWrap'); if (!w || !st) return;
+      var svg = w.querySelector('svg'); if (!svg) return;
+      var pc = prefCounts(), myPref = st.home ? st.home.pref : '';
+      pc.prefs.forEach(function (p, i) {
+        var el = svg.querySelector('[data-code="' + (i + 1) + '"]'); if (!el) return;
+        var n = pc.cnt[p] || 0;
+        el.style.fill = mapColor(n);
+        el.classList.toggle('mh-mine', p === myPref);
+        el.classList.toggle('mh-picked', p === pickPref);
+        el.setAttribute('data-mh-pref', p);
+        var tt = el.querySelector('title'); if (tt) tt.textContent = p + '：' + n + '人';
+      });
+    }
     function townListHtml() {
       var prefs = [];
       st.towns.forEach(function (t) { if (prefs.indexOf(t.pref) === -1) prefs.push(t.pref); });
@@ -37536,15 +37569,16 @@
         h += '<div class="mh-buy"><button type="button" class="primary-btn" data-mh-act="decor">🖼️ 飾る物を選ぶ</button><button type="button" class="primary-btn" data-mh-act="furn">🛋️ 家具ショップ</button><button type="button" class="ghost-btn" data-mh-act="rank">🏆 豪邸ランキング</button>'
           + '<button type="button" class="ghost-btn" data-mh-town="' + hm.key + '">👋 ご近所さん</button><button type="button" class="ghost-btn" data-mh-act="move">🚚 引っ越す（' + (hm.tenure === 'rent' ? '賃貸なので売れないよ' : '今の家は' + hm.sellMp + 'MPで売れる') + '）</button></div>';
         h += villaSectionHtml();
-        h += '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
+        h += mapHtml() + '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
       } else {
         h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ。' + (rentOn() ? '<br>🔑 買わずに<b>借りる（賃貸）</b>こともできるよ。家賃は値段の100分の1（6000MPの家なら60MP）で、住み始めた日と毎月1日にMPから引き落とされるよ。賃貸の家は売れないよ。' : '') + '<br>🏝️ 日本に家を持っていて、世界制覇・レベル1000以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
         if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + (st.home.tenure === 'rent' ? '賃貸なので売れない' : st.home.sellMp + 'MPで売れる') + '）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
         if (st.evicted && !moving) h += '<p class="enemy-quote-banner">🔑 家賃がはらえなかったので、賃貸の家から退去したよ。家具や飾り物はそのままのこっているから、また家を買うか借りてね。</p>';
         if (!lvOk) h += '<p class="enemy-quote-banner">🔒 レベル' + st.minLevel + 'になったら買えるよ（今 Lv.' + (Number(state.level) || 0) + '）。どこに住みたいか、先に見ておこう！</p>';
-        h += '<p class="test-photo-hint">今のMP：<b>' + (Number(state.points) || 0) + 'MP</b>　<button type="button" class="link-btn" data-mh-act="rank">🏆 豪邸ランキングを見る</button></p>' + townListHtml();
+        h += '<p class="test-photo-hint">今のMP：<b>' + (Number(state.points) || 0) + 'MP</b>　<button type="button" class="link-btn" data-mh-act="rank">🏆 豪邸ランキングを見る</button></p>' + mapHtml() + townListHtml();
       }
       body.innerHTML = h;
+      paintMap();
     }
     function load() {
       var s = loadSession();
@@ -37592,6 +37626,8 @@
       }
     });
     body.addEventListener('click', function (e) {
+      var mp = e.target.closest && e.target.closest('[data-mh-pref]');
+      if (mp) { pickPref = mp.getAttribute('data-mh-pref'); msg = ''; render(); var sel = document.getElementById('mhPref'); if (sel) try { sel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (eS) { } return; }
       var b = e.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-mh-buy')) { buy(b.getAttribute('data-mh-buy'), b.getAttribute('data-mh-type'), b.getAttribute('data-mh-rent') === '1'); return; }
       if (b.hasAttribute('data-mh-villa')) { buyVilla(b.getAttribute('data-mh-villa')); return; }
