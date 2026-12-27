@@ -3141,6 +3141,8 @@
   ];
   // adminOnly の算数・数学の単元(プレビュー中)は、00001以外では最初から取りのぞく(出題範囲・ミッション・ボス戦などどこにも出ない)。2026-12-21
   for (let i_ = CATEGORIES.length - 1; i_ >= 0; i_--) { if (CATEGORIES[i_].adminOnly && !isAdminSession_()) CATEGORIES.splice(i_, 1); }
+  // 開いたときに00001だったか(🎓などの00001だけの単元を入れたか)。ログインし直してIDが変わったら、ページを読みこみ直して単元の一覧を作り直す(2026-12-27 先生「高校入試中3はどこにある？」)
+  var ADMIN_CATS_LOADED_ = isAdminSession_();
 
   // 理科の単元一覧。CATEGORIESとは完全に独立した別リスト(算数・数学とは出題範囲の
   // 選択画面を分ける)。MPは算数・数学と共通のプール(state.points/pointsToday、
@@ -27314,6 +27316,7 @@
       if (res.apologyBonusAwarded > 0) {
         window.alert(`🙇 お詫びとして+${res.apologyBonusAwarded}MPを付与しました！`);
       }
+      if ((id === '00001') !== ADMIN_CATS_LOADED_) setTimeout(function () { window.location.reload(); }, 2500);
     }).catch(function () {
       els.loginSubmit.disabled = false;
       showFieldError(els.loginError, '通信に失敗しました。もう一度お試しください。');
