@@ -24628,7 +24628,8 @@
     try { renderXmasAvatarBanner_(); } catch (eXab) { }
     try { renderEarlyBirdBanner_(); } catch (eEbb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
-    try { renderExamOpenBanner_(); renderOndokuOpenBanner_(); } catch (eExB) { }
+    try { renderExamOpenBanner_(); } catch (eExB) { }
+    try { renderOndokuOpenBanner_(); } catch (eOdB) { }
     try { renderMpCap1226Banner_(); } catch (eMc) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
     try { sqtRefresh_(true); } catch (eSqt) { }
@@ -26156,7 +26157,7 @@
     var bar = document.querySelector('.user-bar-actions'), fb = document.getElementById('menuFoldBtn');
     if (!bar || !fb) return;
     // いつも出すボタン。期間のイベントのボタンは、期間外はもともとhiddenなので出ない。
-    var KEEP_ = ['myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', /* rankingToggle：2026-12-27 先生の指示 */
+    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', /* rankingToggle：2026-12-27 先生の指示 */
       'shikokuToggle', 'teamBossToggle', 'teamEventToggle', 'fujiToggle', 'halloweenToggle', 'usaCrossingToggle'];
     function giftWindow_() { var md = todayKey().slice(5); return md >= '12-26' || md === '01-01' || (md >= '05-01' && md <= '05-03'); } // MP交換の期間(グッズ12/26〜1/1・5/1〜3)も期間のイベント
     // 先生(00001)は期間外でもイベントのボタンが出るので、子どもの期間が終わったものは「ほかのメニュー」の中にしまう(2026-12-26 先生の指示)
@@ -26992,16 +26993,18 @@
     var b = document.getElementById('ondokuOpenBanner');
     if (!b) return;
     var s = loadSession(), g = String((s && s.grade) || '');
-    if (todayKey() > '2027-01-11' || !(['小4', '小5', '小6', '中1'].indexOf(g) !== -1 || isAdminSession_())) { b.hidden = true; return; }
+    var okG = ['小4', '小5', '小6', '中1'].indexOf(g) !== -1 || isAdminSession_();
+    var tg = document.getElementById('ondokuToggle'); if (tg) tg.hidden = !okG; // 🎤 メニューのいちばん上に出す(2026-12-28 先生の指示)
+    if (todayKey() > '2027-01-11' || !okG) { b.hidden = true; return; }
     b.hidden = false;
     var t = document.getElementById('ondokuOpenBannerText');
-    if (t) t.textContent = '📢【NEW】🎤「計算の音読」が始まったよ！（小4〜中1）「📷 テスト提出」の画面に、今日の計算が10問出ているよ。答えを頭で計算して、問題を見ながら「7たす8は15」のように声に出して読み、録音しよう。5秒から40秒まで提出できて、40秒になると自動で止まってそのまま提出されるよ。'
+    if (t) t.textContent = '📢【NEW】🎤「計算の音読」が始まったよ！（小4〜中1）上のメニューの「🎤計算の音読」に、今日の計算が10問出ているよ。答えを頭で計算して、問題を見ながら「7たす8は15」のように声に出して読み、録音しよう。5秒から40秒まで提出できて、40秒になると自動で止まってそのまま提出されるよ。'
       + '提出すると+5MP（1日のMPの上限とは別）。1日1回できるよ。問題は毎日かわって、たし算→ひき算→かけ算→わり算の順にくり返すよ。録音は15日で消えるよ。';
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('#ondokuOpenBannerBtn')) return;
-    if (els.testPhotoPanel && els.testPhotoPanel.hidden && els.testPhotoToggle) els.testPhotoToggle.click();
-    setTimeout(function () { var c = document.getElementById('ondokuCard'); if (c && !c.hidden) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+    var p = document.getElementById('ondokuPanel'), tg = document.getElementById('ondokuToggle');
+    if (p && p.hidden && tg) tg.click();
   });
   function renderExamOpenBanner_() {
     var b = document.getElementById('examOpenBanner');
@@ -36178,7 +36181,6 @@
   });
 
   function renderTestPhotoPanel() {
-    ondokuRender_();
     renderTeikiCards_();
     var session = loadSession();
     var grade = (session && session.grade) || '';
@@ -37932,6 +37934,21 @@
         if (r.top > window.innerHeight * 0.6 || r.top < 0) opened[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 60);
     });
+  })();
+  // 🎤 計算の音読は、メニューのいちばん上の「🎤計算の音読」で開く(2026-12-28 先生の指示「1つ項目として上に」)。ほかのボタンを押したら閉じる。
+  (function () {
+    var bt = document.getElementById('ondokuToggle'), pn = document.getElementById('ondokuPanel');
+    if (!bt || !pn) return;
+    bt.addEventListener('click', function () {
+      if (!pn.hasAttribute('hidden')) { pn.setAttribute('hidden', ''); return; }
+      ['manualPanel', 'historyPanel', 'rankingPanel', 'giftPanel', 'prefecturePanel', 'avatarPanel', 'worldPanel', 'grantPanel', 'testPhotoPanel', 'weeklyQuizPanel', 'bakuretsuQuizPanel', 'withdrawPanel', 'teamEventPanel', 'shopPanel', 'fujiPanel', 'mangaPanel', 'halloweenPanel', 'todayMpPanel'].forEach(function (k) {
+        var el = els[k] || document.getElementById(k); if (el) el.setAttribute('hidden', '');
+      });
+      pn.removeAttribute('hidden');
+      ondokuRender_();
+      pn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    bt.parentNode.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== bt) pn.setAttribute('hidden', ''); });
   })();
   // 💰今日のMP(2026-12-25 リクエスト#48・先生OK)：今日もらったMPと、まだもらえるMPを一覧にする。
   // 上限のある分は端末のstate、ガチャ・射的・早起きはサーバー(todayMp)から。ほかのボタンを押したら閉じる。

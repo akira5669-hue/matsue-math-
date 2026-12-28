@@ -210,6 +210,7 @@
     <section class="user-bar">
       <p class="user-greeting"><span class="user-avatar-badge" id="userAvatarBadge" hidden></span>こんにちは、<span id="userName"></span> さん</p>
       <div class="user-bar-actions">
+        <button id="ondokuToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🎤計算の音読<span class="new-badge">NEW</span></button>
         <button id="myhomeToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🏠マイホーム<span class="new-badge">NEW</span></button>
         <button id="jukenToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🎓中学受験問題！<span class="new-badge">NEW</span></button>
         <button id="kokoToggle" class="ghost-btn is-new" type="button" hidden>🏫高校受験問題！数学<span class="new-badge">NEW</span></button>
@@ -854,29 +855,6 @@
     <section class="test-photo-panel" id="testPhotoPanel" hidden>
       <h3 class="history-title">📷 テスト提出</h3>
 
-      <div class="test-photo-card ondoku-card" id="ondokuCard" hidden>
-        <h4 class="test-photo-card-title">🎤 計算の音読（小4〜中1）</h4>
-        <p class="test-photo-hint">下に今日の計算が10問あります。答えを頭で計算して、問題を見ながら「7たす8は15」のように声に出して読んでね。準備ができたら「録音スタート」を押そう。5秒から40秒まで提出できます。40秒になると自動で止まって、そのまま提出されます。提出すると<b id="ondokuMpText">5</b>MP（1日のMPの上限とは別）。1日1回まで。録音は15日で消えます。</p>
-        <p class="ondoku-kind" id="ondokuKind"></p>
-        <ol class="ondoku-list" id="ondokuList" hidden></ol>
-        <p class="ondoku-timer" id="ondokuTimer" hidden></p>
-        <div class="ondoku-btns">
-          <button type="button" class="primary-btn" id="ondokuRecBtn">🎙️ 録音スタート</button>
-          <button type="button" class="ghost-btn" id="ondokuStopBtn" hidden>⏹️ 録音をとめる</button>
-        </div>
-        <audio id="ondokuPreview" controls hidden></audio>
-        <div class="ondoku-btns" id="ondokuSubmitRow" hidden>
-          <button type="button" class="primary-btn" id="ondokuSubmitBtn">📤 提出する</button>
-          <button type="button" class="ghost-btn" id="ondokuRetryBtn">🔁 録音しなおす</button>
-        </div>
-        <p class="test-photo-result" id="ondokuResult"></p>
-        <div class="ondoku-admin" id="ondokuAdmin" hidden>
-          <p class="test-photo-hint">先生用：提出された音読（直近15日）</p>
-          <input type="password" id="ondokuAdminPw" placeholder="00001のパスワード" autocomplete="current-password" />
-          <button type="button" class="ghost-btn" id="ondokuAdminBtn">一覧を見る</button>
-          <div id="ondokuAdminList"></div>
-        </div>
-      </div>
 
       <div class="test-photo-card" id="penaTestCard" hidden>
         <h4 class="test-photo-card-title" id="penaTestCardTitle">ペナテスト</h4>
@@ -1462,6 +1440,33 @@
     </section>
 
     <!-- 💰今日のMP(2026-12-25 リクエスト#48) -->
+    <section class="world-panel" id="ondokuPanel" hidden>
+      <h3 class="history-title">🎤 計算の音読（小4〜中1）</h3>
+      <div class="test-photo-card ondoku-card" id="ondokuCard">
+                <p class="test-photo-hint">下に今日の計算が10問あります。答えを頭で計算して、問題を見ながら「7たす8は15」のように声に出して読んでね。準備ができたら「録音スタート」を押そう。5秒から40秒まで提出できます。40秒になると自動で止まって、そのまま提出されます。提出すると<b id="ondokuMpText">5</b>MP（1日のMPの上限とは別）。1日1回まで。録音は15日で消えます。</p>
+        <p class="ondoku-kind" id="ondokuKind"></p>
+        <ol class="ondoku-list" id="ondokuList" hidden></ol>
+        <p class="ondoku-timer" id="ondokuTimer" hidden></p>
+        <div class="ondoku-btns">
+          <button type="button" class="primary-btn" id="ondokuRecBtn">🎙️ 録音スタート</button>
+          <button type="button" class="ghost-btn" id="ondokuStopBtn" hidden>⏹️ 録音をとめる</button>
+        </div>
+        <audio id="ondokuPreview" controls hidden></audio>
+        <div class="ondoku-btns" id="ondokuSubmitRow" hidden>
+          <button type="button" class="primary-btn" id="ondokuSubmitBtn">📤 提出する</button>
+          <button type="button" class="ghost-btn" id="ondokuRetryBtn">🔁 録音しなおす</button>
+        </div>
+        <p class="test-photo-result" id="ondokuResult"></p>
+        <div class="ondoku-admin" id="ondokuAdmin" hidden>
+          <p class="test-photo-hint">先生用：提出された音読（直近15日）</p>
+          <input type="password" id="ondokuAdminPw" placeholder="00001のパスワード" autocomplete="current-password" />
+          <button type="button" class="ghost-btn" id="ondokuAdminBtn">一覧を見る</button>
+          <div id="ondokuAdminList"></div>
+        </div>
+      </div>
+      <button type="button" class="ghost-btn panel-close-btn" data-close-panel="ondokuPanel">✖ 閉じる</button>
+    </section>
+
     <section class="world-panel" id="todayMpPanel" hidden>
       <h3 class="history-title">💰 今日のMP</h3>
       <p class="test-photo-hint">今日もらったMPと、まだもらえるMPの一覧だよ。✅はもらったもの、⬜はまだもらっていないもの。</p>
@@ -1978,7 +1983,7 @@
 <script src="news-data.js?v=20261228a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261228o"></script>
+<script src="app.js?v=20261228p"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
