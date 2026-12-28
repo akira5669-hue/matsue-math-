@@ -26995,7 +26995,7 @@
     if (todayKey() > '2027-01-11' || !(['小4', '小5', '小6', '中1'].indexOf(g) !== -1 || isAdminSession_())) { b.hidden = true; return; }
     b.hidden = false;
     var t = document.getElementById('ondokuOpenBannerText');
-    if (t) t.textContent = '📢【NEW】🎤「計算の音読」が始まったよ！（小4〜中1）「📷 テスト提出」の画面に、今日の計算が10問出ているよ。答えを頭で計算して、問題を見ながら「7たす8は15」のように声に出して読み、録音して提出しよう（1分まで）。'
+    if (t) t.textContent = '📢【NEW】🎤「計算の音読」が始まったよ！（小4〜中1）「📷 テスト提出」の画面に、今日の計算が10問出ているよ。答えを頭で計算して、問題を見ながら「7たす8は15」のように声に出して読み、録音して提出しよう（30秒まで）。'
       + '提出すると+5MP（1日のMPの上限とは別）。1日1回できるよ。問題は毎日かわって、たし算→ひき算→かけ算→わり算の順にくり返すよ。録音は15日で消えるよ。';
   }
   document.addEventListener('click', function (e) {
@@ -35995,7 +35995,7 @@
     }
   });
 
-  // 🎤 計算の音読(2026-12-28 先生の指示)。小4〜中1、1日1回・1分まで、出すと+5MP(上限とは別)。録音は15日で消える。
+  // 🎤 計算の音読(2026-12-28 先生の指示)。小4〜中1、1日1回・30秒まで(最初は1分、同日に先生の指示で30秒)、出すと+5MP(上限とは別)。録音は15日で消える。
   // 問題は日付で決まる10問(サーバーの ondokuStatus が返す)。録音の前から画面に出しておき、生徒はそれを見ながら音読する(2026-12-28 先生の指示)。たし算→ひき算→かけ算→わり算の順に1日ずつ。
   var ONDOKU_GRADES_ = ['小4', '小5', '小6', '中1'];
   var ondoku_ = { rec: null, stream: null, chunks: [], blob: null, mime: '', t0: 0, sec: 0, timer: null, today: null, done: false, busy: false };
@@ -36087,7 +36087,7 @@
       var tm = ondokuEl_('ondokuTimer'); tm.hidden = false;
       res.textContent = '🔴 録音中…声に出して答えを言ってね！';
       var tick = function () {
-        var left = 60 - Math.floor((Date.now() - ondoku_.t0) / 1000);
+        var left = 30 - Math.floor((Date.now() - ondoku_.t0) / 1000);
         tm.textContent = 'のこり ' + Math.max(0, left) + ' 秒';
         if (left <= 0) ondokuStop_();
       };
