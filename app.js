@@ -44679,3 +44679,36 @@
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e1) { window.scrollTo(0, 0); }
   });
 })();
+
+// リクエスト#65(2026-12-29 先生OK)：時事問題・ガチャ以外の画面にも「✖ 閉じる」を上と下につける。
+// 画面の中身をJSで書きかえるものもあるので、開くたびにボタンがあるか確かめて、なければつけ直す。
+(function () {
+  var SKIP_ = { loginGatePanel: 1, forceBlockedPanel: 1, hpGameOverPanel: 1, newsPanel: 1, gachaPanel: 1 };
+  function mk(id, pos) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ghost-btn panel-close-btn';
+    b.setAttribute('data-close-panel', id);
+    b.setAttribute('data-auto-close', pos);
+    b.textContent = '✖ 閉じる';
+    return b;
+  }
+  function ensure(p) {
+    if (!p || p.hidden || SKIP_[p.id]) return;
+    if (!p.querySelector(':scope > [data-auto-close="top"]')) {
+      var h = p.querySelector(':scope > h2, :scope > h3');
+      if (h) h.insertAdjacentElement('afterend', mk(p.id, 'top')); else p.insertBefore(mk(p.id, 'top'), p.firstChild);
+    }
+    var last = p.lastElementChild;
+    if (!last || last.getAttribute('data-close-panel') !== p.id || last.getAttribute('data-auto-close') === 'top') p.appendChild(mk(p.id, 'bottom'));
+  }
+  function all() {
+    Array.prototype.forEach.call(document.querySelectorAll('section[id$="Panel"]'), function (p) {
+      if (SKIP_[p.id] || p.__closeObs) return;
+      p.__closeObs = true;
+      try { new MutationObserver(function () { ensure(p); }).observe(p, { attributes: true, attributeFilter: ['hidden'], childList: true }); } catch (e) { }
+      ensure(p);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
+})();
