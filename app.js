@@ -26995,7 +26995,7 @@
     if (todayKey() > '2027-01-11' || !(['小4', '小5', '小6', '中1'].indexOf(g) !== -1 || isAdminSession_())) { b.hidden = true; return; }
     b.hidden = false;
     var t = document.getElementById('ondokuOpenBannerText');
-    if (t) t.textContent = '📢【NEW】🎤「計算の音読」が始まったよ！（小4〜中1）「📷 テスト提出」の画面に、今日の計算が10問出ているよ。答えを頭で計算して、問題を見ながら「7たす8は15」のように声に出して読み、録音して提出しよう（30秒まで）。'
+    if (t) t.textContent = '📢【NEW】🎤「計算の音読」が始まったよ！（小4〜中1）「📷 テスト提出」の画面に、今日の計算が10問出ているよ。答えを頭で計算して、問題を見ながら「7たす8は15」のように声に出して読み、録音しよう。5秒から40秒まで提出できて、40秒になると自動で止まってそのまま提出されるよ。'
       + '提出すると+5MP（1日のMPの上限とは別）。1日1回できるよ。問題は毎日かわって、たし算→ひき算→かけ算→わり算の順にくり返すよ。録音は15日で消えるよ。';
   }
   document.addEventListener('click', function (e) {
@@ -35995,10 +35995,10 @@
     }
   });
 
-  // 🎤 計算の音読(2026-12-28 先生の指示)。小4〜中1、1日1回・30秒まで(最初は1分、同日に先生の指示で30秒)、出すと+5MP(上限とは別)。録音は15日で消える。
+  // 🎤 計算の音読(2026-12-28 先生の指示)。小4〜中1、1日1回・5〜40秒(40秒で自動で止めてそのまま提出。2026-12-28 先生の指示。最初は1分→30秒→これ)、出すと+5MP(上限とは別)。録音は15日で消える。
   // 問題は日付で決まる10問(サーバーの ondokuStatus が返す)。録音の前から画面に出しておき、生徒はそれを見ながら音読する(2026-12-28 先生の指示)。たし算→ひき算→かけ算→わり算の順に1日ずつ。
   var ONDOKU_GRADES_ = ['小4', '小5', '小6', '中1'];
-  var ondoku_ = { rec: null, stream: null, chunks: [], blob: null, mime: '', t0: 0, sec: 0, timer: null, today: null, done: false, busy: false };
+  var ondoku_ = { rec: null, stream: null, chunks: [], blob: null, mime: '', t0: 0, sec: 0, timer: null, today: null, done: false, busy: false, auto: false };
   function ondokuEl_(id) { return document.getElementById(id); }
   function ondokuPickMime_() {
     if (typeof MediaRecorder === 'undefined') return null;
@@ -36020,7 +36020,7 @@
   }
   function ondokuReset_() {
     ondokuStopStream_();
-    ondoku_.rec = null; ondoku_.chunks = []; ondoku_.blob = null; ondoku_.sec = 0;
+    ondoku_.rec = null; ondoku_.chunks = []; ondoku_.blob = null; ondoku_.sec = 0; ondoku_.auto = false;
     var pv = ondokuEl_('ondokuPreview');
     if (pv) { try { if (pv.src) URL.revokeObjectURL(pv.src); } catch (e) { } pv.removeAttribute('src'); pv.hidden = true; }
     ondokuEl_('ondokuSubmitRow').hidden = true;
@@ -36076,8 +36076,9 @@
         ondokuEl_('ondokuStopBtn').hidden = true;
         ondokuEl_('ondokuTimer').hidden = true;
         ondokuEl_('ondokuSubmitRow').hidden = false;
-        res.textContent = ondoku_.sec < 10 ? '録音が短すぎるよ（10秒以上にしてね）。「録音しなおす」を押してね。' : '▶️で聞きなおせるよ。よければ「提出する」を押してね。';
-        ondokuEl_('ondokuSubmitBtn').disabled = ondoku_.sec < 10;
+        res.textContent = ondoku_.sec < 5 ? '録音が短すぎるよ（5秒以上にしてね）。「録音しなおす」を押してね。' : '▶️で聞きなおせるよ。よければ「提出する」を押してね。';
+        ondokuEl_('ondokuSubmitBtn').disabled = ondoku_.sec < 5;
+        if (ondoku_.auto) { ondoku_.auto = false; res.textContent = '⏱️ 40秒になったので、自動で提出するよ…'; ondokuSubmit_(); }
       };
       ondoku_.t0 = Date.now();
       rec.start(1000);
@@ -36087,9 +36088,9 @@
       var tm = ondokuEl_('ondokuTimer'); tm.hidden = false;
       res.textContent = '🔴 録音中…声に出して答えを言ってね！';
       var tick = function () {
-        var left = 30 - Math.floor((Date.now() - ondoku_.t0) / 1000);
+        var left = 40 - Math.floor((Date.now() - ondoku_.t0) / 1000);
         tm.textContent = 'のこり ' + Math.max(0, left) + ' 秒';
-        if (left <= 0) ondokuStop_();
+        if (left <= 0) { ondoku_.auto = true; ondokuStop_(); }
       };
       tick();
       ondoku_.timer = setInterval(tick, 250);
