@@ -35979,7 +35979,189 @@
     }
   });
 
+  // 🎤 計算の音読(2026-12-28 先生の指示)。小4〜中1、1日1回・1分まで、出すと+10MP(上限とは別)。録音は15日で消える。
+  // 問題は日付で決まる10問(サーバーの ondokuStatus が返す)。たし算→ひき算→かけ算→わり算の順に1日ずつ。
+  var ONDOKU_GRADES_ = ['小4', '小5', '小6', '中1'];
+  var ondoku_ = { rec: null, stream: null, chunks: [], blob: null, mime: '', t0: 0, sec: 0, timer: null, today: null, done: false, busy: false };
+  function ondokuEl_(id) { return document.getElementById(id); }
+  function ondokuPickMime_() {
+    if (typeof MediaRecorder === 'undefined') return null;
+    var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (var i = 0; i < c.length; i++) { try { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) { } }
+    return '';
+  }
+  function ondokuStopStream_() {
+    if (ondoku_.stream) { try { ondoku_.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } }
+    ondoku_.stream = null;
+    if (ondoku_.timer) { clearInterval(ondoku_.timer); ondoku_.timer = null; }
+  }
+  function ondokuShowList_(show) {
+    var ol = ondokuEl_('ondokuList');
+    if (!ol) return;
+    var t = ondoku_.today;
+    ol.innerHTML = t && t.list ? t.list.map(function (p) { return '<li>' + escHtml(p.q) + '＝</li>'; }).join('') : '';
+    ol.hidden = !show;
+  }
+  function ondokuReset_() {
+    ondokuStopStream_();
+    ondoku_.rec = null; ondoku_.chunks = []; ondoku_.blob = null; ondoku_.sec = 0;
+    var pv = ondokuEl_('ondokuPreview');
+    if (pv) { try { if (pv.src) URL.revokeObjectURL(pv.src); } catch (e) { } pv.removeAttribute('src'); pv.hidden = true; }
+    ondokuEl_('ondokuSubmitRow').hidden = true;
+    ondokuEl_('ondokuStopBtn').hidden = true;
+    ondokuEl_('ondokuTimer').hidden = true;
+    ondokuEl_('ondokuRecBtn').hidden = !!ondoku_.done;
+    ondokuShowList_(false);
+  }
+  function ondokuRender_() {
+    var card = ondokuEl_('ondokuCard');
+    if (!card) return;
+    var session = loadSession();
+    var grade = (session && session.grade) || '';
+    var admin = isAdminSession_();
+    card.hidden = !(admin || ONDOKU_GRADES_.indexOf(grade) !== -1);
+    ondokuEl_('ondokuAdmin').hidden = !admin;
+    if (card.hidden || !session || !session.id) return;
+    if (ondoku_.rec && ondoku_.rec.state === 'recording') return;
+    ondokuEl_('ondokuResult').textContent = '';
+    ondokuEl_('ondokuKind').textContent = '読み込み中…';
+    ondokuEl_('ondokuRecBtn').hidden = true;
+    apiPost('ondokuStatus', { id: session.id }).then(function (res) {
+      if (!res || !res.ok) { ondokuEl_('ondokuKind').textContent = '読み込めませんでした。'; return; }
+      ondoku_.today = res.today; ondoku_.done = !!res.done;
+      ondokuEl_('ondokuMpText').textContent = String(res.mp);
+      ondokuEl_('ondokuKind').textContent = '今日は「' + res.today.label + '」' + (res.total ? '（これまで' + res.total + '回提出）' : '');
+      ondokuReset_();
+      if (ondoku_.done) ondokuEl_('ondokuResult').textContent = '✅ 今日の音読は提出ずみ！また明日ね。';
+    }).catch(function () { ondokuEl_('ondokuKind').textContent = '通信に失敗しました。'; });
+  }
+  function ondokuStart_() {
+    if (ondoku_.busy || ondoku_.done || !ondoku_.today) return;
+    var mime = ondokuPickMime_();
+    var res = ondokuEl_('ondokuResult');
+    if (mime === null || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { res.textContent = 'この端末では録音できません。ほかのスマホやタブレットでためしてね。'; return; }
+    ondokuReset_();
+    res.textContent = 'マイクを準備中…';
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      ondoku_.stream = stream;
+      var opt = { audioBitsPerSecond: 32000 };
+      if (mime) opt.mimeType = mime;
+      var rec;
+      try { rec = new MediaRecorder(stream, opt); } catch (e) { rec = new MediaRecorder(stream); }
+      ondoku_.rec = rec; ondoku_.chunks = [];
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) ondoku_.chunks.push(e.data); };
+      rec.onstop = function () {
+        ondoku_.sec = Math.round((Date.now() - ondoku_.t0) / 1000);
+        ondokuStopStream_();
+        ondoku_.mime = (rec.mimeType || mime || 'audio/webm');
+        ondoku_.blob = new Blob(ondoku_.chunks, { type: ondoku_.mime });
+        var pv = ondokuEl_('ondokuPreview');
+        pv.src = URL.createObjectURL(ondoku_.blob); pv.hidden = false;
+        ondokuEl_('ondokuStopBtn').hidden = true;
+        ondokuEl_('ondokuTimer').hidden = true;
+        ondokuEl_('ondokuSubmitRow').hidden = false;
+        res.textContent = ondoku_.sec < 10 ? '録音が短すぎるよ（10秒以上にしてね）。「録音しなおす」を押してね。' : '▶️で聞きなおせるよ。よければ「提出する」を押してね。';
+        ondokuEl_('ondokuSubmitBtn').disabled = ondoku_.sec < 10;
+      };
+      ondoku_.t0 = Date.now();
+      rec.start(1000);
+      ondokuShowList_(true);
+      ondokuEl_('ondokuRecBtn').hidden = true;
+      ondokuEl_('ondokuStopBtn').hidden = false;
+      var tm = ondokuEl_('ondokuTimer'); tm.hidden = false;
+      res.textContent = '🔴 録音中…声に出して答えを言ってね！';
+      var tick = function () {
+        var left = 60 - Math.floor((Date.now() - ondoku_.t0) / 1000);
+        tm.textContent = 'のこり ' + Math.max(0, left) + ' 秒';
+        if (left <= 0) ondokuStop_();
+      };
+      tick();
+      ondoku_.timer = setInterval(tick, 250);
+    }).catch(function () {
+      ondokuStopStream_();
+      res.textContent = 'マイクが使えませんでした。「マイクの使用を許可」してから、もう一度押してね。';
+      ondokuEl_('ondokuRecBtn').hidden = false;
+    });
+  }
+  function ondokuStop_() {
+    if (ondoku_.timer) { clearInterval(ondoku_.timer); ondoku_.timer = null; }
+    if (ondoku_.rec && ondoku_.rec.state !== 'inactive') { try { ondoku_.rec.stop(); } catch (e) { } }
+  }
+  function ondokuSubmit_() {
+    var session = loadSession();
+    if (!session || !session.id || !ondoku_.blob || ondoku_.busy) return;
+    var res = ondokuEl_('ondokuResult');
+    var btn = ondokuEl_('ondokuSubmitBtn');
+    ondoku_.busy = true; btn.disabled = true;
+    res.textContent = '送信中…';
+    var fr = new FileReader();
+    fr.onload = function () {
+      var b64 = String(fr.result || '').split(',')[1] || '';
+      apiPost('ondokuSubmit', { id: session.id, audioBase64: b64, mimeType: ondoku_.mime, sec: ondoku_.sec }).then(function (r) {
+        ondoku_.busy = false;
+        if (!r || !r.ok) {
+          btn.disabled = false;
+          var er = r && r.error;
+          if (er === 'already_today') { ondoku_.done = true; ondokuReset_(); res.textContent = '今日はもう提出ずみだよ。また明日ね。'; return; }
+          res.textContent = er === 'too_short' ? '録音が短すぎるよ。もう一度録音してね。' : er === 'grade_not_allowed' ? '音読の提出は小4〜中1だけです。' : er === 'too_big' ? '録音が大きすぎました。もう一度録音してね。' : '送信に失敗しました。もう一度押してね。';
+          return;
+        }
+        ondoku_.done = true;
+        if (r.newTotalPoints != null) applyTestPhotoPointsResult(r);
+        ondokuReset_();
+        res.textContent = '✅ 提出できたよ！ +' + r.added + 'MP。また明日もやろうね！';
+      }).catch(function () { ondoku_.busy = false; btn.disabled = false; res.textContent = '送信に失敗しました。もう一度押してね。'; });
+    };
+    fr.onerror = function () { ondoku_.busy = false; btn.disabled = false; res.textContent = '録音を読みこめませんでした。録音しなおしてね。'; };
+    fr.readAsDataURL(ondoku_.blob);
+  }
+  function ondokuAdminList_() {
+    var session = loadSession();
+    var box = ondokuEl_('ondokuAdminList');
+    var pw = ondokuEl_('ondokuAdminPw').value;
+    if (!session || session.id !== '00001') return;
+    if (!pw) { window.alert('00001のパスワードを入れてから押してください。'); return; }
+    box.innerHTML = '<p class="test-photo-hint">読み込み中…</p>';
+    apiPost('ondokuList', { id: session.id, password: pw }).then(function (r) {
+      if (r && r.error === 'wrong_password') { box.innerHTML = '<p class="test-photo-hint">パスワードがちがいます。</p>'; return; }
+      if (!r || !r.ok) { box.innerHTML = '<p class="test-photo-hint">読み込みに失敗しました。</p>'; return; }
+      if (!r.rows.length) { box.innerHTML = '<p class="test-photo-hint">まだ提出はありません。</p>'; return; }
+      box.innerHTML = '<p class="test-photo-hint">全部で' + r.rows.length + '件（新しい順）</p>' + r.rows.map(function (x) {
+        var d = new Date(x.ts);
+        var dl = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        var probs = (x.problems || []).map(function (p) { return escHtml(p.q) + '=' + escHtml(String(p.a)); }).join('　');
+        return '<div class="ondoku-admin-row"><div><b>' + dl + '</b>　' + escHtml(x.grade || '') + ' ' + escHtml(x.name || '') + '（' + escHtml(x.student_id) + '）　' + escHtml(x.label || '') + '　' + (Number(x.sec) || 0) + '秒</div>'
+          + '<div class="ondoku-admin-probs">' + probs + '</div>'
+          + (x.has_audio ? '<button type="button" class="ghost-btn ondoku-play" data-sub="' + x.id + '">▶️ 聞く</button><span id="ondokuAud' + x.id + '"></span>' : '<span class="test-photo-hint">（録音は消えました）</span>')
+          + '</div>';
+      }).join('');
+    }).catch(function () { box.innerHTML = '<p class="test-photo-hint">通信に失敗しました。</p>'; });
+  }
+  function ondokuAdminPlay_(btn) {
+    var session = loadSession();
+    var sid = btn.getAttribute('data-sub');
+    var slot = ondokuEl_('ondokuAud' + sid);
+    if (!session || !slot) return;
+    slot.textContent = '読み込み中…';
+    apiPost('ondokuAudio', { id: session.id, password: ondokuEl_('ondokuAdminPw').value, subId: sid }).then(function (r) {
+      if (!r || !r.ok) { slot.textContent = r && r.error === 'wrong_password' ? 'パスワードがちがいます。' : '聞けませんでした（録音が消えたかも）。'; return; }
+      btn.hidden = true;
+      slot.innerHTML = '<audio controls autoplay src="data:' + escHtml(r.mimeType) + ';base64,' + r.audioBase64 + '"></audio>';
+    }).catch(function () { slot.textContent = '通信に失敗しました。'; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#ondokuRecBtn')) ondokuStart_();
+    else if (t.closest('#ondokuStopBtn')) ondokuStop_();
+    else if (t.closest('#ondokuRetryBtn')) { ondokuReset_(); ondokuEl_('ondokuResult').textContent = ''; ondokuStart_(); }
+    else if (t.closest('#ondokuSubmitBtn')) ondokuSubmit_();
+    else if (t.closest('#ondokuAdminBtn')) ondokuAdminList_();
+    else if (t.closest('.ondoku-play')) ondokuAdminPlay_(t.closest('.ondoku-play'));
+  });
+
   function renderTestPhotoPanel() {
+    ondokuRender_();
     renderTeikiCards_();
     var session = loadSession();
     var grade = (session && session.grade) || '';

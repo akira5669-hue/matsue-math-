@@ -38,6 +38,7 @@ const { handleGiftSurveyStatus, handleGiftSurveyAnswer } = require('../lib/handl
 const { handleEarlyRiseHit, handleEarlyRiseRanking } = require('../lib/handlers/earlyRise');
 const { handleAkeomeAppear, handleAkeomeResult } = require('../lib/handlers/akeome');
 const { handleExamReward } = require('../lib/handlers/examReward');
+const { handleOndokuStatus, handleOndokuSubmit, handleOndokuList, handleOndokuAudio } = require('../lib/handlers/ondoku');
 const { handleMyhomeVillaBuy, handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown, handleMyhomeTadaima, handleMyhomeFurniture, handleMyhomeRanking, handleMyhomeGreet } = require('../lib/handlers/myhome');
 const { handleShatekiStatus, handleShatekiStart, handleShatekiShot } = require('../lib/handlers/shateki');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
@@ -149,6 +150,10 @@ const ACTIONS = {
   akeomeAppear: handleAkeomeAppear,
   akeomeResult: handleAkeomeResult,
   examReward: handleExamReward,
+  ondokuStatus: handleOndokuStatus,
+  ondokuSubmit: handleOndokuSubmit,
+  ondokuList: handleOndokuList,
+  ondokuAudio: handleOndokuAudio,
   todayMp: handleTodayMp,
   giftSurveyStatus: handleGiftSurveyStatus,
   giftSurveyAnswer: handleGiftSurveyAnswer,

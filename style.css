@@ -3364,3 +3364,14 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .gift-img { max-width: calc(50% - 3px); }
 .gift-row > button, .gift-row > .gift-insufficient { flex-shrink: 0; }
 .gift-panel { overflow-x: hidden; }
+
+/* 🎤 計算の音読(2026-12-28) */
+.ondoku-kind { font-weight: 700; margin: 6px 0; }
+.ondoku-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 16px; font-size: 1.5rem; font-weight: 700; padding-left: 2.2em; margin: 8px 0; }
+.ondoku-timer { font-weight: 700; color: #d32f2f; }
+.ondoku-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+#ondokuPreview { width: 100%; margin: 6px 0; }
+.ondoku-admin { margin-top: 12px; border-top: 1px dashed #ccc; padding-top: 8px; }
+.ondoku-admin-row { border-bottom: 1px solid #eee; padding: 6px 0; font-size: 0.9rem; }
+.ondoku-admin-probs { color: #555; margin: 2px 0 4px; word-break: break-all; }
+.ondoku-admin-row audio { width: 100%; max-width: 360px; }
