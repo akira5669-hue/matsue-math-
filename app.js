@@ -35979,7 +35979,7 @@
     }
   });
 
-  // 🎤 計算の音読(2026-12-28 先生の指示)。小4〜中1、1日1回・1分まで、出すと+10MP(上限とは別)。録音は15日で消える。
+  // 🎤 計算の音読(2026-12-28 先生の指示)。小4〜中1、1日1回・1分まで、出すと+5MP(上限とは別)。録音は15日で消える。
   // 問題は日付で決まる10問(サーバーの ondokuStatus が返す)。たし算→ひき算→かけ算→わり算の順に1日ずつ。
   var ONDOKU_GRADES_ = ['小4', '小5', '小6', '中1'];
   var ondoku_ = { rec: null, stream: null, chunks: [], blob: null, mime: '', t0: 0, sec: 0, timer: null, today: null, done: false, busy: false };
