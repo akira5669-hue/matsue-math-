@@ -38080,6 +38080,7 @@
         h += villaSectionHtml();
         h += mapHtml() + '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
       } else {
+        h += MH_MERIT_HTML_;
         h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ（🚚引っ越し代100MPがかかるよ）。' + (rentOn() ? '<br>🔑 買わずに<b>借りる（賃貸）</b>こともできるよ。家賃は値段の100分の1（6000MPの家なら60MP）で、住み始めた日と毎月1日にMPから引き落とされるよ。賃貸の家は売れないよ。' : '') + '<br>🏝️ 日本に家を持っていて、世界制覇・レベル1000以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
         if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + (st.home.tenure === 'rent' ? '賃貸なので売れない' : st.home.sellMp + 'MPで売れる') + '・🚚引っ越し代' + (st.moveFee || 100) + 'MP）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
         if (st.evicted && !moving) h += '<p class="enemy-quote-banner">🔑 家賃がはらえなかったので、賃貸の家から退去したよ。家具や飾り物はそのままのこっているから、また家を買うか借りてね。</p>';
@@ -38196,6 +38197,14 @@
       try { pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
     });
     bt.parentNode.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== bt) pn.setAttribute('hidden', ''); });
+    // 🏠 マイホームを持つメリット(2026-12-28 先生の指示：メリットとただいまボーナスを告知して書いておく)。お知らせと、家を持っていない人のマイホームの画面に出す
+    var MH_MERIT_HTML_ = '<div class="mh-merit"><p class="survey-label">🏠 マイホームを持つと、こんないいことがあるよ！</p><ul class="tb-rules">'
+      + '<li>🏠 <b>ただいまボーナス</b>：毎日「🏠マイホーム」を開いておうちに帰ると、<b>1日1回HP+5</b>！ 🍊こたつを置くと<b>さらにHP+5</b>、🛏️ベッドを置くと<b>さらにHP+8</b>。ぜんぶそろうと<b>毎日HP+18</b>！</li>'
+      + '<li>👋 <b>ご近所あいさつ</b>：同じ町の人に1日1回あいさつできる。あいさつした人も、された人も<b>+1MP</b>。</li>'
+      + '<li>🎁 <b>町の名物</b>：同じ町に3人以上住むと、その県の名物がもらえる（ずっと持っていられる）。</li>'
+      + '<li>🖼️ <b>自分の部屋</b>：持っている武器や宝石、レアキャラのフィギュアを飾れる（飾ってもボス戦などでそのまま使える）。🛋️家具も置ける。</li>'
+      + '<li>🏆 <b>豪邸ランキング</b>に参加できる。🔑カギ・📮住所・🪧表札・🪟窓の景色ももらえるよ。</li>'
+      + '</ul></div>';
     // お知らせ(12/27までは予告、12/27〜1/10は「スタート！」)
     function banner() {
       var b = document.getElementById('myhomeBanner'), t = document.getElementById('myhomeBannerText'), bb = document.getElementById('myhomeBannerBtn');
@@ -38204,7 +38213,7 @@
       if (d > '2027-01-10') { b.hidden = true; return; }
       b.hidden = false;
       var started = d >= MYHOME_START_;
-      t.innerHTML = (started ? '🏠【新企画スタート！】<b>マイホーム購入企画</b>が始まったよ！' : '🏠【予告】<b>12月27日（日）から、マイホーム購入企画</b>がスタート！')
+      t.innerHTML = (started ? MH_MERIT_HTML_ + '<br>' : '') + (started ? '🏠【新企画スタート！】<b>マイホーム購入企画</b>が始まったよ！' : '🏠【予告】<b>12月27日（日）から、マイホーム購入企画</b>がスタート！')
         + '<br>全国47都道府県、245の町から、好きなところにマイホームを買えるよ（<b>レベル500以上</b>）。<br>🏙️都市部はマンション、🌾農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は今の地価に合わせて<b>2000〜12000MP</b>。<br>🖼️買うと自分の部屋が持てて、持っている武器や宝石、レアキャラのフィギュアを飾れるよ（飾っても使える）。<br>🚚1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ（🚚引っ越し代100MPがかかるよ）。👥みんながどの町に住んでいるかも見られるよ。'
         + '<br>✨<b>12/27 新機能</b>：🔑カギと住所がもらえる・🪟窓の景色・🪧表札・🏠<b>ただいまボーナス（1日1回、おうちに帰るとHP+5）</b>・🛋️家具ショップ（こたつを置くと、ただいまボーナスがHP+5・ベッドはHP+8）・🏆豪邸ランキング・👋ご近所あいさつ（おたがい+1MP）・🎁同じ町に3人以上で県の名物がもらえる！<br>🏝️<b>海外の別荘</b>：世界制覇（世界一周1周）＋レベル1000以上で、日本に家がある人は、海外に別荘も買えるよ（1000〜30000MP）！'
         + (started ? '<br>上の「🏠マイホーム」ボタンから見てね！' : '');
