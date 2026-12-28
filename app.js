@@ -22429,7 +22429,7 @@
   // 同じく10問連続正解で敵を倒す通常ルールのままだが、勝利時の報酬だけ特別扱いにする
   // 単元グループ。MPは学年に関わらず固定40(2026-11-14〜。1日の文章題上限40に合わせた。バグ報告#51)、経験値は通常どおり+10、さらにおまけで
   // 新ステータス「HP」も+10稼げる。
-  const WORD_PROBLEM_CATEGORY_IDS = ['thinkTsurukame5', 'thinkTravel5', 'thinkAgeWork6', 'examEqWord3', 'propApplyRanking1', 'decWordProblem5', 'fracWordProblem6', 'timesWordProblem4', 'eqWordProblem1', 'eqWordProblemAdv1', 'simulEqWordProblem2', 'simulEqWordProblemAdv2', 'quadEqWordProblem3', 'quartileBoxplot2']; // 箱ひげ図はバグ報告#169で文章題に(2026-12-12 先生のOK);
+  const WORD_PROBLEM_CATEGORY_IDS = ['thinkTsurukame5', 'thinkTravel5', 'thinkAgeWork6', 'examEqWord3', 'propApplyRanking1', 'decWordProblem5', 'fracWordProblem6', 'timesWordProblem4', 'eqWordProblem1', 'eqWordProblemRanking1', 'eqWordProblemAdv1', 'simulEqWordProblem2', 'simulEqWordProblemAdv2', 'quadEqWordProblem3', 'quartileBoxplot2']; // 箱ひげ図はバグ報告#169で文章題に(2026-12-12 先生のOK);
   const WORD_PROBLEM_FIXED_MP = 10; // 2026-12-21 先生の指示：3問連続正解で10MP(前は10問で40MP)
   // 約数と倍数：中学入試レベル(小5)は、文章題グループには入れず(HPは付与しない)、
   // 勝利報酬のMPだけ学年に関わらず固定20とする。
@@ -25192,6 +25192,8 @@
         saveGameState(state);
         if (session && session.id) syncPointsNow_(session.id);
       }
+      // まちがえた時点のレアキャラ。逃げたあとに出た次のレアキャラ(コツコツガメ・ゾンビなど)が、同じまちがいでかみつかないように使う(バグ報告#299)
+      const rareBeforeMiss_ = state.rareType;
       const santaFled = !speedSeedSaved && state.rareType === 'santa';
       const nekodaFled = !speedSeedSaved && state.rareType === 'nekoda';
       const warisuFled = !speedSeedSaved && state.rareType === 'warisu';
@@ -25300,7 +25302,7 @@
       // ゾンビ化している間は、下の共通処理(isCorrect/不正解どちらでも実行)でHPが
       // 毎問1減り続け、文章題のHP獲得(handleAnswerのisCorrect側)も無効になる。
       // なんでも屋でゾンビワクチンを打つまで解除されない。
-      if (!answerFreeze_ && !state.worldBossActiveStage && state.rareType === 'zombie' && !state.zombified) {
+      if (!answerFreeze_ && !state.worldBossActiveStage && rareBeforeMiss_ === 'zombie' && state.rareType === 'zombie' && !state.zombified) {
         state.zombified = true;
         markAilment_('zombified');
         missLineHtml += `<div class="enemy-quote-banner">🧟 ゾンビ化してしまった…！なんでも屋でゾンビワクチンを打つまで、HPが増えなくなり、正解しても不正解でも1問ごとにHPが${ZOMBIE_HP_DRAIN_}減ってしまう…</div>`;
@@ -25434,13 +25436,13 @@
         state.ohachiStreak = 0;
         missLineHtml += `<div class="enemy-quote-banner">お鉢巡り：不正解…50問連続正解を最初から数え直しだ！（タイムは止まらない）</div>`;
         saveGameState(state);
-      } else if (state.rareType === 'gyoshi' && hasSteelArmorCharge_()) {
+      } else if (rareBeforeMiss_ === 'gyoshi' && hasSteelArmorCharge_()) {
         state.steelArmorCharges = (Number(state.steelArmorCharges) || 0) - 1;
         missLineHtml += state.steelArmorCharges > 0
           ? `<div class="enemy-quote-banner">🛡️ 鋼の鎧のおかげでダメージなし！（残り${state.steelArmorCharges}回）</div>`
           : `<div class="enemy-quote-banner">🛡️ 鋼の鎧のおかげでダメージなし！…鎧は壊れてなくなった。</div>`;
         saveGameState(state);
-      } else if (state.rareType === 'gyoshi') {
+      } else if (rareBeforeMiss_ === 'gyoshi') {
         // 漁師AKRは他のレアキャラと違い逃げず、その場に居座って不正解のたびにHPを
         // 2つ奪ってくる特別なレアキャラ(isHpDamageActive_の日付ゲートとは無関係に、
         // このキャラ固有のルールとして常に有効)。
@@ -25450,13 +25452,13 @@
           missLineHtml += `<div class="enemy-quote-banner">💥 HPが0になった…なんでも屋で薬草を買うか、ログアウトして再ログイン後に文章題に1問正解するまで、問題に答えられません。</div>`;
         }
         saveGameState(state);
-      } else if (state.rareType === 'kotsukotsugame' && hasSteelArmorCharge_()) {
+      } else if (rareBeforeMiss_ === 'kotsukotsugame' && hasSteelArmorCharge_()) {
         state.steelArmorCharges = (Number(state.steelArmorCharges) || 0) - 1;
         missLineHtml += state.steelArmorCharges > 0
           ? `<div class="enemy-quote-banner">🛡️ 鋼の鎧のおかげでダメージなし！（残り${state.steelArmorCharges}回）</div>`
           : `<div class="enemy-quote-banner">🛡️ 鋼の鎧のおかげでダメージなし！…鎧は壊れてなくなった。</div>`;
         saveGameState(state);
-      } else if (state.rareType === 'kotsukotsugame') {
+      } else if (rareBeforeMiss_ === 'kotsukotsugame') {
         // コツコツガメは逃げないかわりに、まちがえるとかみついてHPを10へらす(漁師AKRと同じく、日付に関係なく常に有効)
         state.hp = Math.max(0, (Number(state.hp) || 0) - KOTSUKOTSUGAME_BITE_HP_);
         missLineHtml += `<div class="enemy-quote-banner">🐢 ガブッ！コツコツガメにかみつかれた！HPが${KOTSUKOTSUGAME_BITE_HP_}減った！（残りHP: ${state.hp}）</div>`;
@@ -25464,13 +25466,13 @@
           missLineHtml += `<div class="enemy-quote-banner">💥 HPが0になった…なんでも屋で薬草を買うか、ログアウトして再ログイン後に文章題に1問正解するまで、問題に答えられません。</div>`;
         }
         saveGameState(state);
-      } else if (state.rareType === 'marubatsukun' && hasSteelArmorCharge_()) {
+      } else if (rareBeforeMiss_ === 'marubatsukun' && hasSteelArmorCharge_()) {
         state.steelArmorCharges = (Number(state.steelArmorCharges) || 0) - 1;
         missLineHtml += state.steelArmorCharges > 0
           ? `<div class="enemy-quote-banner">🛡️ 鋼の鎧のおかげでダメージなし！（残り${state.steelArmorCharges}回）</div>`
           : `<div class="enemy-quote-banner">🛡️ 鋼の鎧のおかげでダメージなし！…鎧は壊れてなくなった。</div>`;
         saveGameState(state);
-      } else if (state.rareType === 'marubatsukun') {
+      } else if (rareBeforeMiss_ === 'marubatsukun') {
         // 丸バツ君も漁師AKRと同じく逃げないタイプ。1問でも間違えるとHPを100奪われる
         // (その代わり1問正解すれば即撃破でHPを100もらえる、requiredStreak参照)。
         state.hp = Math.max(0, (Number(state.hp) || 0) - MARUBATSUKUN_HP_LOSS_);
@@ -25479,13 +25481,13 @@
           missLineHtml += `<div class="enemy-quote-banner">💥 HPが0になった…なんでも屋で薬草を買うか、ログアウトして再ログイン後に文章題に1問正解するまで、問題に答えられません。</div>`;
         }
         saveGameState(state);
-      } else if (state.rareType === 'superakirametal' && hasSteelArmorCharge_()) {
+      } else if (rareBeforeMiss_ === 'superakirametal' && hasSteelArmorCharge_()) {
         state.steelArmorCharges = (Number(state.steelArmorCharges) || 0) - 1;
         missLineHtml += state.steelArmorCharges > 0
           ? `<div class="enemy-quote-banner">🛡️ 鋼の鎧のおかげでダメージなし！（残り${state.steelArmorCharges}回）</div>`
           : `<div class="enemy-quote-banner">🛡️ 鋼の鎧のおかげでダメージなし！…鎧は壊れてなくなった。</div>`;
         saveGameState(state);
-      } else if (state.rareType === 'superakirametal') {
+      } else if (rareBeforeMiss_ === 'superakirametal') {
         // スーパーアキラメタルは逃げない代わりに、不正解のたびにMP-10・HP-10という
         // 重いペナルティを受ける。ポイントの同期は「サーバー保持値と端末申告値の
         // 大きい方」を採用するため、state.pointsを減らすだけでは減少がサーバーに
@@ -26834,6 +26836,8 @@
     '🐞【直しました(221)】🏝️海外の別荘にも🛋️家具を置けるようにしました（別荘の「🛋️ 別荘に家具を置く」から。別荘の家具では、ただいまボーナスは増えません）。リクエストしてくれた人、ありがとう！',
     '🐞【直しました(222)】敵の「ボンミスコ」の絵が、上の線や髪の毛だけになってずれていたので、顔が見えるように直しました。',
     '🐞【直しました(223)】🎁MP交換の画面を開くと、写真つきの品物のせいで横はばがはみ出して、画面全体が細く（小さく）なっていたのを直しました。',
+    '🐞【直しました(224)】レアキャラにまちがえて逃げられたとき、次に出てきたコツコツガメ（やゾンビなど）に、同じまちがいでいきなりかみつかれていたので、次の問題からにしました。',
+    '🐞【直しました(225)】「方程式の文章題・選抜（中1）」が文章題として数えられていなかったので、ほかの文章題と同じ（3問連続で撃破・文章題のMP・HP UP）にしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
