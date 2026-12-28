@@ -3367,7 +3367,8 @@ body.xmas-nosnow .xmas-snow { display: none; }
 
 /* 🎤 計算の音読(2026-12-28) */
 .ondoku-kind { font-weight: 700; margin: 6px 0; }
-.ondoku-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 16px; font-size: 1.5rem; font-weight: 700; padding-left: 2.2em; margin: 8px 0; }
+.ondoku-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 1.5rem; font-weight: 700; list-style: none; padding-left: 0.4em; margin: 8px 0; }
+.ondoku-no { color: #d32f2f; margin-right: 0.3em; }
 .ondoku-timer { font-weight: 700; color: #d32f2f; }
 .ondoku-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
 #ondokuPreview { width: 100%; margin: 6px 0; }

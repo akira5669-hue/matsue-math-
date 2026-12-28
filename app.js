@@ -36015,7 +36015,7 @@
     var ol = ondokuEl_('ondokuList');
     if (!ol) return;
     var t = ondoku_.today;
-    ol.innerHTML = t && t.list ? t.list.map(function (p) { return '<li>' + escHtml(p.q) + '＝</li>'; }).join('') : '';
+    ol.innerHTML = t && t.list ? t.list.map(function (p, i) { return '<li><span class="ondoku-no">' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(i) + '</span>' + escHtml(p.q) + '＝</li>'; }).join('') : ''; // 1. だと分かりにくいので①に(2026-12-28 先生の指示)
     ol.hidden = !show;
   }
   function ondokuReset_() {
