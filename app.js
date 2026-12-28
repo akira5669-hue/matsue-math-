@@ -35980,7 +35980,7 @@
   });
 
   // 🎤 計算の音読(2026-12-28 先生の指示)。小4〜中1、1日1回・1分まで、出すと+5MP(上限とは別)。録音は15日で消える。
-  // 問題は日付で決まる10問(サーバーの ondokuStatus が返す)。たし算→ひき算→かけ算→わり算の順に1日ずつ。
+  // 問題は日付で決まる10問(サーバーの ondokuStatus が返す)。録音の前から画面に出しておき、生徒はそれを見ながら音読する(2026-12-28 先生の指示)。たし算→ひき算→かけ算→わり算の順に1日ずつ。
   var ONDOKU_GRADES_ = ['小4', '小5', '小6', '中1'];
   var ondoku_ = { rec: null, stream: null, chunks: [], blob: null, mime: '', t0: 0, sec: 0, timer: null, today: null, done: false, busy: false };
   function ondokuEl_(id) { return document.getElementById(id); }
@@ -36011,7 +36011,7 @@
     ondokuEl_('ondokuStopBtn').hidden = true;
     ondokuEl_('ondokuTimer').hidden = true;
     ondokuEl_('ondokuRecBtn').hidden = !!ondoku_.done;
-    ondokuShowList_(false);
+    ondokuShowList_(!!ondoku_.today);
   }
   function ondokuRender_() {
     var card = ondokuEl_('ondokuCard');
