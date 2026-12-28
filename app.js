@@ -26829,6 +26829,7 @@
     '🐞【直しました(217)】👹チームボス戦で、攻撃のボタンを押したあと答える前に画面を読みこみ直すと、1回分（武器も）を使ったまま問題が消えていたのを直しました。もう一度チームボス戦を開くと、同じ問題の続きから答えられます（時間は、ボタンを押したときから進みます）。',
     '🐞【直しました(218)】🎰ガチャと📰時事問題の画面に「✖ 閉じる」ボタンをつけました（いちばん上と、いちばん下）。リクエストしてくれた人、ありがとう！',
     '🐞【直しました(219)】🎓高校入試の問題（中3・7単元）を、みんなが選べるようにしました。図つきです。正解すると1問+1MP（1日のMP上限とは別・1日10MPまで）、まちがえるとMP-5・HP-5です。',
+    '🐞【直しました(220)】🛒なんでも屋の💎宝石の説明に、もう終わったアメリカ横断が書いてあったので外しました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -28524,7 +28525,7 @@
       var gemCount = Number((state.gemItems || {})[gemId]) || 0;
       if (gemCount <= 0) return;
       var def = GEM_DEFS_[gemId];
-      html += `<div class="badge-item badge-earned" title="宝箱を開けた時のごく稀なドロップや、アメリカ横断のごほうび・ごほうびガチャ、都道府県制覇のお祝いでしか手に入らない激レアアイテム"><span class="badge-icon">${def.emoji}</span><span class="badge-name">${def.label} ×${gemCount}</span>${difficultyStarsHtml_(def.star)}</div>`;
+      html += `<div class="badge-item badge-earned" title="宝箱を開けた時のごく稀なドロップや、ごほうびガチャ、都道府県制覇のお祝いなどでしか手に入らない激レアアイテム"><span class="badge-icon">${def.emoji}</span><span class="badge-name">${def.label} ×${gemCount}</span>${difficultyStarsHtml_(def.star)}</div>`;
     });
     var diamondRingCountForItem_ = Number(state.diamondRingCount) || 0;
     if (diamondRingCountForItem_ > 0) {
@@ -30147,10 +30148,10 @@
       if (count <= 0) return '';
       var def = GEM_DEFS_[gemId];
       var sellMp = GEM_SELL_MP_[def.star];
-      return `<div class="gift-row"><span class="shop-item-img shop-item-img-emoji">${def.emoji}</span><div class="gift-info"><span class="gift-label">${def.emoji} ${def.label}（所持: ${count}個）</span><span class="gift-cost">${sellMp}MPで売却</span><span class="shop-item-note">宝箱を開けた時のごく稀なドロップや、アメリカ横断のごほうび・ごほうびガチャ、都道府県制覇のお祝いでしか手に入らない激レアアイテム</span>${difficultyStarsHtml_(def.star)}</div><button type="button" class="gift-redeem-btn" data-gem-sell="${gemId}">売却する</button></div>`;
+      return `<div class="gift-row"><span class="shop-item-img shop-item-img-emoji">${def.emoji}</span><div class="gift-info"><span class="gift-label">${def.emoji} ${def.label}（所持: ${count}個）</span><span class="gift-cost">${sellMp}MPで売却</span><span class="shop-item-note">宝箱を開けた時のごく稀なドロップや、ごほうびガチャ、都道府県制覇のお祝いなどでしか手に入らない激レアアイテム</span>${difficultyStarsHtml_(def.star)}</div><button type="button" class="gift-redeem-btn" data-gem-sell="${gemId}">売却する</button></div>`;
     }).join('');
     if (!rowsHtml) return '';
-    return `<div class="shop-section-title">💎 宝石（宝箱・アメリカ横断・都道府県制覇のごほうびでまれに手に入る）</div>` + rowsHtml;
+    return `<div class="shop-section-title">💎 宝石（宝箱・ごほうびガチャ・都道府県制覇のお祝いなどでまれに手に入る）</div>` + rowsHtml;
   }
 
   // 📿金のネックレス(2026-11-13〜、先生の指示。shop.jsと揃える)：敵をたおしたあと、たまに「あやしい商人」が来て
