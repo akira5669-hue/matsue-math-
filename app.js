@@ -24628,7 +24628,7 @@
     try { renderXmasAvatarBanner_(); } catch (eXab) { }
     try { renderEarlyBirdBanner_(); } catch (eEbb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
-    try { renderExamOpenBanner_(); } catch (eExB) { }
+    try { renderExamOpenBanner_(); renderOndokuOpenBanner_(); } catch (eExB) { }
     try { renderMpCap1226Banner_(); } catch (eMc) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
     try { sqtRefresh_(true); } catch (eSqt) { }
@@ -26987,6 +26987,22 @@
       + '<small>※ログインでもらえるMPは文章題・図形の枠、かずのかんかく・首都クイズ・アンサー10は計算の枠に入ります。</small>';
   }
   // 🎓 高校入試の単元の公開のお知らせ(2026-12-28 先生の指示)。1月11日まで、中学生と00001に出す。
+  // 🎤 計算の音読の告知(2026-12-28 先生の指示「告知して」)。小4〜中1と先生に、1/11まで。
+  function renderOndokuOpenBanner_() {
+    var b = document.getElementById('ondokuOpenBanner');
+    if (!b) return;
+    var s = loadSession(), g = String((s && s.grade) || '');
+    if (todayKey() > '2027-01-11' || !(['小4', '小5', '小6', '中1'].indexOf(g) !== -1 || isAdminSession_())) { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('ondokuOpenBannerText');
+    if (t) t.textContent = '📢【NEW】🎤「計算の音読」が始まったよ！（小4〜中1）「📷 テスト提出」の画面に、今日の計算が10問出ているよ。答えを頭で計算して、問題を見ながら「7たす8は15」のように声に出して読み、録音して提出しよう（1分まで）。'
+      + '提出すると+5MP（1日のMPの上限とは別）。1日1回できるよ。問題は毎日かわって、たし算→ひき算→かけ算→わり算の順にくり返すよ。録音は15日で消えるよ。';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('#ondokuOpenBannerBtn')) return;
+    if (els.testPhotoPanel && els.testPhotoPanel.hidden && els.testPhotoToggle) els.testPhotoToggle.click();
+    setTimeout(function () { var c = document.getElementById('ondokuCard'); if (c && !c.hidden) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+  });
   function renderExamOpenBanner_() {
     var b = document.getElementById('examOpenBanner');
     if (!b) return;
