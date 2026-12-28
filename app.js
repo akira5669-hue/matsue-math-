@@ -21696,7 +21696,7 @@
     { name: 'マチガール',      emoji: '😤', img: 'images/machigairu.png' },
     { name: 'マチガイオ',      emoji: '👺', img: 'images/machigaio.jpg' },
     { name: 'ケアレスミス',    emoji: '😅', img: 'images/carelessmiss.jpg' },
-    { name: 'ボンミスコ',      emoji: '💥', img: 'images/bonmisuko.png' },
+    { name: 'ボンミスコ',      emoji: '💥', img: 'images/bonmisuko.png?v=2' },
     { name: 'チンカイトウ',    emoji: '❌', img: 'images/chinkaito.jpg' },
     { name: 'ウッカリミスコ',  emoji: '😱', img: 'images/ukkarimisuko.jpg' },
     { name: 'アキラメタル',    emoji: '🤘', img: 'images/akirametal.jpg' },
@@ -26831,6 +26831,8 @@
     '🐞【直しました(219)】🎓高校入試の問題（中3・7単元）を、みんなが選べるようにしました。図つきです。正解すると1問+1MP（1日のMP上限とは別・1日10MPまで）、まちがえるとMP-5・HP-5です。',
     '🐞【直しました(220)】🛒なんでも屋の💎宝石の説明に、もう終わったアメリカ横断が書いてあったので外しました。',
     '🐞【直しました(221)】🏝️海外の別荘にも🛋️家具を置けるようにしました（別荘の「🛋️ 別荘に家具を置く」から。別荘の家具では、ただいまボーナスは増えません）。リクエストしてくれた人、ありがとう！',
+    '🐞【直しました(222)】敵の「ボンミスコ」の絵が、上の線や髪の毛だけになってずれていたので、顔が見えるように直しました。',
+    '🐞【直しました(223)】🎁MP交換の画面を開くと、写真つきの品物のせいで横はばがはみ出して、画面全体が細く（小さく）なっていたのを直しました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');

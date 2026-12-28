@@ -3357,3 +3357,10 @@ body.xmas-nosnow .xmas-snow { display: none; }
 /* 🏠 マイホームを持つメリット(2026-12-28) */
 .mh-merit { text-align: left; background: #fff7e6; border: 2px solid #e0b24a; border-radius: 10px; padding: 6px 10px; margin: 4px 0 8px; }
 .mh-merit .survey-label { margin: 2px 0 4px; }
+
+/* バグ報告#298(2026-12-28)：MP交換で写真つきの品物があると、横はばがはみ出して画面全体が細く(縮小)なっていた */
+.gift-info { min-width: 0; flex: 1 1 auto; }
+.gift-imgs { flex-wrap: wrap; max-width: 100%; }
+.gift-img { max-width: calc(50% - 3px); }
+.gift-row > button, .gift-row > .gift-insufficient { flex-shrink: 0; }
+.gift-panel { overflow-x: hidden; }
