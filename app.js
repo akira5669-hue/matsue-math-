@@ -26830,6 +26830,7 @@
     '🐞【直しました(218)】🎰ガチャと📰時事問題の画面に「✖ 閉じる」ボタンをつけました（いちばん上と、いちばん下）。リクエストしてくれた人、ありがとう！',
     '🐞【直しました(219)】🎓高校入試の問題（中3・7単元）を、みんなが選べるようにしました。図つきです。正解すると1問+1MP（1日のMP上限とは別・1日10MPまで）、まちがえるとMP-5・HP-5です。',
     '🐞【直しました(220)】🛒なんでも屋の💎宝石の説明に、もう終わったアメリカ横断が書いてあったので外しました。',
+    '🐞【直しました(221)】🏝️海外の別荘にも🛋️家具を置けるようにしました（別荘の「🛋️ 別荘に家具を置く」から。別荘の家具では、ただいまボーナスは増えません）。リクエストしてくれた人、ありがとう！',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -37867,6 +37868,11 @@
       });
       return h + '</div>';
     }
+    // 🏝️ 別荘の家具(リクエスト#61 2026-12-28 先生のOK。ただいまボーナスはなし)
+    function villaFurnHtml(vl) {
+      var furn = (st.furnitureList || []).filter(function (x) { return (vl.furniture || []).indexOf(x.id) !== -1; });
+      return furn.length ? '<div class="mh-furn-row">' + furn.map(function (x) { return '<div class="mh-furn" title="' + esc(x.name) + '"><span class="mh-furn-ic">' + furnIc(x) + '</span></div>'; }).join('') + '</div>' : '<p class="test-photo-hint">（別荘に家具はまだないよ。「🛋️ 別荘に家具を置く」で買えるよ。別荘の家具では、ただいまボーナスは増えないよ）</p>';
+    }
     function villaSectionHtml() {
       var h = '<div class="mh-villa-box"><p class="survey-label">🏝️ 海外の別荘</p>';
       var vl = st.home && st.home.villa;
@@ -37874,7 +37880,8 @@
         var ph = phaseNow(), sky = { morning: '🌅', day: '☀️　☁️', evening: '🌇', night: '🌙　✨　⭐' }[ph];
         h += '<p class="mh-addr">' + vl.flag + ' <b>' + esc(vl.country) + '・' + esc(vl.place) + '</b>の別荘　<small>（' + vl.price + 'MPで購入）</small></p>'
           + '<div class="mh-window mh-sky-' + ph + '"><div class="mh-sky">' + sky + '</div><div class="mh-land">' + vl.view + '</div><small class="mh-wcap">🪟 別荘の窓から</small></div>'
-          + '<div class="mh-buy"><button type="button" class="ghost-btn" data-mh-town="' + vl.key + '">👥 この別荘地の人</button><button type="button" class="ghost-btn" data-mh-act="villaPick">🔁 別荘を買いかえる（今の別荘は' + vl.sellMp + 'MPで売れる）</button></div>';
+          + villaFurnHtml(vl)
+          + '<div class="mh-buy"><button type="button" class="ghost-btn" data-mh-act="villaFurn">🛋️ 別荘に家具を置く</button><button type="button" class="ghost-btn" data-mh-town="' + vl.key + '">👥 この別荘地の人</button><button type="button" class="ghost-btn" data-mh-act="villaPick">🔁 別荘を買いかえる（今の別荘は' + vl.sellMp + 'MPで売れる）</button></div>';
       } else if (villaOk()) {
         if (villaPicking) h += '<p class="mh-addr">🔁 買いかえる別荘を選んでね　<button type="button" class="link-btn" data-mh-act="villaPickCancel">やめる</button></p>';
         else h += '<p class="test-photo-hint">🌍 世界制覇おめでとう！海外に別荘を1軒持てるよ（国や地域の物価で 1000〜30000MP）。</p>';
@@ -38052,13 +38059,14 @@
         body.innerHTML = h; return;
       }
       if (furnView && st.home) {
-        h += '<p class="survey-label">🛋️ 家具ショップ</p><p class="test-photo-hint">買った家具は部屋に置かれるよ（引っ越しても持っていける）。豪邸ランキングの点数も上がるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
+        var fvVilla = furnView === 'villa' && st.home.villa, fvOwn = fvVilla ? (st.home.villa.furniture || []) : (st.home.furniture || []);
+        h += '<p class="survey-label">🛋️ 家具ショップ' + (fvVilla ? '（🏝️別荘に置く）' : '') + '</p><p class="test-photo-hint">' + (fvVilla ? '買った家具は' + esc(st.home.villa.country + '・' + st.home.villa.place) + 'の別荘に置かれるよ（別荘を買いかえても持っていける）。<b>別荘の家具では、ただいまボーナスは増えないよ。</b>' : '買った家具は部屋に置かれるよ（引っ越しても持っていける）。') + '豪邸ランキングの点数も上がるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
         (st.furnitureList || []).forEach(function (x) {
-          var own = (st.home.furniture || []).indexOf(x.id) !== -1;
-          h += '<div class="mh-town"><div><span class="mh-icon">' + furnIc(x) + '</span> <b>' + esc(x.name) + '</b>　<b class="mh-price">' + x.mp + 'MP</b>　<small>豪華さ+' + x.score + '</small>' + (x.note ? '<br><small>✨ ' + esc(x.note) + '</small>' : '') + '</div>'
+          var own = fvOwn.indexOf(x.id) !== -1;
+          h += '<div class="mh-town"><div><span class="mh-icon">' + furnIc(x) + '</span> <b>' + esc(x.name) + '</b>　<b class="mh-price">' + x.mp + 'MP</b>　<small>豪華さ+' + x.score + '</small>' + (x.note && !fvVilla ? '<br><small>✨ ' + esc(x.note) + '</small>' : '') + '</div>'
             + '<div class="mh-buy"><button type="button" class="ghost-btn" data-mh-furn="' + x.id + '"' + (own ? ' disabled' : '') + '>' + (own ? '持っている' : '買う') + '</button></div></div>';
         });
-        h += '</div><button type="button" class="ghost-btn" data-mh-act="furnBack">← 部屋にもどる</button>';
+        h += '</div><button type="button" class="ghost-btn" data-mh-act="furnBack">' + (fvVilla ? '← もどる' : '← 部屋にもどる') + '</button>';
         body.innerHTML = h; return;
       }
       if (decorEdit) {
@@ -38147,10 +38155,11 @@
         if (fx.mp > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + fx.mp + 'MP必要）。'); return; }
         if (!window.confirm((fx.img ? '' : fx.icon + ' ') + fx.name + 'を' + fx.mp + 'MPで買いますか？')) return;
         b.disabled = true;
-        apiPost('myhomeFurniture', { id: sf.id, fid: fx.id }).then(function (r) {
+        var toVilla = furnView === 'villa' && st.home && st.home.villa;
+        apiPost('myhomeFurniture', { id: sf.id, fid: fx.id, villa: !!toVilla }).then(function (r) {
           if (!r || !r.ok) { b.disabled = false; window.alert(r && r.error === 'insufficient_points' ? 'MPが足りないよ。' : r && r.error === 'owned' ? 'もう持っているよ。' : '買えませんでした。もう一度ためしてね。'); return; }
           state.points = r.newTotalPoints; saveGameState(state); try { updateGameHud(); } catch (eU) { }
-          st.home = r.home; setKotatsu(st.home); msg = furnIc(fx) + ' ' + esc(fx.name) + 'を部屋に置いたよ！' + (fx.id === 'kotatsu' ? '（明日から、ただいまボーナスがHP+5ふえるよ🍊）' : fx.id === 'bed' ? '（明日から、ただいまボーナスがHP+8ふえるよ🛏️）' : ''); furnView = false;
+          st.home = r.home; setKotatsu(st.home); msg = toVilla ? furnIc(fx) + ' ' + esc(fx.name) + 'を🏝️別荘に置いたよ！' : furnIc(fx) + ' ' + esc(fx.name) + 'を部屋に置いたよ！' + (fx.id === 'kotatsu' ? '（明日から、ただいまボーナスがHP+5ふえるよ🍊）' : fx.id === 'bed' ? '（明日から、ただいまボーナスがHP+8ふえるよ🛏️）' : ''); furnView = false;
           try { playSfx_('correct'); } catch (eP) { }
           render();
         }).catch(function () { b.disabled = false; window.alert('通信に失敗しました。'); });
@@ -38180,7 +38189,8 @@
       else if (a === 'decCancel') { decorEdit = null; render(); }
       else if (a === 'move') { moving = true; msg = ''; render(); }
       else if (a === 'moveCancel') { moving = false; render(); }
-      else if (a === 'furn') { furnView = true; msg = ''; render(); }
+      else if (a === 'furn') { furnView = 'home'; msg = ''; render(); }
+      else if (a === 'villaFurn') { furnView = 'villa'; msg = ''; render(); }
       else if (a === 'villaPick') { villaPicking = true; msg = ''; render(); }
       else if (a === 'villaPickCancel') { villaPicking = false; render(); }
       else if (a === 'furnBack') { furnView = false; render(); }
