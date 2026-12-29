@@ -42447,18 +42447,18 @@
     var $ = function (id) { return document.getElementById(id); };
     var prog = null, cur = null, answered = false, busy = false, lastFb = '';
     var BOSS_NAME_ = 'アキラメソーダ';
-    // 🎓 今の周(何周目か)で称号(2026-12-29 先生の指示：1周目＝見習い賢者・2周目＝新米賢者・3周目＝一人前の賢者・4周目＝上級賢者…)。
-    // lib/handlers/ranking.js の SHIKOKU_TITLES_ と同じにする。13周目から先は「永遠の神賢者」のまま。
+    // 🎓 まわりきった(結願した)周の数で称号(2026-12-29 先生の指示：1周＝見習い賢者・2周＝新米賢者・3周＝一人前の賢者・4周＝上級賢者…。5周目の人は4周しているので上級賢者)。
+    // lib/handlers/ranking.js の SHIKOKU_TITLES_ と同じにする。13周から先は「永遠の神賢者」のまま。1周目(まだ0周)は称号なし。
     var SK_TITLES_ = ['見習い賢者', '新米賢者', '一人前の賢者', '上級賢者', '大賢者', '超賢者', '黄金の賢者', '伝説の賢者', '天空の賢者', '究極の賢者', '神賢者', '四国を極めし神賢者', '永遠の神賢者'];
-    function skTitle_(lap) { lap = Math.max(1, Number(lap) || 1); return SK_TITLES_[Math.min(lap, SK_TITLES_.length) - 1]; }
+    function skTitle_(lap) { var done = Math.max(0, (Number(lap) || 1) - 1); return done > 0 ? SK_TITLES_[Math.min(done, SK_TITLES_.length) - 1] : ''; }
     function skTitleGainHtml_(newLap) {
-      if (newLap < 2 || newLap > SK_TITLES_.length) return '';
+      if (newLap < 2 || newLap > SK_TITLES_.length + 1) return '';
       var t = skTitle_(newLap);
-      if (newLap === SK_TITLES_.length) return '<div class="win-banner">👑✨ ' + BOSS_NAME_ + 'を何度も撃破！もはや、君に諦めるという言葉は存在しない！ ✨👑<br>🎓 称号が「<b>' + t + '</b>」になった！</div>';
-      if (newLap === SK_TITLES_.length - 1) return '<div class="win-banner">🌟🌟🌟 四国を極めた…！🌟🌟🌟<br>🎓 称号が「<b>' + t + '</b>」になった！</div>';
-      return '<div class="item-gain-banner">🎓 ' + newLap + '周目に進んで、称号が「<b>' + t + '</b>」になった！</div>';
+      if (newLap === SK_TITLES_.length + 1) return '<div class="win-banner">👑✨ ' + BOSS_NAME_ + 'を何度も撃破！もはや、君に諦めるという言葉は存在しない！ ✨👑<br>🎓 称号が「<b>' + t + '</b>」になった！</div>';
+      if (newLap === SK_TITLES_.length) return '<div class="win-banner">🌟🌟🌟 四国を極めた…！🌟🌟🌟<br>🎓 称号が「<b>' + t + '</b>」になった！</div>';
+      return '<div class="item-gain-banner">🎓 ' + (newLap - 1) + '周まわりきって、称号が「<b>' + t + '</b>」になった！</div>';
     }
-    function lapTag_() { if (!prog) return ''; return (prog.lap >= 2 ? '<span class="sk-lap">🔁 ' + prog.lap + '周目</span> ' : '') + '<span class="sk-lap">🎓 ' + skTitle_(prog.lap) + '</span> '; } // 2026-12-29〜 何周でも
+    function lapTag_() { if (!prog) return ''; return (prog.lap >= 2 ? '<span class="sk-lap">🔁 ' + prog.lap + '周目</span> ' : '') + (skTitle_(prog.lap) ? '<span class="sk-lap">🎓 ' + skTitle_(prog.lap) + '</span> ' : ''); } // 2026-12-29〜 何周でも
     function statusMain_() {
       if (prog.bossDefeated) return '<div class="shikoku-now">🎊 <b>2周結願！</b>88ヶ所を2周まわり、最後のボス「' + BOSS_NAME_ + '」を2回倒しました！<br>🪄 <b>賢者の杖</b>と🧥 <b>賢者のマント</b>を手に入れた！（マントがあると、ボス戦でまちがえたときにへるHPが半分）</div>';
       if (prog.n >= 88) return '<div class="shikoku-now shikoku-boss">' + lapTag_() + BOSS_IMG_ + '🥤 <b>最後のボス「' + BOSS_NAME_ + '」</b>があらわれた！<br>「あきらめろ〜…あきらめて、しゅわしゅわになれ〜…」<br>⚔️ <b>' + prog.bossNeed + '問連続正解</b>で撃破！　今 <b>' + prog.bossStreak + '</b> 問連続（いちばん多かったのは ' + prog.bossBest + ' 問）</div>';
