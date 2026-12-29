@@ -42447,6 +42447,16 @@
     var $ = function (id) { return document.getElementById(id); };
     var prog = null, cur = null, answered = false, busy = false, lastFb = '';
     var BOSS_NAME_ = 'アキラメソーダ';
+    // 🎓 結願した周の数で称号(2026-12-29 先生の指示)。lib/handlers/ranking.js の SHIKOKU_TITLES_ と同じにする。
+    var SK_TITLES_ = [[100, '永遠の神賢者'], [88, '四国を極めし神賢者'], [80, '神賢者'], [70, '究極の賢者'], [60, '天空の賢者'], [50, '伝説の賢者'], [40, '黄金の賢者'], [30, '超賢者'], [20, '大賢者'], [10, '上級賢者'], [5, '一人前の賢者'], [3, '新米賢者'], [1, '見習い賢者']];
+    function skTitle_(laps) { for (var i = 0; i < SK_TITLES_.length; i++) if (laps >= SK_TITLES_[i][0]) return SK_TITLES_[i][1]; return ''; }
+    function skTitleGainHtml_(laps) {
+      var hit = null; for (var i = 0; i < SK_TITLES_.length; i++) if (SK_TITLES_[i][0] === laps) hit = SK_TITLES_[i][1];
+      if (!hit) return '';
+      if (laps === 88) return '<div class="win-banner">🌟🌟🌟 88周結願！88ヶ所を88周…！🌟🌟🌟<br>🎓 称号「<b>' + hit + '</b>」を手に入れた！<br>' + BOSS_NAME_ + '「88周…四国そのものになってしまったのか…しゅわ…」</div>';
+      if (laps === 100) return '<div class="win-banner">👑✨ アキラメソーダを100回撃破！もはや、君に諦めるという言葉は存在しない！ ✨👑<br>🎓 称号「<b>' + hit + '</b>」を手に入れた！</div>';
+      return '<div class="item-gain-banner">🎓 ' + laps + '周結願で、称号「<b>' + hit + '</b>」を手に入れた！</div>';
+    }
     var BOSS_IMG_ = '<img src="images/akiramesoda.jpg" alt="アキラメソーダ" class="shikoku-boss-img">';
     var EXCLUDE_ = ['capitalQuizBonus'];
     function sid_() { var ss = loadSession(); return ss && ss.id; }
@@ -42491,7 +42501,7 @@
       var teaser = (!prog.bossDefeated && prog.n < 88) ? '<div class="shikoku-teaser"><img src="images/akiramesoda.jpg" alt="アキラメソーダ"><span>88番のあとに、最後のボス「' + BOSS_NAME_ + '」が待っている…！</span></div>' : '';
       return teaser + statusMain_();
     }
-    function lapTag_() { return (prog && prog.lap >= 2) ? '<span class="sk-lap">🔁 ' + prog.lap + '周目</span> ' : ''; } // 2026-12-29〜 何周でも
+    function lapTag_() { var t = prog ? skTitle_((Number(prog.lap) || 1) - 1) : ''; return (prog && prog.lap >= 2) ? '<span class="sk-lap">🔁 ' + prog.lap + '周目</span> ' + (t ? '<span class="sk-lap">🎓 ' + t + '</span> ' : '') : ''; } // 2026-12-29〜 何周でも
     function statusMain_() {
       if (prog.bossDefeated) return '<div class="shikoku-now">🎊 <b>2周結願！</b>88ヶ所を2周まわり、最後のボス「' + BOSS_NAME_ + '」を2回倒しました！<br>🪄 <b>賢者の杖</b>と🧥 <b>賢者のマント</b>を手に入れた！（マントがあると、ボス戦でまちがえたときにへるHPが半分）</div>';
       if (prog.n >= 88) return '<div class="shikoku-now shikoku-boss">' + lapTag_() + BOSS_IMG_ + '🥤 <b>最後のボス「' + BOSS_NAME_ + '」</b>があらわれた！<br>「あきらめろ〜…あきらめて、しゅわしゅわになれ〜…」<br>⚔️ <b>' + prog.bossNeed + '問連続正解</b>で撃破！　今 <b>' + prog.bossStreak + '</b> 問連続（いちばん多かったのは ' + prog.bossBest + ' 問）</div>';
@@ -42600,6 +42610,7 @@
           extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 ' + BOSS_NAME_ + 'を倒した！「あきらめなかった…だと…しゅわ〜…」<br>🙏 <b>結願</b>おめでとう！88ヶ所をすべてまわりきった！<br>🪄 <b>賢者の杖</b>を手に入れた！（1月8日からの新しいステージのボスで呪文「アキラメルーラ」が使えるよ）</div>';
           cur = null;
         }
+        if (res.bossDefeatedNow) extra += skTitleGainHtml_(Number(res.lapCleared) || 0); // 🎓 周の数の称号
         // 2026-12-21 先生の指示：四国88ヶ所でもレベルが上がる。札所に着くと経験値+5(5問。12/21に10問→5問)、アキラメソーダを倒すと+30(30問)。
         // (正解はサーバー(shikoku.js)で logged_correct_count にも数えるので、経験値の上限で戻されない)
         var skExp = (res.arrived > 0 ? (Number(res.perTemple) || 5) : 0) + (res.bossDefeatedNow ? 30 : 0);
