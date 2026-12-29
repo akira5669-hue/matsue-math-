@@ -29364,7 +29364,7 @@
     els.rankingTabReading.setAttribute('aria-selected', String(mode === 'reading'));
     els.rankingHpHint.hidden = mode !== 'hp';
     // 💎宝石・⚔️アイテム・🌍世界一周(2026-11-28)
-    [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt'], ['rankingTabEarly', 'early']].forEach(function (p) {
+    [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabShikoku', 'shikoku'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt'], ['rankingTabEarly', 'early']].forEach(function (p) {
       var t = document.getElementById(p[0]); if (!t) return;
       t.classList.toggle('is-active', mode === p[1]); t.setAttribute('aria-selected', String(mode === p[1]));
     });
@@ -29446,7 +29446,7 @@
       loadReadingHallOfFame_();
       return;
     }
-    var action = mode === 'sqrt' ? 'rankingSqrt' : mode === 'wordFig' ? 'rankingWordFig' : mode === 'gem' ? 'rankingGem' : mode === 'item' ? 'rankingItem' : mode === 'world' ? 'rankingWorld' : mode === 'usa' ? 'rankingUsa' : mode === 'today' ? 'rankingToday' : mode === 'points' ? 'rankingPoints' : mode === 'grade' ? 'rankingGrade' : mode === 'hp' ? 'rankingHp' : 'ranking';
+    var action = mode === 'sqrt' ? 'rankingSqrt' : mode === 'wordFig' ? 'rankingWordFig' : mode === 'gem' ? 'rankingGem' : mode === 'item' ? 'rankingItem' : mode === 'world' ? 'rankingWorld' : mode === 'usa' ? 'rankingUsa' : mode === 'shikoku' ? 'rankingShikoku' : mode === 'today' ? 'rankingToday' : mode === 'points' ? 'rankingPoints' : mode === 'grade' ? 'rankingGrade' : mode === 'hp' ? 'rankingHp' : 'ranking';
     apiPost(action, { id: session.id }).then(function (res) {
       if (!res.ok) { els.rankingSummary.textContent = '読み込みに失敗しました。'; return; }
       renderRanking(res, mode);
@@ -37626,7 +37626,7 @@
   els.rankingTabPoints.addEventListener('click', function () { selectRankingMode('points'); });
   els.rankingTabGrade.addEventListener('click', function () { selectRankingMode('grade'); });
   els.rankingTabHp.addEventListener('click', function () { selectRankingMode('hp'); });
-  [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt'], ['rankingTabEarly', 'early']].forEach(function (p) {
+  [['rankingTabGem', 'gem'], ['rankingTabItem', 'item'], ['rankingTabWorld', 'world'], ['rankingTabUsa', 'usa'], ['rankingTabShikoku', 'shikoku'], ['rankingTabWordFig', 'wordFig'], ['rankingTabSqrt', 'sqrt'], ['rankingTabEarly', 'early']].forEach(function (p) {
     var t = document.getElementById(p[0]); if (t) t.addEventListener('click', function () { selectRankingMode(p[1]); });
   });
   els.rankingTabChallenge.addEventListener('click', function () { selectRankingMode('challenge'); });
