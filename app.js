@@ -27109,7 +27109,7 @@
     if (today > '2027-01-01') { b.hidden = true; return; }
     b.hidden = false;
     var t = document.getElementById('giftOnceBannerText');
-    if (t) t.textContent = '🎁【MP交換のお知らせ】スペシャルグッズは12月26日(土)〜1月1日(金)、Amazonギフトは12月30日(水)〜1月1日(金)に交換できるよ！'
+    if (t) t.textContent = '🎁【MP交換のお知らせ】スペシャルグッズは12月26日(土)〜1月1日(金)、Amazonギフトは12月30日(水)午後2時〜1月1日(金)に交換できるよ！'
       + 'ただし、12月26日〜1月1日の間に交換できるのは1人1回だけ（どれか1つ）です。何に交換するか、よく考えてえらぼう！👕Tシャツとパーカーはサイズ（S・M・L・XL）もえらべるよ。'
       + '「MP交換」のボタンから、スペシャルグッズ（クリアファイル・マグカップ・タオル・Tシャツなど）の写真が見られるようになったよ！写真をタップすると大きくなるよ。Amazonギフトに3000円分もふえたよ。'
       + '※MPの数や品物は、12月30日までに変わることがあります。';
@@ -29486,7 +29486,7 @@
     els.giftSummary.textContent = isOpen
       ? `現在のMP: ${state.points}（交換受付期間中）`
       : `現在のMP: ${state.points}（交換受付期間外です。受付期間: ${windowText}）`;
-    els.giftSummary.textContent += '\n🎁スペシャルグッズは12月26日〜1月1日、Amazonギフトは12月30日〜1月1日に交換できます。'
+    els.giftSummary.textContent += '\n🎁スペシャルグッズは12月26日〜1月1日、Amazonギフトは12月30日午後2時〜1月1日に交換できます。'
       + '\n📦スペシャルグッズは、先生から手わたしか、塾から郵送でとどけます。'
       + '\n⚠️12月26日〜1月1日の間に交換できるのは、1人1回だけ（グッズとAmazonギフトの中からどれか1つ）です。よく考えてえらんでね！'
       + '\n👕Tシャツとパーカーは、サイズ（S・M・L・XL）をえらんでから交換してね。';
@@ -38468,7 +38468,7 @@
       if (!st) { bn.hidden = true; return; }
       if (!st.open && !isAdminSession_()) { bn.hidden = true; return; }
       bn.hidden = false;
-      var h = '<p class="mp-cap-banner-text">📢【MP交換のアンケート】冬のMP交換で、<b>交換する予定の物</b>を1つ選んでね！答えてくれた人には<b>+' + st.mp + 'MP</b>（1回だけ）。先生が、みんなの答えに合わせてギフトの数を用意するよ。<br>⏰ <b>12月29日（火）夜11時30分まで</b>（🎁グッズは今〜1月1日、Amazonギフト券は12月30日〜1月1日に交換できるよ）</p>';
+      var h = '<p class="mp-cap-banner-text">📢【MP交換のアンケート】冬のMP交換で、<b>交換する予定の物</b>を1つ選んでね！答えてくれた人には<b>+' + st.mp + 'MP</b>（1回だけ）。先生が、みんなの答えに合わせてギフトの数を用意するよ。<br>⏰ <b>12月29日（火）夜11時30分まで</b>（🎁グッズは今〜1月1日、Amazonギフト券は12月30日午後2時〜1月1日に交換できるよ）</p>';
       if (st.answered) {
         var c = st.choices.find(function (x) { return x.itemId === st.answered; });
         h += '<p class="test-photo-hint">✅ 答えてくれてありがとう！（あなたの答え：' + escHtml(c ? c.label : st.answered) + '）</p>';
