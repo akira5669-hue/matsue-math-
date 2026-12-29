@@ -15193,19 +15193,21 @@
     if (pat === 0) {
       question = `${d} km の道のりを ${t} 時間で進んだ。速さは時速何 km？`;
       answer = v;
-      wrongs = [d, t, Math.max(1, v - 10), v + 10];
+      wrongs = [v - 10, v + 10, v + 20, v - 20];
       steps = [`速さ = 道のり ÷ 時間 = ${d} ÷ ${t} = ${v} km/時`];
     } else if (pat === 1) {
       question = `時速 ${v} km で ${t} 時間進むと、道のりは何 km？`;
       answer = d;
-      wrongs = [v + t, Math.max(1, d - v), d + v];
+      wrongs = [d - v, d + v, (v + 10) * t, (v - 10) * t, d + 10, d - 10];
       steps = [`道のり = 速さ × 時間 = ${v} × ${t} = ${d} km`];
     } else {
       question = `時速 ${v} km で ${d} km 進むには何時間かかる？`;
       answer = t;
-      wrongs = [t + 1, Math.max(1, t - 1), v];
+      wrongs = [t + 1, t - 1, t + 2, t - 2];
       steps = [`時間 = 道のり ÷ 速さ = ${d} ÷ ${v} = ${t} 時間`];
     }
+    // 2026-12-30 先生の指示：まちがいの選択肢に問題文の数字(道のり・時間・速さ)をそのまま入れない。正解に近い、それらしい数にする
+    wrongs = shuffle(wrongs.filter(function (w) { return w > 0 && w !== d && w !== t && w !== v; }));
     return { category: 'speedRate5', question, answer, choices: buildChoices(answer, wrongs), steps };
   }
 
