@@ -42436,7 +42436,7 @@
 
   /* ---------- 🙏四国88ヶ所めぐり(2026-12-26〜2027-01-07。2026-12-13 先生の指示) ----------
      自分の学年の算数(数学)と理科がランダムに出る専用の問題で、5問連続正解するごとに次の札所へ(1番→88番。2026-12-21 先生の指示で10→5)。
-     88番のあとに最後のボス「アキラメソーダ」(30問連続正解で撃破)。倒すと「賢者の杖」。2周までめぐれる(2026-12-21 先生の指示)：2周目のボスを倒すと「賢者のマント」。参加は無料。
+     88番のあとに最後のボス「アキラメソーダ」(30問連続正解で撃破)。倒すと「賢者の杖」。2周まで→2026-12-29から期間中は何周でも(先生の指示)：2周目のボスを倒すと「賢者のマント」。参加は無料。
      札所に着くと+1MP(1日の上限とは別)、国をまわりきると国ごとのごほうび(12/21〜：阿波→ユルユルUFO・土佐→超高速UFO・伊予→日本のごほうびガチャ・讃岐→バスケ)。まちがえるとHP-1・連続は0に。
      進み具合はサーバー(lib/handlers/shikoku.js・shikoku_progress)に保存するので、別の端末でも続きから。札所のデータは shikoku-data.js。 */
   var SHIKOKU_START_ = '2026-12-26', SHIKOKU_END_ = '2027-01-07';
@@ -42491,19 +42491,19 @@
       var teaser = (!prog.bossDefeated && prog.n < 88) ? '<div class="shikoku-teaser"><img src="images/akiramesoda.jpg" alt="アキラメソーダ"><span>88番のあとに、最後のボス「' + BOSS_NAME_ + '」が待っている…！</span></div>' : '';
       return teaser + statusMain_();
     }
-    function lapTag_() { return (prog && prog.lap === 2) ? '<span class="sk-lap">🔁 2周目</span> ' : ''; }
+    function lapTag_() { return (prog && prog.lap >= 2) ? '<span class="sk-lap">🔁 ' + prog.lap + '周目</span> ' : ''; } // 2026-12-29〜 何周でも
     function statusMain_() {
       if (prog.bossDefeated) return '<div class="shikoku-now">🎊 <b>2周結願！</b>88ヶ所を2周まわり、最後のボス「' + BOSS_NAME_ + '」を2回倒しました！<br>🪄 <b>賢者の杖</b>と🧥 <b>賢者のマント</b>を手に入れた！（マントがあると、ボス戦でまちがえたときにへるHPが半分）</div>';
       if (prog.n >= 88) return '<div class="shikoku-now shikoku-boss">' + lapTag_() + BOSS_IMG_ + '🥤 <b>最後のボス「' + BOSS_NAME_ + '」</b>があらわれた！<br>「あきらめろ〜…あきらめて、しゅわしゅわになれ〜…」<br>⚔️ <b>' + prog.bossNeed + '問連続正解</b>で撃破！　今 <b>' + prog.bossStreak + '</b> 問連続（いちばん多かったのは ' + prog.bossBest + ' 問）</div>';
       var next = SHIKOKU_TEMPLES[prog.n];
-      return '<div class="shikoku-now">' + lapTag_() + (prog.n === 0 ? (prog.lap === 2 ? '🪄賢者の杖を持って、2周目に出発！2周目のボスを倒すと🧥<b>賢者のマント</b>（ボス戦でへるHPが半分）がもらえる。' : 'まだ出発していません。') : '今いるところ：<b>' + prog.n + '番 ' + SHIKOKU_TEMPLES[prog.n - 1].name + '</b>（' + SHIKOKU_TEMPLES[prog.n - 1].place + '）')
+      return '<div class="shikoku-now">' + lapTag_() + (prog.n === 0 ? (prog.lap === 2 ? '🪄賢者の杖を持って、2周目に出発！2周目のボスを倒すと🧥<b>賢者のマント</b>（ボス戦でへるHPが半分）がもらえる。' : prog.lap >= 3 ? '🔁 ' + prog.lap + '周目に出発！期間（1月7日まで）の間なら、何周でもめぐれるよ。国ごとのごほうびも、また1回ずつもらえる！' : 'まだ出発していません。') : '今いるところ：<b>' + prog.n + '番 ' + SHIKOKU_TEMPLES[prog.n - 1].name + '</b>（' + SHIKOKU_TEMPLES[prog.n - 1].place + '）')
         + '<br>次の札所：' + next.no + '番 ' + next.name + '　あと <b>' + (prog.perTemple - prog.streak) + '問</b> 連続正解</div>';
     }
     function quizHtml_() {
       if (!prog) return '';
       if (!prog.open) return '<p class="test-photo-hint">⛔ 四国88ヶ所めぐりは、12月26日（土）〜1月7日（木）です。</p>';
       if (prog.bossDefeated) return '';
-      if (!cur) return '<button type="button" class="primary-btn" id="skStartBtn">🙏 ' + (prog.n === 0 ? (prog.lap === 2 ? '2周目に出発する' : '出発する') : prog.n >= 88 ? 'ボスと戦う' : '続きからめぐる') + '</button>';
+      if (!cur) return '<button type="button" class="primary-btn" id="skStartBtn">🙏 ' + (prog.n === 0 ? (prog.lap >= 2 ? prog.lap + '周目に出発する' : '出発する') : prog.n >= 88 ? 'ボスと戦う' : '続きからめぐる') + '</button>';
       var qh = cur.questionHtml ? cur.questionHtml : escHtml(cur.question);
       // 今何問連続正解か(2026-12-13 先生の指示)
       var isBoss = prog.n >= 88, need = isBoss ? prog.bossNeed : prog.perTemple, have = isBoss ? prog.bossStreak : prog.streak;
@@ -42582,9 +42582,16 @@
           }
           if (res.arrived === 88) extra += '<div class="enemy-quote-banner">' + BOSS_IMG_ + '🥤 88番 大窪寺に着いたそのとき…最後のボス「' + BOSS_NAME_ + '」があらわれた！<br>「あきらめろ〜…ここまで来ても、どうせ' + prog.bossNeed + '問連続なんて無理だ〜…」</div>';
         }
-        if (res.bossDefeatedNow && res.lapCleared === 2) {
+        if (res.bossDefeatedNow && res.lapCleared >= 3) {
+          if (res.bonus) shikokuBonus_ = res.bonus;
+          extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 ' + res.lapCleared + '周目の' + BOSS_NAME_ + 'を倒した！「また…あきらめなかった…だと…」<br>🙏 <b>' + res.lapCleared + '周結願</b>おめでとう！</div>';
+          extra += '<div class="item-gain-banner">🔁 ' + (res.lapCleared + 1) + '周目に進めるよ！期間（1月7日まで）の間なら、何周でもめぐれる。国ごとのごほうびも、また1回ずつもらえる！</div>';
+          cur = null;
+        } else if (res.bossDefeatedNow && res.lapCleared === 2) {
+          if (res.bonus) shikokuBonus_ = res.bonus;
           if (state.items.indexOf('kenjaMantle') === -1) state.items.push('kenjaMantle');
           extra += '<div class="win-banner">' + BOSS_IMG_ + '🎊 2周目の' + BOSS_NAME_ + 'を倒した！「2回も…あきらめなかった…だと…」<br>🙏 <b>2周結願</b>おめでとう！<br>🧥 <b>賢者のマント</b>を手に入れた！ボス戦（ステージのボス・👹チームボス戦）で、まちがえたときにへるHPが半分になる！</div>';
+          extra += '<div class="item-gain-banner">🔁 3周目にも進めるよ！期間（1月7日まで）の間なら、何周でもめぐれる。国ごとのごほうびも、また1回ずつもらえる！</div>';
           cur = null;
         } else if (res.bossDefeatedNow) {
           if (res.bonus) shikokuBonus_ = res.bonus;
