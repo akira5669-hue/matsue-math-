@@ -26847,6 +26847,7 @@
     '🐞【直しました(225)】「方程式の文章題・選抜（中1）」が文章題として数えられていなかったので、ほかの文章題と同じ（3問連続で撃破・文章題のMP・HP UP）にしました。',
     '🐞【直しました(226)】🔒（MP・HPが変わらない単元）の理科の問題で、塩酸君などが「HPが20減った」と出ていたのに実際は減らず、表示とずれていました。🔒の単元の問題では、理科のレアキャラが出ないようにしました。',
     '🐞【直しました(228)】なんでも屋で売ったダイヤの指輪が、あとでまた戻ってくることがありました（別のスマホなどの古い記録で上書きされていた）。指輪の数はサーバーの数だけを使うように直しました。',
+    '🐞【直しました(229)】四国88ヶ所めぐりの画面で、「続きからめぐる」「3周目に出発する」のボタンが出なくなり、めぐれなくなっていました（12/29夜に入れた称号の変更のときのミス）。ボタンが出るように直しました。',
     '🐞【直しました(227)】ボス戦で🔒（MP・HPが変わらない単元）の問題でボスを倒すと、「+300HP」と出るのにHPが増えていませんでした。ボスを倒したごほうびのHPは、🔒の単元でもちゃんと入るようにしました。',
   ];
   function renderBugFixList_() {
@@ -42457,6 +42458,50 @@
       if (newLap === SK_TITLES_.length + 1) return '<div class="win-banner">👑✨ ' + BOSS_NAME_ + 'を何度も撃破！もはや、君に諦めるという言葉は存在しない！ ✨👑<br>🎓 称号が「<b>' + t + '</b>」になった！</div>';
       if (newLap === SK_TITLES_.length) return '<div class="win-banner">🌟🌟🌟 四国を極めた…！🌟🌟🌟<br>🎓 称号が「<b>' + t + '</b>」になった！</div>';
       return '<div class="item-gain-banner">🎓 ' + (newLap - 1) + '周まわりきって、称号が「<b>' + t + '</b>」になった！</div>';
+    }
+    var BOSS_IMG_ = '<img src="images/akiramesoda.jpg" alt="アキラメソーダ" class="shikoku-boss-img">';
+    var EXCLUDE_ = ['capitalQuizBonus'];
+    function sid_() { var ss = loadSession(); return ss && ss.id; }
+    function toast_(html) {
+      var t = document.createElement('div');
+      t.className = 'shikoku-toast';
+      t.innerHTML = html;
+      document.body.appendChild(t);
+      setTimeout(function () { t.classList.add('is-out'); }, 4500);
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 5200);
+    }
+    function pickQ_() {
+      var ss = loadSession();
+      var g = (ss && ss.grade && GRADE_RANK[ss.grade]) ? ss.grade : '中1';
+      var math = CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g && EXCLUDE_.indexOf(c.id) === -1; });
+      // 2026-12-21 先生の指示：上の学年の単元もまぜる(算数・数学のほうに単元ごとに入れる)。
+      //   小5・小6：中1の数学の先生が指定した単元(SK_CHU1_) ／ 中1：中2の一次関数と証明 ／ 中2：中3の数学ぜんぶ ／ 小4・中3：自分の学年だけ
+      // 小6の中1の単元は、先生のスクリーンショット(12/21)でチェックが入っていた20単元
+      var SK_CHU1_ = ['add2', 'sub2', 'chain3', 'mul2', 'div2', 'mixed', 'allops', 'power', 'brace', 'literal', 'notation', 'subst', 'equation', 'eqWordProblemRanking1', 'proportion', 'coordinate1', 'graphEq1', 'linearMul', 'polyMul', 'linearAddSub'];
+      // 小5は小6とほぼ同じで、1次式×÷数・多項式×÷数・1次式の加減をのぞいた17単元(先生のスクリーンショット 12/21)
+      var SK_CHU1_E5_ = SK_CHU1_.filter(function (x) { return ['linearMul', 'polyMul', 'linearAddSub'].indexOf(x) === -1; });
+      var SK_UP_ = { '小5': SK_CHU1_E5_, '小6': SK_CHU1_, '中1': ['linear', 'termsLinear2', 'congruenceProofFill2', 'rightTriProofFill2', 'parallelogramProofFill2'] };
+      var up = g === '中2' ? CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === '中3' && EXCLUDE_.indexOf(c.id) === -1; })
+        : CATEGORIES.filter(function (c) { return !c.adminOnly && (SK_UP_[g] || []).indexOf(c.id) !== -1; });
+      math = math.concat(up);
+      var sci = SCIENCE_CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g; });
+      for (var k = 0; k < 15; k++) {
+        var pool = (sci.length && (!math.length || Math.random() < 0.5)) ? sci : math;
+        if (!pool.length) break;
+        var c = pool[randInt(0, pool.length - 1)];
+        try {
+          var q = c.gen();
+          if (q && q.proofFillSet) delete q.proofFillSet; // 証明の穴埋めは、1つ目の穴だけを1問として出す
+          if (q && Array.isArray(q.choices) && q.choices.length >= 2) { q.category = q.category || c.id; q.isScience_ = pool === sci; return q; }
+        } catch (e) { }
+      }
+      return null;
+    }
+    function statusHtml_() {
+      if (!prog) return '<p class="test-photo-hint">読み込み中…</p>';
+      // まだボスに着いていないあいだは、上に小さくボスの絵を出しておく(最後に待っている…)
+      var teaser = (!prog.bossDefeated && prog.n < 88) ? '<div class="shikoku-teaser"><img src="images/akiramesoda.jpg" alt="アキラメソーダ"><span>88番のあとに、最後のボス「' + BOSS_NAME_ + '」が待っている…！</span></div>' : '';
+      return teaser + statusMain_();
     }
     function lapTag_() { if (!prog) return ''; return (prog.lap >= 2 ? '<span class="sk-lap">🔁 ' + prog.lap + '周目</span> ' : '') + (skTitle_(prog.lap) ? '<span class="sk-lap">🎓 ' + skTitle_(prog.lap) + '</span> ' : ''); } // 2026-12-29〜 何周でも
     function statusMain_() {
