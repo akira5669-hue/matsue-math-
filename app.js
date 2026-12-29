@@ -29619,9 +29619,25 @@
     yes.addEventListener('click', function () { if (yes.disabled) return; yes.disabled = true; ov.remove(); onYes(delivery); });
   }
 
-  function doRedeemGift_(session, item, itemId, pickedSize, btn, delivery) {
+  function doRedeemGift_(session, item, itemId, pickedSize, btn, delivery, waitIfOut) {
     btn.disabled = true;
-    apiPost('redeemGift', { id: session.id, itemId: itemId, size: pickedSize, delivery: delivery || '' }).then(function (res) {
+    apiPost('redeemGift', { id: session.id, itemId: itemId, size: pickedSize, delivery: delivery || '', waitIfOut: !!waitIfOut }).then(function (res) {
+      // 🎁 Amazonギフトの在庫が0枚のときは予約できる(2026-12-30 先生の指示：先生が追加で買う)
+      if (res && !res.ok && res.error === 'out_of_stock' && res.canWait && !waitIfOut) {
+        btn.disabled = false;
+        if (window.confirm('「' + (item && item.label ? item.label : 'このギフト券') + '」は、今、在庫がなくなっちゃった…。\n\n🎁 予約しますか？\n・先生が追加で買って、届いたら「お知らせ」でギフト券番号が届くよ（少し時間がかかることがあります）。\n・予約すると、MP（' + (item && item.mp ? item.mp + 'MP' : '') + '）は今へります。\n・冬の交換1人1回の1回になります。取り消しはできません。')) doRedeemGift_(session, item, itemId, pickedSize, btn, delivery, true);
+        return;
+      }
+      if (res && res.ok && res.waiting) {
+        state.points = res.remainingPoints;
+        saveGameState(state);
+        updateGameHud();
+        els.giftCodeResult.hidden = false;
+        els.giftCodeResult.innerHTML = '<p class="gift-code-title">🎁 予約できたよ！</p><p class="gift-code-item">' + escHtml(res.itemLabel) + '</p><p class="gift-code-note">先生が追加で買ったら、アプリの「お知らせ」でギフト券番号が届くよ。少し待っていてね。</p>';
+        els.giftCodeResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        renderGiftList(giftCatalogCache, giftIsOpenCache, giftWindowTextCache);
+        return;
+      }
       if (!res.ok) {
         var msg = '交換に失敗しました。もう一度お試しください。';
         if (res.error === 'insufficient_points') msg = 'MPが不足しています。';
@@ -29640,7 +29656,7 @@
       els.giftCodeResult.hidden = false;
       els.giftCodeResult.innerHTML = res.goods
         ? `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${escHtml(res.itemLabel)}</p><p class="gift-code-value">${escHtml(res.code)}</p><p class="gift-code-note">${res.delivery === 'mail' ? '📮 グッズは、塾から郵送でとどけます。' : '🤝 グッズは、先生から手わたしします。'}この受付番号を控えておいてね（画面のスクリーンショットでもOK）。</p>`
-        : `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${res.itemLabel}</p><p class="gift-code-value">${giftCodeHtml_(res.code)}</p><p class="gift-code-note">${giftIsLink_(res.code) ? '🎁 上のボタンを押すと、Amazonのページでギフト券を受け取れるよ（Amazonにログインして「アカウントに登録」）。このページは「交換の記録」からも開けます。' : ''}このコードは忘れないよう控えておいてください。</p>`;
+        : `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${res.itemLabel}</p><p class="gift-code-value">${giftCodeHtml_(res.code)}</p><p class="gift-code-note">${giftIsLink_(res.code) ? '🎁 上のボタンを押すと、Amazonのページでギフト券を受け取れるよ（Amazonにログインして「アカウントに登録」）。このボタンは、この画面を閉じると消えるので、先に押して受け取ってね。' : ''}このコードは忘れないよう控えておいてください。</p>`;
       els.giftCodeResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       renderGiftList(giftCatalogCache, giftIsOpenCache, giftWindowTextCache);
     }).catch(function () {
