@@ -29492,6 +29492,9 @@
   var giftWindowTextCache = '';
   var giftSizePick_ = {};
 
+  // 🎁 Amazonのeギフトは、番号のかわりに受け取りリンク(https://www.amazon.co.jp/g/…)のこともある(2026-12-30〜)。リンクなら押せるボタンにする
+  function giftIsLink_(c) { return /^https:\/\/www\.amazon\.co\.jp\/g\/[A-Za-z0-9?=&_.\-]+$/.test(String(c || '')); }
+  function giftCodeHtml_(c) { return giftIsLink_(c) ? '<a class="gift-link-btn" href="' + escHtml(c) + '" target="_blank" rel="noopener">🎁 ここを押してギフト券を受け取る</a>' : escHtml(String(c || '')); }
   function renderGiftList(catalog, isOpen, windowText) {
     var ghCard = document.getElementById('giftRequestHistoryCard');
     if (ghCard) ghCard.hidden = !isAdminSession_();
@@ -29552,7 +29555,7 @@
         var dl = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
         return '<div class="gift-row"><div class="gift-info"><span class="gift-label">' + dl + '　' + escHtml(r.grade || '') + ' ' + escHtml(r.name || '') + '（' + escHtml(r.student_id) + '）</span>'
           + '<span class="gift-cost">' + escHtml(r.item || '') + '　' + r.mp + 'MP</span>'
-          + '<span class="gift-desc">' + escHtml(r.status || '') + '　' + escHtml(r.code || '') + '</span></div></div>';
+          + '<span class="gift-desc">' + escHtml(r.status || '') + '　' + (giftIsLink_(r.code) ? giftCodeHtml_(r.code) : escHtml(r.code || '')) + '</span></div></div>';
       }).join('') + '</div>';
     }).catch(function () { box.innerHTML = '<p class="test-photo-hint">通信に失敗しました。</p>'; });
   }
@@ -29637,7 +29640,7 @@
       els.giftCodeResult.hidden = false;
       els.giftCodeResult.innerHTML = res.goods
         ? `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${escHtml(res.itemLabel)}</p><p class="gift-code-value">${escHtml(res.code)}</p><p class="gift-code-note">${res.delivery === 'mail' ? '📮 グッズは、塾から郵送でとどけます。' : '🤝 グッズは、先生から手わたしします。'}この受付番号を控えておいてね（画面のスクリーンショットでもOK）。</p>`
-        : `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${res.itemLabel}</p><p class="gift-code-value">${res.code}</p><p class="gift-code-note">このコードは忘れないよう控えておいてください。</p>`;
+        : `<p class="gift-code-title">🎉 交換完了！</p><p class="gift-code-item">${res.itemLabel}</p><p class="gift-code-value">${giftCodeHtml_(res.code)}</p><p class="gift-code-note">${giftIsLink_(res.code) ? '🎁 上のボタンを押すと、Amazonのページでギフト券を受け取れるよ（Amazonにログインして「アカウントに登録」）。このページは「交換の記録」からも開けます。' : ''}このコードは忘れないよう控えておいてください。</p>`;
       els.giftCodeResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       renderGiftList(giftCatalogCache, giftIsOpenCache, giftWindowTextCache);
     }).catch(function () {

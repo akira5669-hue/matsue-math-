@@ -3376,3 +3376,18 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .ondoku-admin-row { border-bottom: 1px solid #eee; padding: 6px 0; font-size: 0.9rem; }
 .ondoku-admin-probs { color: #555; margin: 2px 0 4px; word-break: break-all; }
 .ondoku-admin-row audio { width: 100%; max-width: 360px; }
+
+/* 🎁 Amazonのeギフトの受け取りリンク(2026-12-30〜) */
+.gift-link-btn {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #ffd814;
+  color: #111;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-decoration: none;
+  word-break: break-all;
+}
