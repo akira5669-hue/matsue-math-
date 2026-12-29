@@ -444,7 +444,7 @@
         worldBossDefeated: s.worldBossDefeated, worldAllies: s.worldAllies, treasureItems: s.treasureItems, treasureRev: s.treasureRev, gemItems: s.gemItems,
         mathGodTitleEarned: s.mathGodTitleEarned, cursed: s.cursed, zombified: s.zombified, fujiAltitudeSick: s.fujiAltitudeSick,
         enabledScience: Array.from(s.enabledScience), subject: s.subject, scienceExp: s.scienceExp, favEnabled: s.favEnabled, favEnabledScience: s.favEnabledScience,
-        bakuretsuSolved: Array.from(s.bakuretsuSolved), speedSeedCount: s.speedSeedCount, shurikenCount: s.shurikenCount, dragonSwordCount: s.dragonSwordCount, ironWallCharges: s.ironWallCharges, steelArmorCharges: s.steelArmorCharges, iceSwordCharges: s.iceSwordCharges, skySpearCharges: s.skySpearCharges, raidenAxeCharges: s.raidenAxeCharges, usaLadyGiftPending: s.usaLadyGiftPending, diamondRingCount: s.diamondRingCount, usaCrossingCompleted: s.usaCrossingCompleted, usaCrossingRun: usaRunOf_(s), usaGachaUsed: s.usaGachaUsed, capitalQuizCorrectTotal: s.capitalQuizCorrectTotal,
+        bakuretsuSolved: Array.from(s.bakuretsuSolved), speedSeedCount: s.speedSeedCount, shurikenCount: s.shurikenCount, dragonSwordCount: s.dragonSwordCount, speedSeedUsePending: s.speedSeedUsePending || [], dragonSwordDropPending: s.dragonSwordDropPending || [], ironWallCharges: s.ironWallCharges, steelArmorCharges: s.steelArmorCharges, iceSwordCharges: s.iceSwordCharges, skySpearCharges: s.skySpearCharges, raidenAxeCharges: s.raidenAxeCharges, usaLadyGiftPending: s.usaLadyGiftPending, diamondRingCount: s.diamondRingCount, usaCrossingCompleted: s.usaCrossingCompleted, usaCrossingRun: usaRunOf_(s), usaGachaUsed: s.usaGachaUsed, capitalQuizCorrectTotal: s.capitalQuizCorrectTotal,
         catStats: s.catStats, categoryRanks: s.categoryRanks,
         fujiSummitReached: s.fujiSummitReached, yushaSwordCount: s.yushaSwordCount, yushaSwordObtained: s.yushaSwordObtained, fujiStation: s.fujiStation, fujiLegStreak: s.fujiLegStreak, fujiTimeAttackStartedAt: s.fujiTimeAttackStartedAt, fujiClimbStartedAt: s.fujiClimbStartedAt, fujiDescentStation: s.fujiDescentStation, fujiDescentLegStreak: s.fujiDescentLegStreak, fujiDescentCompleted: s.fujiDescentCompleted,
         streak7TitleEarned: s.streak7TitleEarned, streak15TitleEarned: s.streak15TitleEarned, streak30TitleEarned: s.streak30TitleEarned,
@@ -466,7 +466,7 @@
         worldBossDefeated: s.worldBossDefeated, worldAllies: s.worldAllies, treasureItems: s.treasureItems, treasureRev: s.treasureRev, gemItems: s.gemItems,
         mathGodTitleEarned: s.mathGodTitleEarned, cursed: s.cursed, enemyIdx: s.enemyIdx, rareType: s.rareType, zombified: s.zombified, fujiAltitudeSick: s.fujiAltitudeSick,
         enabledScience: Array.from(s.enabledScience), subject: s.subject, scienceExp: s.scienceExp, favEnabled: s.favEnabled, favEnabledScience: s.favEnabledScience,
-        bakuretsuSolved: Array.from(s.bakuretsuSolved), speedSeedCount: s.speedSeedCount, shurikenCount: s.shurikenCount, dragonSwordCount: s.dragonSwordCount, ironWallCharges: s.ironWallCharges, steelArmorCharges: s.steelArmorCharges, iceSwordCharges: s.iceSwordCharges, skySpearCharges: s.skySpearCharges, raidenAxeCharges: s.raidenAxeCharges, usaLadyGiftPending: s.usaLadyGiftPending, diamondRingCount: s.diamondRingCount, usaCrossingCompleted: s.usaCrossingCompleted, usaCrossingRun: usaRunOf_(s), usaGachaUsed: s.usaGachaUsed, capitalQuizCorrectTotal: s.capitalQuizCorrectTotal,
+        bakuretsuSolved: Array.from(s.bakuretsuSolved), speedSeedCount: s.speedSeedCount, shurikenCount: s.shurikenCount, dragonSwordCount: s.dragonSwordCount, speedSeedUsePending: s.speedSeedUsePending || [], dragonSwordDropPending: s.dragonSwordDropPending || [], ironWallCharges: s.ironWallCharges, steelArmorCharges: s.steelArmorCharges, iceSwordCharges: s.iceSwordCharges, skySpearCharges: s.skySpearCharges, raidenAxeCharges: s.raidenAxeCharges, usaLadyGiftPending: s.usaLadyGiftPending, diamondRingCount: s.diamondRingCount, usaCrossingCompleted: s.usaCrossingCompleted, usaCrossingRun: usaRunOf_(s), usaGachaUsed: s.usaGachaUsed, capitalQuizCorrectTotal: s.capitalQuizCorrectTotal,
         catStats: s.catStats, categoryRanks: s.categoryRanks,
         fujiSummitReached: s.fujiSummitReached, yushaSwordCount: s.yushaSwordCount, yushaSwordObtained: s.yushaSwordObtained, fujiStation: s.fujiStation, fujiLegStreak: s.fujiLegStreak, fujiTimeAttackStartedAt: s.fujiTimeAttackStartedAt, fujiClimbStartedAt: s.fujiClimbStartedAt, fujiDescentStation: s.fujiDescentStation, fujiDescentLegStreak: s.fujiDescentLegStreak, fujiDescentCompleted: s.fujiDescentCompleted,
         streak7TitleEarned: s.streak7TitleEarned, streak15TitleEarned: s.streak15TitleEarned, streak30TitleEarned: s.streak30TitleEarned,
@@ -22702,6 +22702,8 @@
     shurikenCount: (savedProgress && Number(savedProgress.shurikenCount)) || (savedGame && Number(savedGame.shurikenCount)) || 0,
     // ゼロドラゴンを倒すと手に入るドラゴンソードの本数(2026-11-11〜)
     dragonSwordCount: (savedProgress && Number(savedProgress.dragonSwordCount)) || (savedGame && Number(savedGame.dragonSwordCount)) || 0,
+    speedSeedUsePending: (savedProgress && Array.isArray(savedProgress.speedSeedUsePending)) ? savedProgress.speedSeedUsePending : ((savedGame && Array.isArray(savedGame.speedSeedUsePending)) ? savedGame.speedSeedUsePending : []),
+    dragonSwordDropPending: (savedProgress && Array.isArray(savedProgress.dragonSwordDropPending)) ? savedProgress.dragonSwordDropPending : ((savedGame && Array.isArray(savedGame.dragonSwordDropPending)) ? savedGame.dragonSwordDropPending : []),
     // 賢さの種：月間の読書いいね数ランキング上位3名にだけ配布される秘密アイテムの
     // 所持数。なんでも屋で「食べる」(+1000HP)か「売る」(1000MPで売却)ができる。
     wisdomSeedCount: (savedProgress && Number(savedProgress.wisdomSeedCount)) || (savedGame && Number(savedGame.wisdomSeedCount)) || 0,
@@ -25197,6 +25199,7 @@
         && window.confirm('🌱 ' + (RARE_TYPES[state.rareType] ? RARE_TYPES[state.rareType].name : 'レアキャラ') + 'に逃げられそう！\nすばやさの種を1個使って追いかける？（のこり' + (Number(state.speedSeedCount) || 0) + '個）\n\nOK：使う\nキャンセル：使わない（逃げられる）');
       if (speedSeedSaved) {
         state.speedSeedCount = (Number(state.speedSeedCount) || 0) - 1;
+        state.speedSeedUsePending = (state.speedSeedUsePending || []).concat([itemEventId_()]); // 次の同期でサーバーから引く
         missLineHtml += `<div class="enemy-quote-banner">🌱 すばやさの種のおかげで、${RARE_TYPES[state.rareType].name}に追いついた！もう1回挑戦できる！（残り${state.speedSeedCount}個）</div>`;
         saveGameState(state);
         if (session && session.id) syncPointsNow_(session.id);
@@ -25875,6 +25878,7 @@
         zeroDragonSeedReward_();
         if (Math.random() < DRAGON_SWORD_DROP_CHANCE_) {
           state.dragonSwordCount = (Number(state.dragonSwordCount) || 0) + 1;
+          state.dragonSwordDropPending = (state.dragonSwordDropPending || []).concat([itemEventId_()]); // 次の同期でサーバーに足す
           dragonSwordHtml_ = '<div class="item-gain-banner">⚔️ ドラゴンソードを手に入れた！（' + state.dragonSwordCount + '本）ボス戦で使うと1撃でHPを' + DRAGON_SWORD_DAMAGE_ + '減らせる！（1回で壊れる）</div>';
         }
       }
@@ -26851,6 +26855,7 @@
     '🐞【直しました(227)】ボス戦で🔒（MP・HPが変わらない単元）の問題でボスを倒すと、「+300HP」と出るのにHPが増えていませんでした。ボスを倒したごほうびのHPは、🔒の単元でもちゃんと入るようにしました。',
     '🐞【直しました(228)】なんでも屋で売ったダイヤの指輪が、あとでまた戻ってくることがありました（別のスマホなどの古い記録で上書きされていた）。指輪の数はサーバーの数だけを使うように直しました。',
     '🐞【直しました(229)】四国88ヶ所めぐりの画面で、「続きからめぐる」「3周目に出発する」のボタンが出なくなり、めぐれなくなっていました（12/29夜に入れた称号の変更のときのミス）。ボタンが出るように直しました。',
+    '🐞【直しました(230)】ドラゴンソードとすばやさの種が、別のスマホなどの古い記録で、売ったあとにまた戻ってくることがありました。手に入れた・使った分だけをサーバーで数えるように直しました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -27541,9 +27546,9 @@
         state.worldAllies = Array.isArray(progress.worldAllies) ? progress.worldAllies.slice() : state.worldAllies;
         // ボス戦の途中(何体目か・与えたダメージ)も読みこむ。前はページを開いたときしか読まず、ログアウト→ログインで1体目からになっていた(バグ報告#137)
         restoreBossResume_(id, state);
-        state.speedSeedCount = Number(progress.speedSeedCount) || state.speedSeedCount;
+        state.speedSeedCount = Math.max(0, (Number(progress.speedSeedCount) || 0) - (state.speedSeedUsePending || []).length); // 2026-12-30〜 サーバーの数が正しい(まだ送っていない使った分だけ引く)
         state.shurikenCount = Number(progress.shurikenCount) || state.shurikenCount;
-        state.dragonSwordCount = Number(progress.dragonSwordCount) || state.dragonSwordCount;
+        state.dragonSwordCount = (Number(progress.dragonSwordCount) || 0) + (state.dragonSwordDropPending || []).length; // 2026-12-30〜 サーバーの数が正しい(まだ送っていない手に入れた分だけ足す)
         state.wisdomSeedCount = Number(progress.wisdomSeedCount) || state.wisdomSeedCount;
         state.wisdomFruitCount = Number(progress.wisdomFruitCount) || state.wisdomFruitCount;
         state.effortSeedCount = Number(progress.effortSeedCount) || state.effortSeedCount;
@@ -27687,6 +27692,8 @@
     var ailmentUp_ = ailmentPending_(id);
     return Object.assign(buildProgressSyncPayloadBase_(id), Object.keys(ailmentUp_).length ? { ailmentUp: ailmentUp_ } : {});
   }
+  // ⚔️🌱 端末で手に入れた剣・使った種の1つずつのID(2026-12-30〜)。同じIDはサーバーで2回数えない
+  function itemEventId_() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
   function buildProgressSyncPayloadBase_(id) {
     return {
       id: id, points: state.points, level: state.level, exp: state.exp, scienceExp: state.scienceExp, prefectureCount: state.prefectureCount, prefectureLap: state.prefectureLap,
@@ -27698,9 +27705,10 @@
       treasureRev: Number(state.treasureRev) || 0,
       gemItems: state.gemItems || {},
       mathGodTitleEarned: state.mathGodTitleEarned,
-      speedSeedCount: state.speedSeedCount,
+      // 2026-12-30〜 すばやさの種・ドラゴンソードは「全部の数」ではなく、この端末で使った・手に入れた数だけ送る(古い端末で数が戻らないように)
+      speedSeedUses: (state.speedSeedUsePending || []).slice(0, 50),
       shurikenCount: state.shurikenCount,
-      dragonSwordCount: Number(state.dragonSwordCount) || 0,
+      dragonSwordDrops: (state.dragonSwordDropPending || []).slice(0, 10),
       ironWallCharges: state.ironWallCharges,
       steelArmorCharges: state.steelArmorCharges,
       iceSwordCharges: state.iceSwordCharges,
@@ -27787,8 +27795,17 @@
       if (typeof res.wisdomFruitCount === 'number' && res.wisdomFruitCount < (Number(state.wisdomFruitCount) || 0)) { state.wisdomFruitCount = res.wisdomFruitCount; seedChanged = true; }
       if (typeof res.effortSeedCount === 'number' && res.effortSeedCount < (Number(state.effortSeedCount) || 0)) { state.effortSeedCount = res.effortSeedCount; seedChanged = true; }
       if (typeof res.wisdomSeedCount === 'number' && res.wisdomSeedCount < (Number(state.wisdomSeedCount) || 0)) { state.wisdomSeedCount = res.wisdomSeedCount; seedChanged = true; }
-      // ドラゴンソードは同期で減らない(サーバーの方が多ければ端末もそれに揃える。2026-11-29〜)
-      if (typeof res.dragonSwordCount === 'number' && res.dragonSwordCount > (Number(state.dragonSwordCount) || 0)) { state.dragonSwordCount = res.dragonSwordCount; seedChanged = true; }
+      // ドラゴンソード・すばやさの種は、サーバーの数が正しい(2026-12-30〜)。送った分(使った・手に入れた)を引いて、まだ送っていない分だけ残す
+      if (res.itemDelta && typeof res.dragonSwordCount === 'number') {
+        var ackS_ = Array.isArray(res.ackSwordDrops) ? res.ackSwordDrops : [], ackU_ = Array.isArray(res.ackSeedUses) ? res.ackSeedUses : [];
+        state.dragonSwordDropPending = (state.dragonSwordDropPending || []).filter(function (x) { return ackS_.indexOf(x) === -1; });
+        state.speedSeedUsePending = (state.speedSeedUsePending || []).filter(function (x) { return ackU_.indexOf(x) === -1; });
+        var dsNew_ = res.dragonSwordCount + state.dragonSwordDropPending.length;
+        var ssNew_ = Math.max(0, (Number(res.speedSeedCount) || 0) - state.speedSeedUsePending.length);
+        if (dsNew_ !== (Number(state.dragonSwordCount) || 0)) { state.dragonSwordCount = dsNew_; seedChanged = true; }
+        if (ssNew_ !== (Number(state.speedSeedCount) || 0)) { state.speedSeedCount = ssNew_; seedChanged = true; }
+        saveGameState(state);
+      }
       if (seedChanged) {
         saveGameState(state);
         if (els.shopPanel && !els.shopPanel.hasAttribute('hidden')) renderShopList();
@@ -32916,6 +32933,7 @@
     }
     if (rw.dragonSword) {
       state.dragonSwordCount = (Number(state.dragonSwordCount) || 0) + 1;
+      state.dragonSwordDropPending = (state.dragonSwordDropPending || []).concat([itemEventId_()]); // 次の同期でサーバーに足す
       html += '<div class="item-gain-banner">⚔️ ドラゴンソードを手に入れた！（' + state.dragonSwordCount + '本）</div>';
     }
     if (rw.seed) usaCrossingSeedReward_();
