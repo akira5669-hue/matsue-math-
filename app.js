@@ -26846,6 +26846,7 @@
     '🐞【直しました(224)】レアキャラにまちがえて逃げられたとき、次に出てきたコツコツガメ（やゾンビなど）に、同じまちがいでいきなりかみつかれていたので、次の問題からにしました。',
     '🐞【直しました(225)】「方程式の文章題・選抜（中1）」が文章題として数えられていなかったので、ほかの文章題と同じ（3問連続で撃破・文章題のMP・HP UP）にしました。',
     '🐞【直しました(226)】🔒（MP・HPが変わらない単元）の理科の問題で、塩酸君などが「HPが20減った」と出ていたのに実際は減らず、表示とずれていました。🔒の単元の問題では、理科のレアキャラが出ないようにしました。',
+    '🐞【直しました(228)】なんでも屋で売ったダイヤの指輪が、あとでまた戻ってくることがありました（別のスマホなどの古い記録で上書きされていた）。指輪の数はサーバーの数だけを使うように直しました。',
     '🐞【直しました(227)】ボス戦で🔒（MP・HPが変わらない単元）の問題でボスを倒すと、「+300HP」と出るのにHPが増えていませんでした。ボスを倒したごほうびのHPは、🔒の単元でもちゃんと入るようにしました。',
   ];
   function renderBugFixList_() {
@@ -27559,8 +27560,9 @@
         state.iceSwordCharges = Number(progress.iceSwordCharges) || state.iceSwordCharges;
         state.skySpearCharges = Number(progress.skySpearCharges) || state.skySpearCharges;
         state.raidenAxeCharges = Number(progress.raidenAxeCharges) || state.raidenAxeCharges;
-        state.usaLadyGiftPending = Number(progress.usaLadyGiftPending) || state.usaLadyGiftPending;
-        state.diamondRingCount = Number(progress.diamondRingCount) || state.diamondRingCount;
+        // バグ#305：ダイヤの指輪・保留数はサーバーの数がいつも正しい(売ったのに戻らないように)
+        if (progress.usaLadyGiftPending !== undefined) state.usaLadyGiftPending = Number(progress.usaLadyGiftPending) || 0;
+        if (progress.diamondRingCount !== undefined) state.diamondRingCount = Number(progress.diamondRingCount) || 0;
         state.usaCrossingCompleted = !!(state.usaCrossingCompleted || progress.usaCrossingCompleted);
         adoptUsaRun_(progress.usaCrossingRun);
         state.capitalQuizCorrectTotal = Number(progress.capitalQuizCorrectTotal) || state.capitalQuizCorrectTotal;
@@ -27972,9 +27974,9 @@
     var sEffortSeedCount = Number(server.effortSeedCount) || 0;
     if (sEffortSeedCount > (Number(state.effortSeedCount) || 0)) { state.effortSeedCount = sEffortSeedCount; changed = true; }
     var sUsaLadyGiftPending = Number(server.usaLadyGiftPending) || 0;
-    if (sUsaLadyGiftPending > (Number(state.usaLadyGiftPending) || 0)) { state.usaLadyGiftPending = sUsaLadyGiftPending; changed = true; }
+    if (server.usaLadyGiftPending !== undefined && sUsaLadyGiftPending !== (Number(state.usaLadyGiftPending) || 0)) { state.usaLadyGiftPending = sUsaLadyGiftPending; changed = true; } // バグ#305：サーバーが正
     var sDiamondRingCount = Number(server.diamondRingCount) || 0;
-    if (sDiamondRingCount > (Number(state.diamondRingCount) || 0)) { state.diamondRingCount = sDiamondRingCount; changed = true; }
+    if (server.diamondRingCount !== undefined && sDiamondRingCount !== (Number(state.diamondRingCount) || 0)) { state.diamondRingCount = sDiamondRingCount; changed = true; } // バグ#305：サーバーが正
     // 富士下山の到達合目も、富士登山(fujiStation)と同じ考え方でマージする。
     var sFujiDescentStation = Number(server.fujiDescentStation) || 0;
     var localFujiDescentStation = Number(state.fujiDescentStation) || 0;
@@ -33365,6 +33367,7 @@
 
   // クリスマス(12/25)になったら、謎のおばさんに渡した宝石の数だけダイヤの
   // 指輪に変える(ログイン/再開のたびに呼ばれる。変換済みなら何もしない)。
+  var usaLadyConverting_ = false;
   function checkUsaLadyGiftConversion_() {
     // 先生(00001)には、12/25の場面を前もって1回だけ見せる(見本。指輪はふえない。2026-12-13 先生の指示)
     try {
@@ -33375,12 +33378,19 @@
     } catch (e) { }
     var pending = Number(state.usaLadyGiftPending) || 0;
     if (pending <= 0 || todayKey() < USA_LADY_CHRISTMAS_DATE_) return;
-    state.diamondRingCount = (Number(state.diamondRingCount) || 0) + pending;
-    state.usaLadyGiftPending = 0;
-    saveGameState(state);
+    // バグ#305：指輪に変えるのはサーバーで1回だけ(古い端末で何回も変わらないように)
     var session = loadSession();
-    if (session && session.id) syncPointsNow_(session.id);
-    showUsaLadyChristmas_(pending);
+    if (!session || !session.id || usaLadyConverting_) return;
+    usaLadyConverting_ = true;
+    apiPost('usaLadyConvert', { id: session.id }).then(function (res) {
+      usaLadyConverting_ = false;
+      if (!res || !res.ok) return;
+      state.diamondRingCount = Number(res.diamondRingCount) || 0;
+      state.usaLadyGiftPending = Number(res.usaLadyGiftPending) || 0;
+      saveGameState(state);
+      try { updateGameHud(); } catch (eH) { }
+      if (Number(res.converted) > 0) showUsaLadyChristmas_(Number(res.converted));
+    }).catch(function () { usaLadyConverting_ = false; });
   }
   // 🎄12/25〜 宝石を渡した人のところにだけ、謎のおばさんがもう一度あらわれて、ダイヤの指輪をプレゼントしてくれる(2026-12-13 先生の指示)。
   function showUsaLadyChristmas_(n, preview) {

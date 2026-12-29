@@ -11,7 +11,7 @@ const {
   handleHyakuMasuRanking, handleHyakuMasuHistory,
 } = require('../lib/handlers/ranking');
 const { handleGiftCatalog, handleRedeemGift, handleGrantItems, handleGiftRequestHistory } = require('../lib/handlers/gifts');
-const { handleAkrPrayer, handleZombieVaccine, handleSharpenSword, handleBuyOnigiri, handleBuyFestivalFood, handleBuySteak, handleBuyHerb, handleBuyBakuHerb, handleBuyChouHerb, handleBuySeimeiMizu, handleBuySpeedSeed, handleBuyShuriken, handleBuyDragonSword, handleSellDragonSword, handleUseDragonSword, handleBuyGoldNecklace, handleSellGoldNecklace, handleBuyIronWall, handleBuySteelArmor, handleBuyIceSword, handleBuySkySpear, handleBuyRaidenAxe, handleSharpenRaidenAxe, handleBuyTreasureKey, handleSellTreasureRing, handleOpenTreasureChest, handleSellGem, handleSellDiamondRing, handleSellWisdomFruit, handleSellEffortSeed, handleSellSpeedSeed, handleSellWisdomSeed, handleBuySpellbook, handleSuperAkirametalPenalty, handleUsaScamPenalty, handleFujiEntryFee, handleFujiRescuePenalty, handleBuyOxygenCan, handleShopPurchaseHistory } = require('../lib/handlers/shop');
+const { handleAkrPrayer, handleZombieVaccine, handleSharpenSword, handleBuyOnigiri, handleBuyFestivalFood, handleBuySteak, handleBuyHerb, handleBuyBakuHerb, handleBuyChouHerb, handleBuySeimeiMizu, handleBuySpeedSeed, handleBuyShuriken, handleBuyDragonSword, handleSellDragonSword, handleUseDragonSword, handleBuyGoldNecklace, handleSellGoldNecklace, handleBuyIronWall, handleBuySteelArmor, handleBuyIceSword, handleBuySkySpear, handleBuyRaidenAxe, handleSharpenRaidenAxe, handleBuyTreasureKey, handleSellTreasureRing, handleOpenTreasureChest, handleSellGem, handleSellDiamondRing, handleUsaLadyConvert, handleSellWisdomFruit, handleSellEffortSeed, handleSellSpeedSeed, handleSellWisdomSeed, handleBuySpellbook, handleSuperAkirametalPenalty, handleUsaScamPenalty, handleFujiEntryFee, handleFujiRescuePenalty, handleBuyOxygenCan, handleShopPurchaseHistory } = require('../lib/handlers/shop');
 const { handleUsaCrossingEntryFee, handleUsaCrossingSeed, handleUsaCrossingGacha, handleUsaRestaurant, handleUsaPaidGacha, handleUsaHomeParty, handleUsaFriendCelebrate, handleUsaFriends } = require('../lib/handlers/usaCrossing');
 const { handleShikokuStatus, handleShikokuAnswer, handleShikokuAdmin, handleShikokuGacha, handleShikokuBasket } = require('../lib/handlers/shikoku');
 const { handleRegisterGuardian } = require('../lib/handlers/guardian');
@@ -123,6 +123,7 @@ const ACTIONS = {
   sellTreasureRing: handleSellTreasureRing,
   sellGem: handleSellGem,
   sellDiamondRing: handleSellDiamondRing,
+  usaLadyConvert: handleUsaLadyConvert,
   sellWisdomFruit: handleSellWisdomFruit,
   sellEffortSeed: handleSellEffortSeed,
   sellSpeedSeed: handleSellSpeedSeed,
