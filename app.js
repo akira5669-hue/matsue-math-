@@ -24161,6 +24161,7 @@
   // 答えたあとに呼ぶ。勝負に勝った(5問連続正解した)か、まちがえたかで結果を出す
   function sciRareAfterAnswer_(rareId, isCorrect) {
     if (!rareId) return '';
+    if (answerFreeze_) return ''; // バグ#301：🔒の単元の問題では勝負しない
     var rt = RARE_TYPES[rareId];
     var sp = SCI_RARE_SPEC_[rareId];
     if (!isCorrect) {
@@ -24282,8 +24283,10 @@
     const q = mistakeQ || pickScienceGenerator().gen();
     state.current = q;
     state.answered = false;
-    if (!sciRare_ && Math.random() < SCI_RARE_CHANCE_) { sciRare_ = pickSciRare_(); sciRareHits_ = 0; }
-    if (sciRare_ && els.scienceCharBanner) {
+    // バグ#301：🔒(MP・HPが変わらない単元)の問題では理科レアは出さず、勝負もしない(HPの表示と実際がずれるため)。
+    var sciQFrozen_ = false; try { sciQFrozen_ = rewardFreezeActive_() && isRewardFrozenCategory_(q && q.category); } catch (eSqf) { }
+    if (!sciRare_ && !sciQFrozen_ && Math.random() < SCI_RARE_CHANCE_) { sciRare_ = pickSciRare_(); sciRareHits_ = 0; }
+    if (sciRare_ && !sciQFrozen_ && els.scienceCharBanner) {
       showSciRareBanner_();
     } else if (els.scienceCharBanner) {
       if (mistakeQ) {
@@ -24302,7 +24305,7 @@
       els.questionText.innerHTML = '';
       els.questionText.appendChild(document.createTextNode(q.question));
     }
-    if (sciRare_) els.questionText.insertAdjacentHTML('beforeend', sciRareAlertHtml_());
+    if (sciRare_ && !sciQFrozen_) els.questionText.insertAdjacentHTML('beforeend', sciRareAlertHtml_());
     els.feedback.innerHTML = '';
     els.feedback.className = 'feedback';
     els.nextBtn.disabled = true;
@@ -24961,6 +24964,7 @@
   // 連続正解も進まない(10問連続正解のごほうびが出ない)・まちがえても連続正解は切れない。
   var answerFreeze_ = false;
   var answerFreezeSyncId_ = null;
+  var answerFreezeHpKeep_ = 0;
   var ANSWER_FREEZE_KEYS_ = ['points', 'hp', 'pointsDate', 'pointsToday', 'pointsTodayCalc', 'pointsTodayWord', 'pointsTodayScience', 'pointsTodayBonus', 'curseBonusToday', 'pointsTodayNews', 'pointsTodaySakuzu', 'streak', 'scienceStreak', 'wrongStreak', 'streakAboveGrade', 'streakRewardClass', 'streakMinGrade', 'streakClassCounts'];
   function handleAnswer(btn, choiceStr) {
     ensureCatLifetime_();
@@ -24974,11 +24978,14 @@
     freezeKeys.forEach(function (k) { snap[k] = state[k] === undefined ? undefined : JSON.parse(JSON.stringify(state[k])); });
     var csBefore = (state.catStats && state.catStats[catId]) ? Number(state.catStats[catId].correct) || 0 : 0;
     answerFreeze_ = true;
+    answerFreezeHpKeep_ = 0;
     try {
       handleAnswerInner_(btn, choiceStr);
     } finally {
       answerFreeze_ = false;
       freezeKeys.forEach(function (k) { state[k] = snap[k]; });
+      var keptHp_ = answerFreezeHpKeep_; answerFreezeHpKeep_ = 0;
+      if (keptHp_ > 0) state.hp = (Number(state.hp) || 0) + keptHp_;
       var summaryHpMsg = '';
       if (summaryQ && state.answered) {
         var csAfter = (state.catStats && state.catStats[catId]) ? Number(state.catStats[catId].correct) || 0 : 0;
@@ -24991,7 +24998,7 @@
       if (els.feedback && state.answered) {
         var note = document.createElement('div');
         note.className = 'enemy-quote-banner';
-        note.textContent = summaryHpMsg ? summaryHpMsg : '🔒 この単元は' + (isElemCategory_(catId) ? '300問以上解いた単元' : '黒帯で300問以上（または500問以上）解いた単元') + 'なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！';
+        note.textContent = summaryHpMsg ? summaryHpMsg : '🔒 この単元は' + (isElemCategory_(catId) ? '300問以上解いた単元' : '黒帯で300問以上（または500問以上）解いた単元') + 'なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！' + (keptHp_ > 0 ? '（ボスを倒したごほうびの+' + keptHp_ + 'HPは入ったよ）' : '');
         els.feedback.appendChild(note);
       }
       if (answerFreezeSyncId_) { var sid = answerFreezeSyncId_; answerFreezeSyncId_ = null; syncPointsNow_(sid); }
@@ -26838,6 +26845,8 @@
     '🐞【直しました(223)】🎁MP交換の画面を開くと、写真つきの品物のせいで横はばがはみ出して、画面全体が細く（小さく）なっていたのを直しました。',
     '🐞【直しました(224)】レアキャラにまちがえて逃げられたとき、次に出てきたコツコツガメ（やゾンビなど）に、同じまちがいでいきなりかみつかれていたので、次の問題からにしました。',
     '🐞【直しました(225)】「方程式の文章題・選抜（中1）」が文章題として数えられていなかったので、ほかの文章題と同じ（3問連続で撃破・文章題のMP・HP UP）にしました。',
+    '🐞【直しました(226)】🔒（MP・HPが変わらない単元）の理科の問題で、塩酸君などが「HPが20減った」と出ていたのに実際は減らず、表示とずれていました。🔒の単元の問題では、理科のレアキャラが出ないようにしました。',
+    '🐞【直しました(227)】ボス戦で🔒（MP・HPが変わらない単元）の問題でボスを倒すと、「+300HP」と出るのにHPが増えていませんでした。ボスを倒したごほうびのHPは、🔒の単元でもちゃんと入るようにしました。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -31631,6 +31640,7 @@
     let hpBonusGainedHtml = '';
     if ((Number(state.worldLap) || 1) >= 2 && defeatedSub && defeatedSub.id) {
       state.hp = (Number(state.hp) || 0) + WORLD_BOSS_LAP2_HP_BONUS_;
+      if (answerFreeze_) answerFreezeHpKeep_ += WORLD_BOSS_LAP2_HP_BONUS_; // バグ#302：🔒の単元で倒してもボスのHPごほうびは入れる
       hpBonusGainedHtml = `<div class="item-gain-banner">💚 +${WORLD_BOSS_LAP2_HP_BONUS_}HP！</div>`;
     }
     let worldBossChestHtml = '';
