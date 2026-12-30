@@ -24785,6 +24785,7 @@
     var ufoRuleB = document.getElementById('ufoRuleBanner'); if (ufoRuleB) ufoRuleB.hidden = !(zeroDragonVisible_() && todayKey() <= '2026-12-06');
     var szTg = document.getElementById('sakuzuToggle'); if (szTg) { szTg.hidden = !sakuzuVisible_(); var szBd = szTg.querySelector('.new-badge'); if (szBd) szBd.textContent = SAKUZU_OPEN_ALL_ && todayKey() >= SAKUZU_START_ ? 'NEW' : '準備中'; if (szTg.hidden) { var szPn = document.getElementById('sakuzuPanel'); if (szPn) szPn.setAttribute('hidden', ''); } }
     // 🙏四国88ヶ所めぐり(12/26〜1/7。00001はいつでも)
+    var sxTg = document.getElementById('sciExamToggle'); if (sxTg) { sxTg.hidden = !sciExamOpen_(); if (sxTg.hidden) { var sxPn = document.getElementById('sciExamPanel'); if (sxPn) sxPn.setAttribute('hidden', ''); } }
     var ceqTg = document.getElementById('chemEqToggle'); if (ceqTg) { ceqTg.hidden = !chemEqOpen_(); if (ceqTg.hidden) { var ceqPn = document.getElementById('chemEqPanel'); if (ceqPn) ceqPn.setAttribute('hidden', ''); } }
     var djTg = document.getElementById('dojoToggle'); if (djTg) { djTg.hidden = !dojoOpen_(); if (djTg.hidden) { var djPn = document.getElementById('dojoPanel'); if (djPn) djPn.setAttribute('hidden', ''); } }
     var drvTg = document.getElementById('driveToggle'); if (drvTg) { drvTg.hidden = !driveOpen_(); if (drvTg.hidden) { var drvPn = document.getElementById('drivePanel'); if (drvPn) drvPn.setAttribute('hidden', ''); } }
@@ -26351,7 +26352,7 @@
     var bar = document.querySelector('.user-bar-actions'), fb = document.getElementById('menuFoldBtn');
     if (!bar || !fb) return;
     // いつも出すボタン。期間のイベントのボタンは、期間外はもともとhiddenなので出ない。
-    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', 'driveToggle', 'chemEqToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
+    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', 'driveToggle', 'chemEqToggle', 'sciExamToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
       'shikokuToggle', 'teamBossToggle', 'teamEventToggle', 'fujiToggle', 'halloweenToggle', 'usaCrossingToggle'];
     function giftWindow_() { var md = todayKey().slice(5); return md >= '12-26' || md === '01-01' || (md >= '05-01' && md <= '05-03'); } // MP交換の期間(グッズ12/26〜1/1・5/1〜3)も期間のイベント
     // 先生(00001)は期間外でもイベントのボタンが出るので、子どもの期間が終わったものは「ほかのメニュー」の中にしまう(2026-12-26 先生の指示)
@@ -42846,6 +42847,89 @@
   // ・問題は自分の学年の算数・数学・理科(8割)と、漢字・地理・歴史・公民・ことわざ(2割。drive-quiz-data.js)。
   // ・MPはふえない。正解でHP+1、不正解でHP-1。車を買う(見た目だけのちがい)か、レンタカー(1日5MP・とちゅうで返せる)。
   // ・1周すると🎫宇宙旅行のチケット(3月からの太陽系ステージに無料で進める)。チケットがない人は、なんでも屋で1000MP(3月1日から)。
+  // 🎓 理科 高校入試問題(メニューの項目。2026-12-31 先生の指示。今は00001だけ。生徒に出すときは SCI_EXAM_OPEN_ を true に(lib/handlers/sciExam.js も))
+  // 基本300問(sci-exam-data-k1/k2.js)・標準200問・応用100問。HPの増減なし。基本5連続/標準3連続/応用1問正解で1MP、1日5MPまで(サーバー)。
+  var SCI_EXAM_OPEN_ = false;
+  function sciExamOpen_() { return SCI_EXAM_OPEN_ || isAdminSession_(); }
+  (function () {
+    var tg = document.getElementById('sciExamToggle'), panel = document.getElementById('sciExamPanel');
+    if (!tg || !panel) return;
+    var POOL_ = {
+      kihon: [].concat(typeof SCI_EXAM_K1 !== 'undefined' ? SCI_EXAM_K1 : [], typeof SCI_EXAM_K2 !== 'undefined' ? SCI_EXAM_K2 : []),
+      hyojun: [].concat(typeof SCI_EXAM_H1 !== 'undefined' ? SCI_EXAM_H1 : [], typeof SCI_EXAM_H2 !== 'undefined' ? SCI_EXAM_H2 : []),
+      ouyou: [].concat(typeof SCI_EXAM_O1 !== 'undefined' ? SCI_EXAM_O1 : []),
+    };
+    var LV_ = { kihon: { name: '基本', icon: '🟢', need: 5 }, hyojun: { name: '標準', icon: '🟡', need: 3 }, ouyou: { name: '応用', icon: '🔴', need: 1 } };
+    var FIELDS_ = ['全部', '物理', '化学', '生物', '地学'];
+    var level = null, field = '全部', deck = [], cur = null, answered = false, streak = 0, todayMp = null, max = 5, fb = '', total = 0, correct = 0;
+    function sid_() { var ss = loadSession(); return ss && ss.id; }
+    function list_() { return POOL_[level].filter(function (q) { return field === '全部' || q[0] === field; }); }
+    function next_() {
+      if (!deck.length) deck = shuffle(list_());
+      var q = deck.pop(); if (!q) { cur = null; render_(); return; }
+      cur = { field: q[0], question: q[1], answer: q[2], choices: shuffle([q[2], q[3], q[4], q[5]]), expl: q[6] };
+      answered = false; fb = ''; render_();
+    }
+    function render_() {
+      var body = document.getElementById('sciExamBody');
+      var h = '<p class="survey-label">💰 今日のMP ' + (todayMp == null ? '…' : todayMp) + '／' + max + (todayMp != null && todayMp >= max ? '（今日の分は終わり。練習は続けられるよ）' : '') + '</p>';
+      h += '<div class="mh-towns">' + Object.keys(LV_).map(function (k) {
+        var n = POOL_[k].length, L = LV_[k];
+        return '<button type="button" class="' + (level === k ? 'primary-btn' : 'ghost-btn') + '" data-sx-lv="' + k + '"' + (n ? '' : ' disabled') + '>' + L.icon + ' ' + L.name + '（' + (n ? n + '問' : '準備中') + '）<br><small>' + (L.need === 1 ? '1問正解' : L.need + '問連続正解') + 'で1MP</small></button>';
+      }).join(' ') + '</div>';
+      if (level) {
+        h += '<p class="test-photo-hint">分野：' + FIELDS_.map(function (f) { return '<button type="button" class="' + (field === f ? 'primary-btn' : 'link-btn') + '" data-sx-f="' + f + '">' + f + '</button>'; }).join(' ') + '</p>';
+        h += '<p class="survey-label">' + LV_[level].icon + ' ' + LV_[level].name + '　🔥 連続正解 ' + streak + '／' + LV_[level].need + '　📝 ' + correct + '／' + total + '問正解</p>';
+      }
+      if (level && cur) {
+        h += '<div class="sk-quiz"><p class="category-tag">' + escHtml(cur.field) + '</p><h2 class="question">' + escHtml(cur.question) + '</h2>'
+          + '<div class="choices">' + cur.choices.map(function (c) { return '<button type="button" class="choice-btn" data-sxv="' + escHtml(c) + '"' + (answered ? ' disabled' : '') + '>' + escHtml(c) + '</button>'; }).join('') + '</div>'
+          + '<div class="feedback">' + fb + '</div>'
+          + '<button type="button" class="primary-btn" data-sx-next="1"' + (answered ? '' : ' disabled') + '>次の問題へ</button></div>';
+      }
+      body.innerHTML = h;
+    }
+    function answer_(v) {
+      if (!cur || answered) return;
+      answered = true; total++;
+      var ok = v === cur.answer, need = LV_[level].need;
+      try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { }
+      if (ok) { correct++; streak++; } else streak = 0;
+      fb = (ok ? '<span class="fb-result">正解！</span>' : '<span class="fb-result">不正解。正解は <strong>' + escHtml(cur.answer) + '</strong></span>')
+        + '<div class="steps-box"><div class="steps-label">解説</div><span class="step-line">' + escHtml(cur.expl || '') + '</span></div>';
+      var hit = ok && streak >= need;
+      if (hit) streak = 0;
+      render_();
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-sxv]'), function (b) { if (b.getAttribute('data-sxv') === cur.answer) b.classList.add('is-correct'); else if (b.getAttribute('data-sxv') === v) b.classList.add('is-incorrect'); });
+      if (!hit) return;
+      var id = sid_(); if (!id) return;
+      apiPost('sciExamReward', { id: id, level: level }).then(function (r) {
+        if (!r || !r.ok) return;
+        todayMp = r.todayMp; max = r.max;
+        var what = need === 1 ? '正解' : need + '問連続正解';
+        if (r.granted) {
+          if (typeof r.points === 'number') { state.points = r.points; saveGameState(state); try { updateGameHud(); } catch (e) { } }
+          fb += '<div class="item-gain-banner">🎉 ' + what + '！ +1MP（今日 ' + r.todayMp + '／' + r.max + '）</div>';
+        } else fb += '<div class="enemy-quote-banner">🎉 ' + what + '！（今日のMPは ' + r.max + 'MPまでもらったよ）</div>';
+        render_();
+      }).catch(function () { });
+    }
+    panel.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-sxv')) answer_(b.getAttribute('data-sxv'));
+      else if (b.hasAttribute('data-sx-next')) next_();
+      else if (b.hasAttribute('data-sx-lv')) { level = b.getAttribute('data-sx-lv'); streak = 0; deck = []; next_(); }
+      else if (b.hasAttribute('data-sx-f')) { field = b.getAttribute('data-sx-f'); streak = 0; deck = []; next_(); }
+    });
+    tg.addEventListener('click', function () {
+      if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
+      panel.removeAttribute('hidden'); render_();
+      var id = sid_();
+      if (id) apiPost('sciExamStatus', { id: id }).then(function (r) { if (r && r.ok) { todayMp = r.todayMp; max = r.max; render_(); } }).catch(function () { });
+      try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+    });
+  })();
+
   // ⚗️ 化学反応式(メニューの項目。2026-12-31 先生の指示)：中2・中3(先生はいつでも)。HPの増減なし。5問連続正解で1MP、1日3MPまで(サーバーで数える)。
   function chemEqOpen_() { var ss = loadSession(); return isAdminSession_() || !!(ss && (ss.grade === '中2' || ss.grade === '中3')); }
   (function () {

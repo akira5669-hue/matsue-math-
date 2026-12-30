@@ -42,6 +42,7 @@ const { handleOndokuStatus, handleOndokuSubmit, handleOndokuList, handleOndokuAu
 const { handleSciRareToday, handleSciRareDefeat } = require('../lib/handlers/sciRare');
 const { handleDojoStatus, handleDojoEnter, handleDojoAnswer } = require('../lib/handlers/dojo');
 const { handleChemEqStatus, handleChemEqReward } = require('../lib/handlers/chemEq');
+const { handleSciExamStatus, handleSciExamReward } = require('../lib/handlers/sciExam');
 const { handleDriveStatus, handleDriveBuyCar, handleDriveUseCar, handleDriveReturn, handleDriveAnswer, handleBuySpaceTicket, handleDriveAdmin } = require('../lib/handlers/drive');
 const { handleMyhomeRentCancel, handleMyhomeVillaBuy, handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown, handleMyhomeTadaima, handleMyhomeFurniture, handleMyhomeRanking, handleMyhomeGreet } = require('../lib/handlers/myhome');
 const { handleShatekiStatus, handleShatekiStart, handleShatekiShot } = require('../lib/handlers/shateki');
@@ -187,6 +188,8 @@ const ACTIONS = {
   dojoAnswer: handleDojoAnswer,
   chemEqStatus: handleChemEqStatus,
   chemEqReward: handleChemEqReward,
+  sciExamStatus: handleSciExamStatus,
+  sciExamReward: handleSciExamReward,
   shatekiStatus: handleShatekiStatus,
   shatekiStart: handleShatekiStart,
   shatekiShot: handleShatekiShot,
