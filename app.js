@@ -26903,7 +26903,7 @@
     '🐞【直しました(233)】💡リクエストで追加したものが、直したバグとまざって分かりにくかったので、🐞バグ報告と💡リクエストの画面に「💡これまでに追加したリクエスト」の一覧を作りました。下にスクロールしたときに右下に出る「🎰ガチャ」ボタンで、ガチャの画面へすぐ行けるようにしました（リクエストありがとう！）。',
     '🔬【お知らせ】理科のレアキャラ：1月2日から、👑硫酸王ガルファスが出る確率を100問に1回から200問に1回にします。また1月2日から、塩酸君・水酸化ナトリウムさん・ガルファスは、それぞれ1日1回までたおせるようになります（たおしたキャラは、その日はもう出てきません）。1月1日までは今までどおりです。',
     '📢【変更（12月30日から）】自分の学年より下の学年の単元は、1つの単元につき100問までMP・HPが入るようにしました（100問以上解いた単元は🔒になります）。',
-    '🔑【お知らせ】マイホームの賃貸が1月1日（金）スタート！販売価格の5分の1のMPで借りて住めます（レベルは関係なし）。毎月1日に自動で販売価格の5分の1のMPが引き落とされます。賃貸は売れないので、引っ越してもMPはもどりません。住んでいる人が5人以上の町は借りられません。5か月以上住む予定なら、購入がおすすめ！',
+    '🔑【お知らせ】マイホームの賃貸が1月1日（金）スタート！販売価格の5分の1のMPで借りて住めます（レベルは関係なし）。毎月1日に自動で販売価格の5分の1のMPが引き落とされます。賃貸は売れないので、引っ越してもMPはもどりません（引っ越しはできます）。賃貸はいつでも解約でき、解約したらほかの家に引っ越さなくても大丈夫です。住んでいる人が5人以上の町は借りられません。5か月以上住む予定なら、購入がおすすめ！',
     '🏠【変更（12月30日から）】マイホームはレベル300以上で買えるようになりました（今まではレベル500以上）。🏝️海外の別荘は、世界制覇＋レベル500以上で買えるようになりました（今まではレベル1000以上）。',
   ];
   function renderBugFixList_() {
@@ -38441,13 +38441,14 @@
         h += '<p class="test-photo-hint">🏠 ただいまボーナス：1日1回、おうちに帰ると HP+' + (st.tadaimaHp || 5) + ((hm.furniture || []).indexOf('kotatsu') !== -1 ? '＋🍊こたつで5' : '') + ((hm.furniture || []).indexOf('bed') !== -1 ? '＋🛏️ベッドで8' : '') + (hm.tadaimaDone ? '（今日はもらったよ）' : '') + '</p>';
         if (st.greet && st.greet.received && st.greet.received.length) h += '<p class="item-gain-banner">👋 今日あいさつしてくれた人：' + st.greet.received.map(esc).join('、') + '（1人につき+' + (st.greetMp || 1) + 'MP）</p>';
         h += '<div class="mh-buy"><button type="button" class="primary-btn" data-mh-act="decor">🖼️ 飾る物を選ぶ</button><button type="button" class="primary-btn" data-mh-act="furn">🛋️ 家具ショップ</button><button type="button" class="ghost-btn" data-mh-act="rank">🏆 豪邸ランキング</button>'
-          + '<button type="button" class="ghost-btn" data-mh-town="' + hm.key + '">👋 ご近所さん</button><button type="button" class="ghost-btn" data-mh-act="move">🚚 引っ越す（' + (hm.tenure === 'rent' ? '賃貸なので売れないよ' : '今の家は' + hm.sellMp + 'MPで売れる') + '）</button></div>';
+          + '<button type="button" class="ghost-btn" data-mh-town="' + hm.key + '">👋 ご近所さん</button><button type="button" class="ghost-btn" data-mh-act="move">🚚 引っ越す（' + (hm.tenure === 'rent' ? '賃貸なので売れないよ' : '今の家は' + hm.sellMp + 'MPで売れる') + '）</button>' + (hm.tenure === 'rent' ? '<button type="button" class="ghost-btn" data-mh-act="rentCancel">🔑 賃貸を解約する</button>' : '') + '</div>';
         h += villaSectionHtml();
         h += mapHtml() + '<p class="survey-label">🗾 みんながどこに住んでいるか見てみよう</p>' + townListHtml();
       } else {
         h += MH_MERIT_HTML_;
         h += '<p class="test-photo-hint">🏠 全国の好きな町に、マイホームを買えるよ！（<b>レベル' + st.minLevel + '以上</b>）<br>都市部はマンション、農村部は戸建て、そのあいだの町はどちらか選べるよ。値段は2000〜12000MP。買うと自分の部屋が持てて、持っている武器や小物を飾れるよ。<br>1人1軒。引っ越すときは、今の家を買った値段の半分で売れるよ（🚚引っ越し代100MPがかかるよ）。' + '<br>' + MH_RENT_HTML_ + '<br>🏝️ 日本に家を持っていて、世界制覇・レベル500以上なら、海外に別荘も買えるよ（別荘だけは買えないよ）。</p>';
         if (moving) h += '<p class="mh-addr">🚚 引っ越し先を選んでね（今の家：' + esc(st.home.pref + st.home.city) + '・' + (st.home.tenure === 'rent' ? '賃貸なので売れない' : st.home.sellMp + 'MPで売れる') + '・🚚引っ越し代' + (st.moveFee || 100) + 'MP）　<button type="button" class="link-btn" data-mh-act="moveCancel">やめる</button></p>';
+        if (st.rentCancelled && !moving) h += '<p class="test-photo-hint">🔑 賃貸を解約したよ。家具や飾り物はそのままのこっているから、また住みたくなったら家を買うか借りてね。</p>';
         if (st.evicted && !moving) h += '<p class="enemy-quote-banner">🔑 家賃がはらえなかったので、賃貸の家から退去したよ。家具や飾り物はそのままのこっているから、また家を買うか借りてね。</p>';
         if (!lvOk) h += '<p class="enemy-quote-banner">🔒 レベル' + st.minLevel + 'になったら買えるよ（今 Lv.' + (Number(state.level) || 0) + '）。' + (rentOn() ? '🔑借りる（賃貸）のは、レベルに関係なくできるよ！' : '🔑借りる（賃貸）のは、1月1日からレベルに関係なくできるよ！') + '</p>';
         h += '<p class="test-photo-hint">今のMP：<b>' + (Number(state.points) || 0) + 'MP</b>　<button type="button" class="link-btn" data-mh-act="rank">🏆 豪邸ランキングを見る</button></p>' + mapHtml() + townListHtml();
@@ -38547,6 +38548,14 @@
       else if (a === 'decCancel') { decorEdit = null; render(); }
       else if (a === 'move') { moving = true; msg = ''; render(); }
       else if (a === 'moveCancel') { moving = false; render(); }
+      else if (a === 'rentCancel') { // 🔑賃貸の解約(2026-12-30 先生の指示)。解約したら引っ越さなくてよい
+        var sC = loadSession(); if (!sC || !sC.id || !st || !st.home || st.home.tenure !== 'rent') return;
+        if (!window.confirm('🔑 ' + st.home.pref + st.home.city + 'の賃貸を解約しますか？\n※ほかの家に引っ越さなくても大丈夫です（家がない状態になります）。\n※賃貸は売れないので、MPはもどりません。\n※家具や飾り物はのこります。')) return;
+        apiPost('myhomeRentCancel', { id: sC.id }).then(function (r) {
+          if (!r || !r.ok) { window.alert('解約できませんでした。もう一度ためしてね。'); return; }
+          msg = '🔑 賃貸を解約したよ。'; moving = false; load();
+        }).catch(function () { window.alert('解約できませんでした。もう一度ためしてね。'); });
+      }
       else if (a === 'furn') { furnView = 'home'; msg = ''; render(); }
       else if (a === 'villaFurn') { furnView = 'villa'; msg = ''; render(); }
       else if (a === 'villaPick') { villaPicking = true; msg = ''; render(); }
@@ -38567,7 +38576,7 @@
     bt.parentNode.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== bt) pn.setAttribute('hidden', ''); });
     // 🏠 マイホームを持つメリット(2026-12-28 先生の指示：メリットとただいまボーナスを告知して書いておく)。お知らせと、家を持っていない人のマイホームの画面に出す
     // 🔑賃貸の説明(2026-12-30 先生の指示)
-    var MH_RENT_HTML_ = '🔑<b>【賃貸（1月1日スタート！）】</b>買わずに、<b>販売価格の5分の1</b>のMPで借りて住めるよ（6000MPの家なら1200MP）。<b>レベルは関係なし！</b><br>⚠️注意：<b>毎月1日に、自動で販売価格の5分の1のMPが引き落とされます。</b>はらえないと退去になるよ。<br>⚠️賃貸は売ることができないので、<b>引っ越してもMPはもどりません。</b><br>⚠️<b>住んでいる人が5人以上の町は、賃貸で住むことができません。</b><br>💡<b>5か月以上住む予定なら、購入がおすすめ！</b>';
+    var MH_RENT_HTML_ = '🔑<b>【賃貸（1月1日スタート！）】</b>買わずに、<b>販売価格の5分の1</b>のMPで借りて住めるよ（6000MPの家なら1200MP）。<b>レベルは関係なし！</b><br>⚠️注意：<b>毎月1日に、自動で販売価格の5分の1のMPが引き落とされます。</b>はらえないと退去になるよ。<br>⚠️賃貸は売ることができないので、<b>引っ越してもMPはもどりません。</b>（引っ越しはできるよ）<br>🔑賃貸は<b>いつでも解約できます。</b>解約したら、ほかの家に引っ越さなくても大丈夫。<br>⚠️<b>住んでいる人が5人以上の町は、賃貸で住むことができません。</b><br>💡<b>5か月以上住む予定なら、購入がおすすめ！</b>';
     var MH_MERIT_HTML_ = '<div class="mh-merit"><p class="survey-label">🏠 マイホームを持つと、こんないいことがあるよ！</p><ul class="tb-rules">'
       + '<li>🏠 <b>ただいまボーナス</b>：毎日「🏠マイホーム」を開いておうちに帰ると、<b>1日1回HP+5</b>！ 🍊こたつを置くと<b>さらにHP+5</b>、🛏️ベッドを置くと<b>さらにHP+8</b>。ぜんぶそろうと<b>毎日HP+18</b>！</li>'
       + '<li>👋 <b>ご近所あいさつ</b>：同じ町の人に1日1回あいさつできる。あいさつした人も、された人も<b>+1MP</b>。</li>'

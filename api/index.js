@@ -39,7 +39,7 @@ const { handleEarlyRiseHit, handleEarlyRiseRanking } = require('../lib/handlers/
 const { handleAkeomeAppear, handleAkeomeResult } = require('../lib/handlers/akeome');
 const { handleExamReward } = require('../lib/handlers/examReward');
 const { handleOndokuStatus, handleOndokuSubmit, handleOndokuList, handleOndokuAudio } = require('../lib/handlers/ondoku');
-const { handleMyhomeVillaBuy, handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown, handleMyhomeTadaima, handleMyhomeFurniture, handleMyhomeRanking, handleMyhomeGreet } = require('../lib/handlers/myhome');
+const { handleMyhomeRentCancel, handleMyhomeVillaBuy, handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown, handleMyhomeTadaima, handleMyhomeFurniture, handleMyhomeRanking, handleMyhomeGreet } = require('../lib/handlers/myhome');
 const { handleShatekiStatus, handleShatekiStart, handleShatekiShot } = require('../lib/handlers/shateki');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
 const { handleYuruUfoStatus, handleYuruUfoPlay } = require('../lib/handlers/yuruUfo');
@@ -168,6 +168,7 @@ const ACTIONS = {
   myhomeRanking: handleMyhomeRanking,
   myhomeGreet: handleMyhomeGreet,
   myhomeVillaBuy: handleMyhomeVillaBuy,
+  myhomeRentCancel: handleMyhomeRentCancel,
   shatekiStatus: handleShatekiStatus,
   shatekiStart: handleShatekiStart,
   shatekiShot: handleShatekiShot,
