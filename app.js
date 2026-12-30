@@ -24126,7 +24126,7 @@
   // 理科モード(アメリカ横断中は出ない)で、1問ごとに、それぞれ100分の1で出る。
   // 5問連続正解で撃破：+10MP(1日の上限とは別)・HP+30。1問でもまちがえると、HPを20とかして逃げる。
   // 同じ日に2体とも倒すと「中和成功」で+10MP。5回倒すとレアキャラ図鑑に入る。
-  // 👑硫酸王ガルファス(2026-12-12 追加)：1問ごとに100分の1で出る(2026-12-30〜 1000分の3)。10問連続正解で撃破：+15MP・HP+100。まちがえるとHP-50で逃げる
+  // 👑硫酸王ガルファス(2026-12-12 追加)：1問ごとに100分の1で出る(2026-12-30〜 200分の1)。10問連続正解で撃破：+15MP・HP+100。まちがえるとHP-50で逃げる
   const SCI_RARE_IDS_ = ['ensankun', 'naohsan'];
   const SCI_RARE_SPEC_ = {
     ensankun: { need: 5, mp: 10, hp: 30, miss: 20 },
@@ -24135,8 +24135,8 @@
   };
   // 出る割合は3体とも同じ(1問ごとに3体それぞれ100分の1。2026-12-12 先生の指示)
   let sciRareHits_ = 0; // 理科のレアキャラが出てから続けて正解した数
-  // 2026-12-30 先生の指示：ガルファスだけ0.3%(塩酸君・NaOHさんは1%のまま)
-  const SCI_RARE_RATES_ = [['ensankun', 0.01], ['naohsan', 0.01], ['garufasu', 0.003]];
+  // 2026-12-30 先生の指示：ガルファスだけ0.5%(塩酸君・NaOHさんは1%のまま)
+  const SCI_RARE_RATES_ = [['ensankun', 0.01], ['naohsan', 0.01], ['garufasu', 0.005]];
   function rollSciRare_() { var r = Math.random(), c = 0; for (var i = 0; i < SCI_RARE_RATES_.length; i++) { c += SCI_RARE_RATES_[i][1]; if (r < c) return SCI_RARE_RATES_[i][0]; } return null; }
   const SCI_NEUTRAL_BONUS_MP_ = 10; // 1日の上限とは別(2026-12-12 先生の指示で50→10)
   let sciRare_ = null; // 今出ている理科のレアキャラ(ページを開き直すと消える)
