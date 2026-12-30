@@ -27,7 +27,7 @@ const { handleSaveProfession } = require('../lib/handlers/profession');
 const { handleMangaStatus, handleMangaView, handleMangaSubmit, handleMangaSubmissions, handleMangaSubmissionImage, handleMangaReview, handleMangaLike, handleMangaFreeView } = require('../lib/handlers/manga');
 const { handleHalloweenStatus, handleHalloweenBuyCandy, handleHalloweenGhost } = require('../lib/handlers/halloween');
 const { handleZukeiStatus, handleZukeiAnswer } = require('../lib/handlers/zukei');
-const { handleRequestStatus, handleRequestSubmit, handleRequestList } = require('../lib/handlers/request');
+const { handleRequestStatus, handleRequestSubmit, handleRequestList, handleRequestAdopted } = require('../lib/handlers/request');
 const { handleBugReportStatus, handleBugReportSubmit, handleBugReportList, handleBugReportImage, handleBugReportDone } = require('../lib/handlers/bugReport');
 const { handleGachaStatus, handleGachaDraw, handleGachaPkKeep, handleGachaDiceQuiz, handleGachaBbQuiz } = require('../lib/handlers/gacha');
 const { handleSakuzuCorrect } = require('../lib/handlers/sakuzu');
@@ -207,6 +207,7 @@ const ACTIONS = {
   requestStatus: handleRequestStatus,
   requestSubmit: handleRequestSubmit,
   requestList: handleRequestList,
+  requestAdopted: handleRequestAdopted,
   gachaDraw: handleGachaDraw,
   gachaPkKeep: handleGachaPkKeep,
   gachaDiceQuiz: handleGachaDiceQuiz,

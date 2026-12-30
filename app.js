@@ -24126,7 +24126,7 @@
   // 理科モード(アメリカ横断中は出ない)で、1問ごとに、それぞれ100分の1で出る。
   // 5問連続正解で撃破：+10MP(1日の上限とは別)・HP+30。1問でもまちがえると、HPを20とかして逃げる。
   // 同じ日に2体とも倒すと「中和成功」で+10MP。5回倒すとレアキャラ図鑑に入る。
-  // 👑硫酸王ガルファス(2026-12-12 追加)：1問ごとに100分の1で出る。10問連続正解で撃破：+15MP・HP+100。まちがえるとHP-50で逃げる
+  // 👑硫酸王ガルファス(2026-12-12 追加)：1問ごとに100分の1で出る(2026-12-30〜 1000分の3)。10問連続正解で撃破：+15MP・HP+100。まちがえるとHP-50で逃げる
   const SCI_RARE_IDS_ = ['ensankun', 'naohsan'];
   const SCI_RARE_SPEC_ = {
     ensankun: { need: 5, mp: 10, hp: 30, miss: 20 },
@@ -24135,8 +24135,9 @@
   };
   // 出る割合は3体とも同じ(1問ごとに3体それぞれ100分の1。2026-12-12 先生の指示)
   let sciRareHits_ = 0; // 理科のレアキャラが出てから続けて正解した数
-  function pickSciRare_() { return SCI_RARE_IDS_.concat(['garufasu'])[randInt(0, 2)]; }
-  const SCI_RARE_CHANCE_ = 3 / 100; // 1問ごと。どれか1体が出る確率(1体あたり100問に1回)
+  // 2026-12-30 先生の指示：ガルファスだけ0.3%(塩酸君・NaOHさんは1%のまま)
+  const SCI_RARE_RATES_ = [['ensankun', 0.01], ['naohsan', 0.01], ['garufasu', 0.003]];
+  function rollSciRare_() { var r = Math.random(), c = 0; for (var i = 0; i < SCI_RARE_RATES_.length; i++) { c += SCI_RARE_RATES_[i][1]; if (r < c) return SCI_RARE_RATES_[i][0]; } return null; }
   const SCI_NEUTRAL_BONUS_MP_ = 10; // 1日の上限とは別(2026-12-12 先生の指示で50→10)
   let sciRare_ = null; // 今出ている理科のレアキャラ(ページを開き直すと消える)
   let sciRareRollOk_ = true; // バグ#309：答えるまでは出る・出ないを引き直さない(計算⇔理科の切りかえ連打でレアが出せた)
@@ -24292,7 +24293,7 @@
     state.answered = false;
     // バグ#301：🔒(MP・HPが変わらない単元)の問題では理科レアは出さず、勝負もしない(HPの表示と実際がずれるため)。
     var sciQFrozen_ = false; try { sciQFrozen_ = rewardFreezeActive_() && isRewardFrozenCategory_(q && q.category); } catch (eSqf) { }
-    if (!sciRare_ && !sciQFrozen_ && sciRareRollOk_) { sciRareRollOk_ = false; if (Math.random() < SCI_RARE_CHANCE_) { sciRare_ = pickSciRare_(); sciRareHits_ = 0; } }
+    if (!sciRare_ && !sciQFrozen_ && sciRareRollOk_) { sciRareRollOk_ = false; var sciPick_ = rollSciRare_(); if (sciPick_) { sciRare_ = sciPick_; sciRareHits_ = 0; } }
     if (sciRare_ && !sciQFrozen_ && els.scienceCharBanner) {
       showSciRareBanner_();
     } else if (els.scienceCharBanner) {
@@ -26084,6 +26085,25 @@
     update();
   })();
 
+  // 🎰 ガチャへ行くボタン(リクエスト#71 中前さん、2026-12-30)：上へボタンと同じく、下にスクロールしたときだけ出す。押すとガチャの画面を開く。
+  (function () {
+    var btn = document.getElementById('toGachaBtn');
+    if (!btn) return;
+    var update = function () {
+      var gt = document.getElementById('gachaToggle');
+      btn.hidden = !gt || gt.hidden || (window.scrollY || document.documentElement.scrollTop || 0) < 400;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    btn.addEventListener('click', function () {
+      var gt = document.getElementById('gachaToggle'), gp = document.getElementById('gachaPanel');
+      if (!gt || gt.hidden) return;
+      if (gp) gp.setAttribute('hidden', ''); // 開いていると、押したときに閉じてしまうので先に閉じておく
+      gt.click();
+      if (gp && !gp.hidden) { try { gp.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }
+    });
+    update();
+  })();
+
   // 🔊 効果音(リクエスト#8 冨田さん、2026-12-12 先生の指示：オン・オフできる、最初はオフ)。
   // 音のファイルは使わず、Web Audioでその場で鳴らす。設定は端末ごと(localStorage)。
   var SFX_KEY_ = 'sfxEnabled';
@@ -26862,6 +26882,7 @@
     '🐞【直しました(230)】ドラゴンソードとすばやさの種が、別のスマホなどの古い記録で、売ったあとにまた戻ってくることがありました。手に入れた・使った分だけをサーバーで数えるように直しました。',
     '🐞【直しました(231)】計算と理科の切りかえボタンを何回も押すと、理科のレアキャラ（塩酸君など）が出るかどうかの抽選がやり直しになり、かんたんに出せてしまいました。問題に答えるまでは、抽選をやり直さないように直しました。',
     '🐞【直しました(232)】🎯射的の「その日100問」に、🔒（MP・HPが変わらない単元）の問題も入っていました。🔒の問題は数えないように直しました（12/30から）。',
+    '🐞【直しました(233)】💡リクエストで追加したものが、直したバグとまざって分かりにくかったので、🐞バグ報告と💡リクエストの画面に「💡これまでに追加したリクエスト」の一覧を作りました。下にスクロールしたときに右下に出る「🎰ガチャ」ボタンで、ガチャの画面へすぐ行けるようにしました（リクエストありがとう！）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -26870,6 +26891,29 @@
     box.innerHTML = '<details class="bug-fix-details"><summary class="survey-label">✅ これまでに直したバグ（' + BUG_FIXES_.length + '件）<span class="bug-fix-hint">タップで開く／しまう</span></summary>' + BUG_FIXES_.slice().reverse().map(function (t) { return '<p class="test-photo-hint">' + escHtml(t) + '</p>'; }).join('') + '</details>';
   }
   renderBugFixList_();
+  // 💡これまでに追加したリクエスト(リクエスト#72、2026-12-30)：直したバグとまざって分かりにくいので別の一覧にする。
+  // 採用(adopted)したリクエストをサーバー(requestAdopted)から読む。🐞バグ報告と💡リクエストの画面を開いたときに出す。
+  var reqAdopted_ = null, reqAdoptedLoading_ = false;
+  function renderReqAdopted_() {
+    ['bugReqAdoptedList', 'reqAdoptedList'].forEach(function (bid) {
+      var box = document.getElementById(bid);
+      if (!box || !reqAdopted_) return;
+      box.innerHTML = '<details class="bug-fix-details"><summary class="survey-label">💡 これまでに追加したリクエスト（' + reqAdopted_.length + '件）<span class="bug-fix-hint">タップで開く／しまう</span></summary>'
+        + reqAdopted_.map(function (r) {
+          return '<p class="test-photo-hint">💡【リクエスト#' + r.id + (r.date ? '・' + escHtml(r.date) : '') + '】<b>' + escHtml(r.what || '') + '</b><br>→ ' + escHtml(r.reply || '') + '</p>';
+        }).join('') + '</details>';
+    });
+  }
+  function loadReqAdopted_() {
+    if (reqAdopted_) { renderReqAdopted_(); return; }
+    if (reqAdoptedLoading_) return;
+    reqAdoptedLoading_ = true;
+    apiPost('requestAdopted', {}).then(function (res) {
+      reqAdoptedLoading_ = false;
+      if (res && res.ok && Array.isArray(res.list)) { reqAdopted_ = res.list; renderReqAdopted_(); }
+    }).catch(function () { reqAdoptedLoading_ = false; });
+  }
+  ['bugToggle', 'requestToggle'].forEach(function (tid) { var t = document.getElementById(tid); if (t) t.addEventListener('click', loadReqAdopted_); });
 
   // 1人で複数のアカウントを作っている生徒が多いため、アカウントを1つにまとめること、
   // 使っていないアカウントは削除することの告知(全生徒に表示、期間が過ぎたら自動で隠れる)。

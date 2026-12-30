@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261230a" />
+<link rel="stylesheet" href="style.css?v=20261230b" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -1212,6 +1212,7 @@
       <p class="test-photo-hint">アプリのまちがい（正しい答えなのに不正解になる・数がおかしい・ボタンが動かない など）を見つけたら、先生に教えてね！<br>報告できるのは<b>レベル300以上</b>の人だけです（1日<span id="bugPerDayText">1</span>件まで）。本当にまちがいだったら直して、お礼に<b id="bugRewardText">50MP</b>プレゼント！（大きなまちがいは100〜300MP）</p>
       <p class="test-photo-hint" id="bugStatus"></p>
       <div id="bugFixList"></div>
+      <div id="bugReqAdoptedList"></div>
       <div id="bugForm" hidden>
         <div class="survey-q"><p class="survey-label">1. どこで起きた？</p><select id="bugPlace" class="survey-text"></select></div>
         <div class="survey-q"><p class="survey-label">2. 何が起きた？ <span class="survey-optional">（必ず書いてね）</span></p>
@@ -1234,6 +1235,7 @@
       <h3 class="history-title">💡 リクエスト</h3>
       <p class="test-photo-hint">「こんな問題がほしい」「この画面をこう変えてほしい」など、アプリへのリクエストを先生に送れるよ！<br>送れるのは<b>レベル800以上</b>の人だけです（1日1件まで）。全部はかなえられないけど、先生がちゃんと読みます。返事はお知らせで届くよ。</p>
       <p class="test-photo-hint" id="requestStatus"></p>
+      <div id="reqAdoptedList"></div>
       <div id="requestForm" hidden>
         <div class="survey-q"><p class="survey-label">1. どんなリクエスト？</p><select id="requestKind" class="survey-text"></select></div>
         <div class="survey-q"><p class="survey-label">2. こうしてほしい <span class="survey-optional">（必ず書いてね）</span></p>
@@ -1566,7 +1568,7 @@
             <li>😈ボン・ミスコの呪いにかかると、間違えた問題ばかり出て、MPが5しかもらえなくなります。🏪なんでも屋の「AKRの祈り」で解いてもらえます。</li>
             <li>🧟ゾンビ化すると、1問ごとにHPが1減ります。</li>
             <li>🐌<b>コタツムリ</b>（<b>2月28日までの冬限定</b>）：コタツから出たくないので、まちがえても逃げません（連続は0にもどります）。戦う前でも途中でも「🏃コタツムリから逃げる」ボタンで逃げられますが、HPが20減ります。<b>30問連続正解</b>で撃破すると、🍊みかんで<b>HP+30</b>と<b>+10MP</b>（1日の上限とは別）。</li>
-            <li>🔬<b>理科だけのレアキャラ</b>：理科モードでは、ときどき<b>🧪塩酸君</b>か<b>🧴水酸化ナトリウムさん</b>が出てきます。5問連続正解で撃破（+10MP・HP+30。MPは1日の上限とは別）。1問でもまちがえると、HPを20とかして逃げていきます。同じ日に2体とも倒すと<b>🧂中和成功</b>で、さらに+10MP！強敵の<b>👑硫酸王ガルファス</b>も出ます。10問連続正解で撃破（+15MP・HP+100）、まちがえるとHPを50とかして逃げます。3体とも、出るのは100問に1回くらいです。（アメリカ横断の間は出ません）</li>
+            <li>🔬<b>理科だけのレアキャラ</b>：理科モードでは、ときどき<b>🧪塩酸君</b>か<b>🧴水酸化ナトリウムさん</b>が出てきます。5問連続正解で撃破（+10MP・HP+30。MPは1日の上限とは別）。1問でもまちがえると、HPを20とかして逃げていきます。同じ日に2体とも倒すと<b>🧂中和成功</b>で、さらに+10MP！強敵の<b>👑硫酸王ガルファス</b>も出ます。10問連続正解で撃破（+15MP・HP+100）、まちがえるとHPを50とかして逃げます。塩酸君と水酸化ナトリウムさんは100問に1回くらい、ガルファスは1000問に3回くらい出ます。（アメリカ横断の間は出ません）</li>
           </ul>
         </details>
         <details class="manual-sec"><summary>🎁 宝箱・鍵・指輪</summary>
@@ -1983,8 +1985,10 @@
 <script src="sakuzu.js?v=20261225a"></script>
 <script src="news-data.js?v=20261228a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
+<!-- 🎰 ガチャへ行くボタン(リクエスト#71、2026-12-30)：上へボタンの上に出す -->
+<button type="button" class="to-top-btn to-gacha-btn" id="toGachaBtn" aria-label="ガチャへ行く" hidden>🎰<span>ガチャ</span></button>
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261230e"></script>
+<script src="app.js?v=20261230f"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
