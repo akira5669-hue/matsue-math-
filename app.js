@@ -26215,7 +26215,7 @@
     var bar = document.querySelector('.user-bar-actions'), fb = document.getElementById('menuFoldBtn');
     if (!bar || !fb) return;
     // いつも出すボタン。期間のイベントのボタンは、期間外はもともとhiddenなので出ない。
-    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK */
+    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
       'shikokuToggle', 'teamBossToggle', 'teamEventToggle', 'fujiToggle', 'halloweenToggle', 'usaCrossingToggle'];
     function giftWindow_() { var md = todayKey().slice(5); return md >= '12-26' || md === '01-01' || (md >= '05-01' && md <= '05-03'); } // MP交換の期間(グッズ12/26〜1/1・5/1〜3)も期間のイベント
     // 先生(00001)は期間外でもイベントのボタンが出るので、子どもの期間が終わったものは「ほかのメニュー」の中にしまう(2026-12-26 先生の指示)
@@ -26907,6 +26907,7 @@
     '🔑【お知らせ】マイホームの賃貸が1月1日（金）スタート！販売価格の5分の1のMPで借りて住めます（レベルは関係なし）。毎月1日に自動で販売価格の5分の1のMPが引き落とされます。賃貸は売れないので、引っ越してもMPはもどりません（引っ越しはできます）。賃貸はいつでも解約でき、解約したらほかの家に引っ越さなくても大丈夫です。ただし、賃貸で家がなくなると（解約・家賃がはらえず退去）、家の家具や飾り物もなくなります。住んでいる人が5人以上の町は借りられません。5か月以上住む予定なら、購入がおすすめ！',
     '🌃【新しく】マイホームの窓から、夜（午後6時〜朝5時）に景色が変わるよ！都市部の家は夜景（東京は🗼東京タワーとスカイツリー、横浜・大阪・札幌・名古屋・京都・神戸・福岡も名所が見える）、いなかの家は満天の星空。ときどき🌠流れ星も！',
     '🐞【直しました(234)】上のメニューで、もう新しくないボタン（作図にチャレンジ・計算パズル・かずのかんかくなど）にも「NEW」が付いていたのを直しました。NEWは始まってから10日だけ出ます。また、スマホなど別の端末で【数学の神】の称号が出ていなかったのを直しました。教えてくれた人、ありがとう！',
+    '🐞【直しました(235)】メニューをたたんだあとも、🐞バグ報告のボタンが出るようにしました。教えてくれた人、ありがとう！',
     '🏠【変更（12月30日から）】マイホームはレベル300以上で買えるようになりました（今まではレベル500以上）。🏝️海外の別荘は、世界制覇＋レベル500以上で買えるようになりました（今まではレベル1000以上）。',
   ];
   function renderBugFixList_() {
