@@ -35967,7 +35967,8 @@
     if (!bn) return;
     var session = loadSession();
     var grade = (session && session.grade) || '';
-    var show = !!session && (grade.charAt(0) === '中' || isAdminSession_());
+    // 2026-12-30 先生の指示：定期テスト提出の告知は消す(テスト提出のボタン・ページはそのまま)
+    var show = false;
     var fin_ = function (k) { return !!(teikiDone_ && teikiDone_[k] && !teikiDone_[k].resubmit); };
     if (show && fin_('teikiMath') && fin_('teikiSci') && !isAdminSession_()) show = false;
     bn.hidden = !show;
