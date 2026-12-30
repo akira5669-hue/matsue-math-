@@ -38585,8 +38585,9 @@
     var END_AT_ = Date.parse('2026-12-29T23:30:00+09:00');
     var st = null, busy = false, loadedFor = '';
     function render() {
-      if (!st) { bn.hidden = true; return; }
-      if (!st.open && !isAdminSession_()) { bn.hidden = true; return; }
+      // 2026-12-30 先生の指示：アンケートに答えたら交換したと思っている生徒がいるので、アンケートは先生(00001)だけに出す
+      if (!st || !isAdminSession_()) { bn.hidden = true; renderNotSurvey_(); return; }
+      renderNotSurvey_();
       bn.hidden = false;
       var h = '<p class="mp-cap-banner-text">📢【MP交換のアンケート】冬のMP交換で、<b>交換する予定の物</b>を1つ選んでね！答えてくれた人には<b>+' + st.mp + 'MP</b>（1回だけ）。先生が、みんなの答えに合わせてギフトの数を用意するよ。<br>⏰ <b>12月29日（火）夜11時30分まで</b>（🎁グッズは今〜1月1日、Amazonギフト券は12月30日午後2時〜1月1日に交換できるよ）</p>';
       if (st.answered) {
@@ -38602,10 +38603,25 @@
       }
       bd.innerHTML = h;
     }
+    // 「アンケートに答えても交換したことにはならない。MP交換から1/1までに交換してね」のお知らせ(2026-12-30 先生の指示、1/1まで、全員)
+    function renderNotSurvey_() {
+      var nb = document.getElementById('giftNotSurveyBanner');
+      if (!nb) return;
+      var t = todayKey(), s = loadSession();
+      nb.hidden = !(s && s.id && t >= '2026-12-30' && t <= '2027-01-01');
+    }
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#giftNotSurveyBtn')) return;
+      var gt = els.giftToggle, gp = els.giftPanel || document.getElementById('giftPanel');
+      if (!gt || gt.hidden) return;
+      if (gp) gp.setAttribute('hidden', '');
+      gt.click();
+      if (gp && !gp.hidden) { try { gp.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (eG) { } }
+    });
     function load() {
       var s = loadSession();
       if (!s || !s.id) { st = null; render(); return; }
-      if (!isAdminSession_() && Date.now() >= END_AT_) { st = null; render(); return; }
+      if (!isAdminSession_()) { st = null; render(); return; }
       loadedFor = s.id;
       apiPost('giftSurveyStatus', { id: s.id }).then(function (r) { st = r && r.ok ? r : null; render(); }).catch(function () { });
     }

@@ -340,6 +340,11 @@
     <section class="teiki-banner eye-catch-frame" id="giftSurveyBanner" hidden>
       <div id="giftSurveyBody"></div>
     </section>
+    <!-- 🎁アンケートに答えても交換にはならないお知らせ(2026-12-30 先生の指示、1/1まで) -->
+    <section class="mp-cap-banner eye-catch-frame" id="giftNotSurveyBanner" hidden>
+      <p class="mp-cap-banner-text">📢【MP交換の大事なお知らせ】<b>MP交換のアンケートに答えても、交換したことにはならないよ！</b><br>交換したい人は、<b>「MP交換」のボタンから、1月1日（金）までに交換</b>してね。（🎁グッズもAmazonギフト券も1月1日まで。交換できるのは1人1回だけ）</p>
+      <button type="button" class="ghost-btn" id="giftNotSurveyBtn">🎁 MP交換へ</button>
+    </section>
     <!-- 🔬理科の🔒・まとめのルールを直したお知らせ(2026-12-26 バグ報告#283・先生の指示、1/10まで) -->
     <section class="mp-cap-banner eye-catch-frame" id="sciFreezeFixBanner" hidden>
       <p class="mp-cap-banner-text">📢【理科のお知らせ（12月26日から）】🔬理科の問題で、ルールどおりになっていなかったところを直しました。<br>🔒<b>「出題範囲を選ぶ」で🔒の印がついている理科の単元</b>は、算数・数学と同じように、問題を解いても<b>MP・HPが増えも減りもしません</b>（今までは理科だけ、まちがってMP・HPが入っていました）。<br>📚<b>理科の「〇年のまとめ」</b>は、正解で<b>HP+1</b>、まちがいでHP−1です（MP・経験値はなし）。<br>🔁自分の学年の理科の単元が全部黒帯なら、🔒の単元でもあと100問だけMP・HPが入るよ。<br>まだ黒帯になっていない理科の単元や、まだ解いていない単元を解こう！（🐞報告してくれた人、ありがとう！）</p>
@@ -1988,7 +1993,7 @@
 <!-- 🎰 ガチャへ行くボタン(リクエスト#71、2026-12-30)：上へボタンの上に出す -->
 <button type="button" class="to-top-btn to-gacha-btn" id="toGachaBtn" aria-label="ガチャへ行く" hidden>🎰<span>ガチャ</span></button>
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
-<script src="app.js?v=20261230i"></script>
+<script src="app.js?v=20261230j"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
