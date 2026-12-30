@@ -24677,6 +24677,7 @@
     var szTg = document.getElementById('sakuzuToggle'); if (szTg) { szTg.hidden = !sakuzuVisible_(); var szBd = szTg.querySelector('.new-badge'); if (szBd) szBd.textContent = SAKUZU_OPEN_ALL_ && todayKey() >= SAKUZU_START_ ? 'NEW' : '準備中'; if (szTg.hidden) { var szPn = document.getElementById('sakuzuPanel'); if (szPn) szPn.setAttribute('hidden', ''); } }
     // 🙏四国88ヶ所めぐり(12/26〜1/7。00001はいつでも)
     var skTg = document.getElementById('shikokuToggle'); if (skTg) { skTg.hidden = !shikokuOpen_(); var skBd = skTg.querySelector('.new-badge'); if (skBd) skBd.textContent = todayKey() >= SHIKOKU_START_ ? 'NEW' : '準備中'; if (skTg.hidden) { var skPn = document.getElementById('shikokuPanel'); if (skPn) skPn.setAttribute('hidden', ''); } }
+    try { updateMenuNewBadges_(); } catch (eNb) { }
     // 🍊かずのかんかく(2026-11-10〜、小学生だけ。先生(00001)も確認用に見える)
     var nsSs = loadSession(); var nsTg = document.getElementById('numSenseToggle'); if (nsTg) { nsTg.hidden = !(isAdminSession_() || (nsSs && String(nsSs.grade || '').charAt(0) === '小')); if (nsTg.hidden) { var nsPn = document.getElementById('numSensePanel'); if (nsPn) nsPn.setAttribute('hidden', ''); } }
     // 📰時事問題(2026-11-15〜、中学生だけ。NEWS_OPEN_がfalseの間は先生(00001)だけのプレビュー)
@@ -26905,6 +26906,7 @@
     '📢【変更（12月30日から）】自分の学年より下の学年の単元は、1つの単元につき100問までMP・HPが入るようにしました（100問以上解いた単元は🔒になります）。',
     '🔑【お知らせ】マイホームの賃貸が1月1日（金）スタート！販売価格の5分の1のMPで借りて住めます（レベルは関係なし）。毎月1日に自動で販売価格の5分の1のMPが引き落とされます。賃貸は売れないので、引っ越してもMPはもどりません（引っ越しはできます）。賃貸はいつでも解約でき、解約したらほかの家に引っ越さなくても大丈夫です。ただし、賃貸で家がなくなると（解約・家賃がはらえず退去）、家の家具や飾り物もなくなります。住んでいる人が5人以上の町は借りられません。5か月以上住む予定なら、購入がおすすめ！',
     '🌃【新しく】マイホームの窓から、夜（午後6時〜朝5時）に景色が変わるよ！都市部の家は夜景（東京は🗼東京タワーとスカイツリー、横浜・大阪・札幌・名古屋・京都・神戸・福岡も名所が見える）、いなかの家は満天の星空。ときどき🌠流れ星も！',
+    '🐞【直しました(234)】上のメニューで、もう新しくないボタン（作図にチャレンジ・計算パズル・かずのかんかくなど）にも「NEW」が付いていたのを直しました。NEWは始まってから10日だけ出ます。また、スマホなど別の端末で【数学の神】の称号が出ていなかったのを直しました。教えてくれた人、ありがとう！',
     '🏠【変更（12月30日から）】マイホームはレベル300以上で買えるようになりました（今まではレベル500以上）。🏝️海外の別荘は、世界制覇＋レベル500以上で買えるようになりました（今まではレベル1000以上）。',
   ];
   function renderBugFixList_() {
@@ -27943,7 +27945,7 @@
     var sWorldCountry = Number(server.worldCountry) || 0;
     var sWorldBossDefeated = (server.worldBossDefeated && typeof server.worldBossDefeated === 'object') ? server.worldBossDefeated : {};
     var sWorldAllies = Array.isArray(server.worldAllies) ? server.worldAllies : [];
-    var sMathGodTitleEarned = !!server.mathGodTitleEarned;
+    var sMathGodTitleEarned = !!server.mathGodTitleEarned || !!(server.worldBossDefeated && server.worldBossDefeated[4]) || (Number(server.worldLap) || 1) >= 2;
     var sTreasureItems = (server.treasureItems && typeof server.treasureItems === 'object') ? server.treasureItems : {};
     var sGemItems = (server.gemItems && typeof server.gemItems === 'object') ? server.gemItems : {};
     var sSpellbooks = (server.spellbooks && typeof server.spellbooks === 'object') ? server.spellbooks : {};
@@ -27955,6 +27957,8 @@
     // 上限を超えて加算され続けてしまった「盛られた」MP(実際にはサーバーに
     // 記録されていない)を、ここで必ずサーバーの正しい値へ補正する。
     if (sp !== state.points) { state.points = sp; changed = true; }
+    // 【数学の神】(バグ報告#310)：ほかの端末でとった称号も、この端末に入れる
+    if (sMathGodTitleEarned && !state.mathGodTitleEarned) { state.mathGodTitleEarned = true; changed = true; try { var sGd = loadSession(); if (sGd && sGd.name) renderUserGreeting(sGd.name); } catch (eGd) { } }
     // レベルの進み具合は算数exp+理科exp合算で比較する(理科expはサーバーに新しく
     // 追加した列で、以前は比較に入っておらずサーバー同期のたびに理科分の
     // レベルアップが巻き戻る不具合の原因だった)。
@@ -35567,6 +35571,19 @@
     }).catch(function () { btn.disabled = false; window.alert('通信に失敗しました。もう一度お試しください。'); });
   }
 
+  // 🆕 上のメニューの「NEW」は、始まってから NEW_BADGE_DAYS_ 日だけ出す(バグ報告#310 2026-12-30)。
+  // ここにないボタンは古いので NEW を出さない。「準備中」の表示と、4コマ漫画(新しい話を見るまで NEW)はそのまま。
+  var MENU_NEW_SINCE_ = { ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
+  function updateMenuNewBadges_() {
+    document.querySelectorAll('.new-badge').forEach(function (bd) {
+      var btn = bd.closest('button'); if (!btn || !btn.id || btn.id === 'mangaToggle') return;
+      if (bd.textContent.trim() !== 'NEW') return;
+      var since = MENU_NEW_SINCE_[btn.id];
+      var on = !!since && todayKey() >= since && isRecentlyAdded(since, NEW_BADGE_DAYS_);
+      bd.hidden = !on;
+      btn.classList.toggle('is-new', on);
+    });
+  }
   function updateMangaNewBadge_() {
     if (!els.mangaToggle) return;
     var seen = ''; try { seen = localStorage.getItem('mangaSeenTop') || ''; } catch (e) { }
