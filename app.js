@@ -24137,7 +24137,8 @@
   let sciRareHits_ = 0; // 理科のレアキャラが出てから続けて正解した数
   // 2026-12-30 先生の指示：ガルファスだけ0.5%(塩酸君・NaOHさんは1%のまま)
   const SCI_RARE_RATES_ = [['ensankun', 0.01], ['naohsan', 0.01], ['garufasu', 0.005]];
-  function rollSciRare_() { var r = Math.random(), c = 0; for (var i = 0; i < SCI_RARE_RATES_.length; i++) { c += SCI_RARE_RATES_[i][1]; if (r < c) return SCI_RARE_RATES_[i][0]; } return null; }
+  // 2026-12-30 先生の指示：たおしてごほうびがもらえるのは、キャラごとに1日1回まで。その日にたおしたキャラは、その日はもう出さない
+  function rollSciRare_() { var r = Math.random(), c = 0, nt = loadSciNeutral_(); for (var i = 0; i < SCI_RARE_RATES_.length; i++) { c += SCI_RARE_RATES_[i][1]; if (r < c) return nt[SCI_RARE_RATES_[i][0]] ? null : SCI_RARE_RATES_[i][0]; } return null; }
   const SCI_NEUTRAL_BONUS_MP_ = 10; // 1日の上限とは別(2026-12-12 先生の指示で50→10)
   let sciRare_ = null; // 今出ている理科のレアキャラ(ページを開き直すと消える)
   let sciRareRollOk_ = true; // バグ#309：答えるまでは出る・出ないを引き直さない(計算⇔理科の切りかえ連打でレアが出せた)
@@ -24186,7 +24187,7 @@
     var html = '<div class="item-gain-banner">' + sciRareBannerHtml_(rareId, 'defeat') + '<br><span class="rare-badge">' + (rareId === 'garufasu' ? '👑超レア撃破！' : '🧪レア撃破！') + '+' + sp.mp + 'MP' + (state.zombified ? '' : '・HP+' + sp.hp) + '✨</span></div>';
     if (!state.zombified) state.hp = (Number(state.hp) || 0) + sp.hp;
     var nt = loadSciNeutral_();
-    if (rareId !== 'garufasu') nt[rareId] = true;
+    nt[rareId] = true; // その日にたおしたキャラ(1日1回まで。ガルファスも記録する)
     if (nt.ensankun && nt.naohsan && !nt.done) {
       nt.done = true;
       mp += SCI_NEUTRAL_BONUS_MP_;
@@ -26883,6 +26884,7 @@
     '🐞【直しました(231)】計算と理科の切りかえボタンを何回も押すと、理科のレアキャラ（塩酸君など）が出るかどうかの抽選がやり直しになり、かんたんに出せてしまいました。問題に答えるまでは、抽選をやり直さないように直しました。',
     '🐞【直しました(232)】🎯射的の「その日100問」に、🔒（MP・HPが変わらない単元）の問題も入っていました。🔒の問題は数えないように直しました（12/30から）。',
     '🐞【直しました(233)】💡リクエストで追加したものが、直したバグとまざって分かりにくかったので、🐞バグ報告と💡リクエストの画面に「💡これまでに追加したリクエスト」の一覧を作りました。下にスクロールしたときに右下に出る「🎰ガチャ」ボタンで、ガチャの画面へすぐ行けるようにしました（リクエストありがとう！）。',
+    '🔬【変更】理科のレアキャラ：👑硫酸王ガルファスが出る確率を、100問に1回から200問に1回にしました。また、塩酸君・水酸化ナトリウムさん・ガルファスは、それぞれ1日1回までたおせます（たおしたキャラは、その日はもう出てきません）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
