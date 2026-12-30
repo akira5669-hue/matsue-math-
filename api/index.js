@@ -39,6 +39,7 @@ const { handleEarlyRiseHit, handleEarlyRiseRanking } = require('../lib/handlers/
 const { handleAkeomeAppear, handleAkeomeResult } = require('../lib/handlers/akeome');
 const { handleExamReward } = require('../lib/handlers/examReward');
 const { handleOndokuStatus, handleOndokuSubmit, handleOndokuList, handleOndokuAudio } = require('../lib/handlers/ondoku');
+const { handleSciRareToday, handleSciRareDefeat } = require('../lib/handlers/sciRare');
 const { handleMyhomeRentCancel, handleMyhomeVillaBuy, handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown, handleMyhomeTadaima, handleMyhomeFurniture, handleMyhomeRanking, handleMyhomeGreet } = require('../lib/handlers/myhome');
 const { handleShatekiStatus, handleShatekiStart, handleShatekiShot } = require('../lib/handlers/shateki');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
@@ -169,6 +170,8 @@ const ACTIONS = {
   myhomeGreet: handleMyhomeGreet,
   myhomeVillaBuy: handleMyhomeVillaBuy,
   myhomeRentCancel: handleMyhomeRentCancel,
+  sciRareToday: handleSciRareToday,
+  sciRareDefeat: handleSciRareDefeat,
   shatekiStatus: handleShatekiStatus,
   shatekiStart: handleShatekiStart,
   shatekiShot: handleShatekiShot,

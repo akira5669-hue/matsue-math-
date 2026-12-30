@@ -24150,7 +24150,8 @@
   function sciRareNewRule_() { return todayKey() >= SCI_RARE_NEW_RULE_START_; }
   // 2026-12-30 先生の指示：たおしてごほうびがもらえるのは、キャラごとに1日1回まで。その日にたおしたキャラは、その日はもう出さない
   function rollSciRare_() {
-    var nr = sciRareNewRule_(), nt = nr ? loadSciNeutral_() : {};
+    var nr = sciRareNewRule_(); if (nr) refreshSciRareSrv_();
+    var nt = nr ? loadSciNeutral_() : {};
     var rates = [['ensankun', 0.01], ['naohsan', 0.01], ['garufasu', nr ? 0.005 : 0.01]];
     var r = Math.random(), c = 0;
     for (var i = 0; i < rates.length; i++) { c += rates[i][1]; if (r < c) return nt[rates[i][0]] ? null : rates[i][0]; }
@@ -24164,8 +24165,18 @@
     var o = null;
     try { o = JSON.parse(localStorage.getItem(sciNeutralKey_()) || 'null'); } catch (e) { }
     if (!o || o.date !== todayKey()) o = { date: todayKey(), ensankun: false, naohsan: false, done: false };
+    // 2026-12-31 先生の指示：たおしたキャラはサーバーでも数える(ほかの端末でたおした分も入れる)
+    if (sciRareSrv_.date === o.date) sciRareSrv_.ids.forEach(function (k) { o[k] = true; });
     return o;
   }
+  var sciRareSrv_ = { date: '', ids: [], at: 0, busy: false };
+  function refreshSciRareSrv_(force) {
+    var ss = loadSession(); if (!ss || !ss.id || sciRareSrv_.busy) return;
+    if (!force && sciRareSrv_.date === todayKey() && Date.now() - sciRareSrv_.at < 60000) return;
+    sciRareSrv_.busy = true;
+    apiPost('sciRareToday', { id: ss.id }).then(function (r) { sciRareSrv_.busy = false; if (r && r.ok) { sciRareSrv_.date = r.day; sciRareSrv_.ids = r.ids || []; sciRareSrv_.at = Date.now(); } }).catch(function () { sciRareSrv_.busy = false; });
+  }
+  setTimeout(function () { try { if (sciRareNewRule_()) refreshSciRareSrv_(true); } catch (eS) { } }, 3000);
   function sciRareBannerHtml_(id, lineKey, extra) {
     var rt = RARE_TYPES[id];
     return '<img src="' + rt.img + '" class="enemy-char-img-sm" alt=""> <strong>' + rt.name + '</strong>' + (lineKey === 'appear' ? 'があらわれた！' : '') + '「' + rt.lines[lineKey] + '」' + (extra || '');
@@ -24211,6 +24222,8 @@
       html += '<div class="item-gain-banner">🧂 <b>中和成功！</b>今日、塩酸君と水酸化ナトリウムさんを両方倒した！<br>塩酸 ＋ 水酸化ナトリウム → 食塩 ＋ 水（HCl ＋ NaOH → NaCl ＋ H₂O）<br>ボーナス +' + SCI_NEUTRAL_BONUS_MP_ + 'MP！</div>';
     }
     try { localStorage.setItem(sciNeutralKey_(), JSON.stringify(nt)); } catch (e) { }
+    if (sciRareSrv_.date === td && sciRareSrv_.ids.indexOf(rareId) === -1) sciRareSrv_.ids.push(rareId);
+    try { var ssR = loadSession(); if (ssR && ssR.id) apiPost('sciRareDefeat', { id: ssR.id, rare: rareId }).then(function (r) { if (r && r.ok) { sciRareSrv_.date = r.day; sciRareSrv_.ids = r.ids || []; sciRareSrv_.at = Date.now(); } }).catch(function () { }); } catch (eR) { }
     state.points = (Number(state.points) || 0) + mp;
     state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + mp;
     state.rareDefeats[rareId] = (Number(state.rareDefeats[rareId]) || 0) + 1;
@@ -26104,6 +26117,30 @@
     update();
   })();
 
+  // ⬇ いちばん下へ行くボタン(リクエスト#73 冨田さん、2026-12-31 先生OK)：下にまだ400px以上あるときだけ出す。
+  (function () {
+    var btn = document.getElementById('toBottomBtn');
+    if (!btn) return;
+    var docH = function () { return Math.max(document.body.scrollHeight, document.documentElement.scrollHeight); };
+    var update = function () { var y = window.scrollY || document.documentElement.scrollTop || 0; btn.hidden = docH() - (y + window.innerHeight) < 400; };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    setInterval(update, 1500); // 画面を開いたり閉じたりして長さが変わったとき
+    btn.addEventListener('click', function () {
+      window.scrollTo(0, docH());
+      var stop = false, t0 = Date.now(); // 上へボタンと同じく、とちゅうで止まらないように0.6秒のあいだ続ける
+      var onTouch = function () { stop = true; };
+      window.addEventListener('touchstart', onTouch, { passive: true, once: true });
+      (function again() {
+        if (stop) return;
+        if (docH() - ((window.scrollY || 0) + window.innerHeight) > 2) window.scrollTo(0, docH());
+        if (Date.now() - t0 < 600) requestAnimationFrame(again);
+        else window.removeEventListener('touchstart', onTouch);
+      })();
+    });
+    update();
+  })();
+
   // 🎰 ガチャへ行くボタン(リクエスト#71 中前さん、2026-12-30)：上へボタンと同じく、下にスクロールしたときだけ出す。押すとガチャの画面を開く。
   (function () {
     var btn = document.getElementById('toGachaBtn');
@@ -26909,6 +26946,7 @@
     '🐞【直しました(234)】上のメニューで、もう新しくないボタン（作図にチャレンジ・計算パズル・かずのかんかくなど）にも「NEW」が付いていたのを直しました。NEWは始まってから10日だけ出ます。また、スマホなど別の端末で【数学の神】の称号が出ていなかったのを直しました。教えてくれた人、ありがとう！',
     '🐞【直しました(235)】メニューをたたんだあとも、🐞バグ報告のボタンが出るようにしました。教えてくれた人、ありがとう！',
     '🐞【直しました(236)】終わったアメリカ横断のランキングが、ランキングの中にのこっていたのを直しました。教えてくれた人、ありがとう！',
+    '💡【リクエストで追加】画面の右下に「⬇下へ」ボタンができました（いちばん下へ行けます）。リクエストしてくれた人、ありがとう！',
     '🏠【変更（12月30日から）】マイホームはレベル300以上で買えるようになりました（今まではレベル500以上）。🏝️海外の別荘は、世界制覇＋レベル500以上で買えるようになりました（今まではレベル1000以上）。',
   ];
   function renderBugFixList_() {

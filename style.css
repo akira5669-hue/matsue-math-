@@ -622,6 +622,7 @@ h1 {
 .to-top-btn span { font-size: 10px; font-weight: 700; }
 .to-top-btn[hidden] { display: none; }
 .to-gacha-btn { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); }
+.to-bottom-btn { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } /* ⬇下へ(リクエスト#73) */
 /* iPad・スマホでは、さわった後もhoverが残り、次の問題の同じ場所のボタンが選ばれたように見えていた(バグ報告#170)。
    マウスが使える画面だけhoverの色をつける。 */
 @media (hover: hover) and (pointer: fine) {
