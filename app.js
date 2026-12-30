@@ -223,7 +223,7 @@
     }
     if (batch.length === 0) return;
     logQueueFlushing = true;
-    var entries = batch.map(function (e) { var o = { category: e.category, correct: e.correct }; if (e.sci) o.sci = true; return o; });
+    var entries = batch.map(function (e) { var o = { category: e.category, correct: e.correct }; if (e.sci) o.sci = true; if (e.fz) o.fz = true; return o; });
     return logFlushPromise_ = apiPost('logBatch', { id: targetId, entries: entries }).then(function (res) {
       logQueueFlushing = false;
       // 成功した分に加え、再送しても絶対に成功しないエラー(該当IDなし・利用禁止・
@@ -262,6 +262,8 @@
     }, LOG_FLUSH_DEBOUNCE_MS_);
   }
   function logAnswer_(entry) {
+    // バグ#308：🔒(MP・HPが変わらない単元)の問題は射的の「その日100問」に数えない
+    try { if (rewardFreezeActive_() && isRewardFrozenCategory_(entry.category)) entry.fz = true; } catch (eFz) { }
     enqueueLog_(entry);
     var queueLength = loadLogQueue_().length;
     if (queueLength >= LOG_BATCH_SIZE_) {
@@ -24137,6 +24139,7 @@
   const SCI_RARE_CHANCE_ = 3 / 100; // 1問ごと。どれか1体が出る確率(1体あたり100問に1回)
   const SCI_NEUTRAL_BONUS_MP_ = 10; // 1日の上限とは別(2026-12-12 先生の指示で50→10)
   let sciRare_ = null; // 今出ている理科のレアキャラ(ページを開き直すと消える)
+  let sciRareRollOk_ = true; // バグ#309：答えるまでは出る・出ないを引き直さない(計算⇔理科の切りかえ連打でレアが出せた)
   function sciNeutralKey_() { var ss = loadSession(); return 'sciNeutral_' + ((ss && ss.id) || ''); }
   function loadSciNeutral_() {
     var o = null;
@@ -24289,7 +24292,7 @@
     state.answered = false;
     // バグ#301：🔒(MP・HPが変わらない単元)の問題では理科レアは出さず、勝負もしない(HPの表示と実際がずれるため)。
     var sciQFrozen_ = false; try { sciQFrozen_ = rewardFreezeActive_() && isRewardFrozenCategory_(q && q.category); } catch (eSqf) { }
-    if (!sciRare_ && !sciQFrozen_ && Math.random() < SCI_RARE_CHANCE_) { sciRare_ = pickSciRare_(); sciRareHits_ = 0; }
+    if (!sciRare_ && !sciQFrozen_ && sciRareRollOk_) { sciRareRollOk_ = false; if (Math.random() < SCI_RARE_CHANCE_) { sciRare_ = pickSciRare_(); sciRareHits_ = 0; } }
     if (sciRare_ && !sciQFrozen_ && els.scienceCharBanner) {
       showSciRareBanner_();
     } else if (els.scienceCharBanner) {
@@ -24343,6 +24346,7 @@
     playSfx_(isCorrect ? 'correct' : 'wrong'); // 🔊効果音(リクエスト#8)
     const catId = q.category;
     const sciRareNow_ = state.usaCrossingActive ? null : sciRare_; // 🔬理科のレアキャラ
+    sciRareRollOk_ = true;
     let sciStreakWon_ = false;
 
     Array.from(els.choices.children).forEach(b => {
@@ -26856,6 +26860,8 @@
     '🐞【直しました(228)】なんでも屋で売ったダイヤの指輪が、あとでまた戻ってくることがありました（別のスマホなどの古い記録で上書きされていた）。指輪の数はサーバーの数だけを使うように直しました。',
     '🐞【直しました(229)】四国88ヶ所めぐりの画面で、「続きからめぐる」「3周目に出発する」のボタンが出なくなり、めぐれなくなっていました（12/29夜に入れた称号の変更のときのミス）。ボタンが出るように直しました。',
     '🐞【直しました(230)】ドラゴンソードとすばやさの種が、別のスマホなどの古い記録で、売ったあとにまた戻ってくることがありました。手に入れた・使った分だけをサーバーで数えるように直しました。',
+    '🐞【直しました(231)】計算と理科の切りかえボタンを何回も押すと、理科のレアキャラ（塩酸君など）が出るかどうかの抽選がやり直しになり、かんたんに出せてしまいました。問題に答えるまでは、抽選をやり直さないように直しました。',
+    '🐞【直しました(232)】🎯射的の「その日100問」に、🔒（MP・HPが変わらない単元）の問題も入っていました。🔒の問題は数えないように直しました（12/30から）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
