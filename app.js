@@ -22585,6 +22585,8 @@
     // 持っていると呪文「アキラメルーラ」：HPを100使って、レベル×10(最大2000)の攻撃。1月8日からの新しいステージのボスで使う(まだ作っていない)。2026-12-21 先生の指示で最大1000→2000、使うHPは100。
     // 🧥賢者のマント(2026-12-21 先生の指示)：四国88ヶ所めぐりの2周目のボスを倒すと手に入る。ボス戦(ステージのボス・チームボス戦)で、まちがえたときのHPの減りが半分。
     { id: 'kenjaMantle', icon: '🧥', name: '賢者のマント', desc: '四国88ヶ所めぐりを2周して、2周目の最後のボス「アキラメソーダ」を倒して手に入れたマント。ボス戦（ステージのボス・👹チームボス戦）で、まちがえたときにへるHPが半分になる', stars: 5 },
+    // 🎫宇宙旅行のチケット(2026-12-31 先生の指示)：日本一周ドライブ旅行を1周するともらえる。なんでも屋でも1000MP(3月1日から)。3月からの太陽系ステージに進める
+    { id: 'spaceTicket', icon: '🎫', name: '宇宙旅行のチケット', desc: '日本一周ドライブ旅行を1周すると手に入るチケット(なんでも屋でも1000MPで買える)。3月からの太陽系ステージに無料で進める', stars: 3 },
     { id: 'kenjaStaff', icon: '🪄', name: '賢者の杖', desc: '四国88ヶ所めぐりで結願し、最後のボス「アキラメソーダ」を倒して手に入れた杖。呪文「アキラメルーラ」(HP100を使って、レベル×10・最大2000の攻撃)が使える。1月8日からの新しいステージのボスで使える', stars: 4 },
   ];
   // 入手難易度を⭐1〜5で表示する共通ヘルパー(足りない分は☆で埋める)。
@@ -24689,6 +24691,7 @@
     var ufoRuleB = document.getElementById('ufoRuleBanner'); if (ufoRuleB) ufoRuleB.hidden = !(zeroDragonVisible_() && todayKey() <= '2026-12-06');
     var szTg = document.getElementById('sakuzuToggle'); if (szTg) { szTg.hidden = !sakuzuVisible_(); var szBd = szTg.querySelector('.new-badge'); if (szBd) szBd.textContent = SAKUZU_OPEN_ALL_ && todayKey() >= SAKUZU_START_ ? 'NEW' : '準備中'; if (szTg.hidden) { var szPn = document.getElementById('sakuzuPanel'); if (szPn) szPn.setAttribute('hidden', ''); } }
     // 🙏四国88ヶ所めぐり(12/26〜1/7。00001はいつでも)
+    var drvTg = document.getElementById('driveToggle'); if (drvTg) { drvTg.hidden = !driveOpen_(); if (drvTg.hidden) { var drvPn = document.getElementById('drivePanel'); if (drvPn) drvPn.setAttribute('hidden', ''); } }
     var skTg = document.getElementById('shikokuToggle'); if (skTg) { skTg.hidden = !shikokuOpen_(); var skBd = skTg.querySelector('.new-badge'); if (skBd) skBd.textContent = todayKey() >= SHIKOKU_START_ ? 'NEW' : '準備中'; if (skTg.hidden) { var skPn = document.getElementById('shikokuPanel'); if (skPn) skPn.setAttribute('hidden', ''); } }
     try { updateMenuNewBadges_(); } catch (eNb) { }
     // 🍊かずのかんかく(2026-11-10〜、小学生だけ。先生(00001)も確認用に見える)
@@ -26252,7 +26255,7 @@
     var bar = document.querySelector('.user-bar-actions'), fb = document.getElementById('menuFoldBtn');
     if (!bar || !fb) return;
     // いつも出すボタン。期間のイベントのボタンは、期間外はもともとhiddenなので出ない。
-    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
+    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', 'driveToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
       'shikokuToggle', 'teamBossToggle', 'teamEventToggle', 'fujiToggle', 'halloweenToggle', 'usaCrossingToggle'];
     function giftWindow_() { var md = todayKey().slice(5); return md >= '12-26' || md === '01-01' || (md >= '05-01' && md <= '05-03'); } // MP交換の期間(グッズ12/26〜1/1・5/1〜3)も期間のイベント
     // 先生(00001)は期間外でもイベントのボタンが出るので、子どもの期間が終わったものは「ほかのメニュー」の中にしまう(2026-12-26 先生の指示)
@@ -29909,6 +29912,9 @@
     // 富士登山が終わったら、高山病のままの人にだけ出す(バグ報告#17)
     var oxygenRowHtml = !(fujiEventActive_() || state.fujiAltitudeSick) ? '' : `<div class="gift-row"><img class="shop-item-img" src="images/oxygen_can.jpg" alt="酸素缶"><div class="gift-info"><span class="gift-label">🫁 酸素缶（高山病を治す）</span><span class="gift-cost">${OXYGEN_CAN_COST_MP}MP</span>${difficultyStarsHtml_(1)}</div>${oxygenActionHtml}</div>`;
 
+    // 🎫宇宙旅行のチケット(2026-12-31 先生の指示)：3月1日から1000MP。1周してもらった人・買った人は「持っています」
+    var spaceTicketRowHtml = !(isAdminSession_() || todayKey() >= '2027-03-01') ? '' : '<div class="gift-row"><div class="gift-info"><span class="gift-label">🎫 宇宙旅行のチケット（太陽系ステージに進める）</span><span class="gift-cost">1000MP</span>' + difficultyStarsHtml_(3) + '</div>'
+      + ((state.items || []).indexOf('spaceTicket') !== -1 ? '<span class="gift-insufficient">持っています</span>' : state.points >= 1000 ? '<button type="button" class="gift-redeem-btn" id="buySpaceTicketBtn">購入する</button>' : '<span class="gift-insufficient">MP不足</span>') + '</div>';
     // 刀を研ぐ：富士登山の山頂到達で勇者の剣を手に入れたことがある生徒にだけ
     // 表示する(富士登山が全生徒公開になったため、この項目も全生徒に表示)。
     var sharpenRowHtml = '';
@@ -30088,7 +30094,7 @@
     // 「薬草・アイテム・武器」「宝箱・宝石」「魔法の書」を別々に開け閉めできるようにする。
     // 宝箱・宝石の見出しには宝箱の合計数も出す(2026-12-12 バグ報告#174の改善案)。
     // 買うたびに描き直すので、開け閉めの状態はlocalStorageに覚えておく。
-    var itemsSecHtml = halloweenShopRowHtml_() + festivalRowsHtml + prayerRowHtml + vaccineRowHtml + oxygenRowHtml + sharpenRowHtml + onigiriRowHtml + steakRowHtml + herbRowHtml + bakuHerbRowHtml + chouHerbRowHtml + seimeiMizuRowHtml + speedSeedRowHtml + dragonSwordRowHtml + shurikenRowHtml + ironWallRowHtml + steelArmorRowHtml + iceSwordRowHtml + skySpearRowHtml + raidenAxeRowHtml + wisdomSeedRowHtml + wisdomFruitRowHtml + effortSeedRowHtml;
+    var itemsSecHtml = halloweenShopRowHtml_() + festivalRowsHtml + prayerRowHtml + vaccineRowHtml + oxygenRowHtml + spaceTicketRowHtml + sharpenRowHtml + onigiriRowHtml + steakRowHtml + herbRowHtml + bakuHerbRowHtml + chouHerbRowHtml + seimeiMizuRowHtml + speedSeedRowHtml + dragonSwordRowHtml + shurikenRowHtml + ironWallRowHtml + steelArmorRowHtml + iceSwordRowHtml + skySpearRowHtml + raidenAxeRowHtml + wisdomSeedRowHtml + wisdomFruitRowHtml + effortSeedRowHtml;
     var treasureSecHtml = treasureRowsHtml + gemRowsHtml + goldNecklaceShopRowHtml_() + diamondRingRowHtml;
     var chestSumHtml = isTreasureChestActive_() ? '<span class="shop-sec-count">宝箱 全部で' + treasureChestTotal_() + '個（' + treasureChestMax_() + '個まで）</span>' : '';
     els.shopList.innerHTML = shopSectionHtml_('items', '🌿 薬草・アイテム・武器', '', itemsSecHtml)
@@ -30120,6 +30126,17 @@
     if (prayerBtn) prayerBtn.addEventListener('click', function () { handleAkrPrayerClick(prayerBtn); });
     var vaccineBtn = document.getElementById('zombieVaccineBtn');
     if (vaccineBtn) vaccineBtn.addEventListener('click', function () { handleZombieVaccineClick(vaccineBtn); });
+    var spaceTicketBtn = document.getElementById('buySpaceTicketBtn');
+    if (spaceTicketBtn) spaceTicketBtn.addEventListener('click', function () {
+      var ssT = loadSession(); if (!ssT || !ssT.id) return;
+      if (!window.confirm('🎫 宇宙旅行のチケットを1000MPで買いますか？\n（日本一周ドライブ旅行を1周すると、無料でもらえるよ）')) return;
+      spaceTicketBtn.disabled = true;
+      apiPost('buySpaceTicket', { id: ssT.id }).then(function (r) {
+        if (!r || !r.ok) { window.alert(r && r.error === 'already_have' ? 'もう持っているよ。' : r && r.error === 'insufficient_points' ? 'MPが足りないよ。' : r && r.error === 'not_yet' ? '3月1日から買えるよ。' : '買えませんでした。'); spaceTicketBtn.disabled = false; return; }
+        state.points = r.remainingPoints; if (state.items.indexOf('spaceTicket') === -1) state.items.push('spaceTicket'); saveGameState(state); try { updateGameHud(); } catch (e) { }
+        window.alert('🎫 宇宙旅行のチケットを買った！'); try { renderShopList(); } catch (e2) { }
+      }).catch(function () { window.alert('通信に失敗しました。'); spaceTicketBtn.disabled = false; });
+    });
     var oxygenBuyBtn = document.getElementById('buyOxygenCanBtn');
     if (oxygenBuyBtn) oxygenBuyBtn.addEventListener('click', function () { handleBuyOxygenCanClick(oxygenBuyBtn); });
     var sharpenBtn = document.getElementById('sharpenSwordBtn');
@@ -35613,7 +35630,7 @@
 
   // 🆕 上のメニューの「NEW」は、始まってから NEW_BADGE_DAYS_ 日だけ出す(バグ報告#310 2026-12-30)。
   // ここにないボタンは古いので NEW を出さない。「準備中」の表示と、4コマ漫画(新しい話を見るまで NEW)はそのまま。
-  var MENU_NEW_SINCE_ = { ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
+  var MENU_NEW_SINCE_ = { driveToggle: '2027-02-01', ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
   function updateMenuNewBadges_() {
     // 🇺🇸アメリカ横断ランキングは、横断が終わったら生徒には出さない(バグ報告#312 2026-12-30。先生00001には出す。横断のしくみは来年用にのこす)
     var usaTab = document.getElementById('rankingTabUsa'); if (usaTab) usaTab.hidden = !isAdminSession_() && todayKey() > USA_CROSSING_END_;
@@ -38464,6 +38481,7 @@
       var gi = state.gemItems || {};
       GEM_ITEM_ALL_KEYS_.forEach(function (k) { if ((Number(gi[k]) || 0) > 0) out.push({ key: 'gem:' + k, icon: GEM_DEFS_[k].emoji, name: GEM_DEFS_[k].label + '（★' + GEM_DEFS_[k].star + '）' }); });
       (state.rareCollected || []).forEach(function (id) { var rt = RARE_TYPES[id]; if (rt) out.push({ key: 'fig:' + id, icon: rt.img ? '<img src="' + rt.img + '" alt="">' : '🧸', name: rt.name + 'のフィギュア' }); });
+      if (st && st.driveCars) st.driveCars.forEach(function (c) { out.push({ key: 'car:' + c, icon: driveCarIconHtml_(c), name: (DRIVE_CAR_NAMES_[c] || c) + '（🚗車）' }); }); // 🚗ドライブ旅行で買った車(2026-12-31)
       if (st && st.home && st.meibutsuList) (st.home.meibutsu || []).forEach(function (pn) { var m = st.meibutsuList[pn - 1]; if (m) out.push({ key: 'mb:' + pn, icon: m[0], name: m[1] + '（名物）' }); });
       return out;
     }
@@ -42726,6 +42744,230 @@
      88番のあとに最後のボス「アキラメソーダ」(30問連続正解で撃破)。倒すと「賢者の杖」。2周まで→2026-12-29から期間中は何周でも(先生の指示)：2周目のボスを倒すと「賢者のマント」。参加は無料。
      札所に着くと+1MP(1日の上限とは別)、国をまわりきると国ごとのごほうび(12/21〜：阿波→ユルユルUFO・土佐→超高速UFO・伊予→日本のごほうびガチャ・讃岐→バスケ)。まちがえるとHP-1・連続は0に。
      進み具合はサーバー(lib/handlers/shikoku.js・shikoku_progress)に保存するので、別の端末でも続きから。札所のデータは shikoku-data.js。 */
+  // 🚗 日本一周ドライブ旅行(2027-02-01から、ずっと続く。2026-12-31 先生の指示。先生00001はいつでも)。サーバーは lib/handlers/drive.js
+  // ・全国1741市区町村(drive-data.js)を、東京→北海道→沖縄→東京の順に走る。ふつうの町は1問正解で次へ、県庁所在地は5問連続正解で次の県へ。
+  // ・問題は自分の学年の算数・数学・理科(8割)と、漢字・地理・歴史・公民・ことわざ(2割。drive-quiz-data.js)。
+  // ・MPはふえない。正解でHP+1、不正解でHP-1。車を買う(見た目だけのちがい)か、レンタカー(1日5MP・とちゅうで返せる)。
+  // ・1周すると🎫宇宙旅行のチケット(3月からの太陽系ステージに無料で進める)。チケットがない人は、なんでも屋で1000MP(3月1日から)。
+  var DRIVE_START_ = '2027-02-01';
+  var DRIVE_CAR_ICON_ = { rental: '🚙', kei: '🚙', toyoku: '🚗', honta: '🚗', ossan: '🚘', ev: '🚗⚡', benshi: '🚘', porushu: '🏎️', ferira: '🏎️' };
+  var DRIVE_CAR_HUE_ = { kei: 40, toyoku: 0, honta: 200, ossan: 260, ev: 120, benshi: 180, porushu: 300, ferira: 0 };
+  function driveCarIconHtml_(id) { return '<span class="drv-car" style="filter:hue-rotate(' + (DRIVE_CAR_HUE_[id] || 0) + 'deg)">' + (DRIVE_CAR_ICON_[id] || '🚗') + '</span>'; }
+  var DRIVE_CAR_NAMES_ = { kei: '軽自動車', toyoku: 'トヨク', honta: 'ホンタ', ossan: 'オッサン', ev: '電気自動車', benshi: 'ベンシ', porushu: 'ポルシュ', ferira: 'フェリーラ', rental: 'レンタカー' };
+  function driveOpen_() { return isAdminSession_() || todayKey() >= DRIVE_START_; }
+  (function () {
+    var tg = document.getElementById('driveToggle'), panel = document.getElementById('drivePanel');
+    if (!tg || !panel || typeof DRIVE_PREFS === 'undefined') return;
+    var $ = function (id) { return document.getElementById(id); };
+    var prog = null, cur = null, answered = false, busy = false, lastFb = '', msg = '', showShop = false, recent = [];
+    // 通し番号 → { pref, town, isCap, prefIdx, idxInPref }
+    var TOWNS_ = [];
+    DRIVE_PREFS.forEach(function (p, pi) { p.towns.forEach(function (t, ti) { TOWNS_.push({ pi: pi, name: t[0], yomi: t[1], isCap: ti === p.towns.length - 1, ti: ti }); }); });
+    function sid_() { var ss = loadSession(); return ss && ss.id; }
+    function gradeKey_() {
+      var ss = loadSession(), g = (ss && ss.grade) || '中1';
+      return { '小4': 'e4', '小5': 'e5', '小6': 'e6', '中1': 'c1', '中2': 'c2', '中3': 'c3' }[g] || 'c1';
+    }
+    // 2割：漢字・地理・歴史・公民・ことわざ。まず科目を選んでから、その科目の問題を選ぶ(最近出た問題はさける)
+    var SUBJ_LABEL_ = { kanji: '✏️ 漢字', geo: '🗾 地理', hist: '🏯 歴史', civ: '⚖️ 公民', kotowaza: '📜 ことわざ・慣用句' };
+    function otherQ_() {
+      if (typeof DRIVE_QUIZ === 'undefined') return null;
+      var gk = gradeKey_();
+      var pool = DRIVE_QUIZ.filter(function (q) { return q[1] === 'all' || q[1].split(',').indexOf(gk) !== -1; });
+      var subs = [];
+      pool.forEach(function (q) { if (subs.indexOf(q[0]) === -1) subs.push(q[0]); });
+      if (gk === 'e4' && subs.indexOf('geo') === -1) subs.push('geo');
+      if (!subs.length) return null;
+      var sub = subs[randInt(0, subs.length - 1)];
+      // 小4の地理は、県庁所在地の問題もまぜる(東京はのぞく)
+      if (gk === 'e4' && sub === 'geo' && Math.random() < 0.5) {
+        var ps = DRIVE_PREFS.filter(function (p) { return p.code !== 13; });
+        var p = ps[randInt(0, ps.length - 1)];
+        var wr = shuffle(ps.filter(function (x) { return x !== p; })).slice(0, 3).map(function (x) { return x.cap; });
+        return { question: p.name + 'の県庁所在地は？', answer: p.cap, choices: shuffle([p.cap].concat(wr)), subj_: 'geo', key_: 'cap' + p.code };
+      }
+      var list = pool.filter(function (q) { return q[0] === sub && recent.indexOf(q[2]) === -1; });
+      if (!list.length) list = pool.filter(function (q) { return q[0] === sub; });
+      if (!list.length) return null;
+      var q = list[randInt(0, list.length - 1)];
+      return { question: q[2], answer: q[3], choices: shuffle([q[3], q[4], q[5], q[6]]), subj_: q[0], key_: q[2], steps: q[7] ? [q[7]] : null };
+    }
+    // 8割：自分の学年の算数・数学・理科(どちらも半分ずつ)
+    function mathSciQ_() {
+      var ss = loadSession();
+      var g = (ss && ss.grade && GRADE_RANK[ss.grade]) ? ss.grade : '中1';
+      var math = CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g && c.id !== 'capitalQuizBonus'; });
+      var sci = SCIENCE_CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g; });
+      for (var k = 0; k < 15; k++) {
+        var pool = (sci.length && (!math.length || Math.random() < 0.5)) ? sci : math;
+        if (!pool.length) break;
+        var c = pool[randInt(0, pool.length - 1)];
+        try {
+          var q = c.gen();
+          if (q && q.proofFillSet) delete q.proofFillSet;
+          if (q && Array.isArray(q.choices) && q.choices.length >= 2) { q.category = q.category || c.id; q.isScience_ = pool === sci; return q; }
+        } catch (e) { }
+      }
+      return null;
+    }
+    function pickQ_() {
+      var q = Math.random() < 0.2 ? otherQ_() : null;
+      if (!q) q = mathSciQ_();
+      if (!q) q = otherQ_();
+      if (q && q.key_) { recent.push(q.key_); if (recent.length > 40) recent.shift(); }
+      return q;
+    }
+    function carLabel_(id) { return id ? driveCarIconHtml_(id) + ' ' + escHtml(DRIVE_CAR_NAMES_[id] || id) : 'なし'; }
+    function statusHtml_() {
+      if (!prog) return '<p class="test-photo-hint">読み込み中…</p>';
+      var t = TOWNS_[prog.pos] || TOWNS_[0], p = DRIVE_PREFS[t.pi];
+      var donePrefs = 0; for (var i = 0; i < t.pi; i++) donePrefs++;
+      var pct = Math.round(prog.pos / prog.total * 1000) / 10;
+      var h = '<div class="drv-now">' + (prog.lap >= 2 ? '<span class="sk-lap">🔁 ' + prog.lap + '周目</span> ' : '') + (prog.ticket ? '<span class="sk-lap">🎫 宇宙旅行のチケット</span> ' : '')
+        + '<br>📍 今いるのは <b>' + escHtml(p.name) + '</b>（' + (t.pi + 1) + '/47都道府県目）'
+        + '<br>🏁 次の目的地：<b>' + escHtml(t.name) + '</b> <small>（' + escHtml(t.yomi) + '）</small>' + (t.isCap ? ' <span class="drv-cap">🏛️県庁所在地（' + prog.capStreak + '問連続正解で次の県へ）</span>' : '')
+        + '<br>🛣️ ' + prog.pos + ' / ' + prog.total + ' 市区町村（' + pct + '%）</div>'
+        + '<div class="sk-streak-bar drv-bar"><span style="width:' + pct + '%"></span></div>';
+      // 47都道府県の進み具合
+      h += '<div class="shikoku-road">' + DRIVE_PREFS.map(function (pp, k) { return '<span class="shikoku-dot' + (k < t.pi ? ' is-done' : '') + (k === t.pi ? ' is-next' : '') + '" style="--c:#2563eb" title="' + escHtml(pp.name) + '"></span>'; }).join('') + '</div>';
+      return h;
+    }
+    function carHtml_() {
+      if (!prog) return '';
+      var h = '<div class="drv-garage"><p class="survey-label">🚗 乗っている車：' + (prog.canDrive ? carLabel_(prog.car) : '<b>なし</b>（車を買うか、レンタカーを借りてね）') + '</p><div class="mh-buy">';
+      if (prog.car === 'rental' && prog.canDrive) h += '<button type="button" class="ghost-btn" data-drv="return">🔑 レンタカーを返す（とちゅうでやめる）</button>';
+      else h += '<button type="button" class="primary-btn" data-drv="rent">🚙 レンタカーを借りる（' + (prog.rentalToday ? '今日はもうはらったので無料' : '今日の分 ' + prog.rentalMp + 'MP') + '）</button>';
+      prog.cars.forEach(function (c) { if (c !== prog.car) h += '<button type="button" class="ghost-btn" data-drv-use="' + c + '">' + carLabel_(c) + ' に乗る</button>'; });
+      h += '<button type="button" class="ghost-btn" data-drv="shop">' + (showShop ? '🔼 車屋さんをとじる' : '🏪 車屋さん（車を買う）') + '</button></div>';
+      if (showShop) {
+        h += '<p class="test-photo-hint">車はどれでも進み方は同じ（見た目だけのちがい）。買った車はずっと使えて、🏠マイホームに飾れるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
+        prog.carList.forEach(function (c) {
+          var have = prog.cars.indexOf(c.id) !== -1;
+          h += '<div class="mh-town"><div><span class="drv-car-big">' + driveCarIconHtml_(c.id) + '</span> <b>' + escHtml(c.name) + '</b><br><b class="mh-price">' + c.mp + 'MP</b></div><div class="mh-buy"><button type="button" class="ghost-btn" data-drv-buy="' + c.id + '"' + (have ? ' disabled' : '') + '>' + (have ? '持っている' : '買う') + '</button></div></div>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+      if (!prog.ticket && prog.ticketSale) h += '<p class="test-photo-hint">🎫 宇宙旅行のチケットは、1周すると無料でもらえるよ。なんでも屋で' + prog.ticketMp + 'MPで買うこともできるよ。</p>';
+      return h;
+    }
+    function quizHtml_() {
+      if (!prog) return '';
+      if (!prog.open) return '<p class="test-photo-hint">⛔ 日本一周ドライブ旅行は、2月1日（月）からスタート！</p>';
+      if (!prog.canDrive) return '<p class="enemy-quote-banner">🚗 走るには車がいるよ。上の「🚙 レンタカーを借りる」か、車屋さんで車を買ってね。</p>';
+      if (!cur) return '<button type="button" class="primary-btn" id="drvStartBtn">🚗 ' + (prog.pos === 0 && prog.correctTotal === 0 ? '東京から出発する' : '続きから走る') + '</button>';
+      var t = TOWNS_[prog.pos] || TOWNS_[0];
+      var qh = cur.questionHtml ? cur.questionHtml : escHtml(cur.question);
+      var streakHtml = t.isCap ? '<div class="sk-streak"><div class="sk-streak-text">🏛️ ' + escHtml(t.name) + '（県庁所在地）：今 <b>' + prog.streak + '</b> 問連続正解！ あと <b>' + Math.max(0, prog.capStreak - prog.streak) + '</b> 問</div><div class="sk-streak-bar"><span style="width:' + Math.round(prog.streak / prog.capStreak * 100) + '%"></span></div></div>'
+        : '<div class="sk-streak-text">🚗 1問正解で <b>' + escHtml(t.name) + '</b> に到着！</div>';
+      var tag = cur.subj_ ? SUBJ_LABEL_[cur.subj_] : (cur.isScience_ ? '🔬 ' : '🧮 ') + escHtml(categoryLabel[cur.category] || cur.category);
+      return '<div class="sk-quiz">' + streakHtml
+        + '<p class="category-tag">' + tag + '</p>'
+        + '<h2 class="question">' + qh + '</h2>'
+        + '<div class="choices">' + cur.choices.map(function (ch) { var v = String(ch); return '<button type="button" class="choice-btn" data-drvv="' + escHtml(v) + '"' + (answered ? ' disabled' : '') + '>' + (cur.subj_ ? escHtml(v) : stepToHtml(v)) + '</button>'; }).join('') + '</div>'
+        + '<div class="feedback" id="drvFb">' + lastFb + '</div>'
+        + '<button type="button" class="primary-btn" id="drvNextBtn"' + (answered && !busy ? '' : ' disabled') + '>次の問題へ</button>'
+        + '</div>';
+    }
+    function render_() {
+      var h = (msg ? '<div class="item-gain-banner">' + msg + '</div>' : '') + statusHtml_() + carHtml_() + quizHtml_();
+      if (prog) {
+        var passed = TOWNS_.slice(Math.max(0, prog.pos - 8), prog.pos).reverse();
+        if (passed.length) h += '<p class="survey-label">🛣️ 通ってきた町</p><p class="test-photo-hint">' + passed.map(function (t) { return escHtml(t.name); }).join(' ← ') + '</p>';
+      }
+      if (isAdminSession_()) h += '<div class="shikoku-admin">🧪 先生のテスト用（00001だけ）：<button type="button" class="ghost-btn" data-drv-adm="cap">次の県庁所在地の手前へ</button> <button type="button" class="ghost-btn" data-drv-adm="end">ゴールの手前へ</button> <button type="button" class="ghost-btn" data-drv-adm="reset">はじめから（車も消す）</button></div>';
+      $('driveBody').innerHTML = h;
+    }
+    function apply_(res) { if (res && res.ok) { prog = Object.assign(prog || {}, res); if (typeof res.points === 'number') { state.points = res.points; saveGameState(state); try { updateGameHud(); } catch (e) { } } } }
+    function load_() {
+      var id = sid_(); if (!id) return;
+      apiPost('driveStatus', { id: id }).then(function (res) { if (res && res.ok) { prog = res; render_(); } }).catch(function () { });
+    }
+    function newQ_() { cur = pickQ_(); answered = false; lastFb = ''; if (!cur) lastFb = '問題が作れませんでした。'; render_(); }
+    function answer_(v) {
+      if (!cur || answered || busy) return;
+      if ((Number(state.hp) || 0) <= 0) { window.alert('HPが0なので答えられません。なんでも屋で薬草を買って回復してね。'); return; }
+      var id = sid_(); if (!id) return;
+      answered = true; busy = true; msg = '';
+      var correctStr = String(cur.answer), ok = v === correctStr;
+      try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { }
+      if (!cur.subj_) { try { logAnswer_({ id: id, category: cur.category, correct: ok }); } catch (e) { } }
+      state.hp = Math.max(0, (Number(state.hp) || 0) + (ok ? 1 : -1));
+      saveGameState(state); try { updateGameHud(); } catch (e) { }
+      var steps = cur.steps && cur.steps.length ? '<div class="steps-box"><div class="steps-label">解説</div>' + cur.steps.map(function (st) { return '<span class="step-line">' + (cur.subj_ ? escHtml(st) : stepToHtml(st)) + '</span>'; }).join('') + '</div>' : '';
+      lastFb = (ok ? '<span class="fb-result">正解！ HP+1</span>' : '<span class="fb-result">不正解。正解は <strong>' + (cur.subj_ ? escHtml(correctStr) : stepToHtml(correctStr)) + '</strong> です。HP-1' + (TOWNS_[prog.pos] && TOWNS_[prog.pos].isCap ? '、連続は0にもどった…' : '') + '</span>') + steps;
+      render_();
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-drvv]'), function (b) {
+        if (b.getAttribute('data-drvv') === correctStr) b.classList.add('is-correct');
+        else if (b.getAttribute('data-drvv') === v) b.classList.add('is-incorrect');
+      });
+      apiPost('driveAnswer', { id: id, correct: ok }).then(function (res) {
+        busy = false;
+        if (!res || !res.ok) {
+          lastFb += '<div class="enemy-quote-banner">' + (res && res.error === 'rental_expired' ? '🚙 レンタカーは1日ごとだよ。今日の分を借りなおしてね。' : res && res.error === 'no_car' ? '🚗 車がないよ。' : '通信に失敗しました。この問題は数えられていません。') + '</div>';
+          load_(); render_(); return;
+        }
+        apply_(res);
+        if (res.arrived >= 0) {
+          var a = TOWNS_[res.arrived], np = TOWNS_[res.pos];
+          var am = '🚗 <b>' + escHtml(DRIVE_PREFS[a.pi].name + a.name) + '</b> に到着！';
+          if (a.isCap && !res.lapDone && np) { var pn = DRIVE_PREFS[np.pi]; am = '🏛️ 県庁所在地 <b>' + escHtml(a.name) + '</b> をクリア！<br>' + (pn.move === 'ferry' ? '⛴️ フェリーに乗って、' : '🚗 ') + '<b>' + escHtml(pn.name) + '</b> に入ったよ！（' + pn.towns.length + '市区町村）'; }
+          lastFb += '<div class="item-gain-banner">' + am + '</div>';
+        }
+        if (res.lapDone) {
+          msg = '🎊🗾 <b>日本一周達成！</b>東京にもどってきた！' + (res.ticketNew ? '<br>🎫 <b>宇宙旅行のチケット</b>を手に入れた！（3月からの太陽系ステージに無料で進めるよ）' : '') + '<br>🔁 ' + res.lap + '周目も走れるよ！';
+          if (res.ticketNew && state.items.indexOf('spaceTicket') === -1) { state.items.push('spaceTicket'); saveGameState(state); }
+        }
+        render_();
+      }).catch(function () { busy = false; lastFb += '<div class="enemy-quote-banner">通信に失敗しました。</div>'; render_(); });
+    }
+    function post_(action, data, done) {
+      var id = sid_(); if (!id) return;
+      apiPost(action, Object.assign({ id: id }, data || {})).then(function (res) {
+        if (!res || !res.ok) {
+          var e = res && res.error;
+          window.alert(e === 'insufficient_points' ? 'MPが足りないよ（' + (res.need || '') + 'MP必要）。' : e === 'closed' ? '日本一周ドライブ旅行は2月1日からだよ。' : e === 'already_have' ? 'もう持っているよ。' : 'できませんでした。もう一度ためしてね。');
+          return;
+        }
+        apply_(res); if (done) done(res); render_();
+      }).catch(function () { window.alert('通信に失敗しました。'); });
+    }
+    panel.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.id === 'drvStartBtn' || b.id === 'drvNextBtn') { newQ_(); return; }
+      if (b.hasAttribute('data-drvv')) { answer_(b.getAttribute('data-drvv')); return; }
+      var a = b.getAttribute('data-drv');
+      if (a === 'rent') {
+        if (!prog.rentalToday && !window.confirm('🚙 レンタカーを借りますか？\n今日の分として ' + prog.rentalMp + 'MP をはらいます（今日のうちは何問でも走れるよ。とちゅうで返すこともできるよ）。')) return;
+        post_('driveUseCar', { car: 'rental' }, function (r) { msg = r.paid ? '🚙 レンタカーを借りた！（' + r.paid + 'MP）今日は何問でも走れるよ。' : '🚙 レンタカーに乗った！'; cur = null; });
+        return;
+      }
+      if (a === 'return') { if (!window.confirm('🔑 レンタカーを返しますか？\n進み具合はそのままのこるよ。今日はらったMPはもどらないけど、今日のうちならまた無料で借りられるよ。')) return; post_('driveReturn', {}, function () { msg = '🔑 レンタカーを返したよ。また走りたくなったら借りてね。'; cur = null; }); return; }
+      if (a === 'shop') { showShop = !showShop; render_(); return; }
+      if (b.hasAttribute('data-drv-use')) { var cu = b.getAttribute('data-drv-use'); post_('driveUseCar', { car: cu }, function () { msg = carLabel_(cu) + ' に乗りかえたよ！'; }); return; }
+      if (b.hasAttribute('data-drv-buy')) {
+        var cb = prog.carList.find(function (x) { return x.id === b.getAttribute('data-drv-buy'); }); if (!cb) return;
+        if (cb.mp > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + cb.mp + 'MP必要）。'); return; }
+        if (!window.confirm('🚗 ' + cb.name + 'を ' + cb.mp + 'MP で買いますか？\n（車はどれでも進み方は同じ。買った車はずっと使えて、マイホームに飾れるよ）')) return;
+        post_('driveBuyCar', { car: cb.id }, function () { msg = '🎉 ' + carLabel_(cb.id) + ' を買った！この車で日本一周に出発しよう！'; showShop = false; try { playSfx_('correct'); } catch (e) { } });
+        return;
+      }
+      var adm = b.getAttribute('data-drv-adm');
+      if (adm) {
+        var set = 0;
+        if (adm === 'cap') { for (var k = prog.pos; k < TOWNS_.length; k++) if (TOWNS_[k].isCap) { set = k; break; } }
+        if (adm === 'end') set = TOWNS_.length - 1;
+        apiPost('driveAdmin', adm === 'reset' ? { id: sid_(), reset: true } : { id: sid_(), set: set }).then(function (r) { if (r && r.ok) { prog = r; cur = null; msg = '🧪 進み具合を変えたよ'; render_(); } });
+      }
+    });
+    tg.addEventListener('click', function () {
+      if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
+      panel.removeAttribute('hidden');
+      render_(); load_();
+      try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+    });
+  })();
+
   var SHIKOKU_START_ = '2026-12-26', SHIKOKU_END_ = '2027-01-07';
   function shikokuOpen_() { if (isAdminSession_()) return true; var t = todayKey(); return t >= SHIKOKU_START_ && t <= SHIKOKU_END_; }
   (function () {

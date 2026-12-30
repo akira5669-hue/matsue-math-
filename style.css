@@ -3404,3 +3404,11 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .mh-shoot { opacity: 0; animation: mhShoot 6s linear infinite 1s; }
 @keyframes mhShoot { 0% { opacity: 0; transform: translate(0, 0); } 3% { opacity: 1; } 12% { opacity: 0; transform: translate(-150px, 50px); } 100% { opacity: 0; transform: translate(-150px, 50px); } }
 .mh-night-star .mh-land { top: 0; height: auto; }
+
+/* 🚗 日本一周ドライブ旅行(2026-12-31) */
+.drv-now { font-size: 14px; line-height: 1.8; margin: 8px 0; }
+.drv-cap { display: inline-block; font-size: 12px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 999px; padding: 0 8px; }
+.drv-bar > span { background: linear-gradient(90deg, #60a5fa, #2563eb); }
+.drv-garage { border: 1.5px solid var(--c-line); border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: #f8fafc; }
+.drv-car { display: inline-block; }
+.drv-car-big { font-size: 1.6em; }

@@ -40,6 +40,7 @@ const { handleAkeomeAppear, handleAkeomeResult } = require('../lib/handlers/akeo
 const { handleExamReward } = require('../lib/handlers/examReward');
 const { handleOndokuStatus, handleOndokuSubmit, handleOndokuList, handleOndokuAudio } = require('../lib/handlers/ondoku');
 const { handleSciRareToday, handleSciRareDefeat } = require('../lib/handlers/sciRare');
+const { handleDriveStatus, handleDriveBuyCar, handleDriveUseCar, handleDriveReturn, handleDriveAnswer, handleBuySpaceTicket, handleDriveAdmin } = require('../lib/handlers/drive');
 const { handleMyhomeRentCancel, handleMyhomeVillaBuy, handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown, handleMyhomeTadaima, handleMyhomeFurniture, handleMyhomeRanking, handleMyhomeGreet } = require('../lib/handlers/myhome');
 const { handleShatekiStatus, handleShatekiStart, handleShatekiShot } = require('../lib/handlers/shateki');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
@@ -172,6 +173,13 @@ const ACTIONS = {
   myhomeRentCancel: handleMyhomeRentCancel,
   sciRareToday: handleSciRareToday,
   sciRareDefeat: handleSciRareDefeat,
+  driveStatus: handleDriveStatus,
+  driveBuyCar: handleDriveBuyCar,
+  driveUseCar: handleDriveUseCar,
+  driveReturn: handleDriveReturn,
+  driveAnswer: handleDriveAnswer,
+  buySpaceTicket: handleBuySpaceTicket,
+  driveAdmin: handleDriveAdmin,
   shatekiStatus: handleShatekiStatus,
   shatekiStart: handleShatekiStart,
   shatekiShot: handleShatekiShot,

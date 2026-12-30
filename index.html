@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261231a" />
+<link rel="stylesheet" href="style.css?v=20261231b" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -227,6 +227,7 @@
         <button id="kenToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🧩計算パズル<span class="new-badge">NEW</span></button>
         <button id="usaCrossingToggle" class="ghost-btn is-new" type="button" hidden>🇺🇸アメリカ横断<span class="new-badge">NEW</span></button>
         <button id="sakuzuToggle" class="ghost-btn is-new" type="button" hidden>📐作図にチャレンジ<span class="new-badge">準備中</span></button>
+        <button id="driveToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🚗日本一周ドライブ<span class="new-badge">NEW</span></button>
         <button id="shikokuToggle" class="ghost-btn is-new" type="button" hidden>🙏四国88ヶ所めぐり<span class="new-badge">準備中</span></button>
         <button id="numSenseToggle" class="ghost-btn is-new" type="button" hidden>🍊かずのかんかく<span class="new-badge">NEW</span></button>
         <button id="newsToggle" class="ghost-btn is-new" type="button" hidden>📰時事問題<span class="new-badge">NEW</span></button>
@@ -1188,6 +1189,12 @@
       <div id="sakuzuBody"></div>
     </section>
 
+    <section class="weekly-quiz-panel" id="drivePanel" hidden>
+      <h3 class="history-title">🚗 日本一周ドライブ旅行</h3>
+      <p class="test-photo-hint">東京から出発して、北海道まで行き、そのあと沖縄まで行って、また東京にもどってくる日本一周の旅！全国の<b>1741市区町村</b>を1つずつ通ります。<br>🚗 ふつうの市区町村は<b>1問正解で1つ進む</b>。🏛️ <b>県庁所在地だけは5問連続正解</b>で次の県へ。<br>出る問題：自分の学年の<b>算数（数学）・理科</b>がランダム（8割くらい）＋ 自分の学年の<b>漢字・地理・歴史</b>、学年に関係なく<b>ことわざ・慣用句</b>、中2・中3は<b>公民</b>も（2割くらい）。<br>💗 MPはふえないけど、<b>正解でHP+1</b>、不正解でHP-1。<br>🚙 走るには車がいるよ。<b>レンタカーは1日5MP</b>（その日のうちは何問でも。とちゅうで返せる）。車を買うとずっと無料（軽自動車3000MP〜フェリーラ10000MP。どの車でも進み方は同じ）。買った車は🏠マイホームに飾れる！<br>🎫 <b>1周すると「宇宙旅行のチケット」</b>がもらえて、3月からの<b>太陽系ステージ</b>に無料で進める！（チケットはなんでも屋でも1000MPで買える。3月1日から）2周目からも走れるよ。<br>別の端末でも続きから走れます。</p>
+      <div id="driveBody"></div>
+    </section>
+
     <section class="weekly-quiz-panel" id="shikokuPanel" hidden>
       <h3 class="history-title">🙏 四国88ヶ所めぐり</h3>
       <p class="test-photo-hint">弘法大師(空海)ゆかりの、四国にある88のお寺(札所)をめぐる旅。歩くと約1200km、40日以上かかるといわれます。<br>📅 <b>12月26日（土）〜1月7日（木）</b>　参加は無料。<br>自分の学年の<b>算数（数学）と理科</b>がランダムに出ます（小5・小6は中1の数学（正負の数・文字式・方程式・比例反比例など）、中1は中2の一次関数・証明、中2は中3の数学も出るよ）。<b>5問連続正解するごとに、次の札所に到着</b>（+1MP・1日の上限とは別。経験値も+5でレベルが上がる）！まちがえるとHP-1、連続は0にもどります。<br>阿波（徳島）→土佐（高知）→伊予（愛媛）→讃岐（香川）とまわり、国をまわりきるごとに🎁ごほうび（阿波：🕹️アームユルユルUFOキャッチャー1回、土佐：🛸超高速UFOキャッチャー1回、伊予：🎰日本のごほうびガチャ1回、讃岐：🏀バスケ 県大会決勝1回）。88番 大窪寺のあとには、最後のボス<b>🥤アキラメソーダ</b>が待っている…！<b>30問連続正解</b>で倒すと「結願」、<b>🪄賢者の杖</b>がもらえます。賢者の杖を持っていると、呪文<b>「アキラメルーラ」</b>が使えるようになります（1月8日からの新しいステージのボスで使える）。<br><b>1月7日までなら、何周でもめぐれる！</b>1周目のボスを倒すと🪄賢者の杖をもらって2周目へ（国ごとのごほうびも、周ごとにもう1回もらえる）。<b>2周目の最後のボスを倒すと🧥賢者のマント</b>：ボス戦（ステージのボス・👹チームボス戦）で、まちがえたときにへるHPが半分になる！3周目からも、国ごとのごほうびがもらえるよ。<br>🎓 <b>まわりきった周の数で称号</b>がもらえる！（ランキングにも出るよ）1周：見習い賢者／2周：新米賢者／3周：一人前の賢者／4周：上級賢者／5周：大賢者／6周：超賢者／7周：黄金の賢者／8周：伝説の賢者／9周：天空の賢者／10周：究極の賢者／11周：神賢者／12周：四国を極めし神賢者／13周：永遠の神賢者<br>別の端末でも続きからめぐれます。</p>
@@ -1987,6 +1994,8 @@
 <script src="world-data-2.js?v=20261022a"></script>
 <script src="usa-state-data.js?v=20261128a"></script>
 <script src="shikoku-data.js?v=20261022a"></script>
+<script src="drive-data.js?v=20261231a"></script>
+<script src="drive-quiz-data.js?v=20261231a"></script>
 <script src="sakuzu.js?v=20261225a"></script>
 <script src="news-data.js?v=20261228a"></script>
 <!-- ⬆ いちばん上へ戻るボタン(リクエスト#7、2026-12-12) -->
@@ -1994,7 +2003,7 @@
 <button type="button" class="to-top-btn to-gacha-btn" id="toGachaBtn" aria-label="ガチャへ行く" hidden>🎰<span>ガチャ</span></button>
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
 <button type="button" class="to-top-btn to-bottom-btn" id="toBottomBtn" aria-label="いちばん下へ行く" hidden>⬇<span>下へ</span></button>
-<script src="app.js?v=20261231a"></script>
+<script src="app.js?v=20261231b"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
