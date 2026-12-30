@@ -26904,6 +26904,7 @@
     '🔬【お知らせ】理科のレアキャラ：1月2日から、👑硫酸王ガルファスが出る確率を100問に1回から200問に1回にします。また1月2日から、塩酸君・水酸化ナトリウムさん・ガルファスは、それぞれ1日1回までたおせるようになります（たおしたキャラは、その日はもう出てきません）。1月1日までは今までどおりです。',
     '📢【変更（12月30日から）】自分の学年より下の学年の単元は、1つの単元につき100問までMP・HPが入るようにしました（100問以上解いた単元は🔒になります）。',
     '🔑【お知らせ】マイホームの賃貸が1月1日（金）スタート！販売価格の5分の1のMPで借りて住めます（レベルは関係なし）。毎月1日に自動で販売価格の5分の1のMPが引き落とされます。賃貸は売れないので、引っ越してもMPはもどりません（引っ越しはできます）。賃貸はいつでも解約でき、解約したらほかの家に引っ越さなくても大丈夫です。ただし、賃貸で家がなくなると（解約・家賃がはらえず退去）、家の家具や飾り物もなくなります。住んでいる人が5人以上の町は借りられません。5か月以上住む予定なら、購入がおすすめ！',
+    '🌃【新しく】マイホームの窓から、夜（午後6時〜朝5時）に景色が変わるよ！都市部の家は夜景（東京は🗼東京タワーとスカイツリー、横浜・大阪・札幌・名古屋・京都・神戸・福岡も名所が見える）、いなかの家は満天の星空。ときどき🌠流れ星も！',
     '🏠【変更（12月30日から）】マイホームはレベル300以上で買えるようになりました（今まではレベル500以上）。🏝️海外の別荘は、世界制覇＋レベル500以上で買えるようになりました（今まではレベル1000以上）。',
   ];
   function renderBugFixList_() {
@@ -38271,13 +38272,97 @@
     function addrText(h) { return h.pref + h.city + ' ' + (h.addrNo || 1) + '番地' + (h.type === 'mansion' ? '　' + floorOf(h) + '01号室' : ''); }
     function setKotatsu() { try { var s0 = loadSession(); if (s0 && s0.id) localStorage.removeItem('mhKotatsu:' + s0.id); } catch (eK) { } } // 2026-12-27 先生の指示でコタツムリの確率は変えない(前の印を消すだけ)
     // ②窓の景色：町のようす(都市・まちなか・農村)と、朝・昼・夕方・夜で変わる
+    // 🌃 都市部の夜景(2026-12-30 先生の指示)：都市部(kind u)の家は、夜に窓から夜景が見える。東京は東京タワーとスカイツリー。
+    var MH_NIGHT_SPOTS_ = {
+      '13': { name: '🗼東京タワー・スカイツリー', marks: [['tokyotower', 0.27], ['skytree', 0.76]] },
+      '14-1': { name: 'みなとみらい', marks: [['tall', 0.3], ['wheel', 0.7]] },
+      '1-1': { name: 'さっぽろテレビ塔', marks: [['tower', 0.5]] },
+      '23-1': { name: '名古屋テレビ塔', marks: [['tower', 0.45]] },
+      '27-1': { name: '通天閣・ハルカス', marks: [['tower', 0.3], ['tall', 0.72]] },
+      '28-1': { name: '神戸ポートタワー', marks: [['redtower', 0.5]] },
+      '26-1': { name: '京都タワー', marks: [['candle', 0.5]] },
+      '40-1': { name: '福岡タワー', marks: [['tall', 0.55]] }
+    };
+    function nightSpotOf_(h) { var k = String(h.key || ''); return MH_NIGHT_SPOTS_[k] || MH_NIGHT_SPOTS_[k.split('-')[0] === '13' ? '13' : ''] || null; }
+    function nightSkylineSvg_(h) {
+      var W = 300, H = 64, seed = 7, k = String(h.key || '') + ':' + (h.addrNo || 1), i;
+      for (i = 0; i < k.length; i++) seed = (seed * 31 + k.charCodeAt(i)) >>> 0;
+      function rnd() { seed = (seed * 1103515245 + 12345) >>> 0; return (seed >>> 8) / 16777216; }
+      function bldgs(col, minH, maxH, lit) {
+        var s = '', x = -4;
+        while (x < W) {
+          var w = 10 + rnd() * 18, hh = minH + rnd() * (maxH - minH), top = H - hh;
+          s += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh.toFixed(1) + '" fill="' + col + '"/>';
+          for (var yy = top + 3; yy < H - 3; yy += 5) for (var xx = x + 2; xx < x + w - 3; xx += 4) if (rnd() < lit) s += '<rect x="' + xx.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="2" height="2.4" fill="' + (rnd() < 0.8 ? '#ffd86b' : '#fff4c2') + '"/>';
+          if (rnd() < 0.25) s += '<circle cx="' + (x + w / 2).toFixed(1) + '" cy="' + (top - 1).toFixed(1) + '" r="0.9" fill="#ff4d4d"/>';
+          x += w + 1 + rnd() * 3;
+        }
+        return s;
+      }
+      function mark(t, fx) {
+        var x = W * fx, s = '';
+        if (t === 'tokyotower' || t === 'redtower') { // 東京タワー(オレンジにライトアップ)
+          var c = t === 'tokyotower' ? '#ff7a2e' : '#ff3b3b', top = H - 60;
+          s += '<polygon points="' + (x - 13) + ',' + H + ' ' + (x - 2.2) + ',' + (top + 10) + ' ' + x + ',' + top + ' ' + (x + 2.2) + ',' + (top + 10) + ' ' + (x + 13) + ',' + H + '" fill="' + c + '" opacity=".92"/>';
+          s += '<polygon points="' + (x - 7) + ',' + H + ' ' + x + ',' + (H - 14) + ' ' + (x + 7) + ',' + H + '" fill="#0b1430"/>';
+          s += '<rect x="' + (x - 5.5) + '" y="' + (H - 34) + '" width="11" height="3" fill="#fff1b8"/><rect x="' + (x - 3) + '" y="' + (H - 47) + '" width="6" height="2" fill="#fff1b8"/>';
+          s += '<circle cx="' + x + '" cy="' + top + '" r="1.2" fill="#ffffff"/>';
+        } else if (t === 'skytree') { // スカイツリー(いちばん高い・青むらさきにライトアップ)
+          var tp = 1;
+          s += '<polygon points="' + (x - 7) + ',' + H + ' ' + (x - 2) + ',' + (H - 40) + ' ' + (x - 1.2) + ',' + (tp + 8) + ' ' + x + ',' + tp + ' ' + (x + 1.2) + ',' + (tp + 8) + ' ' + (x + 2) + ',' + (H - 40) + ' ' + (x + 7) + ',' + H + '" fill="#8fb4ff" opacity=".95"/>';
+          s += '<line x1="' + x + '" y1="' + (H - 2) + '" x2="' + x + '" y2="' + (tp + 6) + '" stroke="#c9a6ff" stroke-width="0.8"/>';
+          s += '<rect x="' + (x - 4.5) + '" y="' + (H - 43) + '" width="9" height="3.2" rx="1" fill="#e6f2ff"/><rect x="' + (x - 3) + '" y="' + (H - 53) + '" width="6" height="2.2" rx="1" fill="#e6f2ff"/>';
+          s += '<circle cx="' + x + '" cy="' + tp + '" r="1.1" fill="#ff5a5a"/>';
+        } else if (t === 'tower' || t === 'candle') { // テレビ塔・京都タワーなど
+          var tt = H - 52;
+          s += t === 'candle'
+            ? '<rect x="' + (x - 6) + '" y="' + (H - 22) + '" width="12" height="22" fill="#2a3760"/><rect x="' + (x - 2.5) + '" y="' + (tt + 6) + '" width="5" height="' + (H - 22 - tt - 6) + '" fill="#f5f0e6"/><rect x="' + (x - 4) + '" y="' + (tt + 14) + '" width="8" height="4" fill="#ffe08a"/><polygon points="' + (x - 1) + ',' + (tt + 6) + ' ' + x + ',' + tt + ' ' + (x + 1) + ',' + (tt + 6) + '" fill="#f5f0e6"/>'
+            : '<polygon points="' + (x - 9) + ',' + H + ' ' + (x - 2) + ',' + (tt + 8) + ' ' + x + ',' + tt + ' ' + (x + 2) + ',' + (tt + 8) + ' ' + (x + 9) + ',' + H + '" fill="#7fd6c2" opacity=".9"/><rect x="' + (x - 5) + '" y="' + (H - 30) + '" width="10" height="3" fill="#fff1b8"/>';
+          s += '<circle cx="' + x + '" cy="' + tt + '" r="1" fill="#ff5a5a"/>';
+        } else if (t === 'tall') { // 超高層ビル
+          var bt = H - 56;
+          s += '<polygon points="' + (x - 8) + ',' + H + ' ' + (x - 6) + ',' + bt + ' ' + (x + 6) + ',' + bt + ' ' + (x + 8) + ',' + H + '" fill="#1d2b55"/>';
+          for (var ty = bt + 3; ty < H - 2; ty += 4) s += '<rect x="' + (x - 5) + '" y="' + ty + '" width="10" height="1.6" fill="#9fd3ff" opacity=".85"/>';
+          s += '<circle cx="' + x + '" cy="' + (bt - 1) + '" r="1" fill="#ff5a5a"/>';
+        } else if (t === 'wheel') { // 観覧車
+          var cy = H - 24, r = 20, cols = ['#ff6b6b', '#ffd93d', '#6bcB77', '#4d96ff', '#c77dff', '#ff9f45'];
+          for (i = 0; i < 12; i++) { var an = i * Math.PI / 6; s += '<line x1="' + x + '" y1="' + cy + '" x2="' + (x + r * Math.cos(an)).toFixed(1) + '" y2="' + (cy + r * Math.sin(an)).toFixed(1) + '" stroke="' + cols[i % 6] + '" stroke-width="0.8"/>'; }
+          s += '<circle cx="' + x + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#ffd93d" stroke-width="1.4"/><polygon points="' + (x - 8) + ',' + H + ' ' + x + ',' + cy + ' ' + (x + 8) + ',' + H + '" fill="none" stroke="#cfd8ff" stroke-width="1"/>';
+        }
+        return s;
+      }
+      var sp = nightSpotOf_(h), body = bldgs('#1a2550', 14, 34, 0.35);
+      if (sp) sp.marks.forEach(function (m) { body += mark(m[0], m[1]); });
+      body += bldgs('#0b1430', 6, 20, 0.5);
+      return '<svg class="mh-night-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + body + '</svg>';
+    }
+    // 🌌 いなか(農村部 kind r)の夜は星空(2026-12-30 先生の指示)。ときどき流れ星(開くたびに3回に1回くらい)
+    function ruralStarSvg_(h) {
+      var W = 300, H = 100, seed = 11, k = String(h.key || '') + ':' + todayKey(), i, s = '';
+      for (i = 0; i < k.length; i++) seed = (seed * 31 + k.charCodeAt(i)) >>> 0;
+      function rnd() { seed = (seed * 1103515245 + 12345) >>> 0; return (seed >>> 8) / 16777216; }
+      s += '<ellipse cx="150" cy="38" rx="190" ry="11" transform="rotate(-14 150 38)" fill="#cfd8ff" opacity=".10"/>'; // 天の川
+      for (i = 0; i < 90; i++) {
+        var x = rnd() * W, y = rnd() * 74, r = rnd() < 0.12 ? 1.1 : rnd() < 0.5 ? 0.7 : 0.45;
+        s += '<circle class="' + (rnd() < 0.3 ? 'mh-twinkle' : '') + '" style="animation-delay:' + (rnd() * 3).toFixed(1) + 's" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + (rnd() < 0.15 ? '#fff2b0' : '#ffffff') + '"/>';
+      }
+      s += '<path d="M0,' + H + ' L0,78 Q40,58 80,74 Q120,52 165,72 Q210,56 250,70 Q280,64 300,72 L300,' + H + ' Z" fill="#0e1a12"/>'; // 山
+      s += '<path d="M0,' + H + ' L0,90 Q60,84 120,90 Q190,85 300,91 L300,' + H + ' Z" fill="#06100a"/>';
+      var shoot = Math.random() < 0.35;
+      if (shoot) s += '<line class="mh-shoot" x1="230" y1="8" x2="262" y2="0" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>';
+      return { svg: '<svg class="mh-night-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + s + '</svg>', shoot: shoot };
+    }
     function windowHtml(h) {
       var hr = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
       var ph = hr >= 5 && hr < 9 ? 'morning' : hr >= 9 && hr < 16 ? 'day' : hr >= 16 && hr < 18 ? 'evening' : 'night';
       var sky = { morning: '🌅', day: '☀️　☁️', evening: '🌇', night: '🌙　✨　⭐' }[ph];
       var land = h.kind === 'u' ? '🏢🏙️🏬🏢🏙️' : h.kind === 'r' ? '🌾⛰️🌲🌾🏞️' : '🏠🌳🏪🏡🌳';
       var cap = { morning: '朝', day: '昼', evening: '夕方', night: '夜' }[ph];
-      return '<div class="mh-window mh-sky-' + ph + '"><div class="mh-sky">' + sky + '</div><div class="mh-land">' + land + '</div><small class="mh-wcap">🪟 窓の外（' + cap + (h.type === 'mansion' ? '・' + floorOf(h) + '階からのながめ' : '') + '）</small></div>';
+      var nightCity = ph === 'night' && h.kind === 'u';
+      if (nightCity) { var spN = nightSpotOf_(h); land = nightSkylineSvg_(h); sky = '🌙　✨'; cap = '夜景' + (spN ? '・' + spN.name : ''); }
+      var nightStar = ph === 'night' && h.kind === 'r';
+      if (nightStar) { var rs = ruralStarSvg_(h); land = rs.svg; sky = ''; cap = rs.shoot ? '満天の星空・🌠流れ星！' : '満天の星空'; nightCity = true; }
+      return '<div class="mh-window mh-sky-' + ph + (nightCity ? ' mh-night-city' : '') + (nightStar ? ' mh-night-star' : '') + '"><div class="mh-sky">' + sky + '</div><div class="mh-land">' + land + '</div><small class="mh-wcap">🪟 窓の外（' + cap + (h.type === 'mansion' && !nightCity ? '・' + floorOf(h) + '階からのながめ' : '') + '）</small></div>';
     }
     // ①カギの演出
     function keyShow(h, moved, addrOverride) {

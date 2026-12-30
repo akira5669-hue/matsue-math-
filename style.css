@@ -3392,3 +3392,14 @@ body.xmas-nosnow .xmas-snow { display: none; }
   text-decoration: none;
   word-break: break-all;
 }
+
+/* 🌃 都市部の夜景(2026-12-30) */
+.mh-night-city { height: 120px; background: linear-gradient(#050a1f, #101c45 55%, #24305f); }
+.mh-night-city .mh-land { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; z-index: 0; }
+.mh-night-svg { display: block; width: 100%; height: 100%; }
+.mh-night-city .mh-sky:empty { display: none; }
+.mh-twinkle { animation: mhTwinkle 2.4s ease-in-out infinite; }
+@keyframes mhTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.mh-shoot { opacity: 0; animation: mhShoot 6s linear infinite 1s; }
+@keyframes mhShoot { 0% { opacity: 0; transform: translate(0, 0); } 3% { opacity: 1; } 12% { opacity: 0; transform: translate(-150px, 50px); } 100% { opacity: 0; transform: translate(-150px, 50px); } }
+.mh-night-star .mh-land { top: 0; height: auto; }
