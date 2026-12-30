@@ -3412,6 +3412,8 @@
     // → 黒帯は300問以上でMP・HPなし。黒帯でなくても中学生の単元は500問以上、小学生の単元は300問以上でMP・HPなし。
     var n_ = catLifetimeCount_(catId);
     var byRule = ((Number(state.categoryRanks[catId]) || 0) >= 4 && n_ >= REWARD_FREEZE_BLACK_MIN_) || n_ >= (isElemCategory_(catId) ? REWARD_FREEZE_COUNT_ELEM_ : REWARD_FREEZE_COUNT_);
+    // 2026-12-30 先生の指示：自分の学年より下の学年の単元は、各単元100問までMP・HPが入る(100問以上でMP・HPなし)
+    if (!byRule && isBelowOwnGrade_(catId) && todayKey() >= BELOW_GRADE_FREEZE_START_ && n_ >= BELOW_GRADE_FREEZE_COUNT_) byRule = true;
     if (byRule && freezeExtraLeft_(catId) > 0) return false; // 🔁自分の学年が全部黒帯なら、あと100問だけMP・HPが入る(リクエスト#46)
     return byRule;
   }
@@ -3437,6 +3439,13 @@
     var n = catLifetimeCount_(catId);
     if (state.freezeExtraBase[catId] === undefined) { state.freezeExtraBase[catId] = n; try { saveGameState(state); } catch (eFx) { } }
     return Math.max(0, FREEZE_EXTRA_COUNT_ - (n - Number(state.freezeExtraBase[catId])));
+  }
+  var BELOW_GRADE_FREEZE_START_ = '2026-12-30';
+  var BELOW_GRADE_FREEZE_COUNT_ = 100;
+  function isBelowOwnGrade_(catId) {
+    var ss = loadSession(), g = ss && ss.grade;
+    var cr = GRADE_RANK[categoryGrade[catId]], gr = GRADE_RANK[g];
+    return !!(cr && gr && cr < gr);
   }
   function isElemCategory_(catId) { return /^小/.test(String(categoryGrade[catId] || '')) || catId === 'mathSummary456'; }
   function rewardFreezeActive_() { return todayKey() >= REWARD_FREEZE_START_ || isAdminSession_(); }
@@ -25016,7 +25025,7 @@
       if (els.feedback && state.answered) {
         var note = document.createElement('div');
         note.className = 'enemy-quote-banner';
-        note.textContent = summaryHpMsg ? summaryHpMsg : '🔒 この単元は' + (isElemCategory_(catId) ? '300問以上解いた単元' : '黒帯で300問以上（または500問以上）解いた単元') + 'なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！' + (keptHp_ > 0 ? '（ボスを倒したごほうびの+' + keptHp_ + 'HPは入ったよ）' : '');
+        note.textContent = summaryHpMsg ? summaryHpMsg : '🔒 この単元は' + ((isBelowOwnGrade_(catId) && catLifetimeCount_(catId) >= BELOW_GRADE_FREEZE_COUNT_ && todayKey() >= BELOW_GRADE_FREEZE_START_) ? '自分の学年より下の学年の単元で、100問以上解いた単元' : isElemCategory_(catId) ? '300問以上解いた単元' : '黒帯で300問以上（または500問以上）解いた単元') + 'なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！' + (keptHp_ > 0 ? '（ボスを倒したごほうびの+' + keptHp_ + 'HPは入ったよ）' : '');
         els.feedback.appendChild(note);
       }
       if (answerFreezeSyncId_) { var sid = answerFreezeSyncId_; answerFreezeSyncId_ = null; syncPointsNow_(sid); }
@@ -26893,6 +26902,7 @@
     '🐞【直しました(232)】🎯射的の「その日100問」に、🔒（MP・HPが変わらない単元）の問題も入っていました。🔒の問題は数えないように直しました（12/30から）。',
     '🐞【直しました(233)】💡リクエストで追加したものが、直したバグとまざって分かりにくかったので、🐞バグ報告と💡リクエストの画面に「💡これまでに追加したリクエスト」の一覧を作りました。下にスクロールしたときに右下に出る「🎰ガチャ」ボタンで、ガチャの画面へすぐ行けるようにしました（リクエストありがとう！）。',
     '🔬【お知らせ】理科のレアキャラ：1月2日から、👑硫酸王ガルファスが出る確率を100問に1回から200問に1回にします。また1月2日から、塩酸君・水酸化ナトリウムさん・ガルファスは、それぞれ1日1回までたおせるようになります（たおしたキャラは、その日はもう出てきません）。1月1日までは今までどおりです。',
+    '📢【変更（12月30日から）】自分の学年より下の学年の単元は、1つの単元につき100問までMP・HPが入るようにしました（100問以上解いた単元は🔒になります）。',
   ];
   function renderBugFixList_() {
     var box = document.getElementById('bugFixList');
@@ -27202,6 +27212,7 @@
     if (t) t.textContent = (today >= REWARD_FREEZE_START_
       ? '📢【変わりました（12月22日から）】🥋黒帯の単元でも、その単元を300問解くまでは、MP・経験値・HPが入るようになりました！300問以上解いた黒帯の単元と、500問以上（小学生の単元は300問以上）解いた単元は、問題を解いてもMP・HPが増えも減りもしません。連続正解も数えません（まちがえても連続正解は切れません）。'
       : '📢【大事なお知らせ】12月20日(日)から、🥋黒帯になった単元と、1つの単元で500問以上解いた単元は、問題を解いてもMP・HPが増えも減りもしなくなります。')
+      + '📢【新しく（12月30日から）】自分の学年より下の学年の単元は、1つの単元につき100問までMP・HPが入ります（100問以上解いた単元は🔒）。自分の学年や上の学年の単元にチャレンジしよう！'
       + '「出題範囲を選ぶ」で🔒の印がついている単元が、MP・HPなしの単元です。'
       + '🔁【新しく（12月24日から）】自分の学年の算数・数学の単元が全部黒帯になったら、自分の学年の🔒の算数・数学の単元でも、単元ごとにあと100問だけMP・HPが入るよ（理科も同じ。自分の学年の理科の単元が全部黒帯になったら、理科の単元であと100問）（1回だけ。「🔁あと〇問MP・HPあり」の印が出ます）。'
       + 'まだ黒帯になっていない単元や、まだ解いていない単元を解こう！いろいろな単元にチャレンジして、黒帯をふやそう！';
