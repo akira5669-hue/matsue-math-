@@ -3200,6 +3200,7 @@
     { id: 'chemicalDecomposition2', label: '化学変化と分解（中2）', gen: genChemicalDecomposition2, addedDate: '2026-09-05' },
     { id: 'elementFormulaDrill2', label: '元素記号・化学式の暗記トレーニング（中2）', gen: genElementFormulaDrill2, addedDate: '2026-09-05' },
     { id: 'chemicalCombination2', label: '異なる物質の結びつき・化学反応式（中2）', gen: genChemicalCombination2, addedDate: '2026-09-05' },
+    { id: 'chemEquationExam2', label: '🎓入試によく出る：化学反応式（中2）', gen: genChemEquationExam2, addedDate: '2026-12-31' }, // 2026-12-31 先生の指示
     { id: 'massConservation2', label: '化学変化と質量の変化・質量保存の法則（中2）', gen: genMassConservation2, addedDate: '2026-09-05' },
     { id: 'oxidationReduction2', label: '酸化と還元（中2）', gen: genOxidationReduction2, addedDate: '2026-09-05' },
     { id: 'massRatioReaction2', label: '化学変化する物質どうしの質量の割合（中2）', gen: genMassRatioReaction2, addedDate: '2026-09-05' },
@@ -8784,6 +8785,100 @@
       steps = [`化学式${f.formula}は${f.name}を表す`];
       return { category: 'elementFormulaDrill2', question, answer, choices: buildChoicesFromList(answer, wrongCands), steps };
     }
+  }
+
+  // 🎓 入試によく出る：化学反応式（中2）(2026-12-31 先生の指示)。高校入試でよく出る化学反応式を、
+  // 「式を選ぶ」「係数(□)を答える」「原子の数を数える」「何の反応か答える」の4つの形で出す。
+  // 式は [係数, 化学式] で持ち、原子の数をプログラムで数えて、まちがいの選択肢は必ず左右の原子の数が合わないものにする。
+  var CHEM_EQ_LIST_ = [
+    { name: '水素の燃焼', desc: '水素と酸素が結びついて水ができる', L: [[2, 'H2'], [1, 'O2']], R: [[2, 'H2O']] },
+    { name: '炭素の燃焼', desc: '炭素と酸素が結びついて二酸化炭素ができる', L: [[1, 'C'], [1, 'O2']], R: [[1, 'CO2']] },
+    { name: '鉄と硫黄の反応', desc: '鉄と硫黄が結びついて硫化鉄ができる', L: [[1, 'Fe'], [1, 'S']], R: [[1, 'FeS']] },
+    { name: '銅と硫黄の反応', desc: '銅と硫黄が結びついて硫化銅ができる', L: [[1, 'Cu'], [1, 'S']], R: [[1, 'CuS']] },
+    { name: '銅の酸化', desc: '銅を加熱すると、酸素と結びついて酸化銅ができる', L: [[2, 'Cu'], [1, 'O2']], R: [[2, 'CuO']] },
+    { name: 'マグネシウムの燃焼', desc: 'マグネシウムが酸素と結びついて酸化マグネシウムができる', L: [[2, 'Mg'], [1, 'O2']], R: [[2, 'MgO']] },
+    { name: '酸化銀の熱分解', desc: '酸化銀を加熱すると、銀と酸素に分かれる', L: [[2, 'Ag2O']], R: [[4, 'Ag'], [1, 'O2']] },
+    { name: '炭酸水素ナトリウムの熱分解', desc: '炭酸水素ナトリウムを加熱すると、炭酸ナトリウム・水・二酸化炭素に分かれる', L: [[2, 'NaHCO3']], R: [[1, 'Na2CO3'], [1, 'H2O'], [1, 'CO2']] },
+    { name: '水の電気分解', desc: '水に電流を流すと、水素と酸素に分かれる', L: [[2, 'H2O']], R: [[2, 'H2'], [1, 'O2']] },
+    { name: '塩化銅水溶液の電気分解', desc: '塩化銅水溶液に電流を流すと、銅と塩素に分かれる', L: [[1, 'CuCl2']], R: [[1, 'Cu'], [1, 'Cl2']] },
+    { name: '塩酸の電気分解', desc: '塩酸に電流を流すと、水素と塩素に分かれる', L: [[2, 'HCl']], R: [[1, 'H2'], [1, 'Cl2']] },
+    { name: '酸化銅の炭素による還元', desc: '酸化銅と炭素を加熱すると、銅と二酸化炭素ができる', L: [[2, 'CuO'], [1, 'C']], R: [[2, 'Cu'], [1, 'CO2']] },
+    { name: '酸化銅の水素による還元', desc: '酸化銅を水素の中で加熱すると、銅と水ができる', L: [[1, 'CuO'], [1, 'H2']], R: [[1, 'Cu'], [1, 'H2O']] },
+    { name: '塩酸と水酸化ナトリウム水溶液の中和', desc: '塩酸と水酸化ナトリウムが反応して、塩化ナトリウムと水ができる', L: [[1, 'HCl'], [1, 'NaOH']], R: [[1, 'NaCl'], [1, 'H2O']] },
+    { name: '硫酸と水酸化バリウム水溶液の中和', desc: '硫酸と水酸化バリウムが反応して、硫酸バリウム(白い沈殿)と水ができる', L: [[1, 'H2SO4'], [1, 'Ba(OH)2']], R: [[1, 'BaSO4'], [2, 'H2O']] },
+    { name: 'マグネシウムと塩酸の反応', desc: 'マグネシウムに塩酸を加えると、塩化マグネシウムと水素ができる', L: [[1, 'Mg'], [2, 'HCl']], R: [[1, 'MgCl2'], [1, 'H2']] },
+    { name: '亜鉛と塩酸の反応', desc: '亜鉛に塩酸を加えると、塩化亜鉛と水素ができる', L: [[1, 'Zn'], [2, 'HCl']], R: [[1, 'ZnCl2'], [1, 'H2']] },
+    { name: '炭酸水素ナトリウムと塩酸の反応', desc: '炭酸水素ナトリウムに塩酸を加えると、塩化ナトリウム・水・二酸化炭素ができる', L: [[1, 'NaHCO3'], [1, 'HCl']], R: [[1, 'NaCl'], [1, 'H2O'], [1, 'CO2']] },
+    { name: '石灰石と塩酸の反応', desc: '石灰石(炭酸カルシウム)に塩酸を加えると、塩化カルシウム・水・二酸化炭素ができる', L: [[1, 'CaCO3'], [2, 'HCl']], R: [[1, 'CaCl2'], [1, 'H2O'], [1, 'CO2']] },
+    { name: '過酸化水素の分解', desc: '過酸化水素水に二酸化マンガンを加えると、水と酸素ができる', L: [[2, 'H2O2']], R: [[2, 'H2O'], [1, 'O2']] },
+    { name: 'メタンの燃焼', desc: 'メタン(天然ガスの主成分)が燃えると、二酸化炭素と水ができる', L: [[1, 'CH4'], [2, 'O2']], R: [[1, 'CO2'], [2, 'H2O']] },
+    { name: 'エタノールの燃焼', desc: 'エタノールが燃えると、二酸化炭素と水ができる', L: [[1, 'C2H6O'], [3, 'O2']], R: [[2, 'CO2'], [3, 'H2O']] },
+    { name: 'アンモニアの発生', desc: '塩化アンモニウムと水酸化カルシウムを加熱すると、塩化カルシウム・アンモニア・水ができる', L: [[2, 'NH4Cl'], [1, 'Ca(OH)2']], R: [[1, 'CaCl2'], [2, 'NH3'], [2, 'H2O']] },
+    { name: '硫酸と塩化バリウム水溶液の反応', desc: '硫酸と塩化バリウムが反応して、硫酸バリウム(白い沈殿)と塩酸ができる', L: [[1, 'H2SO4'], [1, 'BaCl2']], R: [[1, 'BaSO4'], [2, 'HCl']] },
+  ];
+  var CHEM_EL_NAME_ = { H: '水素', O: '酸素', C: '炭素', N: '窒素', S: '硫黄', Cl: '塩素', Na: 'ナトリウム', Mg: 'マグネシウム', Ca: 'カルシウム', Fe: '鉄', Cu: '銅', Zn: '亜鉛', Ag: '銀', Ba: 'バリウム' };
+  function chemAtoms_(f) { // 'Ba(OH)2' → { Ba:1, O:2, H:2 }
+    var out = {}, stack = [out], re = /([A-Z][a-z]?|\(|\))(\d*)/g, m;
+    var toks = []; while ((m = re.exec(f))) toks.push([m[1], m[2] ? Number(m[2]) : 1]);
+    var groups = [{}];
+    toks.forEach(function (t) {
+      if (t[0] === '(') groups.push({});
+      else if (t[0] === ')') { var g = groups.pop(), top = groups[groups.length - 1]; Object.keys(g).forEach(function (k) { top[k] = (top[k] || 0) + g[k] * t[1]; }); }
+      else { var cur = groups[groups.length - 1]; cur[t[0]] = (cur[t[0]] || 0) + t[1]; }
+    });
+    void stack; return groups[0];
+  }
+  function chemSide_(side) { var t = {}; side.forEach(function (x) { var a = chemAtoms_(x[1]); Object.keys(a).forEach(function (k) { t[k] = (t[k] || 0) + a[k] * x[0]; }); }); return t; }
+  function chemBalanced_(L, R) { var a = chemSide_(L), b = chemSide_(R); var ks = Object.keys(a).concat(Object.keys(b)); return ks.every(function (k) { return (a[k] || 0) === (b[k] || 0); }); }
+  function chemF_(f) { return f.replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[Number(d)]; }); }
+  function chemSideStr_(side, blankIdx) { return side.map(function (x, i) { return (i === blankIdx ? '□' : (x[0] === 1 ? '' : x[0])) + chemF_(x[1]); }).join(' + '); }
+  function chemEqStr_(e) { return chemSideStr_(e.L) + ' → ' + chemSideStr_(e.R); }
+  function chemCountStr_(side) { var t = chemSide_(side); return Object.keys(t).map(function (k) { return k + ' ' + t[k] + '個'; }).join('・'); }
+  function chemWrongEqs_(e) { // 係数を1つだけ変えた、原子の数が合わない式
+    var out = [], seen = {}; seen[chemEqStr_(e)] = 1;
+    var slots = []; e.L.forEach(function (x, i) { slots.push(['L', i]); }); e.R.forEach(function (x, i) { slots.push(['R', i]); });
+    shuffle(slots).forEach(function (s) {
+      [1, 2, 3, 4].forEach(function (c) {
+        var w = { L: e.L.map(function (x) { return x.slice(); }), R: e.R.map(function (x) { return x.slice(); }) };
+        if (w[s[0]][s[1]][0] === c) return; w[s[0]][s[1]][0] = c;
+        var str = chemEqStr_(w); if (seen[str] || chemBalanced_(w.L, w.R)) return; seen[str] = 1; out.push(str);
+      });
+    });
+    return shuffle(out);
+  }
+  function genChemEquationExam2() {
+    var e = CHEM_EQ_LIST_[randInt(0, CHEM_EQ_LIST_.length - 1)];
+    var pat = randInt(0, 9), question, answer, choices, steps;
+    var eq = chemEqStr_(e), check = '左辺(反応前)：' + chemCountStr_(e.L) + '、右辺(反応後)：' + chemCountStr_(e.R) + ' で、原子の種類と数が左右で等しい';
+    var blanks = []; e.L.forEach(function (x, i) { if (x[0] >= 2) blanks.push(['L', i]); }); e.R.forEach(function (x, i) { if (x[0] >= 2) blanks.push(['R', i]); });
+    if (pat <= 3 || (pat <= 6 && !blanks.length)) {
+      question = '【' + e.name + '】' + e.desc + '。この化学変化を化学反応式で表したものとして正しいのはどれですか。';
+      answer = eq;
+      choices = shuffle([eq].concat(chemWrongEqs_(e).slice(0, 3)));
+      steps = [e.name + '：' + eq, check];
+    } else if (pat <= 6) {
+      var b = blanks[randInt(0, blanks.length - 1)], coef = e[b[0]][b[1]][0];
+      var shown = b[0] === 'L' ? chemSideStr_(e.L, b[1]) + ' → ' + chemSideStr_(e.R) : chemSideStr_(e.L) + ' → ' + chemSideStr_(e.R, b[1]);
+      question = '【' + e.name + '】次の化学反応式の □ に入る数はいくつですか。　' + shown;
+      answer = String(coef);
+      var nums = [1, 2, 3, 4, 5, 6].filter(function (n) { return n !== coef; });
+      choices = shuffle([answer].concat(shuffle(nums).slice(0, 3).map(String)));
+      steps = ['□ = ' + coef + '：' + eq, check];
+    } else if (pat <= 8) {
+      var side = Math.random() < 0.5 ? 'L' : 'R', tot = chemSide_(e[side]), els = Object.keys(tot), el = els[randInt(0, els.length - 1)], n = tot[el];
+      question = '化学反応式 ' + eq + ' で、' + (side === 'L' ? '左辺(反応前)' : '右辺(反応後)') + 'にある ' + el + '(' + (CHEM_EL_NAME_[el] || el) + ')原子は、全部で何個ですか。';
+      answer = n + '個';
+      var cand = [n + 1, n + 2, n + 3, n - 1, n - 2, n * 2].filter(function (v, i, a) { return v >= 1 && v !== n && a.indexOf(v) === i; });
+      choices = shuffle([answer].concat(shuffle(cand).slice(0, 3).map(function (v) { return v + '個'; })));
+      steps = ['係数は化学式全体にかかり、化学式の右下の小さい数字はその原子の数を表す', (side === 'L' ? '左辺：' + chemCountStr_(e.L) : '右辺：' + chemCountStr_(e.R)) + ' なので、' + el + ' は ' + n + '個'];
+    } else {
+      question = '次の化学反応式は、どの化学変化を表していますか。　' + eq;
+      answer = e.name;
+      var others = shuffle(CHEM_EQ_LIST_.filter(function (x) { return x.name !== e.name; })).slice(0, 3).map(function (x) { return x.name; });
+      choices = shuffle([answer].concat(others));
+      steps = [e.name + '：' + e.desc, eq];
+    }
+    return { category: 'chemEquationExam2', question: question, answer: answer, choices: choices, steps: steps };
   }
 
   // 異なる物質の結びつき・化学反応式（中2）：化合の定義、鉄と硫黄の反応、
