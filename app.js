@@ -3200,7 +3200,6 @@
     { id: 'chemicalDecomposition2', label: '化学変化と分解（中2）', gen: genChemicalDecomposition2, addedDate: '2026-09-05' },
     { id: 'elementFormulaDrill2', label: '元素記号・化学式の暗記トレーニング（中2）', gen: genElementFormulaDrill2, addedDate: '2026-09-05' },
     { id: 'chemicalCombination2', label: '異なる物質の結びつき・化学反応式（中2）', gen: genChemicalCombination2, addedDate: '2026-09-05' },
-    { id: 'chemEquationExam2', label: '🎓入試によく出る：化学反応式（中2）', gen: genChemEquationExam2, addedDate: '2026-12-31' }, // 2026-12-31 先生の指示
     { id: 'massConservation2', label: '化学変化と質量の変化・質量保存の法則（中2）', gen: genMassConservation2, addedDate: '2026-09-05' },
     { id: 'oxidationReduction2', label: '酸化と還元（中2）', gen: genOxidationReduction2, addedDate: '2026-09-05' },
     { id: 'massRatioReaction2', label: '化学変化する物質どうしの質量の割合（中2）', gen: genMassRatioReaction2, addedDate: '2026-09-05' },
@@ -8787,7 +8786,7 @@
     }
   }
 
-  // 🎓 入試によく出る：化学反応式（中2）(2026-12-31 先生の指示)。高校入試でよく出る化学反応式を、
+  // ⚗️ 化学反応式(メニューの項目 chemEqToggle で使う。2026-12-31 先生の指示)。高校入試でよく出る化学反応式を、
   // 「式を選ぶ」「係数(□)を答える」「原子の数を数える」「何の反応か答える」の4つの形で出す。
   // 式は [係数, 化学式] で持ち、原子の数をプログラムで数えて、まちがいの選択肢は必ず左右の原子の数が合わないものにする。
   var CHEM_EQ_LIST_ = [
@@ -24786,6 +24785,7 @@
     var ufoRuleB = document.getElementById('ufoRuleBanner'); if (ufoRuleB) ufoRuleB.hidden = !(zeroDragonVisible_() && todayKey() <= '2026-12-06');
     var szTg = document.getElementById('sakuzuToggle'); if (szTg) { szTg.hidden = !sakuzuVisible_(); var szBd = szTg.querySelector('.new-badge'); if (szBd) szBd.textContent = SAKUZU_OPEN_ALL_ && todayKey() >= SAKUZU_START_ ? 'NEW' : '準備中'; if (szTg.hidden) { var szPn = document.getElementById('sakuzuPanel'); if (szPn) szPn.setAttribute('hidden', ''); } }
     // 🙏四国88ヶ所めぐり(12/26〜1/7。00001はいつでも)
+    var ceqTg = document.getElementById('chemEqToggle'); if (ceqTg) { ceqTg.hidden = !chemEqOpen_(); if (ceqTg.hidden) { var ceqPn = document.getElementById('chemEqPanel'); if (ceqPn) ceqPn.setAttribute('hidden', ''); } }
     var djTg = document.getElementById('dojoToggle'); if (djTg) { djTg.hidden = !dojoOpen_(); if (djTg.hidden) { var djPn = document.getElementById('dojoPanel'); if (djPn) djPn.setAttribute('hidden', ''); } }
     var drvTg = document.getElementById('driveToggle'); if (drvTg) { drvTg.hidden = !driveOpen_(); if (drvTg.hidden) { var drvPn = document.getElementById('drivePanel'); if (drvPn) drvPn.setAttribute('hidden', ''); } }
     var skTg = document.getElementById('shikokuToggle'); if (skTg) { skTg.hidden = !shikokuOpen_(); var skBd = skTg.querySelector('.new-badge'); if (skBd) skBd.textContent = todayKey() >= SHIKOKU_START_ ? 'NEW' : '準備中'; if (skTg.hidden) { var skPn = document.getElementById('shikokuPanel'); if (skPn) skPn.setAttribute('hidden', ''); } }
@@ -26351,7 +26351,7 @@
     var bar = document.querySelector('.user-bar-actions'), fb = document.getElementById('menuFoldBtn');
     if (!bar || !fb) return;
     // いつも出すボタン。期間のイベントのボタンは、期間外はもともとhiddenなので出ない。
-    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', 'driveToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
+    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', 'driveToggle', 'chemEqToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
       'shikokuToggle', 'teamBossToggle', 'teamEventToggle', 'fujiToggle', 'halloweenToggle', 'usaCrossingToggle'];
     function giftWindow_() { var md = todayKey().slice(5); return md >= '12-26' || md === '01-01' || (md >= '05-01' && md <= '05-03'); } // MP交換の期間(グッズ12/26〜1/1・5/1〜3)も期間のイベント
     // 先生(00001)は期間外でもイベントのボタンが出るので、子どもの期間が終わったものは「ほかのメニュー」の中にしまう(2026-12-26 先生の指示)
@@ -35727,7 +35727,7 @@
 
   // 🆕 上のメニューの「NEW」は、始まってから NEW_BADGE_DAYS_ 日だけ出す(バグ報告#310 2026-12-30)。
   // ここにないボタンは古いので NEW を出さない。「準備中」の表示と、4コマ漫画(新しい話を見るまで NEW)はそのまま。
-  var MENU_NEW_SINCE_ = { driveToggle: '2027-02-01', ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
+  var MENU_NEW_SINCE_ = { chemEqToggle: '2026-12-31', driveToggle: '2027-02-01', ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
   function updateMenuNewBadges_() {
     // 🇺🇸アメリカ横断ランキングは、横断が終わったら生徒には出さない(バグ報告#312 2026-12-30。先生00001には出す。横断のしくみは来年用にのこす)
     var usaTab = document.getElementById('rankingTabUsa'); if (usaTab) usaTab.hidden = !isAdminSession_() && todayKey() > USA_CROSSING_END_;
@@ -42846,6 +42846,64 @@
   // ・問題は自分の学年の算数・数学・理科(8割)と、漢字・地理・歴史・公民・ことわざ(2割。drive-quiz-data.js)。
   // ・MPはふえない。正解でHP+1、不正解でHP-1。車を買う(見た目だけのちがい)か、レンタカー(1日5MP・とちゅうで返せる)。
   // ・1周すると🎫宇宙旅行のチケット(3月からの太陽系ステージに無料で進める)。チケットがない人は、なんでも屋で1000MP(3月1日から)。
+  // ⚗️ 化学反応式(メニューの項目。2026-12-31 先生の指示)：中2・中3(先生はいつでも)。HPの増減なし。5問連続正解で1MP、1日3MPまで(サーバーで数える)。
+  function chemEqOpen_() { var ss = loadSession(); return isAdminSession_() || !!(ss && (ss.grade === '中2' || ss.grade === '中3')); }
+  (function () {
+    var tg = document.getElementById('chemEqToggle'), panel = document.getElementById('chemEqPanel');
+    if (!tg || !panel) return;
+    var cur = null, answered = false, streak = 0, todayMp = null, max = 3, fb = '', total = 0, correct = 0;
+    function sid_() { var ss = loadSession(); return ss && ss.id; }
+    function render_() {
+      var body = document.getElementById('chemEqBody');
+      var h = '<p class="survey-label">🔥 連続正解 ' + streak + '／5　💰 今日のMP ' + (todayMp == null ? '…' : todayMp) + '／' + max + (todayMp != null && todayMp >= max ? '（今日の分は終わり。続けて練習はできるよ）' : '') + '　📝 ' + correct + '／' + total + '問正解</p>';
+      if (cur) {
+        h += '<div class="sk-quiz"><h2 class="question">' + escHtml(cur.question) + '</h2>'
+          + '<div class="choices">' + cur.choices.map(function (c) { return '<button type="button" class="choice-btn" data-ceq="' + escHtml(c) + '"' + (answered ? ' disabled' : '') + '>' + escHtml(c) + '</button>'; }).join('') + '</div>'
+          + '<div class="feedback">' + fb + '</div>'
+          + '<button type="button" class="primary-btn" data-ceq-next="1"' + (answered ? '' : ' disabled') + '>次の問題へ</button></div>';
+      }
+      body.innerHTML = h;
+    }
+    function next_() { cur = genChemEquationExam2(); answered = false; fb = ''; render_(); }
+    function answer_(v) {
+      if (!cur || answered) return;
+      answered = true; total++;
+      var ok = v === cur.answer;
+      try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { }
+      if (ok) { correct++; streak++; } else streak = 0;
+      fb = (ok ? '<span class="fb-result">正解！</span>' : '<span class="fb-result">不正解。正解は <strong>' + escHtml(cur.answer) + '</strong></span>')
+        + '<div class="steps-box"><div class="steps-label">解説</div>' + cur.steps.map(function (s) { return '<span class="step-line">' + escHtml(s) + '</span>'; }).join('') + '</div>';
+      var hit = ok && streak >= 5;
+      if (hit) streak = 0;
+      render_();
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-ceq]'), function (b) { if (b.getAttribute('data-ceq') === cur.answer) b.classList.add('is-correct'); else if (b.getAttribute('data-ceq') === v) b.classList.add('is-incorrect'); });
+      if (!hit) return;
+      var id = sid_(); if (!id) return;
+      apiPost('chemEqReward', { id: id }).then(function (r) {
+        if (!r || !r.ok) return;
+        todayMp = r.todayMp; max = r.max;
+        if (r.granted) {
+          if (typeof r.points === 'number') { state.points = r.points; saveGameState(state); try { updateGameHud(); } catch (e) { } }
+          fb += '<div class="item-gain-banner">🎉 5問連続正解！ +1MP（今日 ' + r.todayMp + '／' + r.max + '）</div>';
+        } else fb += '<div class="enemy-quote-banner">🎉 5問連続正解！（今日のMPは ' + r.max + 'MPまでもらったよ）</div>';
+        render_();
+      }).catch(function () { });
+    }
+    panel.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-ceq')) answer_(b.getAttribute('data-ceq'));
+      else if (b.hasAttribute('data-ceq-next')) next_();
+    });
+    tg.addEventListener('click', function () {
+      if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
+      panel.removeAttribute('hidden');
+      if (!cur) next_(); else render_();
+      var id = sid_();
+      if (id) apiPost('chemEqStatus', { id: id }).then(function (r) { if (r && r.ok) { todayMp = r.todayMp; max = r.max; render_(); } }).catch(function () { });
+      try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+    });
+  })();
+
   // 🥋 ことば道場(2026-12-31 先生の指示。今は先生00001だけ。生徒に出すときは DOJO_OPEN_ を true に(lib/handlers/dojo.js も))
   // 中学受験によく出る ことわざ／慣用句／四字熟語／故事成語(dojo-data.js)。毎月100MPで入門。正解HP+1・不正解HP-1、MPはなし。
   // 級：正答率80%以上で20問=3級/40問=2級/60問=1級/100問=🥋黒帯。黒帯で称号【〇〇師範】、4つ全部で【ことば大師範】。
