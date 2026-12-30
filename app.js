@@ -26908,6 +26908,7 @@
     '🌃【新しく】マイホームの窓から、夜（午後6時〜朝5時）に景色が変わるよ！都市部の家は夜景（東京は🗼東京タワーとスカイツリー、横浜・大阪・札幌・名古屋・京都・神戸・福岡も名所が見える）、いなかの家は満天の星空。ときどき🌠流れ星も！',
     '🐞【直しました(234)】上のメニューで、もう新しくないボタン（作図にチャレンジ・計算パズル・かずのかんかくなど）にも「NEW」が付いていたのを直しました。NEWは始まってから10日だけ出ます。また、スマホなど別の端末で【数学の神】の称号が出ていなかったのを直しました。教えてくれた人、ありがとう！',
     '🐞【直しました(235)】メニューをたたんだあとも、🐞バグ報告のボタンが出るようにしました。教えてくれた人、ありがとう！',
+    '🐞【直しました(236)】終わったアメリカ横断のランキングが、ランキングの中にのこっていたのを直しました。教えてくれた人、ありがとう！',
     '🏠【変更（12月30日から）】マイホームはレベル300以上で買えるようになりました（今まではレベル500以上）。🏝️海外の別荘は、世界制覇＋レベル500以上で買えるようになりました（今まではレベル1000以上）。',
   ];
   function renderBugFixList_() {
@@ -35576,6 +35577,8 @@
   // ここにないボタンは古いので NEW を出さない。「準備中」の表示と、4コマ漫画(新しい話を見るまで NEW)はそのまま。
   var MENU_NEW_SINCE_ = { ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
   function updateMenuNewBadges_() {
+    // 🇺🇸アメリカ横断ランキングは、横断が終わったら生徒には出さない(バグ報告#312 2026-12-30。先生00001には出す。横断のしくみは来年用にのこす)
+    var usaTab = document.getElementById('rankingTabUsa'); if (usaTab) usaTab.hidden = !isAdminSession_() && todayKey() > USA_CROSSING_END_;
     document.querySelectorAll('.new-badge').forEach(function (bd) {
       var btn = bd.closest('button'); if (!btn || !btn.id || btn.id === 'mangaToggle') return;
       if (bd.textContent.trim() !== 'NEW') return;
