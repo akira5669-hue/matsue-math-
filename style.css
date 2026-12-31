@@ -3412,3 +3412,4 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .drv-garage { border: 1.5px solid var(--c-line); border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: #f8fafc; }
 .drv-car { display: inline-block; }
 .drv-car-big { font-size: 1.6em; }
+.drv-car-img { width: 100%; max-width: 220px; height: auto; display: block; margin: 0 auto 4px; border-radius: 8px; }

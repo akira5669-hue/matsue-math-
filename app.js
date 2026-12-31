@@ -43162,6 +43162,8 @@
   var DRIVE_START_ = '2027-02-01';
   var DRIVE_CAR_ICON_ = { bicycle: '🚲', rental: '🚙', kei: '🚙', toyoku: '🚗', honta: '🚗', ossan: '🚘', ev: '🚗⚡', benshi: '🚘', porushu: '🏎️', ferira: '🏎️' };
   var DRIVE_CAR_HUE_ = { kei: 40, toyoku: 0, honta: 200, ossan: 260, ev: 120, benshi: 180, porushu: 300, ferira: 0 };
+  // 車屋さんのイラスト(2027-01-01 先生がくれた絵。会社のマークはぼかし、ナンバーはトヨク等に変えた)。軽自動車とフェリーラはまだ絵なし
+  var DRIVE_CAR_IMG_ = { toyoku: 1, honta: 1, ossan: 1, ev: 1, benshi: 1, porushu: 1 };
   function driveCarIconHtml_(id) { return '<span class="drv-car" style="filter:hue-rotate(' + (DRIVE_CAR_HUE_[id] || 0) + 'deg)">' + (DRIVE_CAR_ICON_[id] || '🚗') + '</span>'; }
   var DRIVE_CAR_NAMES_ = { kei: '軽自動車', toyoku: 'トヨク', honta: 'ホンタ', ossan: 'オッサン', ev: '電気自動車', benshi: 'ベンシ', porushu: 'ポルシュ', ferira: 'フェリーラ', rental: 'レンタカー', bicycle: '自転車' };
   function driveOpen_() { return isAdminSession_() || todayKey() >= DRIVE_START_; }
@@ -43255,7 +43257,7 @@
         h += '<p class="test-photo-hint">車はどれでも進み方は同じ（見た目だけのちがい）。買った車はずっと使えて、🏠マイホームに飾れるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
         prog.carList.forEach(function (c) {
           var have = prog.cars.indexOf(c.id) !== -1;
-          h += '<div class="mh-town"><div><span class="drv-car-big">' + driveCarIconHtml_(c.id) + '</span> <b>' + escHtml(c.name) + '</b><br><b class="mh-price">' + c.mp + 'MP</b></div><div class="mh-buy"><button type="button" class="ghost-btn" data-drv-buy="' + c.id + '"' + (have ? ' disabled' : '') + '>' + (have ? '持っている' : '買う') + '</button></div></div>';
+          h += '<div class="mh-town"><div>' + (DRIVE_CAR_IMG_[c.id] ? '<img class="drv-car-img" src="images/car_' + c.id + '.png" alt="" loading="lazy"><br>' : '<span class="drv-car-big">' + driveCarIconHtml_(c.id) + '</span> ') + '<b>' + escHtml(c.name) + '</b><br><b class="mh-price">' + c.mp + 'MP</b></div><div class="mh-buy"><button type="button" class="ghost-btn" data-drv-buy="' + c.id + '"' + (have ? ' disabled' : '') + '>' + (have ? '持っている' : '買う') + '</button></div></div>';
         });
         h += '</div>';
       }
