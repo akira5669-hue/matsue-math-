@@ -27048,6 +27048,8 @@
     '🐞【直しました(235)】メニューをたたんだあとも、🐞バグ報告のボタンが出るようにしました。教えてくれた人、ありがとう！',
     '🐞【直しました(236)】終わったアメリカ横断のランキングが、ランキングの中にのこっていたのを直しました。教えてくれた人、ありがとう！',
     '💡【リクエストで追加】画面の右下に「⬇下へ」ボタンができました（いちばん下へ行けます）。リクエストしてくれた人、ありがとう！',
+    '🐞【直しました(237)】📘使い方マニュアルの「💎 宝石」で、手に入れ方の番号が①・③になっていたのを、①・②に直しました。',
+    '🐞【直しました(238)】💰今日のMPに「√ ルート」「² 2乗」の行がなかったので、のせました。',
     '🏠【変更（12月30日から）】マイホームはレベル300以上で買えるようになりました（今まではレベル500以上）。🏝️海外の別荘は、世界制覇＋レベル500以上で買えるようになりました（今まではレベル1000以上）。',
   ];
   function renderBugFixList_() {
@@ -38293,6 +38295,13 @@
       var nt = document.getElementById('newsToggle');
       if (nt && !nt.hidden) h += capRow('📰 時事問題', v('pointsTodayNews'), 5, '1問正解で1MP', 'newsToggle');
       h += capRow('📐 作図', v('pointsTodaySakuzu'), 10, '1問正解で1MP', 'sakuzuToggle');
+      // √ルート・2乗・⚗️化学反応式・🎓理科入試(バグ報告#314 2026-12-31)：サーバーで数えている分
+      var sqT = document.getElementById('sqrtQuizToggle');
+      if (sqT && !sqT.hidden && srv && srv.sqrt) { if (srv.sqrt.sqrt) h += capRow('√ ルート', srv.sqrt.sqrt.mp, n(srv.sqrt.sqrt.mpDaily), '1問正解で1MP', 'sqrtQuizToggle'); if (srv.sqrt.square) h += capRow('² 2乗', srv.sqrt.square.mp, n(srv.sqrt.square.mpDaily), '1問正解で1MP', 'sqrtQuizToggle'); }
+      var ceT = document.getElementById('chemEqToggle');
+      if (ceT && !ceT.hidden && srv && srv.chemEq) h += capRow('⚗️ 化学反応式', srv.chemEq.mp, n(srv.chemEq.max), '5問連続正解で1MP', 'chemEqToggle');
+      var sxT = document.getElementById('sciExamToggle');
+      if (sxT && !sxT.hidden && srv && srv.sciExam) h += capRow('🎓 理科 入試問題', srv.sciExam.mp, n(srv.sciExam.max), '基本5連続・標準3連続・応用1問正解で1MP', 'sciExamToggle');
       if (typeof kenVisible_ === 'function' && kenVisible_()) h += srv && srv.ken ? capRow('🧩 計算パズル', srv.ken.mp, n(srv.ken.max) || 10, '3×3で1・4×4で2・5×5で4・6×6で8MP', 'kenToggle') : row(false, '🧩 計算パズル', '? / 10MP', loading ? '読み込み中…' : '3×3で1・4×4で2・5×5で4・6×6で8MP');
       h += '<p class="test-photo-hint">🧊図形トレーニング・🎓中学受験問題・🏫高校受験問題は、正解でHP+1（MPはなし）。そのかわり10問正解で🎲サイコロガチャ・⚽サッカーPKガチャができるよ（下の「1日1回のチャンス」を見てね）。</p>';
       h += '<p class="tmp-sum">上限のある計算・文章題と図形・理科の合計：<b>' + capped + ' / ' + (capCalc_() + capWord_() + POINTS_DAILY_CAP_SCIENCE) + 'MP</b></p>';
