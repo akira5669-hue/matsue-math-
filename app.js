@@ -24793,6 +24793,7 @@
     var ceqTg = document.getElementById('chemEqToggle'); if (ceqTg) { ceqTg.hidden = !chemEqOpen_(); if (ceqTg.hidden) { var ceqPn = document.getElementById('chemEqPanel'); if (ceqPn) ceqPn.setAttribute('hidden', ''); } }
     var djTg = document.getElementById('dojoToggle'); if (djTg) { djTg.hidden = !dojoOpen_(); if (djTg.hidden) { var djPn = document.getElementById('dojoPanel'); if (djPn) djPn.setAttribute('hidden', ''); } }
     var drvTg = document.getElementById('driveToggle'); if (drvTg) { drvTg.hidden = !driveOpen_(); if (drvTg.hidden) { var drvPn = document.getElementById('drivePanel'); if (drvPn) drvPn.setAttribute('hidden', ''); } }
+    var lifeTg = document.getElementById('lifeToggle'); if (lifeTg) { lifeTg.hidden = !lifeOpen_(); if (lifeTg.hidden) { var lifePn = document.getElementById('lifePanel'); if (lifePn) lifePn.setAttribute('hidden', ''); } }
     var skTg = document.getElementById('shikokuToggle'); if (skTg) { skTg.hidden = !shikokuOpen_(); var skBd = skTg.querySelector('.new-badge'); if (skBd) skBd.textContent = todayKey() >= SHIKOKU_START_ ? 'NEW' : '準備中'; if (skTg.hidden) { var skPn = document.getElementById('shikokuPanel'); if (skPn) skPn.setAttribute('hidden', ''); } }
     try { updateMenuNewBadges_(); } catch (eNb) { }
     // 🍊かずのかんかく(2026-11-10〜、小学生だけ。先生(00001)も確認用に見える)
@@ -26356,7 +26357,7 @@
     var bar = document.querySelector('.user-bar-actions'), fb = document.getElementById('menuFoldBtn');
     if (!bar || !fb) return;
     // いつも出すボタン。期間のイベントのボタンは、期間外はもともとhiddenなので出ない。
-    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', 'driveToggle', 'chemEqToggle', 'sciExamToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
+    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', 'driveToggle', 'lifeToggle', 'chemEqToggle', 'sciExamToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
       'shikokuToggle', 'teamBossToggle', 'teamEventToggle', 'fujiToggle', 'halloweenToggle', 'usaCrossingToggle'];
     function giftWindow_() { var md = todayKey().slice(5); return md >= '12-26' || md === '01-01' || (md >= '05-01' && md <= '05-03'); } // MP交換の期間(グッズ12/26〜1/1・5/1〜3)も期間のイベント
     // 先生(00001)は期間外でもイベントのボタンが出るので、子どもの期間が終わったものは「ほかのメニュー」の中にしまう(2026-12-26 先生の指示)
@@ -35792,7 +35793,7 @@
 
   // 🆕 上のメニューの「NEW」は、始まってから NEW_BADGE_DAYS_ 日だけ出す(バグ報告#310 2026-12-30)。
   // ここにないボタンは古いので NEW を出さない。「準備中」の表示と、4コマ漫画(新しい話を見るまで NEW)はそのまま。
-  var MENU_NEW_SINCE_ = { chemEqToggle: '2026-12-31', driveToggle: '2027-02-01', ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
+  var MENU_NEW_SINCE_ = { lifeToggle: '2027-03-01', chemEqToggle: '2026-12-31', driveToggle: '2027-02-01', ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
   function updateMenuNewBadges_() {
     // 🇺🇸アメリカ横断ランキングは、横断が終わったら生徒には出さない(バグ報告#312 2026-12-30。先生00001には出す。横断のしくみは来年用にのこす)
     var usaTab = document.getElementById('rankingTabUsa'); if (usaTab) usaTab.hidden = !isAdminSession_() && todayKey() > USA_CROSSING_END_;
@@ -43372,6 +43373,173 @@
         if (adm === 'cap') { for (var k = prog.pos; k < TOWNS_.length; k++) if (TOWNS_[k].isCap) { set = k; break; } }
         if (adm === 'end') set = TOWNS_.length - 1;
         apiPost('driveAdmin', adm === 'reset' ? { id: sid_(), reset: true } : { id: sid_(), set: set }).then(function (r) { if (r && r.ok) { prog = r; cur = null; msg = '🧪 進み具合を変えたよ'; render_(); } });
+      }
+    });
+    tg.addEventListener('click', function () {
+      if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
+      panel.removeAttribute('hidden');
+      render_(); load_();
+      try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+    });
+  })();
+
+  // 🌱人生チャレンジ(2027-03-01〜2028-02-29、2027-01-01 先生の指示。全員参加)。サーバーは lib/handlers/life.js
+  var LIFE_START_ = '2027-03-01';
+  function lifeOpen_() { return isAdminSession_() || todayKey() >= LIFE_START_; }
+  (function () {
+    var tg = document.getElementById('lifeToggle'), panel = document.getElementById('lifePanel');
+    if (!tg || !panel) return;
+    var body = document.getElementById('lifeBody');
+    var st = null, pick = null, test = null, msg = '', busy = false;
+    function sid_() { var ss = loadSession(); return ss && ss.id; }
+    // 試験の問題：自分の学年の算数・数学・理科(日本一周と同じ作り方)
+    function q_() {
+      var ss = loadSession();
+      var g = (ss && ss.grade && GRADE_RANK[ss.grade]) ? ss.grade : '中1';
+      var math = CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g && c.id !== 'capitalQuizBonus'; });
+      var sci = SCIENCE_CATEGORIES.filter(function (c) { return !c.adminOnly && categoryGrade[c.id] === g; });
+      for (var k = 0; k < 20; k++) {
+        var pool = (sci.length && (!math.length || Math.random() < 0.5)) ? sci : math;
+        if (!pool.length) break;
+        var c = pool[randInt(0, pool.length - 1)];
+        try {
+          var q = c.gen();
+          if (q && q.proofFillSet) delete q.proofFillSet;
+          if (q && Array.isArray(q.choices) && q.choices.length >= 2) { q.category = q.category || c.id; q.isScience_ = pool === sci; return q; }
+        } catch (e) { }
+      }
+      return null;
+    }
+    function monthName_(i) { return st.months[i] + '月'; }
+    function ageRange_(i) { return st.ages[i][0] + '〜' + st.ages[i][1] + '歳'; }
+    function effect_(c) {
+      var a = [];
+      if (c.g) a.push('学力+' + c.g);
+      if (c.h) a.push('しあわせ+' + c.h);
+      return a.join('・');
+    }
+    function profileHtml_() {
+      var s = st.state, tags = [];
+      if (s.school) tags.push('🏫 ' + s.school);
+      if (s.high) tags.push('✏️ ' + s.high);
+      if (s.univ) tags.push('📚 ' + s.univ);
+      if (s.job) tags.push('💼 ' + s.job);
+      if (s.role) tags.push('👔 ' + s.role);
+      if (st.ev[7]) tags.push(s.married ? '💒 結婚' : '🧑 ひとりの人生');
+      if (s.house) tags.push('🏠 ' + s.house);
+      if (s.kids) tags.push('🧒 子供' + s.kids + '人');
+      if (s.title) tags.push('🏆 【' + s.title + '】');
+      var done = st.idx >= 12 || (st.idx === 11 && st.ev[11]);
+      return '<div class="drv-now">🎂 今の年齢：<b>' + st.age + '歳</b>' + (done ? '（人生のゴール！）' : st.idx >= 0 ? '（' + monthName_(st.idx) + '：' + ageRange_(st.idx) + '）' : '')
+        + '<br>📖 学力ポイント <b>' + s.g + '</b>　💗 しあわせポイント <b>' + s.h + '</b>'
+        + (tags.length ? '<br>' + tags.map(function (t) { return '<span class="sk-lap">' + escHtml(t) + '</span>'; }).join(' ') : '') + '</div>';
+    }
+    function timelineHtml_() {
+      var rows = [];
+      for (var i = 0; i < 12; i++) {
+        var e = st.ev[i];
+        if (!e) continue;
+        rows.push('<div class="hyakumasu-history-row"><span class="hyakumasu-history-date">' + monthName_(i) + ' ' + ageRange_(i) + '</span><span>' + escHtml(st.events[i].title) + '：' + escHtml(e.text) + (e.reward ? ' <b>+' + e.reward + 'MP</b>' : '') + (e.mp ? '（' + e.mp + 'MP使った）' : '') + '</span></div>');
+      }
+      return rows.length ? '<p class="survey-label">📜 これまでの人生</p><div class="reading-books-list">' + rows.join('') + '</div>' : '';
+    }
+    function eventHtml_() {
+      var i = st.idx;
+      if (i < 0 || i >= 12) return '';
+      if (st.ev[i]) return '<p class="test-photo-hint">✅ ' + monthName_(i) + 'のイベントはおわったよ。' + (i < 11 ? '次のイベントは ' + monthName_(i + 1) + '（' + ageRange_(i + 1) + '）！' : '') + '</p>';
+      var e = st.events[i];
+      if (test) {
+        var q = test.q;
+        if (!q) return '<p class="test-photo-hint">問題が作れませんでした。</p>';
+        var qh = q.questionHtml ? q.questionHtml : escHtml(q.question);
+        return '<div class="sk-quiz"><div class="sk-streak-text">📝 ' + escHtml(e.title) + 'の試験：<b>' + (test.n + 1) + '</b> / 10 問目（今 ' + test.ok + ' 問正解）</div>'
+          + '<p class="category-tag">' + (q.isScience_ ? '🔬 ' : '🧮 ') + escHtml(categoryLabel[q.category] || q.category) + '</p>'
+          + '<h2 class="question">' + qh + '</h2>'
+          + '<div class="choices">' + q.choices.map(function (ch) { var v = String(ch); return '<button type="button" class="choice-btn" data-lifev="' + escHtml(v) + '"' + (test.answered ? ' disabled' : '') + '>' + stepToHtml(v) + '</button>'; }).join('') + '</div>'
+          + '<div class="feedback">' + (test.fb || '') + '</div>'
+          + '<button type="button" class="primary-btn" id="lifeNextBtn"' + (test.answered && !busy ? '' : ' disabled') + '>' + (test.n >= 9 ? '試験をおえて結果を見る' : '次の問題へ') + '</button></div>';
+      }
+      var h = '<div class="sk-quiz"><h3 class="history-title">' + monthName_(i) + '（' + ageRange_(i) + '）のイベント：' + escHtml(e.title) + '</h3><p class="test-photo-hint">' + escHtml(e.desc) + '</p>';
+      if (e.choices.length > 1) {
+        h += '<p class="survey-label">えらんでね（今のMP：<b>' + (Number(state.points) || 0) + 'MP</b>）</p><div class="mh-towns">';
+        e.choices.forEach(function (c) {
+          var on = pick === c.id;
+          h += '<div class="mh-town' + (on ? ' gift-row-new' : '') + '"><div><b>' + escHtml(c.label) + '</b><br><b class="mh-price">' + (c.mp ? c.mp + 'MP' : '無料') + '</b>' + (effect_(c) ? ' <small>' + effect_(c) + '</small>' : '') + '</div><div class="mh-buy"><button type="button" class="' + (on ? 'primary-btn' : 'ghost-btn') + '" data-lifepick="' + c.id + '">' + (on ? 'えらんだ' : 'えらぶ') + '</button></div></div>';
+        });
+        h += '</div>';
+      }
+      var ready = e.choices.length === 1 || pick;
+      h += '<button type="button" class="primary-btn" id="lifeGoBtn"' + (ready && !busy ? '' : ' disabled') + '>' + (e.test ? '📝 試験を受ける（10問）' : '✅ これで決定') + '</button>';
+      if (e.test) h += '<p class="test-photo-hint">試験は10問。とちゅうでやめると、もう一度最初から受けなおしになるよ。MPは試験がおわったときにはらうよ。</p>';
+      return h + '</div>';
+    }
+    function render_() {
+      if (!st) { body.innerHTML = '<p class="test-photo-hint">読み込み中…</p>'; return; }
+      if (!st.open) { body.innerHTML = '<p class="test-photo-hint">⛔ 人生チャレンジは、3月1日からスタート！</p>'; return; }
+      var admin = '';
+      if (isAdminSession_()) {
+        admin = '<div class="mh-buy"><small>先生テスト：月をえらぶ</small> ' + st.months.map(function (m, k) { return '<button type="button" class="ghost-btn" data-lifeadm="' + k + '"' + (st.idx === k ? ' disabled' : '') + '>' + m + '月</button>'; }).join('') + '<button type="button" class="ghost-btn" data-lifeadm="reset">最初から</button></div>';
+      }
+      body.innerHTML = (msg ? '<div class="item-gain-banner">' + msg + '</div>' : '') + profileHtml_() + eventHtml_() + timelineHtml_() + admin;
+    }
+    function apply_(r) {
+      st = r;
+      if (typeof r.points === 'number') { state.points = r.points; saveGameState(state); try { updateGameHud(); } catch (e) { } }
+    }
+    function load_() {
+      var id = sid_(); if (!id) return;
+      apiPost('lifeStatus', { id: id }).then(function (r) { if (r && r.ok) { apply_(r); render_(); } }).catch(function () { });
+    }
+    function submit_(score) {
+      var id = sid_(); if (!id || busy) return;
+      var i = st.idx, e = st.events[i];
+      var choice = e.choices.length === 1 ? e.choices[0].id : pick;
+      busy = true; render_();
+      apiPost('lifeEvent', { id: id, idx: i, choice: choice, score: score }).then(function (r) {
+        busy = false; test = null;
+        if (!r || !r.ok) {
+          msg = r && r.error === 'insufficient_points' ? 'MPが足りないよ（' + r.need + 'MP必要）。ほかのものをえらんでね。' : r && r.error === 'wrong_month' ? '月がかわったよ。読みこみなおすね。' : '通信に失敗しました。もう一度おしてね。';
+          load_(); render_(); return;
+        }
+        apply_(r); pick = null;
+        msg = '🎉 ' + escHtml(r.result.text) + (r.result.reward ? '　<b>+' + r.result.reward + 'MP！</b>' : '');
+        try { playSfx_('correct'); } catch (e2) { }
+        render_();
+      }).catch(function () { busy = false; msg = '通信に失敗しました。もう一度おしてね。'; render_(); });
+    }
+    panel.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || !st) return;
+      if (b.hasAttribute('data-lifepick')) { pick = b.getAttribute('data-lifepick'); render_(); return; }
+      if (b.hasAttribute('data-lifeadm')) {
+        var v = b.getAttribute('data-lifeadm');
+        apiPost('lifeAdmin', v === 'reset' ? { id: sid_(), reset: true } : { id: sid_(), idx: Number(v) }).then(function (r) { if (r && r.ok) { apply_(r); test = null; pick = null; msg = ''; render_(); } });
+        return;
+      }
+      if (b.id === 'lifeGoBtn') {
+        var e = st.events[st.idx];
+        var c = e.choices.length === 1 ? e.choices[0] : e.choices.find(function (x) { return x.id === pick; });
+        if (!c) return;
+        if (c.mp > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + c.mp + 'MP必要）。'); return; }
+        if (e.test) { msg = ''; test = { n: 0, ok: 0, q: q_(), answered: false, fb: '' }; render_(); return; }
+        if (c.mp && !window.confirm('「' + c.label + '」にします。' + c.mp + 'MPはらいます。よろしいですか？')) return;
+        msg = ''; submit_(0); return;
+      }
+      if (b.hasAttribute('data-lifev') && test && !test.answered) {
+        var val = b.getAttribute('data-lifev'), ans = String(test.q.answer), ok = val === ans;
+        test.answered = true; if (ok) test.ok++;
+        try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e3) { }
+        try { logAnswer_({ id: sid_(), category: test.q.category, correct: ok }); } catch (e4) { }
+        test.fb = ok ? '<span class="fb-result">正解！</span>' : '<span class="fb-result">不正解。正解は <strong>' + stepToHtml(ans) + '</strong></span>';
+        render_();
+        Array.prototype.forEach.call(panel.querySelectorAll('[data-lifev]'), function (x) {
+          if (x.getAttribute('data-lifev') === ans) x.classList.add('is-correct');
+          else if (x.getAttribute('data-lifev') === val) x.classList.add('is-incorrect');
+        });
+        return;
+      }
+      if (b.id === 'lifeNextBtn' && test) {
+        if (test.n >= 9) { submit_(test.ok); return; }
+        test.n++; test.q = q_(); test.answered = false; test.fb = ''; render_(); return;
       }
     });
     tg.addEventListener('click', function () {
