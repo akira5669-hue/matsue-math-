@@ -22511,9 +22511,9 @@
   // なんでも屋の新着アイテムは、追加から1週間だけ🆕NEWバッジ+光る枠を表示する。
   const ZOMBIE_VACCINE_NEW_UNTIL_ = '2026-09-27';
   const SEIMEI_MIZU_NEW_UNTIL_ = '2026-09-27';
-  // 超神水：10000MPでHP+7000(2027-01-01 先生の指示、lib/handlers/shop.jsと揃える)
+  // 超神水：10000MPでHP+8888(2027-01-01 先生の指示、lib/handlers/shop.jsと揃える)
   const CHOSHINSUI_COST_MP = 10000;
-  const CHOSHINSUI_HP_GAIN = 7000;
+  const CHOSHINSUI_HP_GAIN = 8888;
   const CHOSHINSUI_NEW_UNTIL_ = '2027-01-08';
   function shopItemIsNew_(untilDate) {
     return todayKey() <= untilDate;
