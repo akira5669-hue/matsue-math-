@@ -43160,10 +43160,10 @@
   })();
 
   var DRIVE_START_ = '2027-02-01';
-  var DRIVE_CAR_ICON_ = { rental: '🚙', kei: '🚙', toyoku: '🚗', honta: '🚗', ossan: '🚘', ev: '🚗⚡', benshi: '🚘', porushu: '🏎️', ferira: '🏎️' };
+  var DRIVE_CAR_ICON_ = { bicycle: '🚲', rental: '🚙', kei: '🚙', toyoku: '🚗', honta: '🚗', ossan: '🚘', ev: '🚗⚡', benshi: '🚘', porushu: '🏎️', ferira: '🏎️' };
   var DRIVE_CAR_HUE_ = { kei: 40, toyoku: 0, honta: 200, ossan: 260, ev: 120, benshi: 180, porushu: 300, ferira: 0 };
   function driveCarIconHtml_(id) { return '<span class="drv-car" style="filter:hue-rotate(' + (DRIVE_CAR_HUE_[id] || 0) + 'deg)">' + (DRIVE_CAR_ICON_[id] || '🚗') + '</span>'; }
-  var DRIVE_CAR_NAMES_ = { kei: '軽自動車', toyoku: 'トヨク', honta: 'ホンタ', ossan: 'オッサン', ev: '電気自動車', benshi: 'ベンシ', porushu: 'ポルシュ', ferira: 'フェリーラ', rental: 'レンタカー' };
+  var DRIVE_CAR_NAMES_ = { kei: '軽自動車', toyoku: 'トヨク', honta: 'ホンタ', ossan: 'オッサン', ev: '電気自動車', benshi: 'ベンシ', porushu: 'ポルシュ', ferira: 'フェリーラ', rental: 'レンタカー', bicycle: '自転車' };
   function driveOpen_() { return isAdminSession_() || todayKey() >= DRIVE_START_; }
   (function () {
     var tg = document.getElementById('driveToggle'), panel = document.getElementById('drivePanel');
@@ -43244,9 +43244,11 @@
     }
     function carHtml_() {
       if (!prog) return '';
-      var h = '<div class="drv-garage"><p class="survey-label">🚗 乗っている車：' + (prog.canDrive ? carLabel_(prog.car) : '<b>なし</b>（車を買うか、レンタカーを借りてね）') + '</p><div class="mh-buy">';
+      var h = '<div class="drv-garage"><p class="survey-label">🚗 乗っている車：' + (prog.canDrive ? carLabel_(prog.car) : '<b>なし</b>（自転車・レンタカー・車のどれかに乗ってね）') + '</p><div class="mh-buy">';
       if (prog.car === 'rental' && prog.canDrive) h += '<button type="button" class="ghost-btn" data-drv="return">🔑 レンタカーを返す（とちゅうでやめる）</button>';
-      else h += '<button type="button" class="primary-btn" data-drv="rent">🚙 レンタカーを借りる（' + (prog.rentalToday ? '今日はもうはらったので無料' : '今日の分 ' + prog.rentalMp + 'MP') + '）</button>';
+      if (prog.car !== 'bicycle' || !prog.canDrive) h += '<button type="button" class="ghost-btn" data-drv-use="bicycle">🚲 自転車に乗る（無料・問題は倍）</button>';
+      if (prog.car === 'rental' && prog.canDrive) { } else h += '<button type="button" class="primary-btn" data-drv="rent">🚙 レンタカーを借りる（' + (prog.rentalToday ? '今日はもうはらったので無料' : '今日の分 ' + prog.rentalMp + 'MP') + '）</button>';
+      if (prog.car === 'bicycle') h += '<p class="test-photo-hint">🚲 自転車は無料だけど、問題は倍！ ふつうの市区町村は2問正解、県庁所在地は10問連続正解で次へ進むよ。</p>';
       prog.cars.forEach(function (c) { if (c !== prog.car) h += '<button type="button" class="ghost-btn" data-drv-use="' + c + '">' + carLabel_(c) + ' に乗る</button>'; });
       h += '<button type="button" class="ghost-btn" data-drv="shop">' + (showShop ? '🔼 車屋さんをとじる' : '🏪 車屋さん（車を買う）') + '</button></div>';
       if (showShop) {
@@ -43264,12 +43266,12 @@
     function quizHtml_() {
       if (!prog) return '';
       if (!prog.open) return '<p class="test-photo-hint">⛔ 日本一周ドライブ旅行は、2月1日（月）からスタート！</p>';
-      if (!prog.canDrive) return '<p class="enemy-quote-banner">🚗 走るには車がいるよ。上の「🚙 レンタカーを借りる」か、車屋さんで車を買ってね。</p>';
+      if (!prog.canDrive) return '<p class="enemy-quote-banner">🚗 走るには乗り物がいるよ。上の「🚲 自転車に乗る（無料）」か「🚙 レンタカーを借りる」、車屋さんで車を買ってね。</p>';
       if (!cur) return '<button type="button" class="primary-btn" id="drvStartBtn">🚗 ' + (prog.pos === 0 && prog.correctTotal === 0 ? '東京から出発する' : '続きから走る') + '</button>';
       var t = TOWNS_[prog.pos] || TOWNS_[0];
       var qh = cur.questionHtml ? cur.questionHtml : escHtml(cur.question);
       var streakHtml = t.isCap ? '<div class="sk-streak"><div class="sk-streak-text">🏛️ ' + escHtml(t.name) + '（県庁所在地）：今 <b>' + prog.streak + '</b> 問連続正解！ あと <b>' + Math.max(0, prog.capStreak - prog.streak) + '</b> 問</div><div class="sk-streak-bar"><span style="width:' + Math.round(prog.streak / prog.capStreak * 100) + '%"></span></div></div>'
-        : '<div class="sk-streak-text">🚗 1問正解で <b>' + escHtml(t.name) + '</b> に到着！</div>';
+        : (prog.townNeed > 1 ? '<div class="sk-streak-text">🚲 あと <b>' + Math.max(1, prog.townNeed - prog.streak) + '</b> 問正解で <b>' + escHtml(t.name) + '</b> に到着！</div>' : '<div class="sk-streak-text">🚗 1問正解で <b>' + escHtml(t.name) + '</b> に到着！</div>');
       var tag = cur.subj_ ? SUBJ_LABEL_[cur.subj_] : (cur.isScience_ ? '🔬 ' : '🧮 ') + escHtml(categoryLabel[cur.category] || cur.category);
       return '<div class="sk-quiz">' + streakHtml
         + '<p class="category-tag">' + tag + '</p>'
