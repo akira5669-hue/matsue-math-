@@ -20,7 +20,7 @@ const { handleWeeklyQuizGet, handleWeeklyQuizAnswer } = require('../lib/handlers
 const { handleSubmitTestPhoto, handleTeikiTestStatus, handleTeikiTestStats } = require('../lib/handlers/testPhoto');
 const { handleRankingAutoExplain, handleRankingReviewStatus, handleRankingReviewExplImage, handleRankingFixSubmit, handleRankingReviewList, handleRankingReviewPhoto, handleRankingReviewFeedback, handleRankingFixReview } = require('../lib/handlers/rankingReview');
 const { handleTeamEventStatus } = require('../lib/handlers/teamEvent');
-const { handleStudyReport, handleStudyReportRankingToday, handleStudyReportRankingMonth, handleStudyCalendar } = require('../lib/handlers/studyReport');
+const { handleStudyReport, handleStudyReportRankingToday, handleStudyReportRankingMonth, handleStudyCalendar, handleStudyReportHallOfFame } = require('../lib/handlers/studyReport');
 const { handleSubmitReading, handleReadingRanking, handleLikeReading, handleEditReading, handleDistributeWisdomSeeds, handleReadingHallOfFame } = require('../lib/handlers/reading');
 const { handleFujiHallOfFame, handleFujiClimbSuccess, handleFujiDistributePool, handleOhachiEntryFee, handleOhachiEasyEntryFee, handleUseYushaSword } = require('../lib/handlers/fuji');
 const { handleSaveProfession } = require('../lib/handlers/profession');
@@ -90,6 +90,7 @@ const ACTIONS = {
   studyReport: handleStudyReport,
   studyReportRankingToday: handleStudyReportRankingToday,
   studyReportRankingMonth: handleStudyReportRankingMonth,
+  studyReportHallOfFame: handleStudyReportHallOfFame,
   studyCalendar: handleStudyCalendar,
   submitReading: handleSubmitReading,
   readingRanking: handleReadingRanking,

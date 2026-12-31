@@ -29400,6 +29400,29 @@
     }).catch(function () {});
   }
 
+  // 歴代の勉強時間王(毎月の上位5人・小学部/中学部)。2027-01-01 先生の指示
+  function loadStudyHallOfFame_() {
+    var box = document.getElementById('studyHallOfFame'), body = document.getElementById('studyHallOfFameBody');
+    if (!box || !body) return;
+    apiPost('studyReportHallOfFame', {}).then(function (res) {
+      if (!res.ok || !Array.isArray(res.months) || res.months.length === 0) return;
+      if (currentRankingMode_ !== 'studyReportMonth') return;
+      var rankEmoji = { 1: '🥇', 2: '🥈', 3: '🥉' };
+      function div_(title, list) {
+        if (!list || !list.length) return '';
+        return '<p class="ranking-division-title">' + title + '</p>' + list.map(function (e) {
+          var gradeTag = e.grade ? '<span class="ranking-grade">' + escHtml(e.grade) + '</span>' : '';
+          return '<div class="ranking-row"><span class="ranking-rank">' + (rankEmoji[e.rank] || e.rank) + '</span><span class="ranking-name">' + gradeTag + escHtml(e.nickname) + '</span><span class="ranking-points">' + studyReportTimeLabel_(e.minutes) + '</span></div>';
+        }).join('');
+      }
+      body.innerHTML = res.months.map(function (m, mi) {
+        var p = String(m.monthKey).split('-');
+        return '<details class="reading-hof-month"' + (mi === 0 ? ' open' : '') + '><summary>📅 ' + p[0] + '年' + Number(p[1]) + '月</summary>' + div_('🏫 小学部', m.elementary) + div_('🎒 中学部', m.middle) + '</details>';
+      }).join('');
+      box.hidden = false;
+    }).catch(function () {});
+  }
+
   function hyakuMasuRankingTimeLabel_(totalSeconds) {
     var m = Math.floor(totalSeconds / 60);
     var s = totalSeconds % 60;
@@ -29619,6 +29642,7 @@
     els.rankingSummary.textContent = '読み込み中…';
     els.rankingList.innerHTML = '';
     if (els.readingHallOfFame) els.readingHallOfFame.hidden = true;
+    var shofEl_ = document.getElementById('studyHallOfFame'); if (shofEl_) shofEl_.hidden = true;
     currentRankingMode_ = mode;
 
     var session = loadSession();
@@ -29679,6 +29703,7 @@
       }).catch(function () {
         els.rankingSummary.textContent = '読み込みに失敗しました。';
       });
+      if (mode === 'studyReportMonth') loadStudyHallOfFame_();
       return;
     }
     if (mode === 'reading') {
