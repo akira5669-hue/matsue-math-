@@ -22511,6 +22511,10 @@
   // なんでも屋の新着アイテムは、追加から1週間だけ🆕NEWバッジ+光る枠を表示する。
   const ZOMBIE_VACCINE_NEW_UNTIL_ = '2026-09-27';
   const SEIMEI_MIZU_NEW_UNTIL_ = '2026-09-27';
+  // 超神水：10000MPでHP+7000(2027-01-01 先生の指示、lib/handlers/shop.jsと揃える)
+  const CHOSHINSUI_COST_MP = 10000;
+  const CHOSHINSUI_HP_GAIN = 7000;
+  const CHOSHINSUI_NEW_UNTIL_ = '2027-01-08';
   function shopItemIsNew_(untilDate) {
     return todayKey() <= untilDate;
   }
@@ -30194,7 +30198,12 @@
     // 「薬草・アイテム・武器」「宝箱・宝石」「魔法の書」を別々に開け閉めできるようにする。
     // 宝箱・宝石の見出しには宝箱の合計数も出す(2026-12-12 バグ報告#174の改善案)。
     // 買うたびに描き直すので、開け閉めの状態はlocalStorageに覚えておく。
-    var itemsSecHtml = halloweenShopRowHtml_() + festivalRowsHtml + prayerRowHtml + vaccineRowHtml + oxygenRowHtml + spaceTicketRowHtml + sharpenRowHtml + onigiriRowHtml + steakRowHtml + herbRowHtml + bakuHerbRowHtml + chouHerbRowHtml + seimeiMizuRowHtml + speedSeedRowHtml + dragonSwordRowHtml + shurikenRowHtml + ironWallRowHtml + steelArmorRowHtml + iceSwordRowHtml + skySpearRowHtml + raidenAxeRowHtml + wisdomSeedRowHtml + wisdomFruitRowHtml + effortSeedRowHtml;
+    var choshinsuiActionHtml = state.points >= CHOSHINSUI_COST_MP
+      ? `<button type="button" class="gift-redeem-btn" id="buyChoshinsuiBtn">購入する</button>`
+      : `<span class="gift-insufficient">MP不足</span>`;
+    var choshinsuiIsNew = shopItemIsNew_(CHOSHINSUI_NEW_UNTIL_);
+    var choshinsuiRowHtml = `<div class="gift-row${choshinsuiIsNew ? ' gift-row-new' : ''}"><div class="gift-info"><span class="gift-label">🌊 超神水（HPを${CHOSHINSUI_HP_GAIN}増やす）${choshinsuiIsNew ? '<span class="shop-new-badge">🆕NEW</span>' : ''}</span><span class="gift-cost">${CHOSHINSUI_COST_MP}MP</span>${difficultyStarsHtml_(3)}</div>${choshinsuiActionHtml}</div>`;
+    var itemsSecHtml = halloweenShopRowHtml_() + festivalRowsHtml + prayerRowHtml + vaccineRowHtml + oxygenRowHtml + spaceTicketRowHtml + sharpenRowHtml + onigiriRowHtml + steakRowHtml + herbRowHtml + bakuHerbRowHtml + chouHerbRowHtml + seimeiMizuRowHtml + choshinsuiRowHtml + speedSeedRowHtml + dragonSwordRowHtml + shurikenRowHtml + ironWallRowHtml + steelArmorRowHtml + iceSwordRowHtml + skySpearRowHtml + raidenAxeRowHtml + wisdomSeedRowHtml + wisdomFruitRowHtml + effortSeedRowHtml;
     var treasureSecHtml = treasureRowsHtml + gemRowsHtml + goldNecklaceShopRowHtml_() + diamondRingRowHtml;
     var chestSumHtml = isTreasureChestActive_() ? '<span class="shop-sec-count">宝箱 全部で' + treasureChestTotal_() + '個（' + treasureChestMax_() + '個まで）</span>' : '';
     els.shopList.innerHTML = shopSectionHtml_('items', '🌿 薬草・アイテム・武器', '', itemsSecHtml)
@@ -30249,6 +30258,8 @@
     if (chouHerbBtn) chouHerbBtn.addEventListener('click', function () { handleBuyChouHerbClick(chouHerbBtn); });
     var seimeiMizuBtn = document.getElementById('buySeimeiMizuBtn');
     if (seimeiMizuBtn) seimeiMizuBtn.addEventListener('click', function () { handleBuySeimeiMizuClick(seimeiMizuBtn); });
+    var choshinsuiBtn = document.getElementById('buyChoshinsuiBtn');
+    if (choshinsuiBtn) choshinsuiBtn.addEventListener('click', function () { handleBuyChoshinsuiClick(choshinsuiBtn); });
     var speedSeedBtn = document.getElementById('buySpeedSeedBtn');
     if (speedSeedBtn) speedSeedBtn.addEventListener('click', function () { handleBuySpeedSeedClick(speedSeedBtn); });
     var dsBuyBtn = document.getElementById('buyDragonSwordBtn');
@@ -30899,6 +30910,32 @@
       updateGameHud();
       renderShopList();
       window.alert(`💧 命の水を使った！HPが${SEIMEI_MIZU_HP_GAIN}増えた！`);
+    }).catch(function () {
+      window.alert('通信に失敗しました。もう一度お試しください。');
+      btn.disabled = false;
+    });
+  }
+
+  function handleBuyChoshinsuiClick(btn) {
+    var session = loadSession();
+    if (!session || !session.id) return;
+    if (!window.confirm(`超神水を購入します（${CHOSHINSUI_COST_MP}MP）。HPが${CHOSHINSUI_HP_GAIN}増えます。よろしいですか？`)) return;
+
+    btn.disabled = true;
+    apiPost('buyChoshinsui', { id: session.id }).then(function (res) {
+      if (!res.ok) {
+        var msg = '購入に失敗しました。もう一度お試しください。';
+        if (res.error === 'insufficient_points') msg = 'MPが不足しています。';
+        window.alert(msg);
+        btn.disabled = false;
+        return;
+      }
+      state.points = res.remainingPoints;
+      state.hp = res.hp;
+      saveGameState(state);
+      updateGameHud();
+      renderShopList();
+      window.alert(`🌊 超神水を使った！HPが${CHOSHINSUI_HP_GAIN}増えた！`);
     }).catch(function () {
       window.alert('通信に失敗しました。もう一度お試しください。');
       btn.disabled = false;
