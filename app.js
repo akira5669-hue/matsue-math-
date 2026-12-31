@@ -22260,8 +22260,8 @@
   function zeroDragonVisible_() { return newRareVisible_() || todayKey() >= ZERODRAGON_START_; }
   const RARE_CHANCE_KOTSUKOTSUGAME = (1 / 20) * RARE_SCALE;
   const RARE_CHANCE_ZERODRAGON = (1 / 60) * RARE_SCALE;
-  // コツコツガメは倒すと+10MP。1日のMP上限(100MP)とは別に入る(2026-11-11、先生の指示)
-  const KOTSUKOTSUGAME_BONUS_MP = 10;
+  // コツコツガメは倒すと+5MP(2027-01-01から。前は+10)。1日のMP上限(100MP)とは別に入る(2026-11-11、先生の指示)
+  const KOTSUKOTSUGAME_BONUS_MP = 5; // 2027-01-01 先生の指示で10→5
   const KOTATSUMURI_START_ = '2026-12-25', KOTATSUMURI_END_ = '2027-02-28';
   const KOTATSUMURI_REQUIRED_STREAK = 30, KOTATSUMURI_BONUS_MP = 10, KOTATSUMURI_HP_ = 30;
   const RARE_CHANCE_KOTATSUMURI = 0.02; // 敵1体あたり約2%(2026-12-25 先生の指示。RARE_SCALEで小さくしない固定値)
@@ -25805,7 +25805,7 @@
         pointsToAdd = Math.max(0, Math.min(basePoints, dailyCapForThis - todayBucketForThis));
         if (wordBucket_) state.pointsTodayWord += pointsToAdd; else state.pointsTodayCalc += pointsToAdd;
       }
-      // コツコツガメの+10MPは、1日の上限とは別枠(上限を経由しないボーナス)で入れる
+      // コツコツガメの+5MPは、1日の上限とは別枠(上限を経由しないボーナス)で入れる
       if (wasRareType === 'kotatsumuri') { pointsToAdd += KOTATSUMURI_BONUS_MP; state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + KOTATSUMURI_BONUS_MP; state.hp = (Number(state.hp) || 0) + KOTATSUMURI_HP_; }
       if (wasRareType === 'kotsukotsugame') { pointsToAdd += KOTSUKOTSUGAME_BONUS_MP; state.pointsTodayBonus = (Number(state.pointsTodayBonus) || 0) + KOTSUKOTSUGAME_BONUS_MP; }
       state.points += pointsToAdd;
@@ -38394,7 +38394,7 @@
         h += '<p class="tmp-sum">ここでもらったMPの合計：<b>' + sum + 'MP</b></p>';
       }
       h += '<p class="survey-label">✨ ときどき・条件つきでもらえるMP（1日の上限とは別）</p><ul class="tmp-list">';
-      h += '<li>🐢 コツコツガメを倒す：+10MP</li>';
+      h += '<li>🐢 コツコツガメを倒す：+5MP</li>';
       if (today <= '2027-02-28') h += '<li>🐌 コタツムリを倒す：+10MP・HP+30（2月28日まで）</li>';
       if (today >= '2026-12-26' && today <= '2027-01-07') h += '<li>🙏 四国88ヶ所めぐり：札所に1つ着くごとに+1MP（1月7日まで）</li>';
       h += '<li>🔥 連続学習ボーナス：7日連続で50MP・15日で150MP・30日で300MP</li>';
