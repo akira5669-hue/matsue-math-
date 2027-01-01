@@ -22684,6 +22684,8 @@
     // 🧥賢者のマント(2026-12-21 先生の指示)：四国88ヶ所めぐりの2周目のボスを倒すと手に入る。ボス戦(ステージのボス・チームボス戦)で、まちがえたときのHPの減りが半分。
     { id: 'kenjaMantle', icon: '🧥', name: '賢者のマント', desc: '四国88ヶ所めぐりを2周して、2周目の最後のボス「アキラメソーダ」を倒して手に入れたマント。ボス戦（ステージのボス・👹チームボス戦）で、まちがえたときにへるHPが半分になる', stars: 5 },
     // 🎫宇宙旅行のチケット(2026-12-31 先生の指示)：日本一周ドライブ旅行を1周するともらえる。なんでも屋でも1000MP(3月1日から)。3月からの太陽系ステージに進める
+    // ⛩️合格のお守り(2027-01-02 先生の指示)：理科の高校入試のボス「お年ダーマ」に20問連続正解すると手に入る。
+    { id: 'goukakuOmamori', icon: '⛩️', name: '合格のお守り', desc: '理科の高校入試問題を3つとも80%以上でクリアし、ボス「お年ダーマ」に20問連続正解して手に入れたお守り', stars: 4 },
     { id: 'spaceTicket', icon: '🎫', name: '宇宙旅行のチケット', desc: '日本一周ドライブ旅行を1周すると手に入るチケット(なんでも屋でも1000MPで買える)。3月からの太陽系ステージに無料で進める', stars: 3 },
     { id: 'kenjaStaff', icon: '🪄', name: '賢者の杖', desc: '四国88ヶ所めぐりで結願し、最後のボス「アキラメソーダ」を倒して手に入れた杖。呪文「アキラメルーラ」(HP100を使って、レベル×10・最大2000の攻撃)が使える。1月8日からの新しいステージのボスで使える', stars: 4 },
   ];
@@ -42960,78 +42962,143 @@
   (function () {
     var tg = document.getElementById('sciExamToggle'), panel = document.getElementById('sciExamPanel');
     if (!tg || !panel) return;
+    // 2027-01-02 先生の指示で作りかえ：1番から順番・正解HP+1・まちがいHP-10・MPなし・3つとも80%以上でベンシ→お年ダーマ(20問連続で合格のお守り＋1000MP、1日1回)
     var POOL_ = {
       kihon: [].concat(typeof SCI_EXAM_K1 !== 'undefined' ? SCI_EXAM_K1 : [], typeof SCI_EXAM_K2 !== 'undefined' ? SCI_EXAM_K2 : []),
       hyojun: [].concat(typeof SCI_EXAM_H1 !== 'undefined' ? SCI_EXAM_H1 : [], typeof SCI_EXAM_H2 !== 'undefined' ? SCI_EXAM_H2 : []),
       ouyou: [].concat(typeof SCI_EXAM_O1 !== 'undefined' ? SCI_EXAM_O1 : []),
     };
-    var LV_ = { kihon: { name: '基本', icon: '🟢', need: 5 }, hyojun: { name: '標準', icon: '🟡', need: 3 }, ouyou: { name: '応用', icon: '🔴', need: 1 } };
-    var FIELDS_ = ['全部', '物理', '化学', '生物', '地学'];
-    var level = null, field = '全部', deck = [], cur = null, answered = false, streak = 0, todayMp = null, max = 5, fb = '', total = 0, correct = 0;
+    var LV_ = { kihon: { name: '基本', icon: '🟢' }, hyojun: { name: '標準', icon: '🟡' }, ouyou: { name: '応用', icon: '🔴' } };
+    var HP_OK_ = 1, HP_NG_ = 10;
+    var st = null, mode = null, cur = null, answered = false, busy = false, fb = '', msg = '';
     function sid_() { var ss = loadSession(); return ss && ss.id; }
-    function list_() { return POOL_[level].filter(function (q) { return field === '全部' || q[0] === field; }); }
-    function next_() {
-      if (!deck.length) deck = shuffle(list_());
-      var q = deck.pop(); if (!q) { cur = null; render_(); return; }
-      cur = { field: q[0], question: q[1], answer: q[2], choices: shuffle([q[2], q[3], q[4], q[5]]), expl: q[6] };
-      answered = false; fb = ''; render_();
+    function mkQ_(key) {
+      var m = /^(kihon|hyojun|ouyou):(\d+)$/.exec(String(key || ''));
+      var q = m && POOL_[m[1]][Number(m[2])];
+      if (!q) return null;
+      return { key: key, level: m[1], idx: Number(m[2]), field: q[0], question: q[1], answer: q[2], choices: shuffle([q[2], q[3], q[4], q[5]]), expl: q[6] };
+    }
+    function loadQ_() {
+      answered = false; fb = '';
+      if (!st) { cur = null; return; }
+      if (mode === 'boss') { cur = st.boss.active ? mkQ_(st.boss.cur) : null; return; }
+      if (mode && st.levels[mode]) { var L = st.levels[mode]; cur = L.runIdx < L.n ? mkQ_(mode + ':' + L.runIdx) : null; return; }
+      cur = null;
+    }
+    function lvCard_(k) {
+      var L = st.levels[k], D = LV_[k];
+      var h = '<div class="mh-town"><div><b>' + D.icon + ' ' + D.name + '（' + L.n + '問）</b><br>';
+      h += '<small>いま：' + (L.runIdx > 0 ? (L.runIdx + 1) + '問目（ここまで ' + L.runCorrect + '問正解）' : '1問目から') + '</small><br>';
+      h += '<small>一番よい回：' + (L.bestPct == null ? 'まだ最後まで解いていない' : L.bestPct + '%' + (L.pass ? ' ✅ 合格' : '（80%にとどかず…再チャレンジできるよ）')) + '</small></div>';
+      h += '<div><button type="button" class="' + (mode === k ? 'primary-btn' : 'ghost-btn') + '" data-sx-lv="' + k + '">' + (L.runIdx > 0 ? '▶ 続きから' : (L.tries ? '🔁 もう一度1番から' : '▶ はじめる')) + '</button>'
+        + (L.runIdx > 0 ? ' <button type="button" class="link-btn" data-sx-restart="' + k + '">最初からやり直す</button>' : '') + '</div></div>';
+      return h;
+    }
+    function bossHtml_() {
+      var B = st.boss;
+      var h = '<div class="mh-town" style="border:2px solid #dc2626"><div><img src="images/otoshidama.jpg?v=1" alt="お年ダーマ" style="width:100%;max-width:360px;border-radius:12px;display:block;margin:0 auto 6px"><b>🧧 ボス「お年ダーマ」</b><br>';
+      if (B.defeated) return h + '🏆 お年ダーマを倒した！【合格のお守り】とお年玉' + B.mp + 'MPをもらったよ。</div></div>';
+      h += '<small>過去にまちがえた入試の理科の問題から出るよ。' + B.need + '問連続正解で【合格のお守り】＋お年玉' + B.mp + 'MP！<br>挑戦は1日1回（まちがえたらその日は終わり）。倒すまで毎日挑戦できるよ。</small></div>';
+      if (B.active) h += '<div><button type="button" class="' + (mode === 'boss' ? 'primary-btn' : 'ghost-btn') + '" data-sx-boss="1">▶ 対戦の続き（🔥 ' + B.streak + '／' + B.need + '）</button></div>';
+      else if (B.triedToday) h += '<div><small>今日はもう挑戦したよ。また明日挑戦しよう！</small></div>';
+      else h += '<div><button type="button" class="primary-btn" data-sx-bossgo="1">⚔️ お年ダーマに挑戦する</button></div>';
+      return h + '</div>';
     }
     function render_() {
       var body = document.getElementById('sciExamBody');
-      var h = '<p class="survey-label">💰 今日のMP ' + (todayMp == null ? '…' : todayMp) + '／' + max + (todayMp != null && todayMp >= max ? '（今日の分は終わり。練習は続けられるよ）' : '') + '</p>';
-      h += '<div class="mh-towns">' + Object.keys(LV_).map(function (k) {
-        var n = POOL_[k].length, L = LV_[k];
-        return '<button type="button" class="' + (level === k ? 'primary-btn' : 'ghost-btn') + '" data-sx-lv="' + k + '"' + (n ? '' : ' disabled') + '>' + L.icon + ' ' + L.name + '（' + (n ? n + '問' : '準備中') + '）<br><small>' + (L.need === 1 ? '1問正解' : L.need + '問連続正解') + 'で1MP</small></button>';
-      }).join(' ') + '</div>';
-      if (level) {
-        h += '<p class="test-photo-hint">分野：' + FIELDS_.map(function (f) { return '<button type="button" class="' + (field === f ? 'primary-btn' : 'link-btn') + '" data-sx-f="' + f + '">' + f + '</button>'; }).join(' ') + '</p>';
-        h += '<p class="survey-label">' + LV_[level].icon + ' ' + LV_[level].name + '　🔥 連続正解 ' + streak + '／' + LV_[level].need + '　📝 ' + correct + '／' + total + '問正解</p>';
-      }
-      if (level && cur) {
-        h += '<div class="sk-quiz"><p class="category-tag">' + escHtml(cur.field) + '</p><h2 class="question">' + escHtml(cur.question) + '</h2>'
-          + '<div class="choices">' + cur.choices.map(function (c) { return '<button type="button" class="choice-btn" data-sxv="' + escHtml(c) + '"' + (answered ? ' disabled' : '') + '>' + escHtml(c) + '</button>'; }).join('') + '</div>'
+      if (!body) return;
+      if (!st) { body.innerHTML = '<p class="test-photo-hint">読みこみ中…</p>'; return; }
+      var h = msg ? '<div class="item-gain-banner">' + msg + '</div>' : '';
+      h += '<div class="mh-towns">' + Object.keys(LV_).map(lvCard_).join('') + '</div>';
+      h += st.car ? '<p class="survey-label">🚘 ベンシをゲット済み！（日本一周ドライブで乗れるよ）</p>'
+        : '<p class="test-photo-hint">🚘 3つとも最後まで解いて、正答率がそれぞれ' + st.passPct + '%以上なら、日本一周ドライブの車「ベンシ」が手に入る！</p>';
+      if (st.boss.open) h += bossHtml_();
+      if (mode && cur) {
+        var head = mode === 'boss' ? '🧧 お年ダーマ「ワシに' + st.boss.need + '問連続で正解できたら、お年玉をやろう！」　🔥 連続 ' + st.boss.streak + '／' + st.boss.need
+          : LV_[mode].icon + ' ' + LV_[mode].name + '　第' + (cur.idx + 1) + '問／' + st.levels[mode].n;
+        h += '<div class="sk-quiz">' + (mode === 'boss' ? '<img src="images/otoshidama.jpg?v=1" alt="お年ダーマ" style="width:140px;border-radius:10px;display:block;margin:0 auto 6px">' : '') + '<p class="survey-label">' + head + '</p><p class="category-tag">' + escHtml(cur.field) + '</p><h2 class="question">' + escHtml(cur.question) + '</h2>'
+          + '<div class="choices">' + cur.choices.map(function (c) { return '<button type="button" class="choice-btn" data-sxv="' + escHtml(c) + '"' + (answered || busy ? ' disabled' : '') + '>' + escHtml(c) + '</button>'; }).join('') + '</div>'
           + '<div class="feedback">' + fb + '</div>'
-          + '<button type="button" class="primary-btn" data-sx-next="1"' + (answered ? '' : ' disabled') + '>次の問題へ</button></div>';
+          + (answered ? '<button type="button" class="primary-btn" data-sx-next="1">次へ</button>' : '') + '</div>';
+      } else if (mode && answered) {
+        h += '<div class="sk-quiz"><div class="feedback">' + fb + '</div></div>';
       }
       body.innerHTML = h;
+      if (answered && cur) Array.prototype.forEach.call(panel.querySelectorAll('[data-sxv]'), function (b) { var v = b.getAttribute('data-sxv'); if (v === cur.answer) b.classList.add('is-correct'); else if (v === cur.picked) b.classList.add('is-incorrect'); });
+    }
+    function hp_(ok) {
+      state.hp = Math.max(0, (Number(state.hp) || 0) + (ok ? HP_OK_ : -HP_NG_));
+      saveGameState(state); try { updateGameHud(); } catch (e) { }
     }
     function answer_(v) {
-      if (!cur || answered) return;
-      answered = true; total++;
-      var ok = v === cur.answer, need = LV_[level].need;
-      try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { }
-      if (ok) { correct++; streak++; } else streak = 0;
-      fb = (ok ? '<span class="fb-result">正解！</span>' : '<span class="fb-result">不正解。正解は <strong>' + escHtml(cur.answer) + '</strong></span>')
-        + '<div class="steps-box"><div class="steps-label">解説</div><span class="step-line">' + escHtml(cur.expl || '') + '</span></div>';
-      var hit = ok && streak >= need;
-      if (hit) streak = 0;
-      render_();
-      Array.prototype.forEach.call(panel.querySelectorAll('[data-sxv]'), function (b) { if (b.getAttribute('data-sxv') === cur.answer) b.classList.add('is-correct'); else if (b.getAttribute('data-sxv') === v) b.classList.add('is-incorrect'); });
-      if (!hit) return;
+      if (!cur || answered || busy) return;
+      if ((Number(state.hp) || 0) <= 0) { window.alert('HPが0なので答えられません。なんでも屋で薬草を買って回復してね。'); return; }
       var id = sid_(); if (!id) return;
-      apiPost('sciExamReward', { id: id, level: level }).then(function (r) {
-        if (!r || !r.ok) return;
-        todayMp = r.todayMp; max = r.max;
-        var what = need === 1 ? '正解' : need + '問連続正解';
-        if (r.granted) {
-          if (typeof r.points === 'number') { state.points = r.points; saveGameState(state); try { updateGameHud(); } catch (e) { } }
-          fb += '<div class="item-gain-banner">🎉 ' + what + '！ +1MP（今日 ' + r.todayMp + '／' + r.max + '）</div>';
-        } else fb += '<div class="enemy-quote-banner">🎉 ' + what + '！（今日のMPは ' + r.max + 'MPまでもらったよ）</div>';
+      busy = true; cur.picked = v; msg = '';
+      var q = cur;
+      var req = mode === 'boss' ? apiPost('sciExamBossAnswer', { id: id, key: q.key, choice: v }) : apiPost('sciExamAnswer', { id: id, level: q.level, idx: q.idx, choice: v });
+      req.then(function (r) {
+        busy = false;
+        if (!r) { render_(); return; }
+        if (!r.ok) {
+          if (r.levels) { st = r; loadQ_(); }
+          window.alert(r.error === 'out_of_sync' ? 'ほかの画面で進んでいたので、今の問題に合わせたよ。' : 'できませんでした。もう一度お試しください。');
+          render_(); return;
+        }
+        st = r; answered = true;
+        try { playSfx_(r.correct ? 'correct' : 'wrong'); } catch (e) { }
+        hp_(r.correct);
+        fb = (r.correct ? '<span class="fb-result">正解！ 💗HP+' + HP_OK_ + '</span>' : '<span class="fb-result">不正解。正解は <strong>' + escHtml(r.answer) + '</strong>　💔HP-' + HP_NG_ + '</span>')
+          + '<div class="steps-box"><div class="steps-label">解説</div><span class="step-line">' + escHtml(q.expl || '') + '</span></div>';
+        if (r.finished) {
+          var f = r.finished;
+          fb += '<div class="' + (f.pass ? 'item-gain-banner' : 'enemy-quote-banner') + '">🏁 ' + LV_[f.level].name + 'を最後まで解いた！ ' + f.correct + '／' + f.n + '問正解（' + f.pct + '%）' + (f.pass ? ' ✅ 80%以上で合格！' : '　80%にとどかなかった…もう一度1番から挑戦できるよ。') + '</div>';
+        }
+        if (r.carNew) fb += '<div class="item-gain-banner">🚘🎉 3つとも80%以上！日本一周ドライブの車「ベンシ」が手に入った！<br>🧧 ボス「お年ダーマ」が現れた…！</div>';
+        if (mode === 'boss') {
+          if (r.defeated) {
+            if (typeof r.points === 'number') state.points = r.points;
+            if (!Array.isArray(state.items)) state.items = [];
+            if (state.items.indexOf('goukakuOmamori') === -1) state.items.push('goukakuOmamori');
+            saveGameState(state); try { updateGameHud(); } catch (e) { }
+            fb += '<div class="item-gain-banner">🧧🎉 ' + st.boss.need + '問連続正解！お年ダーマを倒した！<br>⛩️【合格のお守り】と、お年玉' + st.boss.mp + 'MPをもらったよ！</div>';
+          } else if (!r.correct) fb += '<div class="enemy-quote-banner">🧧 お年ダーマ「まだまだじゃのう。また明日来るがよい！」（今日の挑戦は終わり）</div>';
+        }
         render_();
-      }).catch(function () { });
+      }).catch(function () { busy = false; window.alert('通信に失敗しました。もう一度お試しください。'); render_(); });
+      render_();
+    }
+    function refresh_() {
+      var id = sid_(); if (!id) return;
+      apiPost('sciExamStatus', { id: id }).then(function (r) { if (r && r.ok && r.levels) { st = r; if (!answered) loadQ_(); render_(); } }).catch(function () { });
     }
     panel.addEventListener('click', function (ev) {
-      var b = ev.target.closest('button'); if (!b) return;
+      var b = ev.target.closest('button'); if (!b || busy) return;
+      var id = sid_();
       if (b.hasAttribute('data-sxv')) answer_(b.getAttribute('data-sxv'));
-      else if (b.hasAttribute('data-sx-next')) next_();
-      else if (b.hasAttribute('data-sx-lv')) { level = b.getAttribute('data-sx-lv'); streak = 0; deck = []; next_(); }
-      else if (b.hasAttribute('data-sx-f')) { field = b.getAttribute('data-sx-f'); streak = 0; deck = []; next_(); }
+      else if (b.hasAttribute('data-sx-next')) { msg = ''; loadQ_(); render_(); }
+      else if (b.hasAttribute('data-sx-lv')) { mode = b.getAttribute('data-sx-lv'); msg = ''; loadQ_(); render_(); }
+      else if (b.hasAttribute('data-sx-boss')) { mode = 'boss'; msg = ''; loadQ_(); render_(); }
+      else if (b.hasAttribute('data-sx-restart')) {
+        var k = b.getAttribute('data-sx-restart');
+        if (!window.confirm(LV_[k].name + 'を1番からやり直しますか？（今の回の成績は消えるよ。一番よい回の成績は残るよ）')) return;
+        busy = true;
+        apiPost('sciExamRestart', { id: id, level: k }).then(function (r) { busy = false; if (r && r.ok) { st = r; mode = k; loadQ_(); } render_(); }).catch(function () { busy = false; render_(); });
+      } else if (b.hasAttribute('data-sx-bossgo')) {
+        if (!window.confirm('お年ダーマに挑戦しますか？\n' + st.boss.need + '問連続正解で勝ち。1問でもまちがえたら、今日の挑戦は終わりだよ。')) return;
+        busy = true;
+        apiPost('sciExamBossStart', { id: id }).then(function (r) {
+          busy = false;
+          if (r && r.levels) st = r;
+          if (r && r.ok) { mode = 'boss'; loadQ_(); }
+          else window.alert(r && r.error === 'already_today' ? '今日はもう挑戦したよ。また明日！' : 'できませんでした。');
+          render_();
+        }).catch(function () { busy = false; render_(); });
+      }
     });
     tg.addEventListener('click', function () {
       if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
-      panel.removeAttribute('hidden'); render_();
-      var id = sid_();
-      if (id) apiPost('sciExamStatus', { id: id }).then(function (r) { if (r && r.ok) { todayMp = r.todayMp; max = r.max; render_(); } }).catch(function () { });
+      panel.removeAttribute('hidden'); render_(); refresh_();
       try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
     });
   })();
