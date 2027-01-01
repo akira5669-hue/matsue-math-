@@ -43316,12 +43316,12 @@
   })();
 
   var DRIVE_START_ = '2027-02-01';
-  var DRIVE_CAR_ICON_ = { bicycle: '🚲', rental: '🚙', kei: '🚙', toyoku: '🚗', honta: '🚗', ossan: '🚘', ev: '🚗⚡', benshi: '🚘', porushu: '🏎️', ferira: '🏎️' };
+  var DRIVE_CAR_ICON_ = { moto: '🏍️', bicycle: '🚲', rental: '🚙', kei: '🚙', toyoku: '🚗', honta: '🚗', ossan: '🚘', ev: '🚗⚡', benshi: '🚘', porushu: '🏎️', ferira: '🏎️' };
   var DRIVE_CAR_HUE_ = { kei: 40, toyoku: 0, honta: 200, ossan: 260, ev: 120, benshi: 180, porushu: 300, ferira: 0 };
   // 車屋さんのイラスト(2027-01-01 先生がくれた絵。会社のマークはぼかし、ナンバーはトヨク等に変えた)。軽自動車とフェリーラはまだ絵なし
   var DRIVE_CAR_IMG_ = { toyoku: 1, honta: 1, ossan: 1, ev: 1, benshi: 1, porushu: 1 };
   function driveCarIconHtml_(id) { return '<span class="drv-car" style="filter:hue-rotate(' + (DRIVE_CAR_HUE_[id] || 0) + 'deg)">' + (DRIVE_CAR_ICON_[id] || '🚗') + '</span>'; }
-  var DRIVE_CAR_NAMES_ = { kei: '軽自動車', toyoku: 'トヨク', honta: 'ホンタ', ossan: 'オッサン', ev: '電気自動車', benshi: 'ベンシ', porushu: 'ポルシュ', ferira: 'フェリーラ', rental: 'レンタカー', bicycle: '自転車' };
+  var DRIVE_CAR_NAMES_ = { moto: 'バイク', kei: '軽自動車', toyoku: 'トヨク', honta: 'ホンタ', ossan: 'オッサン', ev: '電気自動車', benshi: 'ベンシ', porushu: 'ポルシュ', ferira: 'フェリーラ', rental: 'レンタカー', bicycle: '自転車' };
   function driveOpen_() { return isAdminSession_() || todayKey() >= DRIVE_START_; }
   (function () {
     var tg = document.getElementById('driveToggle'), panel = document.getElementById('drivePanel');
@@ -43402,11 +43402,14 @@
     }
     function carHtml_() {
       if (!prog) return '';
-      var h = '<div class="drv-garage"><p class="survey-label">🚗 乗っている車：' + (prog.canDrive ? carLabel_(prog.car) : '<b>なし</b>（自転車・レンタカー・車のどれかに乗ってね）') + '</p><div class="mh-buy">';
-      if (prog.car === 'rental' && prog.canDrive) h += '<button type="button" class="ghost-btn" data-drv="return">🔑 レンタカーを返す（とちゅうでやめる）</button>';
-      if (prog.car !== 'bicycle' || !prog.canDrive) h += '<button type="button" class="ghost-btn" data-drv-use="bicycle">🚲 自転車に乗る（無料・問題は倍）</button>';
+      var h = '<div class="drv-garage"><p class="survey-label">🚗 乗っている車：' + (prog.canDrive ? carLabel_(prog.car) : '<b>なし</b>（自転車・バイク・レンタカー・車のどれかに乗ってね）') + '</p><div class="mh-buy">';
+      if (prog.car === 'rental' && prog.canDrive) h += '<button type="button" class="ghost-btn" data-drv="return">🔑 レンタカーを返す（とちゅうでやめる・次は東京から）</button>';
+      if (prog.car !== 'bicycle' || !prog.canDrive) h += '<button type="button" class="ghost-btn" data-drv-use="bicycle">🚲 自転車に乗る（無料・問題は3倍）</button>';
       if (prog.car === 'rental' && prog.canDrive) { } else h += '<button type="button" class="primary-btn" data-drv="rent">🚙 レンタカーを借りる（' + (prog.rentalToday ? '今日はもうはらったので無料' : '今日の分 ' + prog.rentalMp + 'MP') + '）</button>';
-      if (prog.car === 'bicycle') h += '<p class="test-photo-hint">🚲 自転車は無料だけど、問題は倍！ ふつうの市区町村は2問正解、県庁所在地は10問連続正解で次へ進むよ。</p>';
+      if (prog.car === 'bicycle') h += '<p class="test-photo-hint">🚲 自転車は無料だけど、問題は3倍！ ふつうの市区町村は3問正解、県庁所在地は15問連続正解で次へ進むよ。</p>';
+      if (prog.car === 'moto') h += '<p class="test-photo-hint">🏍️ バイクは、問題は2倍！ ふつうの市区町村は2問正解、県庁所在地は10問連続正解で次へ進むよ。</p>';
+      if (prog.car === 'rental' && prog.canDrive) h += '<p class="test-photo-hint">🚙 レンタカーは、とちゅうで返したり、借りた日が過ぎたりすると、次は<b>東京（スタート）からやり直し</b>だよ。自転車・バイク・自分の車に乗りかえれば、続きから進めるよ。</p>';
+      if (prog.rentalReset) h += '<p class="enemy-quote-banner">🚙 レンタカーを借りた日が過ぎたので、東京（スタート）からやり直しになったよ。</p>';
       prog.cars.forEach(function (c) { if (c !== prog.car) h += '<button type="button" class="ghost-btn" data-drv-use="' + c + '">' + carLabel_(c) + ' に乗る</button>'; });
       h += '<button type="button" class="ghost-btn" data-drv="shop">' + (showShop ? '🔼 車屋さんをとじる' : '🏪 車屋さん（車を買う）') + '</button></div>';
       if (prog.grandMaster && !prog.masterCar) {
@@ -43414,7 +43417,7 @@
           + (prog.masterCarChoices || []).map(function (c) { return prog.cars.indexOf(c) !== -1 ? '' : '<button type="button" class="primary-btn" data-drv-master="' + c + '">' + carLabel_(c) + ' をもらう</button>'; }).join('') + '</div></div>';
       }
       if (showShop) {
-        h += '<p class="test-photo-hint">車はどれでも進み方は同じ（見た目だけのちがい）。買った車はずっと使えて、🏠マイホームに飾れるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
+        h += '<p class="test-photo-hint">車はどれでも進み方は同じ（見た目だけのちがい）。🏍️バイクだけは問題が2倍だよ。買った車はずっと使えて、🏠マイホームに飾れるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
         prog.carList.forEach(function (c) {
           var have = prog.cars.indexOf(c.id) !== -1;
           h += '<div class="mh-town"><div>' + (DRIVE_CAR_IMG_[c.id] ? '<img class="drv-car-img" src="images/car_' + c.id + '.png?v=2" alt="" loading="lazy"><br>' : '<span class="drv-car-big">' + driveCarIconHtml_(c.id) + '</span> ') + '<b>' + escHtml(c.name) + '</b><br><b class="mh-price">' + c.mp + 'MP</b></div><div class="mh-buy"><button type="button" class="ghost-btn" data-drv-buy="' + c.id + '"' + (have ? ' disabled' : '') + '>' + (have ? '持っている' : '買う') + '</button></div></div>';
@@ -43478,7 +43481,7 @@
       apiPost('driveAnswer', { id: id, correct: ok }).then(function (res) {
         busy = false;
         if (!res || !res.ok) {
-          lastFb += '<div class="enemy-quote-banner">' + (res && res.error === 'rental_expired' ? '🚙 レンタカーは1日ごとだよ。今日の分を借りなおしてね。' : res && res.error === 'no_car' ? '🚗 車がないよ。' : '通信に失敗しました。この問題は数えられていません。') + '</div>';
+          lastFb += '<div class="enemy-quote-banner">' + (res && res.error === 'rental_expired' ? '🚙 レンタカーを借りた日が過ぎたので、東京（スタート）からやり直しになったよ。走るときは、今日の分を借りなおしてね。' : res && res.error === 'no_car' ? '🚗 車がないよ。' : '通信に失敗しました。この問題は数えられていません。') + '</div>';
           load_(); render_(); return;
         }
         apply_(res);
@@ -43512,11 +43515,11 @@
       if (b.hasAttribute('data-drvv')) { answer_(b.getAttribute('data-drvv')); return; }
       var a = b.getAttribute('data-drv');
       if (a === 'rent') {
-        if (!prog.rentalToday && !window.confirm('🚙 レンタカーを借りますか？\n今日の分として ' + prog.rentalMp + 'MP をはらいます（今日のうちは何問でも走れるよ。とちゅうで返すこともできるよ）。')) return;
+        if (!prog.rentalToday && !window.confirm('🚙 レンタカーを借りますか？\n今日の分として ' + prog.rentalMp + 'MP をはらいます（今日のうちは何問でも走れるよ）。\n⚠️ とちゅうで返したり、借りた日が過ぎたりすると、次は東京（スタート）からやり直しだよ。')) return;
         post_('driveUseCar', { car: 'rental' }, function (r) { msg = r.paid ? '🚙 レンタカーを借りた！（' + r.paid + 'MP）今日は何問でも走れるよ。' : '🚙 レンタカーに乗った！'; cur = null; });
         return;
       }
-      if (a === 'return') { if (!window.confirm('🔑 レンタカーを返しますか？\n進み具合はそのままのこるよ。今日はらったMPはもどらないけど、今日のうちならまた無料で借りられるよ。')) return; post_('driveReturn', {}, function () { msg = '🔑 レンタカーを返したよ。また走りたくなったら借りてね。'; cur = null; }); return; }
+      if (a === 'return') { if (!window.confirm('🔑 レンタカーを返しますか？\n⚠️ 返すと、次は東京（スタート）からやり直しになるよ！（自転車・バイク・自分の車に乗りかえれば、続きから進めるよ）\n今日はらったMPはもどらないよ。')) return; post_('driveReturn', {}, function () { msg = '🔑 レンタカーを返したよ。次は東京（スタート）からだよ。'; cur = null; }); return; }
       if (a === 'shop') { showShop = !showShop; render_(); return; }
       if (b.hasAttribute('data-drv-use')) { var cu = b.getAttribute('data-drv-use'); post_('driveUseCar', { car: cu }, function () { msg = carLabel_(cu) + ' に乗りかえたよ！'; }); return; }
       if (b.hasAttribute('data-drv-master')) {
