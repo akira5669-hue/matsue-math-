@@ -27669,6 +27669,7 @@
   }
 
   function finishLoginGate() {
+    try { var gs_ = loadSession(); if (gs_ && gs_.gate) { delete gs_.gate; saveSession(gs_); } } catch (eGs) { }
     els.loginGatePanel.hidden = true;
     var id = loginGate.pendingId;
     var name = loginGate.pendingName;
@@ -27783,7 +27784,9 @@
         showFieldError(els.loginError, msg);
         return;
       }
-      saveSession({ id: id, name: res.name, grade: res.grade });
+      // ログインの問題(ログイン前チェック)に正解するまでは gate:true を付けておく。途中で画面が読みこみ直されても
+      // (アプリを開き直す・新しい版に自動で切りかわる)、問題をとばして入れないようにする(2027-01-02 先生の報告)
+      saveSession({ id: id, name: res.name, grade: res.grade, gate: isLoginGateActive_() ? true : undefined });
       const progress = loadAccountProgress_(id);
       if (progress) {
         state.pointsToday = Number(progress.pointsToday) || 0;
@@ -45868,6 +45871,12 @@
   // たびにlast_loginを更新している。
 
   var existingSession = loadSession();
+  if (existingSession && existingSession.gate && existingSession.id && isLoginGateActive_()) {
+    // ログインの問題にまだ正解していない：もう一度ログインの問題から
+    document.documentElement.classList.remove('has-session');
+    startLoginGate(existingSession.id, existingSession.name, existingSession.grade);
+    existingSession = null;
+  }
   if (existingSession) {
     showApp(existingSession.name, !!existingSession.guest);
     document.documentElement.classList.remove('has-session'); // バグ報告#179(index.htmlの<head>を参照)
