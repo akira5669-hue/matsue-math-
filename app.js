@@ -45302,14 +45302,27 @@
     if (!played && !midway) startBtn.hidden = true; // はじめるときは下の3つのボタンから選ぶ
     if (played) info.innerHTML = shatekiResultHtml_(g, st.game.mp) + (isAdminSession_() ? '<button type="button" class="ghost-btn" id="shatekiAgainBtn">🔁 もう一度（先生だけ）</button>' : '<div class="test-photo-hint">今日の射的は終わり（また明日）</div>');
     else if (locked) info.innerHTML = '<div class="gacha-line">🔒 今日解いた問題：' + st.total + '問（あと' + (st.need - st.total) + '問で射的ができるよ）</div>';
-    else info.innerHTML = '<div class="gacha-line">今日解いた問題：' + st.total + '問 ✅ 射的ができるよ！（1日1回・コルクの玉5発）</div>';
+    else info.innerHTML = '<div class="gacha-line">今日解いた問題：' + st.total + '問 ✅ 射的ができるよ！（1日1回・玉5発。特別な玉もえらべるよ）</div>';
   }
   // コルクの追加：はじめるときに、ふつう(5発・無料)・30HPで+3発・50HPで+6発 のどれか1つを選ぶ(2026-12-24 先生の指示)
   var SHATEKI_PACKS_ = [{ n: 3, hp: 30 }, { n: 6, hp: 50 }];
+  // 玉のえらび方(リクエスト#78、2027-01-01 先生OK)。サーバーのBALLSと揃えること。p：どの景品もこの確率以上で倒れる
+  var SHATEKI_BALLS_ = [
+    { id: 0, e: '🟤', name: 'コルクの玉', hp: 0, p: 0 },
+    { id: 1, e: '🔥', name: 'ブレイズショット', hp: 10, p: 50 },
+    { id: 2, e: '🐉', name: 'ドラゴンブレイク', hp: 20, p: 60 },
+    { id: 3, e: '♾️', name: 'インフィニティZERO', hp: 50, p: 90 },
+  ];
+  var shatekiBall_ = 0;
+  function shatekiBallInfo_(b) { return b.id ? b.e + b.name + '（' + b.hp + 'HP・どの景品も' + b.p + '%以上で倒れる）' : b.e + b.name + '（無料・ふつうの確率）'; }
   function shatekiChoiceHtml_() {
-    return '<div class="shateki-buy"><button type="button" class="primary-btn" data-shateki-go="0">🎯 5発ではじめる（無料）</button>'
-      + SHATEKI_PACKS_.map(function (p) { return '<button type="button" class="ghost-btn" data-shateki-go="' + p.n + '">🟤 ' + p.hp + 'HPで' + p.n + '発追加（' + (5 + p.n) + '発）</button>'; }).join('')
-      + '<div class="test-photo-hint">コルクの追加は、はじめるときに3発か6発のどちらか1つだけ選べるよ。</div></div>';
+    var b0 = SHATEKI_BALLS_[shatekiBall_] || SHATEKI_BALLS_[0];
+    return '<div class="shateki-buy"><div class="gacha-line"><b>① 玉をえらぶ</b></div>'
+      + SHATEKI_BALLS_.map(function (b) { return '<button type="button" class="' + (b.id === shatekiBall_ ? 'primary-btn' : 'ghost-btn') + '" data-shateki-ball="' + b.id + '" aria-pressed="' + (b.id === shatekiBall_) + '">' + (b.id === shatekiBall_ ? '✅ ' : '') + shatekiBallInfo_(b) + '</button>'; }).join('')
+      + '<div class="gacha-line" style="margin-top:8px"><b>② 玉の数をえらんで、はじめる</b>（' + b0.e + b0.name + '）</div>'
+      + '<button type="button" class="primary-btn" data-shateki-go="0">🎯 5発ではじめる' + (b0.hp ? '（' + b0.hp + 'HP）' : '（無料）') + '</button>'
+      + SHATEKI_PACKS_.map(function (p) { return '<button type="button" class="ghost-btn" data-shateki-go="' + p.n + '">➕ ' + p.hp + 'HPで' + p.n + '発追加（' + (5 + p.n) + '発・全部で' + (p.hp + b0.hp) + 'HP）</button>'; }).join('')
+      + '<div class="test-photo-hint">玉は1つだけ選べて、その日の玉は全部その玉になるよ。もともと倒れやすい景品は、そのままの確率だよ。玉の追加は3発か6発のどちらか1つだけ。</div></div>';
   }
   function shatekiResultHtml_(g, mp) {
     var got = (g.got || []).map(function (i) { var p = SHATEKI_PRIZES_[i]; return p ? p.e + p.name : ''; });
@@ -45325,20 +45338,22 @@
     h += '<span class="shateki-aim" id="shatekiAim" hidden>＋</span><span class="shateki-pop" id="shatekiPop"></span>';
     stall.innerHTML = h;
   }
-  function shatekiCorks_(n) { var c = ''; for (var k = 0; k < n; k++) c += '🟤'; return c || 'なし'; }
+  function shatekiCorks_(n, b) { var c = '', e = (b && b.e) || '🟤'; for (var k = 0; k < n; k++) c += e; return c || 'なし'; }
   function shatekiStart_(pack) {
     var session = loadSession();
     if (!session || !session.id || (shateki_ && shateki_.playing)) return;
     pack = Number(pack) || 0;
     var pk = SHATEKI_PACKS_.filter(function (x) { return x.n === pack; })[0];
-    if (pk && !window.confirm('❤️' + pk.hp + 'HPを使って、コルクを' + pk.n + '発追加します（全部で' + (5 + pk.n) + '発）。よろしいですか？')) return;
+    var bl = SHATEKI_BALLS_[shatekiBall_] || SHATEKI_BALLS_[0];
+    var cost = (pk ? pk.hp : 0) + bl.hp;
+    if (cost && !window.confirm('❤️' + cost + 'HPを使って、' + bl.e + bl.name + 'を' + (5 + (pk ? pk.n : 0)) + '発でうちます。よろしいですか？')) return;
     var startBtn = document.getElementById('shatekiStartBtn'); startBtn.disabled = true;
-    Promise.resolve(flushAllLogs_(5)).catch(function () { }).then(function () { return apiPost('shatekiStart', { id: session.id, pack: pack }); }).then(function (r) {
+    Promise.resolve(flushAllLogs_(5)).catch(function () { }).then(function () { return apiPost('shatekiStart', { id: session.id, pack: pack, ball: bl.id }); }).then(function (r) {
       startBtn.disabled = false;
       if (r && r.ok && r.hp != null) { state.hp = r.hp; saveGameState(state); try { updateGameHud(); } catch (eH) { } }
       if (!r || !r.ok) {
         var out0 = document.getElementById('shatekiOut');
-        if (r && r.error === 'insufficient_hp') out0.innerHTML = '<div class="gacha-line">HPが足りません（HPが' + (r.need + 1) + '以上あると追加できるよ）。</div>';
+        if (r && r.error === 'insufficient_hp') out0.innerHTML = '<div class="gacha-line">HPが足りません（HPが' + (r.need + 1) + '以上あるとえらべるよ）。</div>';
         else if (r && r.error === 'locked') out0.innerHTML = ((shatekiSt_ && (shatekiSt_.total = r.total)), '') + '<div class="gacha-line">🔒 今日解いた問題が' + r.total + '問。あと' + (r.need - r.total) + '問で射的ができるよ！</div>';
         else if (r && r.error === 'already_played') { if (shatekiSt_) shatekiSt_.game = r.game; shatekiRender_(); }
         else if (r && r.error === 'out_of_period') out0.innerHTML = '<div class="gacha-line">射的は冬休み（12月25日〜1月7日）だけだよ。</div>';
@@ -45349,8 +45364,9 @@
       var gr = r.game.result;
       if (shateki_ && shateki_.raf) cancelAnimationFrame(shateki_.raf);
       var g = shateki_ = { playing: true, shots: Number(gr.shots) || 0, down: (gr.down || []).slice(), t0: performance.now(), raf: 0, x: 50, y: 50, busy: false, sid: session.id };
+      g.ball = SHATEKI_BALLS_[Number(gr.ball) || 0] || SHATEKI_BALLS_[0];
       shatekiDrawStall_(gr);
-      document.getElementById('shatekiOut').innerHTML = '<div class="gacha-line">のこりのコルク：' + shatekiCorks_(g.shots) + '</div>';
+      document.getElementById('shatekiOut').innerHTML = '<div class="gacha-line">のこりの玉：' + shatekiCorks_(g.shots, g.ball) + '</div>';
       var bx0 = document.getElementById('shatekiBuyBox'); if (bx0) bx0.innerHTML = '';
       startBtn.hidden = true;
       var sb = document.getElementById('shatekiShootBtn'); sb.hidden = false; sb.disabled = false;
@@ -45403,7 +45419,7 @@
           msg = pz.e + pz.name + 'に当たったけど、ぐらっとしただけ…';
         }
       }
-      out.innerHTML = '<div class="gacha-line">' + msg + '</div><div class="gacha-line">のこりのコルク：' + shatekiCorks_(g.shots) + '</div>';
+      out.innerHTML = '<div class="gacha-line">' + msg + '</div><div class="gacha-line">のこりの玉：' + shatekiCorks_(g.shots, g.ball) + '</div>';
       setTimeout(function () {
         g.busy = false;
         if (shateki_ !== g) return;
@@ -45417,6 +45433,7 @@
   }
   document.addEventListener('click', function (e) {
     if (e.target.closest('#shatekiStartBtn')) shatekiStart_(0);
+    else if (e.target.closest('[data-shateki-ball]')) { shatekiBall_ = Number(e.target.closest('[data-shateki-ball]').getAttribute('data-shateki-ball')) || 0; var bx = document.getElementById('shatekiBuyBox'); if (bx) bx.innerHTML = shatekiChoiceHtml_(); }
     else if (e.target.closest('[data-shateki-go]')) shatekiStart_(Number(e.target.closest('[data-shateki-go]').getAttribute('data-shateki-go')));
     else if (e.target.closest('#shatekiShootBtn')) shatekiShoot_();
     else if (e.target.closest('#shatekiAgainBtn')) { shatekiSt_ = { open: true, need: 100, total: 999, game: null }; shateki_ = null; shatekiRender_(); }
