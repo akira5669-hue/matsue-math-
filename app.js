@@ -24776,6 +24776,7 @@
     try { renderMpCap1226Banner_(); } catch (eMc) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
     try { renderDojoMasterBanner_(); } catch (eDmb) { }
+    try { renderDojoOpenBanner_(); } catch (eDob) { }
     try { sqtRefresh_(true); } catch (eSqt) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
@@ -26358,7 +26359,7 @@
     var bar = document.querySelector('.user-bar-actions'), fb = document.getElementById('menuFoldBtn');
     if (!bar || !fb) return;
     // いつも出すボタン。期間のイベントのボタンは、期間外はもともとhiddenなので出ない。
-    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', 'driveToggle', 'lifeToggle', 'chemEqToggle', 'sciExamToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
+    var KEEP_ = ['ondokuToggle', 'myhomeToggle', 'subjectToggle', 'todayMpToggle', 'gachaToggle', 'shopToggle', 'rankingToggle', 'worldToggle', 'prefectureToggle', 'historyToggle', 'bugToggle', 'driveToggle', 'lifeToggle', 'dojoToggle', 'chemEqToggle', 'sciExamToggle', /* rankingToggle：2026-12-27 先生の指示。historyToggle(学習記録)：リクエスト#69 2026-12-29 先生OK。bugToggle：バグ報告#311 2026-12-30 先生OK */
       'shikokuToggle', 'teamBossToggle', 'teamEventToggle', 'fujiToggle', 'halloweenToggle', 'usaCrossingToggle'];
     function giftWindow_() { var md = todayKey().slice(5); return md >= '12-26' || md === '01-01' || (md >= '05-01' && md <= '05-03'); } // MP交換の期間(グッズ12/26〜1/1・5/1〜3)も期間のイベント
     // 先生(00001)は期間外でもイベントのボタンが出るので、子どもの期間が終わったものは「ほかのメニュー」の中にしまう(2026-12-26 先生の指示)
@@ -27269,6 +27270,17 @@
     var p = document.getElementById('ondokuPanel'), tg = document.getElementById('ondokuToggle');
     if (p && p.hidden && tg) tg.click();
   });
+  // 🥋 ことば道場の公開の告知(2027-01-01 先生の指示。1/14まで)
+  function renderDojoOpenBanner_() {
+    var b = document.getElementById('dojoOpenBanner');
+    if (!b) return;
+    if (todayKey() > '2027-01-14') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('dojoOpenBannerText');
+    if (t) t.textContent = '📢【NEW】🥋「ことば道場」がオープン！中学受験によく出る ことわざ・慣用句・四字熟語・故事成語 を修行しよう。'
+      + '単元ごとに1番から最後まで全部解いて、正答率80%で3級・85%で2級・90%で1級・95%で黒帯・98%以上で🎖️師範！師範になると、ランキングの名前に🎖️がつき、この告知にも名前がのるよ。'
+      + '4つ全部師範で👑【ことば大師範】：毎月10MP・入門料なし・日本一周の車（オッサン・トヨク・ホンタから1台）が無料！入門料は毎月100MP（上のメニューの「🥋ことば道場」から）。';
+  }
   function renderExamOpenBanner_() {
     var b = document.getElementById('examOpenBanner');
     if (!b) return;
@@ -35811,7 +35823,7 @@
 
   // 🆕 上のメニューの「NEW」は、始まってから NEW_BADGE_DAYS_ 日だけ出す(バグ報告#310 2026-12-30)。
   // ここにないボタンは古いので NEW を出さない。「準備中」の表示と、4コマ漫画(新しい話を見るまで NEW)はそのまま。
-  var MENU_NEW_SINCE_ = { lifeToggle: '2027-03-01', chemEqToggle: '2026-12-31', driveToggle: '2027-02-01', ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
+  var MENU_NEW_SINCE_ = { dojoToggle: '2027-01-01', lifeToggle: '2027-03-01', chemEqToggle: '2026-12-31', driveToggle: '2027-02-01', ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
   function updateMenuNewBadges_() {
     // 🇺🇸アメリカ横断ランキングは、横断が終わったら生徒には出さない(バグ報告#312 2026-12-30。先生00001には出す。横断のしくみは来年用にのこす)
     var usaTab = document.getElementById('rankingTabUsa'); if (usaTab) usaTab.hidden = !isAdminSession_() && todayKey() > USA_CROSSING_END_;
@@ -43082,7 +43094,7 @@
   // 🥋 ことば道場(2026-12-31 先生の指示。今は先生00001だけ。生徒に出すときは DOJO_OPEN_ を true に(lib/handlers/dojo.js も))
   // 中学受験によく出る ことわざ／慣用句／四字熟語／故事成語(dojo-data.js)。毎月100MPで入門。正解HP+1・不正解HP-1、MPはなし。
   // (級の決め方は2027-01-01に変更。下のコメントを見てね)
-  var DOJO_OPEN_ = false;
+  var DOJO_OPEN_ = true; // 2027-01-01 先生の指示で全員に公開
   function dojoOpen_() { return DOJO_OPEN_ || isAdminSession_(); }
   function dojoTitlesKey_() { var ss = loadSession(); return 'dojoTitles_' + ((ss && ss.id) || ''); }
   function dojoTitles_() { try { return JSON.parse(localStorage.getItem(dojoTitlesKey_()) || '[]') || []; } catch (e) { return []; } }
@@ -43092,7 +43104,7 @@
   (function () {
     var tg = document.getElementById('dojoToggle'), panel = document.getElementById('dojoPanel');
     if (!tg || !panel || typeof DOJO_UNITS === 'undefined') return;
-    var st = null, unit = null, cur = null, answered = false, busy = false, lastFb = '', msg = '', rankList = null;
+    var st = null, unit = null, cur = null, answered = false, busy = false, lastFb = '', msg = '', rankList = null, picked = null;
     var RANK_LB_ = ['まだ', '🥉3級', '🥈2級', '🥇1級', '🥋黒帯', '🎖️師範'];
     function sid_() { var ss = loadSession(); return ss && ss.id; }
     function U_(id) { return DOJO_UNITS.find(function (u) { return u.id === id; }); }
@@ -43142,7 +43154,7 @@
         var u = U_(unit), s = S_(unit) || { rank: 0, runCorrect: 0 };
         h += '<div class="sk-quiz"><p class="category-tag">' + u.icon + ' ' + u.name + '　<b>第' + (cur.idx + 1) + '問</b> / ' + u.items.length + '　（いまの正解 ' + s.runCorrect + '問）　<button type="button" class="link-btn" data-dj="back">単元の一覧へ</button></p>'
           + '<h2 class="question">' + escHtml(cur.question) + '</h2>'
-          + '<div class="choices">' + cur.choices.map(function (c) { return '<button type="button" class="choice-btn" data-djv="' + escHtml(c) + '"' + (answered ? ' disabled' : '') + '>' + escHtml(c) + '</button>'; }).join('') + '</div>'
+          + '<div class="choices">' + cur.choices.map(function (c) { var cls = answered ? (c === cur.answer ? ' is-correct' : c === picked ? ' is-incorrect' : '') : ''; return '<button type="button" class="choice-btn' + cls + '" data-djv="' + escHtml(c) + '"' + (answered ? ' disabled' : '') + '>' + escHtml(c) + '</button>'; }).join('') + '</div>'
           + '<div class="feedback">' + lastFb + '</div>'
           + (cur.last ? '' : '<button type="button" class="primary-btn" data-dj="next"' + (answered && !busy ? '' : ' disabled') + '>次の問題へ</button>') + '</div>';
       }
@@ -43160,14 +43172,13 @@
       if (!cur || answered || busy) return;
       if ((Number(state.hp) || 0) <= 0) { window.alert('HPが0なので答えられません。なんでも屋で薬草を買って回復してね。'); return; }
       var id = sid_(); if (!id) return;
-      answered = true; busy = true; msg = '';
+      answered = true; busy = true; msg = ''; picked = v;
       var ok = v === cur.answer, u = U_(unit);
       try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { }
       state.hp = Math.max(0, (Number(state.hp) || 0) + (ok ? 1 : -1)); saveGameState(state); try { updateGameHud(); } catch (e) { }
       lastFb = (ok ? '<span class="fb-result">正解！ HP+1</span>' : '<span class="fb-result">不正解。正解は <strong>' + escHtml(cur.answer) + '</strong>。HP-1</span>')
         + '<div class="steps-box"><div class="steps-label">おぼえよう</div><span class="step-line"><b>' + escHtml(cur.word) + '</b>：' + escHtml(cur.mean) + '</span></div>';
       render_();
-      Array.prototype.forEach.call(panel.querySelectorAll('[data-djv]'), function (b) { if (b.getAttribute('data-djv') === cur.answer) b.classList.add('is-correct'); else if (b.getAttribute('data-djv') === v) b.classList.add('is-incorrect'); });
       apiPost('dojoAnswer', { id: id, unit: unit, idx: cur.idx, correct: ok }).then(function (r) {
         busy = false;
         if (!r || !r.ok) {

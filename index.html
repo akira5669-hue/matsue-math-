@@ -229,7 +229,7 @@
         <button id="kenToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🧩計算パズル<span class="new-badge">NEW</span></button>
         <button id="usaCrossingToggle" class="ghost-btn is-new" type="button" hidden>🇺🇸アメリカ横断<span class="new-badge">NEW</span></button>
         <button id="sakuzuToggle" class="ghost-btn is-new" type="button" hidden>📐作図にチャレンジ<span class="new-badge">準備中</span></button>
-        <button id="dojoToggle" class="ghost-btn is-new" type="button" hidden>🥋ことば道場<span class="new-badge">準備中</span></button>
+        <button id="dojoToggle" class="ghost-btn is-new" type="button" hidden>🥋ことば道場</button>
         <button id="lifeToggle" class="ghost-btn is-new" type="button" hidden>🌱人生チャレンジ<span class="new-badge">NEW</span></button>
         <button id="driveToggle" class="ghost-btn is-new eye-catch-frame" type="button" hidden>🚗日本一周ドライブ<span class="new-badge">NEW</span></button>
         <button id="shikokuToggle" class="ghost-btn is-new" type="button" hidden>🙏四国88ヶ所めぐり<span class="new-badge">準備中</span></button>
@@ -316,6 +316,9 @@
     </section>
 
     <!-- 📦宝箱は15個まで(2027-01-01〜)の告知(2026-12-17 先生の指示) -->
+    <section class="mp-cap-banner eye-catch-frame" id="dojoOpenBanner" hidden>
+      <p class="mp-cap-banner-text" id="dojoOpenBannerText"></p>
+    </section>
     <section class="mp-cap-banner eye-catch-frame" id="dojoMasterBanner" hidden>
       <p class="mp-cap-banner-text" id="dojoMasterBannerText"></p>
     </section>
@@ -1215,7 +1218,7 @@
 
     <section class="weekly-quiz-panel" id="dojoPanel" hidden>
       <h3 class="history-title">🥋 ことば道場</h3>
-      <p class="test-photo-hint">中学受験によく出る<b>ことわざ・慣用句・四字熟語・故事成語</b>を修行する道場。<br>🥋 入門料は<b>毎月100MP</b>（その月のうちは何問でも）。💗 正解でHP+1、不正解でHP-1（MPはふえないよ）。<br>正答率80%以上で、20問＝🥉3級・40問＝🥈2級・60問＝🥇1級・<b>100問＝🥋黒帯</b>。黒帯になると称号<b>【〇〇師範】</b>、4つ全部黒帯なら<b>【ことば大師範】</b>！</p>
+      <p class="test-photo-hint">中学受験によく出る<b>ことわざ・慣用句・四字熟語・故事成語</b>を修行する道場。<br>🥋 入門すると<b>毎月1日に100MP</b>が自動で引き落とされるよ（その月のうちは何回でも挑戦できる。「道場をやめる」で止まる）。💗 正解でHP+1、不正解でHP-1（MPはふえないよ）。<br>単元ごとに1番から最後まで全部解いて、正答率で級が決まるよ：80%以上＝🥉3級・85%＝🥈2級・90%＝🥇1級・95%＝🥋黒帯・98%以上＝🎖️師範。師範で称号【〇〇師範】、4つ全部師範なら👑【ことば大師範】！</p>
       <div id="dojoBody"></div>
     </section>
 
@@ -2045,7 +2048,7 @@
 <button type="button" class="to-top-btn to-gacha-btn" id="toGachaBtn" aria-label="ガチャへ行く" hidden>🎰<span>ガチャ</span></button>
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
 <button type="button" class="to-top-btn to-bottom-btn" id="toBottomBtn" aria-label="いちばん下へ行く" hidden>⬇<span>下へ</span></button>
-<script src="app.js?v=20270101p"></script>
+<script src="app.js?v=20270101q"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き
