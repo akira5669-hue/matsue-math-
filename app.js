@@ -45309,9 +45309,9 @@
   // 玉のえらび方(リクエスト#78、2027-01-01 先生OK)。サーバーのBALLSと揃えること。p：どの景品もこの確率以上で倒れる
   var SHATEKI_BALLS_ = [
     { id: 0, e: '🟤', name: 'コルクの玉', hp: 0, p: 0 },
-    { id: 1, e: '🔥', name: 'ブレイズショット', hp: 10, p: 50 },
-    { id: 2, e: '🐉', name: 'ドラゴンブレイク', hp: 20, p: 60 },
-    { id: 3, e: '♾️', name: 'インフィニティZERO', hp: 50, p: 90 },
+    { id: 1, e: '🔥', name: 'ブレイズショット', hp: 30, p: 30 },
+    { id: 2, e: '🐉', name: 'ドラゴンブレイク', hp: 50, p: 40 },
+    { id: 3, e: '♾️', name: 'インフィニティZERO', hp: 100, p: 50 },
   ];
   var shatekiBall_ = 0;
   function shatekiBallInfo_(b) { return b.id ? b.e + b.name + '（' + b.hp + 'HP・どの景品も' + b.p + '%以上で倒れる）' : b.e + b.name + '（無料・ふつうの確率）'; }
