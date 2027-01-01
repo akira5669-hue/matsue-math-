@@ -51,6 +51,8 @@ module.exports = async (req, res) => {
     results.wisdomSeeds = await runSafely_(() => handleDistributeWisdomSeeds({ id: '00001', monthKey: prevMonthKey }));
     // 読書ランキング(冊数)の歴代上位3人を保存する。
     results.readingHallOfFame = await runSafely_(() => handleSnapshotReadingHallOfFame({ monthKey: prevMonthKey }));
+    // 🥋 ことば大師範(4つ全部師範)に毎月10MP(2027-01-01 先生の指示)
+    results.dojoMasters = await runSafely_(() => require('../lib/handlers/dojo').payDojoMastersMonthly_());
   }
 
   // 🎓 2027-03-01：全員の学年を1つ上げる(1回だけ。中3→表示は高1)。月の配布(学年で分ける)のあとに行う。

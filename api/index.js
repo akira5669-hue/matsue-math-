@@ -41,7 +41,7 @@ const { handleAkeomeAppear, handleAkeomeResult } = require('../lib/handlers/akeo
 const { handleExamReward } = require('../lib/handlers/examReward');
 const { handleOndokuStatus, handleOndokuSubmit, handleOndokuList, handleOndokuAudio } = require('../lib/handlers/ondoku');
 const { handleSciRareToday, handleSciRareDefeat } = require('../lib/handlers/sciRare');
-const { handleDojoStatus, handleDojoEnter, handleDojoAnswer } = require('../lib/handlers/dojo');
+const { handleDojoStatus, handleDojoEnter, handleDojoAnswer, handleDojoRestart, handleDojoRanking } = require('../lib/handlers/dojo');
 const { handleChemEqStatus, handleChemEqReward } = require('../lib/handlers/chemEq');
 const { handleSciExamStatus, handleSciExamReward } = require('../lib/handlers/sciExam');
 const { handleDriveStatus, handleDriveBuyCar, handleDriveUseCar, handleDriveReturn, handleDriveAnswer, handleBuySpaceTicket, handleDriveAdmin } = require('../lib/handlers/drive');
@@ -192,6 +192,8 @@ const ACTIONS = {
   dojoStatus: handleDojoStatus,
   dojoEnter: handleDojoEnter,
   dojoAnswer: handleDojoAnswer,
+  dojoRestart: handleDojoRestart,
+  dojoRanking: handleDojoRanking,
   chemEqStatus: handleChemEqStatus,
   chemEqReward: handleChemEqReward,
   sciExamStatus: handleSciExamStatus,

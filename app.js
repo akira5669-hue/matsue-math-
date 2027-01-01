@@ -43063,99 +43063,135 @@
 
   // 🥋 ことば道場(2026-12-31 先生の指示。今は先生00001だけ。生徒に出すときは DOJO_OPEN_ を true に(lib/handlers/dojo.js も))
   // 中学受験によく出る ことわざ／慣用句／四字熟語／故事成語(dojo-data.js)。毎月100MPで入門。正解HP+1・不正解HP-1、MPはなし。
-  // 級：正答率80%以上で20問=3級/40問=2級/60問=1級/100問=🥋黒帯。黒帯で称号【〇〇師範】、4つ全部で【ことば大師範】。
+  // (級の決め方は2027-01-01に変更。下のコメントを見てね)
   var DOJO_OPEN_ = false;
   function dojoOpen_() { return DOJO_OPEN_ || isAdminSession_(); }
   function dojoTitlesKey_() { var ss = loadSession(); return 'dojoTitles_' + ((ss && ss.id) || ''); }
   function dojoTitles_() { try { return JSON.parse(localStorage.getItem(dojoTitlesKey_()) || '[]') || []; } catch (e) { return []; } }
   function setDojoTitles_(t) { try { localStorage.setItem(dojoTitlesKey_(), JSON.stringify(t || [])); } catch (e) { } try { var ss = loadSession(); if (ss && ss.name) renderUserGreeting(ss.name); } catch (e2) { } }
+  // 2027-01-01 先生の指示で変更：単元のことばに1番から番号をつけ、1回の挑戦で全部を順に解く。正答率 80%=3級・85%=2級・90%=1級・95%=黒帯・98%=師範(1回目から師範も可)。
+  // 師範で【〇〇師範】、4つ全部師範で【ことば大師範】(毎月10MP・入門料なし)。師範はランキングに載る(ニックネームと学年だけ)。
   (function () {
     var tg = document.getElementById('dojoToggle'), panel = document.getElementById('dojoPanel');
     if (!tg || !panel || typeof DOJO_UNITS === 'undefined') return;
-    var st = null, unit = null, cur = null, answered = false, busy = false, lastFb = '', msg = '', recent = [];
-    var RANK_LB_ = ['まだ', '🥉3級', '🥈2級', '🥇1級', '🥋黒帯'];
+    var st = null, unit = null, cur = null, answered = false, busy = false, lastFb = '', msg = '', rankList = null;
+    var RANK_LB_ = ['まだ', '🥉3級', '🥈2級', '🥇1級', '🥋黒帯', '🎖️師範'];
     function sid_() { var ss = loadSession(); return ss && ss.id; }
     function U_(id) { return DOJO_UNITS.find(function (u) { return u.id === id; }); }
     function S_(id) { return st && st.units.find(function (u) { return u.id === id; }); }
-    // 問題を作る：半分は「意味を選ぶ」、半分は「ことばを選ぶ」。まちがいは同じ単元から(似た意味のグループはのぞく)
-    function makeQ_(u) {
-      var items = u.items.filter(function (x) { return recent.indexOf(x[0]) === -1; });
-      if (items.length < 4) items = u.items;
-      var it = items[randInt(0, items.length - 1)];
-      recent.push(it[0]); if (recent.length > 20) recent.shift();
+    function pct_(c, n) { return n ? Math.floor(c * 1000 / n) / 10 : 0; }
+    // idx番目(0から)のことばの問題：半分は「意味を選ぶ」、半分は「ことばを選ぶ」。まちがいは同じ単元から(似た意味のグループはのぞく)
+    function makeQ_(u, idx) {
+      var it = u.items[idx];
       var others = shuffle(u.items.filter(function (x) { return x[0] !== it[0] && x[1] !== it[1] && !(it[2] && x[2] === it[2]); }));
       var wrong = [], seen = {};
       for (var i = 0; i < others.length && wrong.length < 3; i++) { var w = others[i]; if (w[2] && seen[w[2]]) continue; if (w[2]) seen[w[2]] = 1; wrong.push(w); }
-      if (Math.random() < 0.5) return { question: '「' + it[0] + '」の意味は？', answer: it[1], choices: shuffle([it[1]].concat(wrong.map(function (w) { return w[1]; }))), word: it[0], mean: it[1] };
-      return { question: '「' + it[1] + '」という意味の' + u.name + 'は？', answer: it[0], choices: shuffle([it[0]].concat(wrong.map(function (w) { return w[0]; }))), word: it[0], mean: it[1] };
+      var q = Math.random() < 0.5
+        ? { question: '「' + it[0] + '」の意味は？', answer: it[1], choices: shuffle([it[1]].concat(wrong.map(function (w) { return w[1]; }))) }
+        : { question: '「' + it[1] + '」という意味の' + u.name + 'は？', answer: it[0], choices: shuffle([it[0]].concat(wrong.map(function (w) { return w[0]; }))) };
+      q.word = it[0]; q.mean = it[1]; q.idx = idx;
+      return q;
     }
     function unitCard_(u) {
-      var s = S_(u.id) || { total: 0, correct: 0, rank: 0 };
-      var acc = s.total ? Math.round(s.correct / s.total * 100) : 0;
-      var next = s.rank < 4 ? st.rankAt[s.rank] : 0;
-      return '<div class="mh-town"><div><b>' + u.icon + ' ' + u.name + '</b>（' + u.items.length + '語）　' + RANK_LB_[s.rank] + (s.rank >= 4 ? ' 🎖️【' + u.title + '】' : '')
-        + '<br><small>解いた数 ' + s.total + '問・正答率 ' + acc + '%' + (s.rank < 4 ? '　次の級まであと ' + Math.max(0, next - s.total) + '問（正答率80%以上）' : '') + '</small></div>'
-        + '<div class="mh-buy"><button type="button" class="primary-btn" data-dj-unit="' + u.id + '"' + (st.pass ? '' : ' disabled') + '>この単元で修行</button></div></div>';
+      var s = S_(u.id) || { rank: 0, runIdx: 0, runCorrect: 0, best: 0, tries: 0, n: u.items.length };
+      var n = u.items.length;
+      var info = s.tries ? '最高記録 ' + s.best + '/' + n + '問（' + pct_(s.best, n) + '%）・挑戦 ' + s.tries + '回' : 'まだ挑戦していないよ';
+      if (s.runIdx > 0) info += '<br>▶ とちゅう：' + s.runIdx + '番まで解いた（正解 ' + s.runCorrect + '問）';
+      var btns = s.runIdx > 0
+        ? '<button type="button" class="primary-btn" data-dj-unit="' + u.id + '"' + (st.pass ? '' : ' disabled') + '>▶ 続きから（' + (s.runIdx + 1) + '番〜）</button><button type="button" class="ghost-btn" data-dj-restart="' + u.id + '"' + (st.pass ? '' : ' disabled') + '>最初から挑戦</button>'
+        : '<button type="button" class="primary-btn" data-dj-unit="' + u.id + '"' + (st.pass ? '' : ' disabled') + '>挑戦する（全' + n + '問）</button>';
+      return '<div class="mh-town"><div><b>' + u.icon + ' ' + u.name + '</b>（' + n + '語）　' + RANK_LB_[s.rank] + (s.rank >= 5 ? ' 【' + u.title + '】' : '')
+        + '<br><small>' + info + '</small></div><div class="mh-buy">' + btns + '</div></div>';
+    }
+    function rankingHtml_() {
+      if (!rankList) return '<p class="test-photo-hint">読み込み中…</p>';
+      if (!rankList.length) return '<p class="test-photo-hint">まだ師範はいないよ。最初の師範をめざそう！</p>';
+      return '<ol class="fuji-hall-list">' + rankList.map(function (e) {
+        return '<li class="fuji-hall-item' + (e.isYou ? ' is-you' : '') + '">' + (e.grand ? '👑 ' : '') + escHtml(e.nickname) + '<span class="fuji-hall-grade">（' + escHtml(e.grade) + '）</span> '
+          + e.units.map(function (id) { var u = U_(id); return u ? u.icon : ''; }).join('') + (e.grand ? ' <b>ことば大師範</b>' : '') + '</li>';
+      }).join('') + '</ol>';
     }
     function render_() {
       var body = document.getElementById('dojoBody');
       if (!st) { body.innerHTML = '<p class="test-photo-hint">読み込み中…</p>'; return; }
       var h = msg ? '<div class="item-gain-banner">' + msg + '</div>' : '';
       if (st.titles && st.titles.length) h += '<p class="survey-label">🎖️ あなたの称号：' + st.titles.map(function (t) { return '【' + escHtml(t) + '】'; }).join(' ') + '</p>';
-      if (!st.pass) h += '<div class="enemy-quote-banner">🥋 今月（' + Number(st.month.slice(5)) + '月）はまだ入門していないよ。<br><button type="button" class="primary-btn" data-dj="enter">🥋 ' + st.fee + 'MPで今月入門する</button></div>';
-      else h += '<p class="test-photo-hint">✅ 今月（' + Number(st.month.slice(5)) + '月）は入門ずみ。今月のうちは何問でも修行できるよ。</p>';
+      if (st.master) h += '<p class="test-photo-hint">👑 ことば大師範なので、入門料はいらないよ。毎月1日に' + st.masterMp + 'MPが入るよ。</p>';
+      else if (!st.pass) h += '<div class="enemy-quote-banner">🥋 今月（' + Number(st.month.slice(5)) + '月）はまだ入門していないよ。<br><button type="button" class="primary-btn" data-dj="enter">🥋 ' + st.fee + 'MPで今月入門する</button></div>';
+      else h += '<p class="test-photo-hint">✅ 今月（' + Number(st.month.slice(5)) + '月）は入門ずみ。今月のうちは何回でも挑戦できるよ。</p>';
       if (unit && cur && st.pass) {
-        var u = U_(unit), s = S_(unit) || { total: 0, rank: 0 };
-        h += '<div class="sk-quiz"><p class="category-tag">' + u.icon + ' ' + u.name + '　' + RANK_LB_[s.rank] + '　<button type="button" class="link-btn" data-dj="back">単元を選びなおす</button></p>'
+        var u = U_(unit), s = S_(unit) || { rank: 0, runCorrect: 0 };
+        h += '<div class="sk-quiz"><p class="category-tag">' + u.icon + ' ' + u.name + '　<b>第' + (cur.idx + 1) + '問</b> / ' + u.items.length + '　（いまの正解 ' + s.runCorrect + '問）　<button type="button" class="link-btn" data-dj="back">単元の一覧へ</button></p>'
           + '<h2 class="question">' + escHtml(cur.question) + '</h2>'
           + '<div class="choices">' + cur.choices.map(function (c) { return '<button type="button" class="choice-btn" data-djv="' + escHtml(c) + '"' + (answered ? ' disabled' : '') + '>' + escHtml(c) + '</button>'; }).join('') + '</div>'
           + '<div class="feedback">' + lastFb + '</div>'
-          + '<button type="button" class="primary-btn" data-dj="next"' + (answered && !busy ? '' : ' disabled') + '>次の問題へ</button></div>';
+          + (cur.last ? '' : '<button type="button" class="primary-btn" data-dj="next"' + (answered && !busy ? '' : ' disabled') + '>次の問題へ</button>') + '</div>';
       }
-      h += '<p class="survey-label">📚 単元（正答率80%以上で 20問=3級・40問=2級・60問=1級・100問=🥋黒帯。黒帯で【師範】）</p><div class="mh-towns">' + DOJO_UNITS.map(unitCard_).join('') + '</div>';
+      h += '<p class="survey-label">📚 単元（1番から最後まで全部解いて、正答率で級が決まるよ）</p>'
+        + '<p class="test-photo-hint">80%以上＝🥉3級　85%＝🥈2級　90%＝🥇1級　95%＝🥋黒帯　98%以上＝🎖️師範（1回目から師範もとれるよ）。とちゅうでやめても、続きからできるよ。4つ全部師範で👑【ことば大師範】：毎月' + st.masterMp + 'MP・入門料なし。</p>'
+        + '<div class="mh-towns">' + DOJO_UNITS.map(unitCard_).join('') + '</div>';
+      h += '<p class="survey-label">🏆 師範ランキング</p>' + rankingHtml_();
       body.innerHTML = h;
     }
     function apply_(r) { st = r; if (typeof r.points === 'number') { state.points = r.points; saveGameState(state); try { updateGameHud(); } catch (e) { } } setDojoTitles_(r.titles); }
-    function load_() { var id = sid_(); if (!id) return; apiPost('dojoStatus', { id: id }).then(function (r) { if (r && r.ok) { apply_(r); render_(); } }).catch(function () { }); }
-    function next_() { cur = makeQ_(U_(unit)); answered = false; lastFb = ''; render_(); }
+    function loadRank_() { apiPost('dojoRanking', { id: sid_() }).then(function (r) { if (r && r.ok) { rankList = r.list; render_(); } }).catch(function () { }); }
+    function load_(then) { var id = sid_(); if (!id) return; apiPost('dojoStatus', { id: id }).then(function (r) { if (r && r.ok) { apply_(r); if (then) then(); render_(); } }).catch(function () { }); }
+    function next_() { var s = S_(unit); cur = makeQ_(U_(unit), (s && s.runIdx) || 0); answered = false; lastFb = ''; render_(); }
     function answer_(v) {
       if (!cur || answered || busy) return;
       if ((Number(state.hp) || 0) <= 0) { window.alert('HPが0なので答えられません。なんでも屋で薬草を買って回復してね。'); return; }
       var id = sid_(); if (!id) return;
       answered = true; busy = true; msg = '';
-      var ok = v === cur.answer;
+      var ok = v === cur.answer, u = U_(unit);
       try { playSfx_(ok ? 'correct' : 'wrong'); } catch (e) { }
       state.hp = Math.max(0, (Number(state.hp) || 0) + (ok ? 1 : -1)); saveGameState(state); try { updateGameHud(); } catch (e) { }
       lastFb = (ok ? '<span class="fb-result">正解！ HP+1</span>' : '<span class="fb-result">不正解。正解は <strong>' + escHtml(cur.answer) + '</strong>。HP-1</span>')
         + '<div class="steps-box"><div class="steps-label">おぼえよう</div><span class="step-line"><b>' + escHtml(cur.word) + '</b>：' + escHtml(cur.mean) + '</span></div>';
       render_();
       Array.prototype.forEach.call(panel.querySelectorAll('[data-djv]'), function (b) { if (b.getAttribute('data-djv') === cur.answer) b.classList.add('is-correct'); else if (b.getAttribute('data-djv') === v) b.classList.add('is-incorrect'); });
-      apiPost('dojoAnswer', { id: id, unit: unit, correct: ok }).then(function (r) {
+      apiPost('dojoAnswer', { id: id, unit: unit, idx: cur.idx, correct: ok }).then(function (r) {
         busy = false;
-        if (!r || !r.ok) { lastFb += '<div class="enemy-quote-banner">' + (r && r.error === 'no_pass' ? '🥋 今月の入門料をはらってね。' : '通信に失敗しました。この問題は数えられていません。') + '</div>'; if (r && r.error === 'no_pass') load_(); render_(); return; }
+        if (!r || !r.ok) {
+          if (r && r.error === 'out_of_sync' && r.units) { apply_(r); lastFb += '<div class="enemy-quote-banner">ほかの画面で進んでいたので、続きの番号に合わせたよ。「次の問題へ」を押してね。</div>'; render_(); return; }
+          lastFb += '<div class="enemy-quote-banner">' + (r && r.error === 'no_pass' ? '🥋 今月の入門料をはらってね。' : '通信に失敗しました。この問題は数えられていません。もう一度答えてね。') + '</div>';
+          if (r && r.error === 'no_pass') load_(); else { answered = false; } render_(); return;
+        }
         apply_(r);
-        if (r.rankUp) { var u = U_(r.unit); lastFb += '<div class="item-gain-banner">🎉 ' + u.icon + ' ' + u.name + 'が <b>' + RANK_LB_[r.rankUp] + '</b> になった！' + (r.rankUp >= 4 ? '<br>🎖️ 称号【<b>' + escHtml(u.title) + '</b>】を手に入れた！' + (r.titles.indexOf('ことば大師範') !== -1 ? '<br>👑 4つ全部黒帯！称号【<b>ことば大師範</b>】！' : '') : '') + '</div>'; }
+        if (r.finished) {
+          var f = r.finished;
+          cur.last = true;
+          lastFb += '<div class="item-gain-banner">🏁 ' + u.icon + ' ' + u.name + ' 全' + f.n + '問おわり！　' + f.correct + '問正解（' + f.pct + '%）→ <b>' + RANK_LB_[f.got] + '</b>'
+            + (f.rankUp ? '<br>🎉 <b>' + RANK_LB_[f.rankUp] + '</b> になった！' + (f.rankUp >= 5 ? '<br>🎖️ 称号【<b>' + escHtml(u.title) + '</b>】を手に入れた！師範ランキングに載ったよ！' + (r.master ? '<br>👑 4つ全部師範！称号【<b>ことば大師範</b>】！これから毎月' + r.masterMp + 'MPが入って、入門料もいらないよ！' : '') : '') : '')
+            + '</div><button type="button" class="primary-btn" data-dj="back">単元の一覧へ</button>';
+          if (f.rankUp >= 5) loadRank_();
+        }
         render_();
-      }).catch(function () { busy = false; lastFb += '<div class="enemy-quote-banner">通信に失敗しました。</div>'; render_(); });
+      }).catch(function () { busy = false; answered = false; lastFb += '<div class="enemy-quote-banner">通信に失敗しました。もう一度答えてね。</div>'; render_(); });
     }
     panel.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-djv')) { answer_(b.getAttribute('data-djv')); return; }
       if (b.hasAttribute('data-dj-unit')) { unit = b.getAttribute('data-dj-unit'); msg = ''; next_(); return; }
+      if (b.hasAttribute('data-dj-restart')) {
+        var ru = b.getAttribute('data-dj-restart');
+        if (!window.confirm('最初（1番）から挑戦しなおしますか？（今のとちゅうの記録は消えるよ。最高記録と級は消えないよ）')) return;
+        apiPost('dojoRestart', { id: sid_(), unit: ru }).then(function (r) { if (r && r.ok) { apply_(r); unit = ru; msg = ''; next_(); } else window.alert('できませんでした。'); }).catch(function () { window.alert('通信に失敗しました。'); });
+        return;
+      }
       var a = b.getAttribute('data-dj');
       if (a === 'next') next_();
-      else if (a === 'back') { unit = null; cur = null; render_(); }
+      else if (a === 'back') { unit = null; cur = null; lastFb = ''; render_(); }
       else if (a === 'enter') {
-        if (!window.confirm('🥋 今月の入門料 ' + st.fee + 'MP をはらって、ことば道場に入りますか？\n（今月のうちは何問でも修行できるよ。来月になったら、また入門料がいるよ）')) return;
+        if (!window.confirm('🥋 今月の入門料 ' + st.fee + 'MP をはらって、ことば道場に入りますか？\n（今月のうちは何回でも挑戦できるよ。来月になったら、また入門料がいるよ）')) return;
         apiPost('dojoEnter', { id: sid_() }).then(function (r) {
           if (!r || !r.ok) { window.alert(r && r.error === 'insufficient_points' ? 'MPが足りないよ（' + r.need + 'MP必要）。' : '入門できませんでした。'); return; }
-          apply_(r); msg = r.paid ? '🥋 入門した！今月は何問でも修行できるよ。' : ''; render_();
+          apply_(r); msg = r.paid ? '🥋 入門した！今月は何回でも挑戦できるよ。' : ''; render_();
         }).catch(function () { window.alert('通信に失敗しました。'); });
       }
     });
     tg.addEventListener('click', function () {
       if (!panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); return; }
-      panel.removeAttribute('hidden'); render_(); load_();
+      panel.removeAttribute('hidden'); render_(); load_(); loadRank_();
       try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
     });
   })();
