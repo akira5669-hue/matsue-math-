@@ -43,6 +43,8 @@ module.exports = async (req, res) => {
   results.trimTreasureChests = await runSafely_(() => handleTrimTreasureChests());
   // 🔑 マイホームの賃貸：毎月1日に家賃(値段の1/100)を引き落とす。その月にまだ払っていない人だけなので、毎日呼んでも1か月1回(2026-12-27 先生の指示)
   results.myhomeRent = await runSafely_(() => chargeAllRent_());
+  // 🚙日本一周ドライブのレンタカーを自動更新(毎日5MP。足りなければ東京からやり直し)
+  results.driveRental = await runSafely_(() => require('../lib/handlers/drive').chargeDriveRentals_());
 
   if (isFirstOfMonth) {
     const prevMonthKey = previousMonthKeyTokyo(now);
