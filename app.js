@@ -40394,7 +40394,8 @@
   function zkRatio_(a, b) { var g = zkGcd_(a, b); return (a / g) + '：' + (b / g); }
   function zkNum_(v) { return String(Math.round(v * 100) / 100); }
   function zkFrac_(n, d) { return '<span class="zk-frac"><span>' + n + '</span><span>' + d + '</span></span>'; }
-  function zkLine_(p, q, extra) { return '<line x1="' + zkR_(p[0]) + '" y1="' + zkR_(p[1]) + '" x2="' + zkR_(q[0]) + '" y2="' + zkR_(q[1]) + '" stroke="#334155" stroke-width="2"' + (extra || '') + '/>'; }
+  // extraに stroke/stroke-width があるときはそちらを使う(同じ属性が2つあると最初の色になってしまっていた)
+  function zkLine_(p, q, extra) { extra = extra || ''; return '<line x1="' + zkR_(p[0]) + '" y1="' + zkR_(p[1]) + '" x2="' + zkR_(q[0]) + '" y2="' + zkR_(q[1]) + '"' + (/\sstroke=/.test(extra) ? '' : ' stroke="#334155"') + (/stroke-width=/.test(extra) ? '' : ' stroke-width="2"') + extra + '/>'; }
   function zkLabel_(p, t, dx, dy, color) { return '<text x="' + zkR_(p[0] + (dx || 0)) + '" y="' + zkR_(p[1] + (dy || 0)) + '" font-size="14" font-weight="800" fill="' + (color || '#0f172a') + '" text-anchor="middle">' + t + '</text>'; }
   // 数の答えの選択肢(答え＋まちがえやすい数から3つ)。fmtで表示を整える。
   function zkNumChoices_(ans, wrongs, fmt) {
@@ -40862,7 +40863,29 @@
         ['傾き a ＝ （yの増え方）÷（xの増え方）＝ (' + kkNeg_(yb) + ' − ' + kkPar_(ya) + ') ÷ (' + kkNeg_(xb) + ' − ' + kkPar_(xa) + ') ＝ ' + kkNeg_(yb - ya) + ' ÷ ' + (xb - xa) + ' ＝ ' + kkNeg_(m),
           'y ＝ ' + kkTerm_(m, 'x', true) + ' ＋ b に (' + kkNeg_(xa) + ', ' + kkNeg_(ya) + ') を入れる：' + kkNeg_(ya) + ' ＝ ' + kkNeg_(m * xa) + ' ＋ b　だから b ＝ ' + kkNeg_(bb), 'だから ' + right], right);
     }
-    return { title: '🏫③ 関数', text: text, figure: '', choices: kkChoices_(right, wrongs, extra), explain: explain };
+    var ffig = '', FW = 270, FH = 200, FOX = 135;
+    if (kind === 0) {
+      var lim0 = Math.max(Math.abs(p), 1) + 1, sx0 = 110 / lim0, up0 = nn > 0, FOY = up0 ? 176 : 24, k0 = 140 / (lim0 * lim0);
+      var P0 = [FOX + p * sx0, FOY - (up0 ? 1 : -1) * k0 * p * p];
+      ffig = kkAxes_(FOX, FOY, FW, FH) + kkParab_(FOX, FOY, sx0, up0, lim0, k0) + kkDot_(P0) + zkLabel_([P0[0] + (p < 0 ? 30 : -30), P0[1] + (up0 ? 4 : 14)], '(' + kkNeg_(p) + ', ' + kkNeg_(q) + ')', 0, 0, '#dc2626') + zkLabel_([FOX + (p < 0 ? 70 : -70), up0 ? 40 : 170], 'y ＝ ax²', 0, 0, '#2563eb');
+    } else if (kind === 1) {
+      var lim1 = Math.max(Math.abs(x1), Math.abs(x2), 1) + 1, sx1 = 110 / lim1, up1 = a > 0, FOY1 = up1 ? 176 : 24, k1 = 140 / (lim1 * lim1);
+      var Y = function (t) { return FOY1 - (up1 ? 1 : -1) * k1 * t * t; };
+      var P1 = [FOX + x1 * sx1, Y(x1)], P2 = [FOX + x2 * sx1, Y(x2)];
+      ffig = kkAxes_(FOX, FOY1, FW, FH) + kkParab_(FOX, FOY1, sx1, up1, lim1, k1) + zkLine_(P1, P2, ' stroke="#dc2626" stroke-dasharray="5 4"') + kkDot_(P1) + kkDot_(P2)
+        + zkLine_([P1[0], P1[1]], [P1[0], FOY1], ' stroke="#94a3b8" stroke-dasharray="3 3"') + zkLine_([P2[0], P2[1]], [P2[0], FOY1], ' stroke="#94a3b8" stroke-dasharray="3 3"')
+        + zkLabel_([P1[0], FOY1 + (up1 ? 16 : -6)], kkNeg_(x1), 0, 0, '#dc2626') + zkLabel_([P2[0], FOY1 + (up1 ? 16 : -6)], kkNeg_(x2), 0, 0, '#dc2626') + zkLabel_([FOX + 70, up1 ? 40 : 170], fn.replace('<sup>2</sup>', '²'), 0, 0, '#2563eb');
+    } else {
+      // 原点と2点が入るように、x・yの範囲を決めて枠いっぱいに描く
+      var gx0 = Math.min(xa, 0) - 1, gx1 = Math.max(xb, 0) + 1, gy0 = Math.min(ya, yb, 0) - 1, gy1 = Math.max(ya, yb, 0) + 1;
+      var Q = function (x, y) { return [24 + (x - gx0) / (gx1 - gx0) * 222, 184 - (y - gy0) / (gy1 - gy0) * 168]; };
+      var O2 = Q(0, 0), A2 = Q(xa, ya), B2 = Q(xb, yb), ext = Math.min(1, 0.9 / Math.max(1, Math.abs(m)));
+      var E1 = Q(xa - ext, ya - m * ext), E2 = Q(xb + ext, yb + m * ext);
+      ffig = kkAxes_(O2[0], O2[1], FW, FH) + zkLine_(E1, E2, ' stroke="#2563eb" stroke-width="2.5"') + kkDot_(A2) + kkDot_(B2)
+        + zkLabel_([Math.max(36, A2[0] - 22), A2[1] + (m > 0 ? 18 : -10)], '(' + kkNeg_(xa) + ', ' + kkNeg_(ya) + ')', 0, 0, '#dc2626') + zkLabel_([Math.min(234, B2[0] + 22), B2[1] + (m > 0 ? -10 : 18)], '(' + kkNeg_(xb) + ', ' + kkNeg_(yb) + ')', 0, 0, '#dc2626');
+    }
+    ffig = zkSvg_(FW, FH, ffig, 'zukei-svg') + ZK_NOT_EXACT_;
+    return { title: '🏫③ 関数', text: text, figure: ffig, choices: kkChoices_(right, wrongs, extra), explain: explain };
   }
 
   // ---- 🏫④ 円周角 ----
@@ -40995,7 +41018,16 @@
     var right = kkFrac_(n, d);
     var wrongs = [kkFrac_(d - n, d), kkFrac_(n + 1, d), n > 1 ? kkFrac_(n - 1, d) : '', kkFrac_(n, d * 2), kkFrac_(1, n + 1)];
     explain = zkEx_('確率 ＝ （そうなる場合の数）÷（全部の場合の数）。', steps, right);
-    return { title: '🏫⑥ 確率', text: text, figure: '', choices: kkChoices_(right, wrongs.filter(function (w) { return w !== '1' && w !== '0'; }), function (i) { return kkFrac_(n, d + i); }), explain: explain };
+    var pfig = '';
+    if (kind === 0 || kind === 1) pfig = kkFigBox_('<span style="font-size:2em">🎲</span><small>大</small>　<span style="font-size:1.6em">🎲</span><small>小</small>');
+    else if (kind === 2) {
+      var bag = '<path d="M60,40 Q40,40 36,70 L30,150 Q30,172 60,172 L160,172 Q190,172 190,150 L184,70 Q180,40 160,40 Z" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/><path d="M70,40 Q110,20 150,40" fill="none" stroke="#92400e" stroke-width="3"/>';
+      var balls = []; for (var bi = 0; bi < r; bi++) balls.push('#dc2626'); for (var bj = 0; bj < w; bj++) balls.push('#fff');
+      balls.forEach(function (col, k) { var cx2 = 62 + (k % 4) * 32, cy2 = 86 + Math.floor(k / 4) * 36; bag += '<circle cx="' + cx2 + '" cy="' + cy2 + '" r="13" fill="' + col + '" stroke="#334155" stroke-width="2"/>'; });
+      bag += zkLabel_([110, 194], '赤 ' + r + '個・白 ' + w + '個', 0, 0, '#334155');
+      pfig = zkSvg_(220, 200, bag, 'zukei-svg');
+    } else pfig = kkFigBox_('<span style="font-size:1.8em">🪙🪙🪙</span><br><small>表か裏</small>');
+    return { title: '🏫⑥ 確率', text: text, figure: pfig, choices: kkChoices_(right, wrongs.filter(function (w) { return w !== '1' && w !== '0'; }), function (i) { return kkFrac_(n, d + i); }), explain: explain };
   }
 
   // ===== 🏫 高校受験問題！数学 🔥標準編(2026-11-07〜) =====
@@ -41061,6 +41093,20 @@
   }
 
   // ---- 🔥② 方程式の文章題 ----
+  // 🏫高校受験問題の図(2027-01-02 先生の指示「図も入れて」)。図は形を分かりやすくするためのもので、長さは正確ではない。
+  function kkFigBox_(html) { return '<div style="text-align:center;margin:4px auto 8px;font-weight:800;line-height:1.7">' + html + '</div>'; }
+  function kkEmo_(e, k) { var t = ''; for (var i = 0; i < k; i++) t += e; return t; }
+  // 座標軸(原点 O=(ox,oy))
+  function kkAxes_(ox, oy, w, h) {
+    return zkLine_([10, oy], [w - 10, oy], ' stroke="#94a3b8"') + zkLine_([ox, h - 8], [ox, 8], ' stroke="#94a3b8"')
+      + zkLabel_([w - 14, oy - 6], 'x', 0, 0, '#64748b') + zkLabel_([ox + 10, 18], 'y', 0, 0, '#64748b') + zkLabel_([ox - 10, oy + 16], 'O', 0, 0, '#64748b');
+  }
+  // y ＝ ax² の形(上に開く/下に開く)。xは -lim〜lim を幅いっぱいに、頂点は原点。
+  function kkParab_(ox, oy, sx, up, lim, k) {
+    var pts = []; for (var t = -lim; t <= lim + 1e-9; t += lim / 20) pts.push(zkR_(ox + t * sx) + ',' + zkR_(oy - (up ? 1 : -1) * k * t * t));
+    return '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2563eb" stroke-width="2.5"/>';
+  }
+  function kkDot_(p, col) { return '<circle cx="' + zkR_(p[0]) + '" cy="' + zkR_(p[1]) + '" r="4" fill="' + (col || '#dc2626') + '"/>'; }
   function kkMakeWordQ_() {
     var kind = randInt(0, 3), text, right, wrongs, explain, extra, ans, unit;
     if (kind === 0) {
@@ -41103,7 +41149,36 @@
           '解くと x ＝ ' + bo + '、y ＝ ' + gi + '（去年の男子 ' + bo + ' 人）', '今年の男子は ' + bo + ' × ' + zkFrac_(100 + up, 100) + ' ＝ ' + nb + ' 人'], nb + '人');
     }
     right = zkNum_(ans) + unit;
-    return { title: '🔥② 方程式の文章題', text: text, figure: '', choices: kkChoices_(right, wrongs.filter(function (v) { return v > 0; }).map(function (v) { return zkNum_(v) + unit; }), function (i) { return zkNum_(ans + i * (unit === '円' ? 10 : 1)) + unit; }), explain: explain };
+    var fig = '';
+    if (kind === 0) {
+      fig = kkFigBox_('<span style="font-size:1.35em">' + kkEmo_('🍎', a1) + ' ' + kkEmo_('🍊', b1) + '</span> → ' + t1 + '円<br><span style="font-size:1.35em">' + kkEmo_('🍎', a2) + ' ' + kkEmo_('🍊', b2) + '</span> → ' + t2 + '円<br><small>🍎1個 ＝ ？円</small>');
+    } else if (kind === 1) {
+      var L0 = [24, 70], L1 = [246, 70], M = [24 + 222 * 0.45, 70];
+      fig = zkSvg_(270, 130, '<line x1="' + L0[0] + '" y1="70" x2="' + M[0] + '" y2="70" stroke="#16a34a" stroke-width="5"/><line x1="' + M[0] + '" y1="70" x2="' + L1[0] + '" y2="70" stroke="#dc2626" stroke-width="5"/>'
+        + kkDot_(L0, '#0f172a') + kkDot_(M, '#0f172a') + kkDot_(L1, '#0f172a') + zkLabel_([L0[0] + 4, 52], '🏠家') + zkLabel_([L1[0] - 6, 52], '🌳公園')
+        + zkLabel_([(L0[0] + M[0]) / 2, 40], '🚶時速4km', 0, 0, '#16a34a') + zkLabel_([(M[0] + L1[0]) / 2, 40], '🏃時速12km', 0, 0, '#dc2626')
+        + zkLabel_([(L0[0] + M[0]) / 2, 94], '歩いた道のり ？km', 0, 0, '#16a34a') + zkLabel_([135, 122], '全部で ' + tot + 'km・' + (min >= 60 ? Math.floor(min / 60) + '時間' : '') + (min % 60 ? (min % 60) + '分' : ''), 0, 0, '#334155'), 'zukei-svg');
+    } else if (kind === 2) {
+      var X0 = 14, Y0 = 18, S = 150, C = 30, dash = ' stroke="#64748b" stroke-dasharray="5 4"';
+      var b2 = '<rect x="' + X0 + '" y="' + Y0 + '" width="' + S + '" height="' + S + '" fill="#fef9c3" stroke="#334155" stroke-width="2"/>';
+      [[X0, Y0], [X0 + S - C, Y0], [X0, Y0 + S - C], [X0 + S - C, Y0 + S - C]].forEach(function (p) { b2 += '<rect x="' + p[0] + '" y="' + p[1] + '" width="' + C + '" height="' + C + '" fill="#e2e8f0" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>'; });
+      b2 += zkLine_([X0 + C, Y0 + C], [X0 + S - C, Y0 + C], dash) + zkLine_([X0 + C, Y0 + S - C], [X0 + S - C, Y0 + S - C], dash) + zkLine_([X0 + C, Y0 + C], [X0 + C, Y0 + S - C], dash) + zkLine_([X0 + S - C, Y0 + C], [X0 + S - C, Y0 + S - C], dash);
+      b2 += zkLabel_([X0 + C / 2, Y0 + C / 2 + 5], cut, 0, 0, '#dc2626') + zkLabel_([X0 + S / 2, Y0 + S + 18], 'もとの1辺 ？cm') + zkLabel_([X0 + C / 2, Y0 - 4], cut + 'cm', 0, 0, '#dc2626');
+      // できた箱(ふたなし)
+      var bx = 196, by = 96, bw = 56, bd = 22, bh = 30;
+      b2 += '<polygon points="' + bx + ',' + by + ' ' + (bx + bw) + ',' + by + ' ' + (bx + bw) + ',' + (by + bh) + ' ' + bx + ',' + (by + bh) + '" fill="#fde68a" stroke="#334155" stroke-width="2"/>'
+        + '<polygon points="' + bx + ',' + by + ' ' + (bx + bd) + ',' + (by - bd) + ' ' + (bx + bw + bd) + ',' + (by - bd) + ' ' + (bx + bw) + ',' + by + '" fill="#fff" stroke="#334155" stroke-width="2"/>'
+        + '<polygon points="' + (bx + bw) + ',' + by + ' ' + (bx + bw + bd) + ',' + (by - bd) + ' ' + (bx + bw + bd) + ',' + (by - bd + bh) + ' ' + (bx + bw) + ',' + (by + bh) + '" fill="#fcd34d" stroke="#334155" stroke-width="2"/>'
+        + zkLabel_([bx + bw / 2 + 8, by + bh + 22], '容積 ' + V + 'cm³') + zkLabel_([bx - 14, by + bh / 2 + 5], cut, 0, 0, '#dc2626') + zkLabel_([172, 110], '→', 0, 0, '#334155');
+      fig = zkSvg_(270, 196, b2, 'zukei-svg');
+    } else {
+      var td = 'style="border:1px solid #cbd5e1;padding:4px 8px"';
+      fig = '<table style="border-collapse:collapse;margin:4px auto 8px;font-weight:700;text-align:center"><tr><td ' + td + '></td><td ' + td + '>👦男子</td><td ' + td + '>👧女子</td><td ' + td + '>合計</td></tr>'
+        + '<tr><td ' + td + '>去年</td><td ' + td + '>？人</td><td ' + td + '>？人</td><td ' + td + '>' + (bo + gi) + '人</td></tr>'
+        + '<tr><td ' + td + '>今年</td><td ' + td + ' style="color:#dc2626">' + up + '%増</td><td ' + td + ' style="color:#2563eb">' + dw + '%減</td><td ' + td + '>' + Math.abs(chg) + '人' + (chg > 0 ? '増' : '減') + '</td></tr></table>';
+    }
+    if (fig.indexOf('<svg') === 0) fig += ZK_NOT_EXACT_;
+    return { title: '🔥② 方程式の文章題', text: text, figure: fig, choices: kkChoices_(right, wrongs.filter(function (v) { return v > 0; }).map(function (v) { return zkNum_(v) + unit; }), function (i) { return zkNum_(ans + i * (unit === '円' ? 10 : 1)) + unit; }), explain: explain };
   }
 
   // ---- 🔥③ 空間図形と三平方 ----
@@ -41282,7 +41357,18 @@
     }
     var right = kkFrac_(n, d);
     var wrongs = [kkFrac_(d - n, d), kkFrac_(n + 1, d), n > 1 ? kkFrac_(n - 1, d) : '', kkFrac_(n, d / 2 > n ? d / 2 : d * 2), kkFrac_(n + 2, d)];
-    return { title: '🔥⑥ 確率の応用', text: text, figure: '', choices: kkChoices_(right, wrongs.filter(function (w) { return w !== '1' && w !== '0'; }), function (i) { return kkFrac_(n, d + i); }), explain: zkEx_('確率 ＝ （そうなる場合の数）÷（全部の場合の数）。もれなく、重なりなく数えよう。', steps, right) };
+    var qfig = '';
+    if (kind === 0) {
+      var cd = ''; for (var ci2 = 1; ci2 <= cn; ci2++) cd += '<span style="display:inline-block;width:34px;height:46px;line-height:46px;margin:2px;border:2px solid #334155;border-radius:6px;background:#fff;font-size:1.2em">' + ci2 + '</span>';
+      qfig = kkFigBox_(cd + '<br><small>1枚目 → 十の位、2枚目 → 一の位</small>');
+    } else if (kind === 1) {
+      var pc = [110, 100], pr = 70, pv = names.map(function (nm, k) { var t = -Math.PI / 2 - (nv === 4 ? Math.PI / 4 : 0) + k * 2 * Math.PI / nv; return [pc[0] + pr * Math.cos(t), pc[1] + pr * Math.sin(t)]; });
+      var pb = '<polygon points="' + pv.map(function (p) { return zkR_(p[0]) + ',' + zkR_(p[1]); }).join(' ') + '" fill="#f8fafc" stroke="#334155" stroke-width="2"/>';
+      pv.forEach(function (p, k) { var dx = p[0] - pc[0], dy = p[1] - pc[1], l = Math.sqrt(dx * dx + dy * dy) || 1; pb += kkDot_(p, k === 0 ? '#dc2626' : '#0f172a') + zkLabel_([p[0] + dx / l * 16, p[1] + dy / l * 16 + 5], names[k] + (k === 0 ? '(P)' : ''), 0, 0, k === 0 ? '#dc2626' : (k === tgt ? '#2563eb' : '#0f172a')); });
+      pb += zkLabel_([pc[0], pc[1] + 5], '🎲🎲', 0, 0);
+      qfig = zkSvg_(220, 200, pb, 'zukei-svg');
+    } else qfig = kkFigBox_('<span style="font-size:2em">🎲</span><small>大 → a</small>　<span style="font-size:1.6em">🎲</span><small>小 → b</small>');
+    return { title: '🔥⑥ 確率の応用', text: text, figure: qfig, choices: kkChoices_(right, wrongs.filter(function (w) { return w !== '1' && w !== '0'; }), function (i) { return kkFrac_(n, d + i); }), explain: zkEx_('確率 ＝ （そうなる場合の数）÷（全部の場合の数）。もれなく、重なりなく数えよう。', steps, right) };
   }
 
   // 出題する問題の種類は、チェック☑️で選べる(平面図形・空間図形ごとにまとめてON/OFFもできる)。
