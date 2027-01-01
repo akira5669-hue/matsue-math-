@@ -53,5 +53,8 @@ module.exports = async (req, res) => {
     results.readingHallOfFame = await runSafely_(() => handleSnapshotReadingHallOfFame({ monthKey: prevMonthKey }));
   }
 
+  // 🎓 2027-03-01：全員の学年を1つ上げる(1回だけ。中3→表示は高1)。月の配布(学年で分ける)のあとに行う。
+  results.gradePromotion = await runSafely_(() => require('../lib/gradeLabel').promoteGradesIfDue());
+
   res.status(200).json({ ok: true, now: now.toISOString(), yesterdayDateKey, isFirstOfMonth, results });
 };

@@ -292,6 +292,7 @@ function parseBody(req) {
 }
 
 module.exports = async (req, res) => {
+  try { await require('../lib/gradeLabel').refreshGradeLabels(); } catch (eGL) { /* 表示だけなので失敗しても続ける */ }
   if (req.method !== 'POST') {
     res.status(405).json({ ok: false, error: 'method_not_allowed' });
     return;

@@ -3138,8 +3138,8 @@
     { id: 'examCircleSim3', label: '🎓高校入試：円と相似（中3）', gen: exFig_(genExamCircleSim3), defaultOff: true, addedDate: '2026-12-28' },
     { id: 'examPythSpace3', label: '🎓高校入試：三平方の定理・空間図形（中3）', gen: exFig_(genExamPythSpace3), defaultOff: true, addedDate: '2026-12-28' },
     // √タイムアタックの練習用(2026-12-21 先生の指示：タイムをはからず、ふつうの問題として練習。まずは00001だけ)
-    { id: 'sqtSquarePrac3', label: '√練習：2乗（1²〜20²）（中3）', gen: genSqtSquarePrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
-    { id: 'sqtRootPrac3', label: '√練習：ルートを簡単に（√1〜√64）（中3）', gen: genSqtRootPrac3, defaultOff: true, adminOnly: true, addedDate: '2026-12-21' },
+    { id: 'sqtSquarePrac3', label: '√練習：2乗（1²〜20²）（中3）', gen: genSqtSquarePrac3, defaultOff: true, adminOnly: todayKey() < '2027-03-01', addedDate: '2027-03-01' },
+    { id: 'sqtRootPrac3', label: '√練習：ルートを簡単に（√1〜√64）（中3）', gen: genSqtRootPrac3, defaultOff: true, adminOnly: todayKey() < '2027-03-01', addedDate: '2027-03-01' },
   ];
   // adminOnly の算数・数学の単元(プレビュー中)は、00001以外では最初から取りのぞく(出題範囲・ミッション・ボス戦などどこにも出ない)。2026-12-21
   for (let i_ = CATEGORIES.length - 1; i_ >= 0; i_--) { if (CATEGORIES[i_].adminOnly && !isAdminSession_()) CATEGORIES.splice(i_, 1); }
@@ -45727,6 +45727,14 @@
           renderForceBlockedGate_();
           checkUsaLadyGiftConversion_();
           try { finishWorldBossIfZero_(); } catch (e) { }
+          // 🎓 3月1日の進級などで学年が変わったら、新しい学年にして出題範囲もその学年のふつうの設定にし、読みこみ直す(2027-01-01)
+          if (existingSession.grade && res.grade && res.grade !== existingSession.grade && existingSession.id !== '00001') {
+            existingSession.grade = res.grade;
+            saveSession(existingSession);
+            try { state.enabled = new Set(defaultEnabledIds(res.grade)); saveGameState(state); } catch (eG) { }
+            setTimeout(function () { location.reload(); }, 300);
+            return;
+          }
           if (!existingSession.grade && res.grade) {
             existingSession.grade = res.grade;
             saveSession(existingSession);
