@@ -43421,7 +43421,7 @@
         h += '<p class="test-photo-hint">車はどれでも進み方は同じ（見た目だけのちがい）。🏍️バイクだけは問題が2倍だよ。買った車はずっと使えて、🏠マイホームに飾れるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
         prog.carList.forEach(function (c) {
           var have = prog.cars.indexOf(c.id) !== -1;
-          h += '<div class="mh-town"><div>' + (DRIVE_CAR_IMG_[c.id] ? '<img class="drv-car-img" src="images/car_' + c.id + '.png?v=4" alt="" loading="lazy"><br>' : '<span class="drv-car-big">' + driveCarIconHtml_(c.id) + '</span> ') + '<b>' + escHtml(c.name) + '</b><br><b class="mh-price">' + c.mp + 'MP</b></div><div class="mh-buy"><button type="button" class="ghost-btn" data-drv-buy="' + c.id + '"' + (have ? ' disabled' : '') + '>' + (have ? '持っている' : '買う') + '</button></div></div>';
+          h += '<div class="mh-town"><div>' + (DRIVE_CAR_IMG_[c.id] ? '<img class="drv-car-img" src="images/car_' + c.id + '.png?v=5" alt="" loading="lazy"><br>' : '<span class="drv-car-big">' + driveCarIconHtml_(c.id) + '</span> ') + '<b>' + escHtml(c.name) + '</b><br><b class="mh-price">' + c.mp + 'MP</b></div><div class="mh-buy"><button type="button" class="ghost-btn" data-drv-buy="' + c.id + '"' + (have ? ' disabled' : '') + '>' + (have ? '持っている' : '買う') + '</button></div></div>';
         });
         h += '</div>';
       }
