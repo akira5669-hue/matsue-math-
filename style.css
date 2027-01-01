@@ -3413,3 +3413,7 @@ body.xmas-nosnow .xmas-snow { display: none; }
 .drv-car { display: inline-block; }
 .drv-car-big { font-size: 1.6em; }
 .drv-car-img { width: 100%; max-width: 220px; height: auto; display: block; margin: 0 auto 4px; border-radius: 8px; }
+
+/* 🥋ことば道場のふりがな(2027-01-01) */
+#dojoPanel ruby rt { font-size: 0.55em; font-weight: normal; letter-spacing: 0; }
+#dojoPanel .dj-choice { line-height: 1.5; }
