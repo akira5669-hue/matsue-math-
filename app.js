@@ -24782,6 +24782,7 @@
     try { renderChestCapBanner_(); } catch (eCcb) { }
     try { renderDojoMasterBanner_(); } catch (eDmb) { }
     try { renderDojoOpenBanner_(); } catch (eDob) { }
+    try { renderSciExamOpenBanner_(); } catch (eSxb) { }
     try { sqtRefresh_(true); } catch (eSqt) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
@@ -27276,6 +27277,16 @@
     if (p && p.hidden && tg) tg.click();
   });
   // 🥋 ことば道場の公開の告知(2027-01-01 先生の指示。1/14まで)
+  // 🎓理科 高校入試問題の公開告知(2027-01-02 6:00〜1/15)
+  function renderSciExamOpenBanner_() {
+    var b = document.getElementById('sciExamOpenBanner');
+    if (!b) return;
+    if (!sciExamOpen_() || todayKey() > '2027-01-15') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('sciExamOpenBannerText');
+    if (t) t.textContent = '📢【NEW】🎓「理科 高校入試問題」がスタート！基本300問・標準200問・応用101問を、1番から順番に全部解こう（正解でHP+1、まちがえるとHP-10）。'
+      + '3つとも正答率80%以上で、日本一周ドライブの車🚘「ベンシ」が手に入る！そのあと現れるボス🧧「お年ダーマ」に20問連続正解すると、⛩️【合格のお守り】とお年玉1000MP！（上のメニューの「🎓理科 高校入試問題」から）';
+  }
   function renderDojoOpenBanner_() {
     var b = document.getElementById('dojoOpenBanner');
     if (!b) return;
@@ -35828,7 +35839,7 @@
 
   // 🆕 上のメニューの「NEW」は、始まってから NEW_BADGE_DAYS_ 日だけ出す(バグ報告#310 2026-12-30)。
   // ここにないボタンは古いので NEW を出さない。「準備中」の表示と、4コマ漫画(新しい話を見るまで NEW)はそのまま。
-  var MENU_NEW_SINCE_ = { dojoToggle: '2027-01-01', lifeToggle: '2027-03-01', chemEqToggle: '2026-12-31', driveToggle: '2027-02-01', ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
+  var MENU_NEW_SINCE_ = { sciExamToggle: '2027-01-02', dojoToggle: '2027-01-01', lifeToggle: '2027-03-01', chemEqToggle: '2026-12-31', driveToggle: '2027-02-01', ondokuToggle: '2026-12-28', myhomeToggle: '2026-12-27', shikokuToggle: '2026-12-26', teamBossToggle: '2026-12-26', todayMpToggle: '2026-12-25' };
   function updateMenuNewBadges_() {
     // 🇺🇸アメリカ横断ランキングは、横断が終わったら生徒には出さない(バグ報告#312 2026-12-30。先生00001には出す。横断のしくみは来年用にのこす)
     var usaTab = document.getElementById('rankingTabUsa'); if (usaTab) usaTab.hidden = !isAdminSession_() && todayKey() > USA_CROSSING_END_;
@@ -42955,10 +42966,11 @@
   // ・問題は自分の学年の算数・数学・理科(8割)と、漢字・地理・歴史・公民・ことわざ(2割。drive-quiz-data.js)。
   // ・MPはふえない。正解でHP+1、不正解でHP-1。車を買う(見た目だけのちがい)か、レンタカー(1日5MP・とちゅうで返せる)。
   // ・1周すると🎫宇宙旅行のチケット(3月からの太陽系ステージに無料で進める)。チケットがない人は、なんでも屋で1000MP(3月1日から)。
-  // 🎓 理科 高校入試問題(メニューの項目。2026-12-31 先生の指示。今は00001だけ。生徒に出すときは SCI_EXAM_OPEN_ を true に(lib/handlers/sciExam.js も))
+  // 🎓 理科 高校入試問題(メニューの項目。2026-12-31 先生の指示。2027-01-02 6:00から全員に公開。SCI_EXAM_OPEN_AT_ (lib/handlers/sciExam.js も))
   // 基本300問(sci-exam-data-k1/k2.js)・標準200問・応用100問。HPの増減なし。基本5連続/標準3連続/応用1問正解で1MP、1日5MPまで(サーバー)。
-  var SCI_EXAM_OPEN_ = false;
-  function sciExamOpen_() { return SCI_EXAM_OPEN_ || isAdminSession_(); }
+  // 2027-01-02 6:00から全員に公開(先生の指示)
+  var SCI_EXAM_OPEN_AT_ = Date.parse('2027-01-02T06:00:00+09:00');
+  function sciExamOpen_() { return Date.now() >= SCI_EXAM_OPEN_AT_ || isAdminSession_(); }
   (function () {
     var tg = document.getElementById('sciExamToggle'), panel = document.getElementById('sciExamPanel');
     if (!tg || !panel) return;
@@ -43405,7 +43417,7 @@
         h += '<p class="test-photo-hint">車はどれでも進み方は同じ（見た目だけのちがい）。買った車はずっと使えて、🏠マイホームに飾れるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
         prog.carList.forEach(function (c) {
           var have = prog.cars.indexOf(c.id) !== -1;
-          h += '<div class="mh-town"><div>' + (DRIVE_CAR_IMG_[c.id] ? '<img class="drv-car-img" src="images/car_' + c.id + '.png" alt="" loading="lazy"><br>' : '<span class="drv-car-big">' + driveCarIconHtml_(c.id) + '</span> ') + '<b>' + escHtml(c.name) + '</b><br><b class="mh-price">' + c.mp + 'MP</b></div><div class="mh-buy"><button type="button" class="ghost-btn" data-drv-buy="' + c.id + '"' + (have ? ' disabled' : '') + '>' + (have ? '持っている' : '買う') + '</button></div></div>';
+          h += '<div class="mh-town"><div>' + (DRIVE_CAR_IMG_[c.id] ? '<img class="drv-car-img" src="images/car_' + c.id + '.png?v=2" alt="" loading="lazy"><br>' : '<span class="drv-car-big">' + driveCarIconHtml_(c.id) + '</span> ') + '<b>' + escHtml(c.name) + '</b><br><b class="mh-price">' + c.mp + 'MP</b></div><div class="mh-buy"><button type="button" class="ghost-btn" data-drv-buy="' + c.id + '"' + (have ? ' disabled' : '') + '>' + (have ? '持っている' : '買う') + '</button></div></div>';
         });
         h += '</div>';
       }
