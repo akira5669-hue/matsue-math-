@@ -24753,6 +24753,9 @@
       btn.addEventListener('click', () => handleAnswer(btn, choiceStr));
       els.choices.appendChild(btn);
     });
+    // 敵のHP(3問/5問/10問)は今の問題の種類で決まるので、問題が変わったら表示もすぐ直す
+    // (文章題のあと計算問題に変わっても3/3のまま→正解すると9/10になっていた。熊崎さんの報告 2027-01-01)
+    try { updateGameHud(); } catch (eNqHud) { }
   }
 
   function updateGameHud() {
