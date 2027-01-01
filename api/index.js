@@ -44,7 +44,7 @@ const { handleSciRareToday, handleSciRareDefeat } = require('../lib/handlers/sci
 const { handleDojoStatus, handleDojoEnter, handleDojoAnswer, handleDojoRestart, handleDojoRanking, handleDojoQuit, handleDojoRecentMasters } = require('../lib/handlers/dojo');
 const { handleChemEqStatus, handleChemEqReward } = require('../lib/handlers/chemEq');
 const { handleSciExamStatus, handleSciExamReward } = require('../lib/handlers/sciExam');
-const { handleDriveStatus, handleDriveBuyCar, handleDriveUseCar, handleDriveReturn, handleDriveAnswer, handleBuySpaceTicket, handleDriveAdmin } = require('../lib/handlers/drive');
+const { handleDriveClaimMasterCar, handleDriveStatus, handleDriveBuyCar, handleDriveUseCar, handleDriveReturn, handleDriveAnswer, handleBuySpaceTicket, handleDriveAdmin } = require('../lib/handlers/drive');
 const { handleMyhomeRentCancel, handleMyhomeVillaBuy, handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown, handleMyhomeTadaima, handleMyhomeFurniture, handleMyhomeRanking, handleMyhomeGreet } = require('../lib/handlers/myhome');
 const { handleShatekiStatus, handleShatekiStart, handleShatekiShot } = require('../lib/handlers/shateki');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
@@ -183,6 +183,7 @@ const ACTIONS = {
   sciRareToday: handleSciRareToday,
   sciRareDefeat: handleSciRareDefeat,
   driveStatus: handleDriveStatus,
+  driveClaimMasterCar: handleDriveClaimMasterCar,
   driveBuyCar: handleDriveBuyCar,
   driveUseCar: handleDriveUseCar,
   driveReturn: handleDriveReturn,

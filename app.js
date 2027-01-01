@@ -43314,6 +43314,10 @@
       if (prog.car === 'bicycle') h += '<p class="test-photo-hint">🚲 自転車は無料だけど、問題は倍！ ふつうの市区町村は2問正解、県庁所在地は10問連続正解で次へ進むよ。</p>';
       prog.cars.forEach(function (c) { if (c !== prog.car) h += '<button type="button" class="ghost-btn" data-drv-use="' + c + '">' + carLabel_(c) + ' に乗る</button>'; });
       h += '<button type="button" class="ghost-btn" data-drv="shop">' + (showShop ? '🔼 車屋さんをとじる' : '🏪 車屋さん（車を買う）') + '</button></div>';
+      if (prog.grandMaster && !prog.masterCar) {
+        h += '<div class="item-gain-banner">👑 ことば大師範のごほうび！ オッサン・トヨク・ホンタから、好きな車を1台<b>無料</b>でもらえるよ（1回だけ）。<div class="mh-buy">'
+          + (prog.masterCarChoices || []).map(function (c) { return prog.cars.indexOf(c) !== -1 ? '' : '<button type="button" class="primary-btn" data-drv-master="' + c + '">' + carLabel_(c) + ' をもらう</button>'; }).join('') + '</div></div>';
+      }
       if (showShop) {
         h += '<p class="test-photo-hint">車はどれでも進み方は同じ（見た目だけのちがい）。買った車はずっと使えて、🏠マイホームに飾れるよ。今のMP：<b>' + (Number(state.points) || 0) + 'MP</b></p><div class="mh-towns">';
         prog.carList.forEach(function (c) {
@@ -43420,6 +43424,12 @@
       if (a === 'return') { if (!window.confirm('🔑 レンタカーを返しますか？\n進み具合はそのままのこるよ。今日はらったMPはもどらないけど、今日のうちならまた無料で借りられるよ。')) return; post_('driveReturn', {}, function () { msg = '🔑 レンタカーを返したよ。また走りたくなったら借りてね。'; cur = null; }); return; }
       if (a === 'shop') { showShop = !showShop; render_(); return; }
       if (b.hasAttribute('data-drv-use')) { var cu = b.getAttribute('data-drv-use'); post_('driveUseCar', { car: cu }, function () { msg = carLabel_(cu) + ' に乗りかえたよ！'; }); return; }
+      if (b.hasAttribute('data-drv-master')) {
+        var mc = b.getAttribute('data-drv-master');
+        if (!window.confirm('👑 ことば大師範のごほうびで、' + (DRIVE_CAR_NAMES_[mc] || mc) + 'を無料でもらいますか？\n（もらえるのは1台だけ。ほかの2台は、あとでえらびなおせないよ）')) return;
+        post_('driveClaimMasterCar', { car: mc }, function () { msg = '👑 ' + carLabel_(mc) + ' をもらった！この車で日本一周に出発しよう！'; try { playSfx_('correct'); } catch (e) { } });
+        return;
+      }
       if (b.hasAttribute('data-drv-buy')) {
         var cb = prog.carList.find(function (x) { return x.id === b.getAttribute('data-drv-buy'); }); if (!cb) return;
         if (cb.mp > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + cb.mp + 'MP必要）。'); return; }
