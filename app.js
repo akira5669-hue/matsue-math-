@@ -24775,6 +24775,7 @@
     try { renderOndokuOpenBanner_(); } catch (eOdB) { }
     try { renderMpCap1226Banner_(); } catch (eMc) { }
     try { renderChestCapBanner_(); } catch (eCcb) { }
+    try { renderDojoMasterBanner_(); } catch (eDmb) { }
     try { sqtRefresh_(true); } catch (eSqt) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
@@ -27202,6 +27203,23 @@
   // 日付・ボスの数字は lib/handlers/teamBoss.js の TB_START_・TB_TIERS_ と揃えること。
   // 🔒黒帯・500問以上の単元はMP・HPなしの告知(2026-12-06〜2027-01-31。12/20からは「始まりました」)
   // 📦 宝箱は15個まで(2027-01-01〜)の告知(2026-12-17 先生の指示)
+  // 🎖️ ことば道場で師範になった人を、上の告知に1週間のせる(ニックネームと学年だけ。本名は出さない。2027-01-01 先生の指示)
+  var dojoMasterNews_ = null, dojoMasterNewsAt_ = 0;
+  function renderDojoMasterBanner_() {
+    var b = document.getElementById('dojoMasterBanner');
+    if (!b) return;
+    var paint = function () {
+      var list = dojoMasterNews_ || [];
+      b.hidden = !list.length;
+      if (!list.length) return;
+      var t = document.getElementById('dojoMasterBannerText');
+      if (t) t.textContent = '🎖️【ことば道場】師範が誕生！　' + list.map(function (e) { return e.nickname + '（' + e.grade + '）が' + e.icon + '【' + e.title + '】'; }).join('、') + 'になりました！おめでとう！';
+    };
+    paint();
+    if (Date.now() - dojoMasterNewsAt_ < 30 * 60 * 1000) return;
+    dojoMasterNewsAt_ = Date.now();
+    apiPost('dojoRecentMasters', {}).then(function (r) { if (r && r.ok) { dojoMasterNews_ = r.list || []; paint(); } }).catch(function () { });
+  }
   function renderChestCapBanner_() {
     var b = document.getElementById('chestCapBanner');
     if (!b) return;
@@ -43117,8 +43135,9 @@
       var h = msg ? '<div class="item-gain-banner">' + msg + '</div>' : '';
       if (st.titles && st.titles.length) h += '<p class="survey-label">🎖️ あなたの称号：' + st.titles.map(function (t) { return '【' + escHtml(t) + '】'; }).join(' ') + '</p>';
       if (st.master) h += '<p class="test-photo-hint">👑 ことば大師範なので、入門料はいらないよ。毎月1日に' + st.masterMp + 'MPが入るよ。</p>';
-      else if (!st.pass) h += '<div class="enemy-quote-banner">🥋 今月（' + Number(st.month.slice(5)) + '月）はまだ入門していないよ。<br><button type="button" class="primary-btn" data-dj="enter">🥋 ' + st.fee + 'MPで今月入門する</button></div>';
-      else h += '<p class="test-photo-hint">✅ 今月（' + Number(st.month.slice(5)) + '月）は入門ずみ。今月のうちは何回でも挑戦できるよ。</p>';
+      else if (!st.pass) h += '<div class="enemy-quote-banner">🥋 今月（' + Number(st.month.slice(5)) + '月）はまだ入門していないよ。<br><button type="button" class="primary-btn" data-dj="enter">🥋 ' + st.fee + 'MPで入門する（毎月自動で' + st.fee + 'MP）</button></div>';
+      else if (st.member) h += '<p class="test-photo-hint">✅ 入門中。今月（' + Number(st.month.slice(5)) + '月）は何回でも挑戦できるよ。毎月1日に' + st.fee + 'MPが自動で引き落とされるよ。　<button type="button" class="link-btn" data-dj="quit">道場をやめる</button></p>';
+      else h += '<p class="test-photo-hint">✅ 今月（' + Number(st.month.slice(5)) + '月）は挑戦できるよ。道場をやめたので、来月からは引き落とされないよ。　<button type="button" class="link-btn" data-dj="enter">もう一度入門する</button></p>';
       if (unit && cur && st.pass) {
         var u = U_(unit), s = S_(unit) || { rank: 0, runCorrect: 0 };
         h += '<div class="sk-quiz"><p class="category-tag">' + u.icon + ' ' + u.name + '　<b>第' + (cur.idx + 1) + '問</b> / ' + u.items.length + '　（いまの正解 ' + s.runCorrect + '問）　<button type="button" class="link-btn" data-dj="back">単元の一覧へ</button></p>'
@@ -43179,13 +43198,18 @@
         return;
       }
       var a = b.getAttribute('data-dj');
+      if (a === 'quit') {
+        if (!window.confirm('🥋 道場をやめますか？\n・来月から入門料の引き落としが止まるよ。\n・今月はこのまま挑戦できるよ。\n・とった級や称号はなくならないよ。')) return;
+        apiPost('dojoQuit', { id: sid_() }).then(function (r) { if (r && r.ok) { apply_(r); msg = '道場をやめたよ。来月からは引き落とされないよ。'; render_(); } else window.alert('できませんでした。'); }).catch(function () { window.alert('通信に失敗しました。'); });
+        return;
+      }
       if (a === 'next') next_();
       else if (a === 'back') { unit = null; cur = null; lastFb = ''; render_(); }
       else if (a === 'enter') {
-        if (!window.confirm('🥋 今月の入門料 ' + st.fee + 'MP をはらって、ことば道場に入りますか？\n（今月のうちは何回でも挑戦できるよ。来月になったら、また入門料がいるよ）')) return;
+        if (!window.confirm(st.pass ? '🥋 もう一度入門しますか？\n（今月の分ははらってあるよ。来月から毎月1日に' + st.fee + 'MPが自動で引き落とされるよ）' : '🥋 入門料 ' + st.fee + 'MP をはらって、ことば道場に入門しますか？\n・今月のうちは何回でも挑戦できるよ。\n・来月からは毎月1日に' + st.fee + 'MPが自動で引き落とされるよ。\n・「道場をやめる」を押すと、引き落としが止まるよ。')) return;
         apiPost('dojoEnter', { id: sid_() }).then(function (r) {
           if (!r || !r.ok) { window.alert(r && r.error === 'insufficient_points' ? 'MPが足りないよ（' + r.need + 'MP必要）。' : '入門できませんでした。'); return; }
-          apply_(r); msg = r.paid ? '🥋 入門した！今月は何回でも挑戦できるよ。' : ''; render_();
+          apply_(r); msg = '🥋 入門した！今月は何回でも挑戦できるよ。来月からは毎月1日に' + r.fee + 'MPが自動で引き落とされるよ。'; render_();
         }).catch(function () { window.alert('通信に失敗しました。'); });
       }
     });

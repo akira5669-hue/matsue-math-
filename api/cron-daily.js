@@ -53,6 +53,8 @@ module.exports = async (req, res) => {
     results.readingHallOfFame = await runSafely_(() => handleSnapshotReadingHallOfFame({ monthKey: prevMonthKey }));
     // 🥋 ことば大師範(4つ全部師範)に毎月10MP(2027-01-01 先生の指示)
     results.dojoMasters = await runSafely_(() => require('../lib/handlers/dojo').payDojoMastersMonthly_());
+    // 🥋 入門している人から今月の入門料100MPを自動で引き落とす(2027-01-01 先生の指示)
+    results.dojoCharge = await runSafely_(() => require('../lib/handlers/dojo').chargeDojoMembersMonthly_());
   }
 
   // 🎓 2027-03-01：全員の学年を1つ上げる(1回だけ。中3→表示は高1)。月の配布(学年で分ける)のあとに行う。
