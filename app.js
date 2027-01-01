@@ -38745,7 +38745,7 @@
       h += '<div class="mh-towns">';
       st.towns.filter(function (t) { return t.pref === pickPref; }).forEach(function (t) {
         var types = t.kind === 'u' ? ['mansion'] : t.kind === 'r' ? ['house'] : ['mansion', 'house'];
-        h += '<div class="mh-town"><div><b>' + esc(t.city) + '</b>　<small>' + kindLabel(t.kind) + '</small><br>🏠買う <b class="mh-price">' + t.mp + 'MP</b>' + (rentOn() ? '　🔑借りる <b class="mh-price">毎月' + rentOf(t.mp) + 'MP</b>' : '') + (cur && sell ? '<br><small>（今の家を' + sell + 'MPで売るので、買うときにはらうのは' + (t.mp - sell) + 'MP）</small>' : '')
+        h += '<div class="mh-town"><div><b>' + esc(t.city) + '</b>　<small>' + kindLabel(t.kind) + '</small><br>🏠買う <b class="mh-price">' + t.mp + 'MP</b>' + (rentOn() ? '　🔑借りる <b class="mh-price">毎月' + rentOf(t.mp) + 'MP</b>' : '') + (cur && sell ? (function () { var fee = st.moveFee || 100, n = t.mp - sell + fee; return '<br><small>（今の家を' + sell + 'MPで売って、引っ越し代' + fee + 'MPをはらうので、' + (n >= 0 ? '買うときにはらうのは' + n + 'MP' : '差し引き' + (-n) + 'MPもらえる') + '）</small>'; })() : '')
           + '<br><button type="button" class="link-btn" data-mh-town="' + t.key + '">👥 住んでいる人 ' + t.residents + '人</button>　<small>にぎわい ' + nigiwai(t.residents) + '</small></div><div class="mh-buy">';
         types.forEach(function (ty) {
           var sameOwn = cur && cur.key === t.key && cur.type === ty && cur.tenure !== 'rent', sameRent = cur && cur.key === t.key && cur.type === ty && cur.tenure === 'rent';
@@ -38837,7 +38837,7 @@
       var sell = st.home ? st.home.sellMp : 0, cost = rent ? Math.max(1, Math.floor(t.mp / (st.rentDiv || 5))) : t.mp, net = cost - sell + (st.home ? (st.moveFee || 100) : 0); /* 引っ越し代100MP(2026-12-27 先生の指示) */
       if (net > (Number(state.points) || 0)) { window.alert('MPが足りないよ（' + net + 'MP必要）。'); return; }
       var q = rent ? '🔑 ' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + 'を借りますか？\n家賃：毎月1日に' + cost + 'MP（今日、はじめの家賃' + cost + 'MPをはらいます）\n※毎月1日に、自動で家賃' + cost + 'MP（販売価格の5分の1）が引き落とされます。\n※賃貸の家は売れないので、引っ越してもMPはもどりません。家賃がはらえないと、退去になります。\n※5か月以上住むつもりなら、買うほうがおすすめです。' + (st.home && sell ? '\n今の家は' + sell + 'MPで売ります。' : '')
-        : st.home ? '🚚 ' + st.home.pref + st.home.city + 'の家を' + sell + 'MPで売って、' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + '（' + t.mp + 'MP）に引っ越しますか？\n🚚 引っ越し代：' + (st.moveFee || 100) + 'MP\nはらうMP：' + net + 'MP'
+        : st.home ? '🚚 ' + st.home.pref + st.home.city + 'の家を' + sell + 'MPで売って、' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + '（' + t.mp + 'MP）に引っ越しますか？\n🚚 引っ越し代：' + (st.moveFee || 100) + 'MP\n' + (net >= 0 ? 'はらうMP：' + net + 'MP' : 'もらえるMP：' + (-net) + 'MP（差し引き）')
         : '🏠 ' + t.pref + t.city + 'の' + typeLabel(type).slice(2) + 'を' + t.mp + 'MPで買いますか？';
       if (!window.confirm(q)) return;
       apiPost('myhomeBuy', { id: s.id, key: key, type: type, rent: !!rent }).then(function (r) {
@@ -44849,7 +44849,7 @@
       setTimeout(function () { bbResolve_(L); }, L.hit ? 150 : Math.max(150, (L.t0 ? L.t0 + L.T + 200 - now() : 400)));
     };
     L.swing = swing;
-    sc.addEventListener('pointerdown', swing);
+    // 球場の絵をタップしても振らない。フルスイングボタンだけで振る(バグ報告#317：画面をさわるとスイングしてしまう)
     var btn = ch.querySelector('[data-bbswing]'); if (btn) btn.addEventListener('pointerdown', swing);
     setTimeout(function () {
       if (bbLive_ !== L) return;
