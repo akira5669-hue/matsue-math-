@@ -36490,7 +36490,8 @@
     res.textContent = 'マイクを準備中…';
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
       ondoku_.stream = stream;
-      var opt = { audioBitsPerSecond: 32000 };
+      // 2027-01-02 iPhone(mp4)で録音が空になり「録音が短すぎる」になる報告。mp4には音質を指定しない。
+      var opt = mime && mime.indexOf('webm') >= 0 ? { audioBitsPerSecond: 32000 } : {};
       if (mime) opt.mimeType = mime;
       var rec;
       try { rec = new MediaRecorder(stream, opt); } catch (e) { rec = new MediaRecorder(stream); }
@@ -36501,6 +36502,12 @@
         ondokuStopStream_();
         ondoku_.mime = (rec.mimeType || mime || 'audio/webm');
         ondoku_.blob = new Blob(ondoku_.chunks, { type: ondoku_.mime });
+        if (ondoku_.blob.size < 2000) {
+          ondokuEl_('ondokuStopBtn').hidden = true; ondokuEl_('ondokuTimer').hidden = true; ondoku_.auto = false;
+          ondokuEl_('ondokuRecBtn').hidden = false;
+          res.textContent = '録音がうまくできなかったよ（' + ondoku_.blob.size + 'バイト・' + ondoku_.mime + '）。もう一度「録音」を押してね。何回やってもだめなら、この文を先生に伝えてね。';
+          return;
+        }
         var pv = ondokuEl_('ondokuPreview');
         pv.src = URL.createObjectURL(ondoku_.blob); pv.hidden = false;
         ondokuEl_('ondokuStopBtn').hidden = true;
@@ -36511,7 +36518,8 @@
         if (ondoku_.auto) { ondoku_.auto = false; res.textContent = '⏱️ 40秒になったので、自動で提出するよ…'; ondokuSubmit_(); }
       };
       ondoku_.t0 = Date.now();
-      rec.start(1000);
+      // iPhoneのSafariは、1秒ごとに分けて録ると中身が空になることがあるので、分けずに録る(止めたときにまとめて受け取る)
+      rec.start();
       ondokuShowList_(true);
       ondokuEl_('ondokuRecBtn').hidden = true;
       ondokuEl_('ondokuStopBtn').hidden = false;
