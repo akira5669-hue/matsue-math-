@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101b" />
+<link rel="stylesheet" href="style.css?v=20270103a" />
 <!-- ログインしたままの端末では、アプリが読みこまれるまでログイン画面を出さない(バグ報告#179：ホームから開くと一瞬ログイン画面が出た) -->
 <style>.has-session #loginCard { display: none; }</style>
 <script>try { if (localStorage.getItem('matsue-math-session')) { document.documentElement.classList.add('has-session'); setTimeout(function () { document.documentElement.classList.remove('has-session'); }, 8000); } } catch (e) { }</script>
@@ -380,6 +380,9 @@
     <section class="mp-cap-banner eye-catch-frame" id="xmasAvatarBanner" hidden>
       <p class="mp-cap-banner-text" id="xmasAvatarBannerText"></p>
       <button type="button" class="ghost-btn" id="xmasAvatarBannerBtn">🎄アバターを見る</button>
+    </section>
+    <section class="mp-cap-banner eye-catch-frame" id="omikujiBanner" hidden>
+      <p class="mp-cap-banner-text" id="omikujiBannerText"></p>
     </section>
     <section class="mp-cap-banner eye-catch-frame" id="earlyBirdBanner" hidden>
       <p class="mp-cap-banner-text" id="earlyBirdBannerText"></p>
@@ -1427,6 +1430,13 @@
         <button type="button" class="primary-btn" id="bkBtn">▶ スタート</button>
         </div>
       </div>
+      <div class="gacha-card" id="omikujiCard" hidden>
+        <p class="survey-label">⛩️ 占いガチャ（おみくじ）<span class="new-badge">NEW</span></p>
+        <p class="test-photo-hint"><b>1月3日〜7日だけ！</b>その日に<b>文章題・図形（❤️HP UPの単元）を50問以上</b>解くと、<b>1日1回</b>おみくじが引けるよ。末吉1MP・吉3MP・小吉5MP・中吉8MP・大吉10MP（MPは1日の上限とは別）。</p>
+        <div class="omikuji-box" id="omikujiBox"></div>
+        <button type="button" class="primary-btn" id="omikujiBtn" hidden>⛩️ おみくじを引く</button>
+        <div class="gacha-out" id="omikujiOut"></div>
+      </div>
       <div class="gacha-card shateki-card" id="shatekiCard" hidden>
         <p class="survey-label">🎯 射的（しゃてき）<span class="new-badge">NEW</span></p>
         <p class="test-photo-hint">冬休み（12月25日〜1月7日）は、その日に問題を<b>100問以上</b>解くと、射的が<b>1日1回</b>できるよ！ねらいの＋が動くので、景品に重なったときに「🔫 うつ！」を押そう。コルクの玉は5発。倒した景品のMPがもらえるよ（あめ1MP〜ゲーム機5MP。大きい景品ほど倒れにくい！）。MPは1日の上限とは別に入ります。🟤はじめるときに、<b>30HPでコルクを3発追加</b>か、<b>50HPでコルクを6発追加</b>の、どちらか1つを選べるよ。 🔥<b>特別な玉</b>もえらべるよ：ブレイズショット（30HP・どの景品も30%以上で倒れる）、ドラゴンブレイク（50HP・40%以上）、インフィニティZERO（100HP・50%以上）。</p>
@@ -1678,6 +1688,7 @@
             <li>🛸<b>超高速UFOキャッチャー</b>は、レアキャラの<b>🐉ゼロドラゴンを1回倒すと1回</b>できます（15問連続正解で倒せる）。<b>⚠️遊べるのは倒したその日のうちだけ</b>です。使わなかった回数は、次の日には持ちこせません（0時で消えます）。ゼロドラゴンのごほうびは1日10回までなので、UFOキャッチャーも1日10回までです。「▶ スタート」を押すとUFOが左右に動くので、<b>📕魔法の書の真上に来たとき</b>に「⬇️ 今だ！キャッチ！」を押して止めよう。ぴったり真上で止まるとつかめて、<b>魔法の書が1冊</b>もらえます（13種類のどれか）。ずれるとつかめません。UFOは速いので、よく見てタイミングをはかろう！</li>
             <li data-until="2026-12-24">🇺🇸<b>アメリカ横断のごほうびガチャ</b>（12月限定）は、「🎰ガチャ」のページの「🇺🇸アメリカ横断のごほうびガチャ」から引けます（アメリカ横断のカードのボタンからも行けます）。アメリカ横断の<b>1州目・26州目・ゴール</b>で1回ずつ（ゴールは4周目から3回）、<b>11州目・36州目</b>で20MPか50HPを払うと1回、<b>交番に届けたメダル</b>1枚につき1回ふえます。出るもの：💎宝石（★3〜★5）、🌈虹色・🥇金・🥈銀の宝箱、⚔️ドラゴンソード、🌱種や実、🗝️鍵、🥩ステーキ、🍙おにぎり。<b>引ける回数は次の日に持ちこせます</b>（12月24日まで。のこった回数は25日から引けなくなります）。くわしくは「🇺🇸 アメリカ横断（12月限定）」を見てね。</li>
             <li>🏀<b>バスケ 県大会決勝</b>は、「🎰ガチャ」のページでできます。🙏四国88ヶ所めぐりで<b>讃岐（香川）の札所（88番まで）をすべてまわると1回</b>できます。また🌅<b>12月25日〜1月7日は、朝6時〜7時30分なら1日1回無料</b>でできます。残り1秒、88対89で1点負けている場面で、最後のシュートを打ちます。レイアップ・シュート・3ポイントからえらび、動くゲージを「ストップ！」で止めよう（10割に近いほど入りやすい）。相手が止めにくることもあります。HPを使うと入る確率が上がります。<b>入れば10MP</b>（1日の上限とは別）。</li>
+            <li data-until="2027-01-07">⛩️<b>占いガチャ（おみくじ）</b>は、「🎰ガチャ」のページでできます。<b>1月3日〜7日</b>に、<b>その日に文章題・図形（❤️HP UPの単元）を50問以上解くと1日1回</b>引けます。末吉1MP・吉3MP・小吉5MP・中吉8MP・大吉10MP（1日の上限とは別）。</li>
             <li>🎯<b>射的（しゃてき）</b>は、「🎰ガチャ」のページでできます。<b>冬休み（12月25日〜1月7日）</b>に、<b>その日に問題を100問以上解くと1日1回</b>できます。ねらいの＋が動くので、景品に重なったときに「🔫 うつ！」を押そう。コルクの玉は5発。倒した景品のMPがもらえます（あめ1MP、アヒル・サイコロ・ヨーヨー・チョコ2MP、ロボット・くま3MP、プレゼント・ゲーム機5MP。大きい景品ほど倒れにくい）。MPは1日の上限とは別に入ります。はじめるときに、<b>30HPでコルクを3発追加</b>か<b>50HPでコルクを6発追加</b>のどちらか1つを選べます。 🔥<b>特別な玉</b>も選べます：ブレイズショット（30HP・どの景品も30%以上で倒れる）、ドラゴンブレイク（50HP・40%以上）、インフィニティZERO（100HP・50%以上）。</li>
           </ul>
         </details>
@@ -2071,7 +2082,7 @@
 <button type="button" class="to-top-btn to-gacha-btn" id="toGachaBtn" aria-label="ガチャへ行く" hidden>🎰<span>ガチャ</span></button>
 <button type="button" class="to-top-btn" id="toTopBtn" aria-label="いちばん上へ戻る" hidden>⬆<span>上へ</span></button>
 <button type="button" class="to-top-btn to-bottom-btn" id="toBottomBtn" aria-label="いちばん下へ行く" hidden>⬇<span>下へ</span></button>
-<script src="app.js?v=20270103c"></script>
+<script src="app.js?v=20270103d"></script>
 <script>
   if ('serviceWorker' in navigator) {
     // 新しいデプロイ後もPWA/ホーム画面アイコンから開いた端末が古いJSのまま動き

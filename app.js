@@ -25273,6 +25273,7 @@
     try { var ktB = document.getElementById('kotatsumuriBanner'); if (ktB) ktB.hidden = todayKey() > '2027-01-10'; } catch (eKtb) { }
     try { renderXmasAvatarBanner_(); } catch (eXab) { }
     try { renderEarlyBirdBanner_(); } catch (eEbb) { }
+    try { renderOmikujiBanner_(); } catch (eOmb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
     try { renderExamOpenBanner_(); } catch (eExB) { }
     try { renderOndokuOpenBanner_(); } catch (eOdB) { }
@@ -27954,6 +27955,17 @@
     b.hidden = false;
     var t = document.getElementById('xmasAvatarBannerText');
     if (t) t.textContent = '🎄【クリスマス限定アバター登場！】サンタ・トナカイ・雪だるま・ツリー・プレゼント・クリスマス魔法使い（男の子・女の子 全12種類）。1つ' + XMAS_AVATAR_COST_MP_ + 'MPで買えます。買えるのは12月24日と25日の2日間だけ！買ったアバターは26日からもずっと使えますが、買っていないアバターは26日に消えます。アバターの「イラスト」の下のほうにあります。';
+  }
+  // ⛩️占いガチャのお知らせ(2027-01-03 先生の指示、1/3〜1/7)
+  function renderOmikujiBanner_() {
+    var b = document.getElementById('omikujiBanner');
+    if (!b) return;
+    var t_ = todayKey();
+    if (t_ > '2027-01-07') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('omikujiBannerText');
+    if (t) t.textContent = '⛩️【占いガチャ（おみくじ）登場！1月3日〜7日だけ】その日に文章題・図形（❤️HP UPの単元）を50問以上解くと、「🎰ガチャ」のページでおみくじが1日1回引けるよ！'
+      + '末吉1MP・吉3MP・小吉5MP・中吉8MP・大吉10MP（1日のMPの上限とは別）。大吉が出るのは3割！今年の運だめしをしよう！';
   }
   function renderEarlyBirdBanner_() {
     var b = document.getElementById('earlyBirdBanner');
@@ -39017,6 +39029,11 @@
           sum += n(sk.mp);
           h += row(sk.done, '🎯 射的', sk.played ? '+' + n(sk.mp) + 'MP' : '1〜5MP×5発', sk.done ? '' : sk.played ? 'とちゅう！「🎰ガチャ」のページで続きをうとう' : n(sk.total) >= n(sk.need) ? '今できる！「🎰ガチャ」のページへ' : '今日 ' + n(sk.total) + ' / ' + n(sk.need) + '問（あと' + (n(sk.need) - n(sk.total)) + '問）', (sk.played || n(sk.total) >= n(sk.need)) ? 'gacha' : 'math');
         }
+        var om = srv.omikuji;
+        if (om) {
+          if (om.draw) sum += n(om.draw.mp);
+          h += row(!!om.draw, '⛩️ 占いガチャ（おみくじ）', om.draw ? om.draw.name + ' +' + n(om.draw.mp) + 'MP' : '1〜10MP', om.draw ? '' : n(om.total) >= n(om.need) ? '今できる！「🎰ガチャ」のページへ' : '文章題・図形 ' + n(om.total) + ' / ' + n(om.need) + '問（あと' + (n(om.need) - n(om.total)) + '問）', n(om.total) >= n(om.need) ? 'gacha' : 'math');
+        }
         var gr = function (kind, label, mpText, cond, condText, condGo) {
           var t = gt[kind];
           if (t) sum += n(t.mp);
@@ -46140,6 +46157,68 @@
       if (e.target.closest('#yuruBtn')) { if (yuru_.running) yuruStop_(); else yuruStart_(); }
     });
   })();
+  // ---- ⛩️占いガチャ(おみくじ)(2027-01-03 先生の指示)：1/3〜1/7、その日に文章題・図形を50問以上解いたら1日1回。
+  // 結果とMPはサーバー(lib/handlers/omikuji.js)で決める。OMIKUJI_の順番はサーバーと揃えること。
+  var OMIKUJI_ = [
+    { name: '末吉', mp: 1, word: '一生懸命、勉学に励め。努力はあとから実を結ぶ。' },
+    { name: '吉', mp: 3, word: 'あせらず基本をかためよ。よい流れがやってくる。' },
+    { name: '小吉', mp: 5, word: '小さな一歩を毎日続けよ。見直しがカギとなる。' },
+    { name: '中吉', mp: 8, word: 'コツコツが大きな力になる。苦手にも挑戦せよ。' },
+    { name: '大吉', mp: 10, word: '努力が花ひらく年。自信をもって前へ進め。' },
+  ];
+  var omikujiSt_ = null, omikujiLoading_ = false, omikujiBusy_ = false;
+  function omikujiPaper_(d) {
+    var o = OMIKUJI_[Number(d.idx) || 0] || OMIKUJI_[0];
+    return '<div class="omikuji-paper"><b>' + o.name + '</b><br>' + escHtml(o.word) + '</div>';
+  }
+  function omikujiRender_() {
+    var card = document.getElementById('omikujiCard');
+    if (!card) return;
+    var session = loadSession();
+    if (!session || !session.id) { card.hidden = true; return; }
+    if (!omikujiSt_ && !omikujiLoading_) {
+      omikujiLoading_ = true;
+      apiPost('omikujiStatus', { id: session.id }).then(function (r) { omikujiLoading_ = false; if (r && r.ok) { omikujiSt_ = r; omikujiRender_(); } }).catch(function () { omikujiLoading_ = false; });
+    }
+    var st = omikujiSt_;
+    card.hidden = !(st ? st.open : isAdminSession_());
+    if (card.hidden || omikujiBusy_) return;
+    var box = document.getElementById('omikujiBox'), btn = document.getElementById('omikujiBtn'), out = document.getElementById('omikujiOut');
+    if (!st) { btn.hidden = true; box.innerHTML = ''; out.innerHTML = '<div class="test-photo-hint">読み込み中…</div>'; return; }
+    if (st.draw && !isAdminSession_()) {
+      btn.hidden = true; box.innerHTML = omikujiPaper_(st.draw);
+      out.innerHTML = '<div class="gacha-line">今日のおみくじ：<b>' + escHtml(st.draw.name) + '</b>（+' + st.draw.mp + 'MP）</div><div class="test-photo-hint">また明日引けるよ</div>';
+      return;
+    }
+    var locked = !isAdminSession_() && st.total < st.need;
+    box.innerHTML = st.draw ? omikujiPaper_(st.draw) : '<span style="font-size:56px">⛩️</span>';
+    btn.hidden = locked;
+    btn.textContent = st.draw ? '⛩️ もう一度引く（先生だけ）' : '⛩️ おみくじを引く';
+    out.innerHTML = locked ? '<div class="gacha-line">🔒 今日解いた文章題・図形：' + st.total + '問（あと' + (st.need - st.total) + '問でおみくじが引けるよ）</div>' : '';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#omikujiBtn') || omikujiBusy_) return;
+    var session = loadSession();
+    if (!session || !session.id) return;
+    omikujiBusy_ = true;
+    var box = document.getElementById('omikujiBox'), btn = document.getElementById('omikujiBtn'), out = document.getElementById('omikujiOut');
+    btn.hidden = true; out.innerHTML = '<div class="test-photo-hint">ガラガラ…</div>';
+    box.innerHTML = '<span class="omikuji-shake">🎋</span>';
+    var t0 = Date.now();
+    apiPost('omikujiDraw', { id: session.id }).then(function (r) {
+      setTimeout(function () {
+        omikujiBusy_ = false;
+        if (r && r.ok && r.draw) {
+          if (omikujiSt_) omikujiSt_.draw = r.draw;
+          try { applyTestPhotoPointsResult(r); } catch (eP) { }
+          omikujiRender_();
+          out.innerHTML = '<div class="gacha-line">⛩️ <b>' + escHtml(r.draw.name) + '</b>！ +' + r.draw.mp + 'MP</div>' + (isAdminSession_() ? '' : '<div class="test-photo-hint">また明日引けるよ</div>');
+        } else if (r && r.error === 'already_played') { if (omikujiSt_) omikujiSt_.draw = r.draw; omikujiRender_(); }
+        else if (r && r.error === 'locked') { if (omikujiSt_) omikujiSt_.total = r.total; omikujiRender_(); }
+        else { omikujiRender_(); out.innerHTML = '<div class="test-photo-hint">うまく引けなかったよ。もう一度押してね。</div>'; }
+      }, Math.max(0, 1500 - (Date.now() - t0)));
+    }).catch(function () { omikujiBusy_ = false; omikujiRender_(); out.innerHTML = '<div class="test-photo-hint">通信できなかったよ。もう一度押してね。</div>'; });
+  });
   // ---- 🎯射的(リクエスト#45、2026-12-24 先生の指示)：冬休み(12/25〜1/7)、その日に100問以上解いたら1日1回。
   // ねらいはアプリで決め、倒れるか・MPはサーバー(lib/handlers/shateki.js)で決める。PRIZESの順番はサーバーと揃えること。
   var SHATEKI_PRIZES_ = [
@@ -46315,6 +46394,7 @@
 
   function renderGacha_() {
     try { shatekiRender_(); } catch (eSk) { }
+    try { omikujiRender_(); } catch (eOm) { }
     Array.prototype.forEach.call(els.gachaPanel.querySelectorAll('[data-gacha]'), function (card) {
       var kind = card.getAttribute('data-gacha');
       card.hidden = !gachaKindOn_(kind);
@@ -46386,6 +46466,7 @@
     els.gachaPanel.removeAttribute('hidden');
     renderGacha_();
     // 🎯射的の「今日解いた問題」は、開くたびに、たまっている答えを送ってから数え直す(バグ報告#272：最初に開いたときの数のままだった)
+    try { if (!omikujiBusy_) flushAllLogs_(5).then(function () { if (omikujiBusy_) return; omikujiSt_ = null; omikujiLoading_ = false; omikujiRender_(); }); } catch (eOm2) { }
     try { if (!(shateki_ && shateki_.playing)) { flushAllLogs_(5).then(function () { if (shateki_ && shateki_.playing) return; shatekiSt_ = null; shatekiLoading_ = false; shatekiRender_(); }); } } catch (eSk2) { }
     try { renderUsaGacha_(); } catch (eUg) { }
     try { renderJpGacha_(); bkRender_(); shikokuBonusRefresh_(); } catch (eJg) { }

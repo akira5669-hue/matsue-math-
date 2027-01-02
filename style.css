@@ -3418,3 +3418,10 @@ body.xmas-nosnow .xmas-snow { display: none; }
 /* 🥋ことば道場のふりがな(2027-01-01) */
 #dojoPanel ruby rt { font-size: 0.55em; font-weight: normal; letter-spacing: 0; }
 #dojoPanel .dj-choice { line-height: 1.5; }
+
+/* ⛩️占いガチャ(2027-01-03) */
+.omikuji-box { display:flex; justify-content:center; margin:8px 0; }
+.omikuji-paper { writing-mode: vertical-rl; background:#fffdf5; border:2px solid #c62828; border-radius:6px; padding:14px 10px; height:190px; box-shadow:0 2px 6px rgba(0,0,0,.15); font-size:15px; line-height:1.7; color:#333; }
+.omikuji-paper b { color:#c62828; font-size:30px; letter-spacing:4px; }
+.omikuji-shake { display:inline-block; font-size:56px; animation: omikujiShake .25s ease-in-out infinite alternate; }
+@keyframes omikujiShake { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
