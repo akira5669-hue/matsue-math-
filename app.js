@@ -3765,6 +3765,7 @@
   }
   const categoryGrade = Object.fromEntries([...CATEGORIES, ...SCIENCE_CATEGORIES].map(c => {
     const m = c.label.match(/（(小[3456]|中[123])）/);
+    if (isRt3Id_(c.id)) return [c.id, null]; // 🏆ランキング対策はどの学年の単元にも数えない(コンプリート・黒帯の数・学年の出題などに関係なし 2027-01-03 先生)
     return [c.id, m ? m[1] : null];
   }));
   // 出題範囲の並び順(CATEGORIES→SCIENCE_CATEGORIESの定義順、中1〜中3・小4〜小6・
@@ -27823,7 +27824,7 @@
     var s = loadSession(), g = s && s.grade;
     if (isAdminSession_()) g = '小6';
     if (g !== '小5' && g !== '小6') return [];
-    return CATEGORIES.filter(function (c) { return isRt3Id_(c.id) && categoryGrade[c.id] === g; });
+    return CATEGORIES.filter(function (c) { return isRt3Id_(c.id) && c.id.slice(-1) === g.slice(-1); });
   }
   function renderRt3TopBox_() {
     var box = document.getElementById('rt3TopBox'), wrap = document.getElementById('rt3TopBtns');
