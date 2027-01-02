@@ -27987,7 +27987,7 @@
     if (t_ > '2027-01-07') { b.hidden = true; return; }
     b.hidden = false;
     var t = document.getElementById('omikujiBannerText');
-    if (t) t.textContent = '⛩️【占いガチャ（おみくじ）登場！1月3日〜7日だけ】その日に文章題・図形（❤️HP UPの単元）を50問以上解くと、「🎰ガチャ」のページでおみくじが1日1回引けるよ！'
+    if (t) t.textContent = '⛩️【占いガチャ（おみくじ）登場！1月3日〜7日だけ】その日に自分の学年以上の文章題・図形（❤️HP UPの単元）を50問以上解くと、「🎰ガチャ」のページでおみくじが1日1回引けるよ！'
       + '末吉1MP・吉3MP・小吉5MP・中吉8MP・大吉10MP（1日のMPの上限とは別）。大吉が出るのは3割！今年の運だめしをしよう！';
   }
   function renderEarlyBirdBanner_() {
@@ -39055,7 +39055,7 @@
         var om = srv.omikuji;
         if (om) {
           if (om.draw) sum += n(om.draw.mp);
-          h += row(!!om.draw, '⛩️ 占いガチャ（おみくじ）', om.draw ? om.draw.name + ' +' + n(om.draw.mp) + 'MP' : '1〜10MP', om.draw ? '' : n(om.total) >= n(om.need) ? '今できる！「🎰ガチャ」のページへ' : '文章題・図形 ' + n(om.total) + ' / ' + n(om.need) + '問（あと' + (n(om.need) - n(om.total)) + '問）', n(om.total) >= n(om.need) ? 'gacha' : 'math');
+          h += row(!!om.draw, '⛩️ 占いガチャ（おみくじ）', om.draw ? om.draw.name + ' +' + n(om.draw.mp) + 'MP' : '1〜10MP', om.draw ? '' : n(om.total) >= n(om.need) ? '今できる！「🎰ガチャ」のページへ' : '自分の学年以上の文章題・図形 ' + n(om.total) + ' / ' + n(om.need) + '問（あと' + (n(om.need) - n(om.total)) + '問）', n(om.total) >= n(om.need) ? 'gacha' : 'math');
         }
         var gr = function (kind, label, mpText, cond, condText, condGo) {
           var t = gt[kind];
@@ -46287,7 +46287,7 @@
     box.innerHTML = st.draw ? omikujiPaper_(st.draw) : '<span style="font-size:56px">⛩️</span>';
     btn.hidden = locked;
     btn.textContent = st.draw ? '⛩️ もう一度引く（先生だけ）' : '⛩️ おみくじを引く';
-    out.innerHTML = locked ? '<div class="gacha-line">🔒 今日解いた文章題・図形：' + st.total + '問（あと' + (st.need - st.total) + '問でおみくじが引けるよ）</div>' : '';
+    out.innerHTML = locked ? '<div class="gacha-line">🔒 今日解いた自分の学年以上の文章題・図形：' + st.total + '問（あと' + (st.need - st.total) + '問でおみくじが引けるよ）</div>' : '';
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest('#omikujiBtn') || omikujiBusy_) return;
