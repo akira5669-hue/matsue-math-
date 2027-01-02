@@ -45572,7 +45572,7 @@
     { id: 3, e: '♾️', name: 'インフィニティZERO', hp: 100, p: 50 },
   ];
   var shatekiBall_ = 0;
-  function shatekiBallInfo_(b) { return b.id ? b.e + b.name + '（' + b.hp + 'HP・どの景品も' + b.p + '%以上で倒れる）' : b.e + b.name + '（無料・ふつうの確率）'; }
+  function shatekiBallInfo_(b) { return b.id ? b.e + b.name + '（' + b.hp + 'HP・景品に当たれば' + b.p + '%以上で倒れる。はずれた玉は倒れないよ）' : b.e + b.name + '（無料・ふつうの確率）'; }
   function shatekiChoiceHtml_() {
     var b0 = SHATEKI_BALLS_[shatekiBall_] || SHATEKI_BALLS_[0];
     return '<div class="shateki-buy"><div class="gacha-line"><b>① 玉をえらぶ</b></div>'
