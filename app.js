@@ -26273,6 +26273,28 @@
     update();
   })();
 
+  // 🔬🧮 理科・計算の切りかえボタン(リクエスト#80 高橋さん、2027-01-02 先生OK)：ガチャボタンの上。下にスクロールしたときだけ出す。
+  (function () {
+    var btn = document.getElementById('toSubjectBtn');
+    if (!btn) return;
+    var update = function () {
+      var st = document.getElementById('subjectToggle');
+      btn.hidden = !st || st.hidden || !loadSession() || (window.scrollY || document.documentElement.scrollTop || 0) < 400;
+      var sci = state.subject === 'science';
+      var html = sci ? '🧮<span>計算</span>' : '🔬<span>理科</span>';
+      if (btn.innerHTML !== html) btn.innerHTML = html;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    setInterval(update, 1500);
+    btn.addEventListener('click', function () {
+      var st = document.getElementById('subjectToggle');
+      if (!st || st.hidden) return;
+      st.click();
+      update();
+    });
+    update();
+  })();
+
   // 🔊 効果音(リクエスト#8 冨田さん、2026-12-12 先生の指示：オン・オフできる、最初はオフ)。
   // 音のファイルは使わず、Web Audioでその場で鳴らす。設定は端末ごと(localStorage)。
   var SFX_KEY_ = 'sfxEnabled';
@@ -43901,11 +43923,39 @@
         + '<p class="category-tag">' + (cur.isScience_ ? '🔬 ' : '🧮 ') + escHtml(categoryLabel[cur.category] || cur.category) + '</p>'
         + '<h2 class="question">' + qh + '</h2>'
         + '<div class="choices">' + cur.choices.map(function (ch) { var v = String(ch); return '<button type="button" class="choice-btn" data-skv="' + escHtml(v) + '"' + (answered ? ' disabled' : '') + '>' + stepToHtml(v) + '</button>'; }).join('') + '</div>'
+        + '<div id="skMemoSlot"></div>'
         + '<div class="feedback" id="skFb">' + lastFb + '</div>'
         + '<button type="button" class="primary-btn" id="skNextBtn"' + (answered && !busy ? '' : ' disabled') + '>次の問題へ</button>'
         + '</div>';
     }
+    // ✏️計算メモ(バグ報告#325 小原さん、2027-01-02 先生OK)。書いたものが消えないように、メモは作りなおさず、問題の下へ動かして使う。
+    var skMemo_ = { tool: 'pen', drawing: false, x: 0, y: 0 };
+    function skMemoSize_() { var c = $('skMemoCanvas'); if (c && c.clientWidth && (c.width !== c.clientWidth || c.height !== c.clientHeight)) { c.width = c.clientWidth; c.height = c.clientHeight; } }
+    function skMemoClear_() { var c = $('skMemoCanvas'), ctx = c && c.getContext && c.getContext('2d'); if (ctx) ctx.clearRect(0, 0, c.width, c.height); }
+    function skMemoTool_(t) { skMemo_.tool = t; $('skMemoPen').classList.toggle('is-active', t === 'pen'); $('skMemoEraser').classList.toggle('is-active', t === 'eraser'); }
+    (function () {
+      var c = $('skMemoCanvas'); if (!c) return;
+      var pt = function (ev) { var r = c.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+      $('skMemoToggle').addEventListener('click', function () { var p = $('skMemoPanel'); p.hidden = !p.hidden; if (!p.hidden) skMemoSize_(); });
+      $('skMemoPen').addEventListener('click', function () { skMemoTool_('pen'); });
+      $('skMemoEraser').addEventListener('click', function () { skMemoTool_('eraser'); });
+      $('skMemoClear').addEventListener('click', skMemoClear_);
+      c.addEventListener('pointerdown', function (ev) { skMemo_.drawing = true; var p = pt(ev); skMemo_.x = p.x; skMemo_.y = p.y; });
+      c.addEventListener('pointermove', function (ev) {
+        if (!skMemo_.drawing) return;
+        var ctx = c.getContext && c.getContext('2d'); if (!ctx) return;
+        var p = pt(ev);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (skMemo_.tool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = 20; }
+        else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3; }
+        ctx.beginPath(); ctx.moveTo(skMemo_.x, skMemo_.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+        skMemo_.x = p.x; skMemo_.y = p.y;
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { c.addEventListener(n, function () { skMemo_.drawing = false; }); });
+    })();
     function render_() {
+      var skw = $('skMemoWrap'), skp = $('shikokuPanel');
+      if (skw && skp && skw.parentNode !== skp) { skw.hidden = true; skp.appendChild(skw); } // 作りなおす前に外へ出しておく
       var html = statusHtml_() + quizHtml_();
       var n = prog ? prog.n : 0;
       html += '<div class="shikoku-road">' + SHIKOKU_TEMPLES.map(function (t) {
@@ -43923,6 +43973,8 @@
       }).join('') : '<p class="test-photo-hint">まだありません。「出発する」を押してスタート！</p>');
       if (isAdminSession_()) html += '<div class="shikoku-admin">🧪 先生のテスト用（00001の進み具合だけ変わります）：<button type="button" class="ghost-btn" data-sk="next">次の札所の手前へ</button> <button type="button" class="ghost-btn" data-sk="87">87番まで進める</button> <button type="button" class="ghost-btn" data-sk="boss">ボスのあと1問へ</button> <button type="button" class="ghost-btn" data-sk="boss2">2周目のボスのあと1問へ</button> <button type="button" class="ghost-btn" data-sk="reset">最初にもどす</button></div>';
       $('shikokuBody').innerHTML = html;
+      var slot = $('skMemoSlot');
+      if (skw && slot) { slot.appendChild(skw); skw.hidden = false; }
     }
     function load_() {
       var id = sid_(); if (!id) return;
@@ -43930,6 +43982,7 @@
     }
     function newQ_() {
       cur = pickQ_(); answered = false; lastFb = '';
+      skMemoClear_(); // 次の問題に進んだらメモは消す(ふだんの問題と同じ)
       if (!cur) { lastFb = '問題が作れませんでした。'; }
       render_();
     }
