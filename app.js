@@ -2794,14 +2794,14 @@
 
   // ---- 度数分布表(2月5日から、2027-01-03 先生の指示) ----
   function genRt3Freq_() {
-    const topics = [['体重', 'kg', 30, 6], ['身長', 'cm', 135, 5], ['ハンドボール投げの記録', 'm', 10, 4], ['1分間の脈拍', '回', 60, 5], ['漢字テストの点数', '点', 40, 10]];
-    const tp = topics[randInt(0, topics.length - 1)], w = tp[3], k = 5;
-    const lo = tp[2] + randInt(0, tp[1] === '点' ? 1 : 3) * w, n = [20, 25][randInt(0, 1)]; // 点数は100点をこえない
+    const topics = [['体重', 'kg', 30, 6], ['身長', 'cm', 135, 5], ['ハンドボール投げの記録', 'm', 10, 4], ['1分間の脈拍', '回', 60, 5], ['漢字テストの点数', '点', 40, 10], ['垂直とび', 'cm', 30, 5]];
+    const tp = topics[randInt(0, topics.length - 1)], w = tp[3], k = tp[1] === '点' ? 5 : [5, 6][randInt(0, 1)]; // 6階級・40〜50人も(2027-01-03 先生の追加の画像)
+    const lo = tp[2] + randInt(0, tp[1] === '点' ? 1 : 3) * w, n = [20, 25, 40, 50][randInt(0, 3)]; // 点数は100点をこえない
     // 各階級の度数(真ん中が多い山の形。最も多い階級は1つだけ)
     let fr;
     do {
-      fr = [0, 0, 0, 0, 0]; const wt = [1, 3, 4, 3, 1];
-      for (let i = 0; i < n; i++) { let r = randInt(1, 12), j = 0; while (r > wt[j]) { r -= wt[j]; j++; } fr[j]++; }
+      fr = k === 6 ? [0, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0]; const wt = k === 6 ? [1, 2, 4, 4, 2, 1] : [1, 3, 4, 3, 1];
+      for (let i = 0; i < n; i++) { let r = randInt(1, 12 + (k === 6 ? 2 : 0)), j = 0; while (r > wt[j]) { r -= wt[j]; j++; } fr[j]++; }
     } while (fr.some(function (v) { return v === 0; }) || fr.filter(function (v) { return v === Math.max.apply(null, fr); }).length !== 1);
     const data = [];
     fr.forEach(function (c, i) { for (let t = 0; t < c; t++) data.push(lo + i * w + randInt(0, w - 1)); });
@@ -2809,7 +2809,7 @@
     const shown = shuffle(data.slice());
     const cls = function (i) { return (lo + i * w) + '以上' + (lo + (i + 1) * w) + '未満'; };
     const cum = []; fr.reduce(function (acc, v, i) { cum[i] = acc + v; return cum[i]; }, 0);
-    const pat = randInt(0, 6), u = tp[1];
+    const pat = n > 25 ? randInt(1, 6) : randInt(0, 6), u = tp[1]; // 40人以上のときは、記録から数える問題(pat0)は出さない
     const td = 'style="border:1px solid #94a3b8;padding:3px 8px;text-align:center"';
     const table = function (showF, showCum) {
       let h = '<table style="border-collapse:collapse;margin:4px auto 8px;font-size:13px"><tr><th ' + td + '>階級（' + u + '）</th><th ' + td + '>度数（人）</th>' + (showCum ? '<th ' + td + '>累積度数（人）</th>' : '') + '</tr>';
@@ -2819,11 +2819,11 @@
     const dataBox = '<div style="border:1.5px solid #334155;border-radius:8px;padding:6px 10px;margin:4px auto 6px;max-width:330px;font-size:13px;line-height:1.7">' + shown.join('、') + '</div>';
     const intro = 'ある中学校の1年生 ' + n + ' 人の' + tp[0] + 'の記録（単位：' + u + '）を、度数分布表にまとめたよ。';
     let question, html, answer, choices, steps;
-    const i0 = randInt(0, 4);
+    const i0 = randInt(0, k - 1);
     if (pat === 0) {
       question = intro + '<br>' + cls(i0) + 'の階級の<b>度数</b>は何人？';
       html = dataBox + table(i0, false);
-      answer = fr[i0] + '人'; choices = rt3Uniq_(answer, [fr[i0] + 1, fr[i0] - 1, cum[i0], fr[(i0 + 1) % 5]].filter(function (v) { return v > 0; }).map(function (v) { return v + '人'; }));
+      answer = fr[i0] + '人'; choices = rt3Uniq_(answer, [fr[i0] + 1, fr[i0] - 1, cum[i0], fr[(i0 + 1) % k]].filter(function (v) { return v > 0; }).map(function (v) { return v + '人'; }));
       steps = [cls(i0) + 'に入る記録を、上の記録から数える（' + (lo + (i0 + 1) * w) + ' ちょうどは次の階級に入る！）', '小さい順に並べると ' + sorted.filter(function (v) { return v >= lo + i0 * w && v < lo + (i0 + 1) * w; }).join('、'), 'だから ' + fr[i0] + ' 人'];
     } else if (pat === 1) {
       question = intro + '<br>この度数分布表の<b>階級の幅</b>は？';
@@ -2831,7 +2831,7 @@
       answer = w + u; choices = rt3Uniq_(answer, [k + u, (w * 2) + u, (lo) + u, (w + 1) + u]);
       steps = ['階級の幅 ＝ 1つの階級の「未満」の数 − 「以上」の数', (lo + w) + ' − ' + lo + ' ＝ ' + w + '（' + u + '）'];
     } else if (pat === 2) {
-      const j = randInt(1, 4), lim = lo + j * w;
+      const j = randInt(1, k - 1), lim = lo + j * w;
       question = intro + '<br>' + tp[0] + 'が <b>' + lim + u + ' 未満</b>の人は何人？';
       html = table(true, false);
       answer = cum[j - 1] + '人'; choices = rt3Uniq_(answer, [cum[j] , cum[j - 1] - fr[j - 1], n - cum[j - 1], fr[j - 1]].filter(function (v) { return v > 0; }).map(function (v) { return v + '人'; }));
@@ -2840,7 +2840,7 @@
       const rank = randInt(2, n - 1), j = cum.findIndex(function (c) { return c >= rank; });
       question = intro + '<br>' + tp[0] + 'が<b>小さいほうから ' + rank + ' 番目</b>の人は、どの階級に入っている？';
       html = table(true, false);
-      answer = cls(j); choices = rt3Uniq_(answer, [0, 1, 2, 3, 4].filter(function (t) { return t !== j; }).map(cls));
+      answer = cls(j); choices = rt3Uniq_(answer, shuffle(fr.map(function (v, t) { return t; }).filter(function (t) { return t !== j; })).map(cls));
       steps = ['小さい階級から度数をたしていく（累積度数）：' + cum.map(function (c, t) { return cls(t).replace('以上', '～').replace('未満', '') + ' まで ' + c + '人'; }).join('、'), rank + ' 番目は、累積度数がはじめて ' + rank + ' 以上になる階級 → ' + answer];
     } else if (pat === 4) {
       question = intro + '<br>' + cls(i0) + 'の階級の<b>累積度数</b>は何人？';
