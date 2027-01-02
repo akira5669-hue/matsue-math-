@@ -2391,6 +2391,7 @@
   // 中1の「比例と反比例」「おうぎ形」「立体の体積・表面積」の類題(問題はすべてオリジナル)。
   // 小5・小6の両方に同じ単元を出す(idは rt3〇〇5 / rt3〇〇6)。「自分の学年が全部黒帯」の判定には入れない(isRt3Id_)。
   function isRt3Id_(id) { return /^rt3[A-Z]/.test(String(id || '')); }
+  const RT3_DAY_MAX_ = 5, RT3_WRONG_HP_ = 5, RT3_END_ = '2027-02-28'; // 2027-01-03 先生の指示：正解2問で1MP(1日5MP)・まちがいHP-5・2月28日で消える
   function rt3Cat_(q, cat) { q.category = cat; return q; }
   function rt3Pi_(n, d) { // 係数 n/d のπ
     d = d || 1; const g = gcd_(Math.abs(n), d); n /= g; d /= g;
@@ -2789,6 +2790,77 @@
     const txtOnly = !half && Math.random() < 0.3;
     const q = txtOnly ? (diam ? '直径 ' + (2 * r) : '半径 ' + r) + 'cm の球の' + (wantV ? '体積' : '表面積') + 'を求めなさい。' : 'この' + name + 'の' + (wantV ? '体積' : '表面積') + 'を求めなさい。';
     return { question: q, questionHtml: (txtOnly ? '' : rt3SphereSvg_((diam ? 2 * r : r) + 'cm', half, diam)) + '<span style="display:block">' + q + '</span>', answer: answer, choices: choices, steps: steps };
+  }
+
+  // ---- 度数分布表(2月5日から、2027-01-03 先生の指示) ----
+  function genRt3Freq_() {
+    const topics = [['体重', 'kg', 30, 6], ['身長', 'cm', 135, 5], ['ハンドボール投げの記録', 'm', 10, 4], ['1分間の脈拍', '回', 60, 5], ['漢字テストの点数', '点', 40, 10]];
+    const tp = topics[randInt(0, topics.length - 1)], w = tp[3], k = 5;
+    const lo = tp[2] + randInt(0, tp[1] === '点' ? 1 : 3) * w, n = [20, 25][randInt(0, 1)]; // 点数は100点をこえない
+    // 各階級の度数(真ん中が多い山の形。最も多い階級は1つだけ)
+    let fr;
+    do {
+      fr = [0, 0, 0, 0, 0]; const wt = [1, 3, 4, 3, 1];
+      for (let i = 0; i < n; i++) { let r = randInt(1, 12), j = 0; while (r > wt[j]) { r -= wt[j]; j++; } fr[j]++; }
+    } while (fr.some(function (v) { return v === 0; }) || fr.filter(function (v) { return v === Math.max.apply(null, fr); }).length !== 1);
+    const data = [];
+    fr.forEach(function (c, i) { for (let t = 0; t < c; t++) data.push(lo + i * w + randInt(0, w - 1)); });
+    const sorted = data.slice().sort(function (x, y) { return x - y; });
+    const shown = shuffle(data.slice());
+    const cls = function (i) { return (lo + i * w) + '以上' + (lo + (i + 1) * w) + '未満'; };
+    const cum = []; fr.reduce(function (acc, v, i) { cum[i] = acc + v; return cum[i]; }, 0);
+    const pat = randInt(0, 6), u = tp[1];
+    const td = 'style="border:1px solid #94a3b8;padding:3px 8px;text-align:center"';
+    const table = function (showF, showCum) {
+      let h = '<table style="border-collapse:collapse;margin:4px auto 8px;font-size:13px"><tr><th ' + td + '>階級（' + u + '）</th><th ' + td + '>度数（人）</th>' + (showCum ? '<th ' + td + '>累積度数（人）</th>' : '') + '</tr>';
+      fr.forEach(function (v, i) { h += '<tr><td ' + td + '>' + (lo + i * w) + ' ～ ' + (lo + (i + 1) * w) + '</td><td ' + td + '>' + (showF === true || showF === i ? (showF === i ? '<b style="color:#dc2626">？</b>' : v) : '') + '</td>' + (showCum ? '<td ' + td + '></td>' : '') + '</tr>'; });
+      return h + '<tr><td ' + td + '>合計</td><td ' + td + '>' + n + '</td>' + (showCum ? '<td ' + td + '></td>' : '') + '</tr></table><div style="text-align:center;font-size:11px;color:#64748b">（階級は「以上～未満」）</div>';
+    };
+    const dataBox = '<div style="border:1.5px solid #334155;border-radius:8px;padding:6px 10px;margin:4px auto 6px;max-width:330px;font-size:13px;line-height:1.7">' + shown.join('、') + '</div>';
+    const intro = 'ある中学校の1年生 ' + n + ' 人の' + tp[0] + 'の記録（単位：' + u + '）を、度数分布表にまとめたよ。';
+    let question, html, answer, choices, steps;
+    const i0 = randInt(0, 4);
+    if (pat === 0) {
+      question = intro + '<br>' + cls(i0) + 'の階級の<b>度数</b>は何人？';
+      html = dataBox + table(i0, false);
+      answer = fr[i0] + '人'; choices = rt3Uniq_(answer, [fr[i0] + 1, fr[i0] - 1, cum[i0], fr[(i0 + 1) % 5]].filter(function (v) { return v > 0; }).map(function (v) { return v + '人'; }));
+      steps = [cls(i0) + 'に入る記録を、上の記録から数える（' + (lo + (i0 + 1) * w) + ' ちょうどは次の階級に入る！）', '小さい順に並べると ' + sorted.filter(function (v) { return v >= lo + i0 * w && v < lo + (i0 + 1) * w; }).join('、'), 'だから ' + fr[i0] + ' 人'];
+    } else if (pat === 1) {
+      question = intro + '<br>この度数分布表の<b>階級の幅</b>は？';
+      html = table(true, false);
+      answer = w + u; choices = rt3Uniq_(answer, [k + u, (w * 2) + u, (lo) + u, (w + 1) + u]);
+      steps = ['階級の幅 ＝ 1つの階級の「未満」の数 − 「以上」の数', (lo + w) + ' − ' + lo + ' ＝ ' + w + '（' + u + '）'];
+    } else if (pat === 2) {
+      const j = randInt(1, 4), lim = lo + j * w;
+      question = intro + '<br>' + tp[0] + 'が <b>' + lim + u + ' 未満</b>の人は何人？';
+      html = table(true, false);
+      answer = cum[j - 1] + '人'; choices = rt3Uniq_(answer, [cum[j] , cum[j - 1] - fr[j - 1], n - cum[j - 1], fr[j - 1]].filter(function (v) { return v > 0; }).map(function (v) { return v + '人'; }));
+      steps = [lim + u + ' 未満は、' + lo + '～' + lim + ' の階級を全部たす', fr.slice(0, j).join(' ＋ ') + ' ＝ ' + cum[j - 1] + '（人）'];
+    } else if (pat === 3) {
+      const rank = randInt(2, n - 1), j = cum.findIndex(function (c) { return c >= rank; });
+      question = intro + '<br>' + tp[0] + 'が<b>小さいほうから ' + rank + ' 番目</b>の人は、どの階級に入っている？';
+      html = table(true, false);
+      answer = cls(j); choices = rt3Uniq_(answer, [0, 1, 2, 3, 4].filter(function (t) { return t !== j; }).map(cls));
+      steps = ['小さい階級から度数をたしていく（累積度数）：' + cum.map(function (c, t) { return cls(t).replace('以上', '～').replace('未満', '') + ' まで ' + c + '人'; }).join('、'), rank + ' 番目は、累積度数がはじめて ' + rank + ' 以上になる階級 → ' + answer];
+    } else if (pat === 4) {
+      question = intro + '<br>' + cls(i0) + 'の階級の<b>累積度数</b>は何人？';
+      html = table(true, true);
+      answer = cum[i0] + '人'; choices = rt3Uniq_(answer, [fr[i0], cum[i0] - fr[i0], n - cum[i0], cum[i0] + 1].filter(function (v) { return v > 0; }).map(function (v) { return v + '人'; }));
+      steps = ['累積度数 ＝ いちばん小さい階級から、その階級までの度数の合計', fr.slice(0, i0 + 1).join(' ＋ ') + ' ＝ ' + cum[i0] + '（人）'];
+    } else if (pat === 5) {
+      const rel = fr[i0] / n;
+      question = intro + '<br>' + cls(i0) + 'の階級の<b>相対度数</b>は？';
+      html = table(true, false);
+      answer = String(rel); choices = rt3Uniq_(answer, [fr[i0] / 100, cum[i0] / n, n / fr[i0] > 9 ? (fr[i0] + 1) / n : Math.round(n / fr[i0] * 100) / 100, (fr[i0] + 1) / n].map(function (v) { return String(Math.round(v * 100) / 100); }));
+      steps = ['相対度数 ＝ その階級の度数 ÷ 度数の合計', fr[i0] + ' ÷ ' + n + ' ＝ ' + rel];
+    } else {
+      const j = fr.indexOf(Math.max.apply(null, fr)), mode = lo + j * w + w / 2;
+      question = intro + '<br>この度数分布表から<b>最頻値</b>を求めなさい。';
+      html = table(true, false);
+      answer = mode + u; choices = rt3Uniq_(answer, [fr[j] + u, (lo + j * w) + u, (lo + (j + 1) * w) + u, (mode + w) + u]);
+      steps = ['度数分布表の最頻値は、度数がいちばん多い階級の「階級値（まん中の値）」', 'いちばん多いのは ' + cls(j) + '（' + fr[j] + '人）', '階級値 ＝ (' + (lo + j * w) + ' ＋ ' + (lo + (j + 1) * w) + ') ÷ 2 ＝ ' + mode + '（' + u + '）'];
+    }
+    return { question: question.replace(/<[^>]+>/g, ''), questionHtml: html + '<span style="display:block">' + question + '</span>', answer: answer, choices: choices, steps: steps };
   }
 
   // 比例・反比例の応用（文章題）（中1）（小5、小6ランキング対策）。
@@ -3476,6 +3548,7 @@
     { id: 'rt3Surface5', label: '🏆ランキング対策：円柱の底面積・側面積・表面積（小5）', gen: () => rt3Cat_(genRt3Surface_(), 'rt3Surface5'), defaultOff: true, adminOnly: todayKey() < '2027-01-08', addedDate: '2027-01-08', newBadgeDays: 14 },
     { id: 'rt3SurfaceB5', label: '🏆ランキング対策：立体の表面積（三角柱・正四角錐・円柱）（小5）', gen: () => rt3Cat_(genRt3Surface2_(), 'rt3SurfaceB5'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
     { id: 'rt3Sphere5', label: '🏆ランキング対策：球の表面積と体積（小5）', gen: () => rt3Cat_(genRt3Sphere_(), 'rt3Sphere5'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
+    { id: 'rt3Freq5', label: '🏆ランキング対策：度数分布表（小5）', gen: () => rt3Cat_(genRt3Freq_(), 'rt3Freq5'), defaultOff: true, adminOnly: todayKey() < '2027-02-05', addedDate: '2027-02-05', newBadgeDays: 14 },
 
     // ---------- 小6 ----------
     { id: 'fracMulDiv6',     label: '分数のかけ算・わり算（小6）',         gen: genFracMulDiv6,     defaultOff: true },
@@ -3500,6 +3573,7 @@
     { id: 'rt3Surface6', label: '🏆ランキング対策：円柱の底面積・側面積・表面積（小6）', gen: () => rt3Cat_(genRt3Surface_(), 'rt3Surface6'), defaultOff: true, adminOnly: todayKey() < '2027-01-08', addedDate: '2027-01-08', newBadgeDays: 14 },
     { id: 'rt3SurfaceB6', label: '🏆ランキング対策：立体の表面積（三角柱・正四角錐・円柱）（小6）', gen: () => rt3Cat_(genRt3Surface2_(), 'rt3SurfaceB6'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
     { id: 'rt3Sphere6', label: '🏆ランキング対策：球の表面積と体積（小6）', gen: () => rt3Cat_(genRt3Sphere_(), 'rt3Sphere6'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
+    { id: 'rt3Freq6', label: '🏆ランキング対策：度数分布表（小6）', gen: () => rt3Cat_(genRt3Freq_(), 'rt3Freq6'), defaultOff: true, adminOnly: todayKey() < '2027-02-05', addedDate: '2027-02-05', newBadgeDays: 14 },
     // リクエスト#33(2026-12-23 先生OK)：学年ごとのまとめ。その学年の単元からランダムに出題。MP・経験値なし、HPだけ(正解+1・まちがい-1)。
     { id: 'gradeSum_m_小4', label: '📚小4のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '小4'); }, defaultOff: true, addedDate: '2026-12-23' },
     { id: 'gradeSum_m_小5', label: '📚小5のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '小5'); }, defaultOff: true, addedDate: '2026-12-23' },
@@ -3564,6 +3638,8 @@
   ];
   // adminOnly の算数・数学の単元(プレビュー中)は、00001以外では最初から取りのぞく(出題範囲・ミッション・ボス戦などどこにも出ない)。2026-12-21
   for (let i_ = CATEGORIES.length - 1; i_ >= 0; i_--) { if (CATEGORIES[i_].adminOnly && !isAdminSession_()) CATEGORIES.splice(i_, 1); }
+  // 🏆ランキング対策は2月28日で消える(2027-01-03 先生の指示)
+  if (todayKey() > RT3_END_) { for (let i_ = CATEGORIES.length - 1; i_ >= 0; i_--) { if (isRt3Id_(CATEGORIES[i_].id)) CATEGORIES.splice(i_, 1); } }
   // 開いたときに00001だったか(🎓などの00001だけの単元を入れたか)。ログインし直してIDが変わったら、ページを読みこみ直して単元の一覧を作り直す(2026-12-27 先生「高校入試中3はどこにある？」)
   var ADMIN_CATS_LOADED_ = isAdminSession_();
 
@@ -25204,6 +25280,7 @@
     try { renderDojoMasterBanner_(); } catch (eDmb) { }
     try { renderDojoOpenBanner_(); } catch (eDob) { }
     try { renderSciExamOpenBanner_(); } catch (eSxb) { }
+    try { renderRt3TopBox_(); } catch (eRt3) { }
     try { sqtRefresh_(true); } catch (eSqt) { }
     var kenTg = document.getElementById('kenToggle'); if (kenTg) { kenTg.hidden = !kenVisible_(); if (kenTg.hidden) { var kenPn = document.getElementById('kenPanel'); if (kenPn) kenPn.setAttribute('hidden', ''); } }
     // 👹チームボス戦のボタン(00001はいつでも、みんなは12/1〜31)
@@ -25545,7 +25622,9 @@
     ensureCatLifetime_();
     var catId = state.current && state.current.category;
     var summaryQ = !state.trainingActive && !state.answered && !!(state.current && state.current.summaryOf);
-    var frozen = summaryQ || (!state.trainingActive && !state.answered && rewardFreezeActive_() && isRewardFrozenCategory_(catId));
+    // 🏆ランキング対策(2027-01-03 先生の指示)：ふつうのMP・HP・連続正解は使わず、正解2問ごとに+1MP(1日5MP・サーバーで数える)、まちがいはHP-5。
+    var rt3Q = !summaryQ && !state.trainingActive && !state.answered && isRt3Id_(catId);
+    var frozen = summaryQ || rt3Q || (!state.trainingActive && !state.answered && rewardFreezeActive_() && isRewardFrozenCategory_(catId));
     if (!state.answered && catId) catLifetime_[catId] = (Number(catLifetime_[catId]) || 0) + 1;
     if (!frozen) { handleAnswerInner_(btn, choiceStr); return; }
     var snap = {};
@@ -25568,11 +25647,29 @@
         state.hp = ok ? (Number(state.hp) || 0) + GRADE_SUMMARY_HP_ : Math.max(0, (Number(state.hp) || 0) - GRADE_SUMMARY_HP_);
         summaryHpMsg = '📚まとめの問題：' + (ok ? '正解でHP+' : 'まちがいでHP−') + GRADE_SUMMARY_HP_ + '（まとめはMP・経験値なし、HPだけ）';
       }
+      var rt3Note_ = null;
+      if (rt3Q && state.answered) {
+        var csAfter3 = (state.catStats && state.catStats[catId]) ? Number(state.catStats[catId].correct) || 0 : 0;
+        var sess3 = loadSession();
+        if (csAfter3 > csBefore) {
+          summaryHpMsg = '🏆ランキング対策：正解！（正解2問ごとに+1MP・1日' + RT3_DAY_MAX_ + 'MPまで）';
+          rt3Note_ = document.createElement('div'); rt3Note_.className = 'item-gain-banner'; rt3Note_.textContent = summaryHpMsg;
+          if (sess3 && sess3.id) apiPost('rt3Reward', { id: sess3.id }).then(function (r) {
+            if (!r || !r.ok || !rt3Note_) return;
+            if (r.added > 0 && r.newTotalPoints != null) { rt3Note_.textContent = '🏆ランキング対策：正解2問で +1MP！（今日 ' + r.mp + '/' + r.max + 'MP）'; applyTestPhotoPointsResult(r); }
+            else if (r.mp >= r.max) rt3Note_.textContent = '🏆ランキング対策：正解！今日のMP（' + r.max + 'MP）はもうもらったよ。';
+            else rt3Note_.textContent = '🏆ランキング対策：正解！あと1問正解で +1MP（今日 ' + r.mp + '/' + r.max + 'MP）';
+          }).catch(function () { });
+        } else {
+          state.hp = Math.max(0, (Number(state.hp) || 0) - RT3_WRONG_HP_);
+          summaryHpMsg = '🏆ランキング対策：まちがえたので HP−' + RT3_WRONG_HP_ + '（のこりHP: ' + state.hp + '）';
+        }
+      }
       saveGameState(state);
       try { updateGameHud(); } catch (eHud) { }
       if (els.feedback && state.answered) {
-        var note = document.createElement('div');
-        note.className = 'enemy-quote-banner';
+        var note = rt3Note_ || document.createElement('div');
+        if (!rt3Note_) note.className = 'enemy-quote-banner';
         note.textContent = summaryHpMsg ? summaryHpMsg : '🔒 この単元は' + ((isBelowOwnGrade_(catId) && catLifetimeCount_(catId) >= BELOW_GRADE_FREEZE_COUNT_ && todayKey() >= BELOW_GRADE_FREEZE_START_) ? '自分の学年より下の学年の単元で、100問以上解いた単元' : isElemCategory_(catId) ? '300問以上解いた単元' : '黒帯で300問以上（または500問以上）解いた単元') + 'なので、MP・HPは変わらないし、連続正解も数えないよ。まだ黒帯になっていない単元にチャレンジしよう！' + (keptHp_ > 0 ? '（ボスを倒したごほうびの+' + keptHp_ + 'HPは入ったよ）' : '');
         els.feedback.appendChild(note);
       }
@@ -27721,6 +27818,42 @@
   });
   // 🥋 ことば道場の公開の告知(2027-01-01 先生の指示。1/14まで)
   // 🎓理科 高校入試問題の公開告知(2027-01-02 6:00〜1/15)
+  // 🏆ランキング対策のボタン(小5・小6、2027-01-03 先生の指示)：押すと、その単元だけを選んですぐ出題する
+  function rt3TopUnits_() {
+    var s = loadSession(), g = s && s.grade;
+    if (isAdminSession_()) g = '小6';
+    if (g !== '小5' && g !== '小6') return [];
+    return CATEGORIES.filter(function (c) { return isRt3Id_(c.id) && categoryGrade[c.id] === g; });
+  }
+  function renderRt3TopBox_() {
+    var box = document.getElementById('rt3TopBox'), wrap = document.getElementById('rt3TopBtns');
+    if (!box || !wrap) return;
+    var list = todayKey() > RT3_END_ ? [] : rt3TopUnits_();
+    box.hidden = !list.length;
+    if (!list.length) return;
+    var key = list.map(function (c) { return c.id; }).join(',') + '|' + Array.from(state.enabled || []).join(',') + '|' + state.subject;
+    if (wrap.getAttribute('data-k') === key) return;
+    wrap.setAttribute('data-k', key);
+    var only = state.subject !== 'science' && state.enabled && state.enabled.size === 1 ? Array.from(state.enabled)[0] : '';
+    wrap.innerHTML = list.map(function (c) {
+      var nm = c.label.replace(/^🏆ランキング対策：/, '').replace(/（小[56]）$/, '');
+      return '<button type="button" class="ghost-btn' + (only === c.id ? ' is-active' : '') + '" data-rt3="' + c.id + '" style="font-size:13px;padding:6px 10px' + (only === c.id ? ';background:#fef3c7;border-color:#f59e0b' : '') + '">' + (only === c.id ? '▶ ' : '') + escHtml(nm) + '</button>';
+    }).join('');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-rt3]');
+    if (!b) return;
+    var id = b.getAttribute('data-rt3');
+    if (state.trainingActive) { window.alert('特訓部屋の中ではえらべません。部屋を出てからもう一度押してね。'); return; }
+    if (state.subject === 'science') toggleSubject();
+    if (state.subject === 'science') return;
+    state.enabled.clear(); state.enabled.add(id);
+    saveGameState(state);
+    try { if (!els.settingsPanel.hasAttribute('hidden')) renderSettings(); } catch (eRs) { }
+    if (!(state.current && state.current.category === id && !state.answered)) { try { nextQuestion(); } catch (eNq) { } }
+    try { renderRt3TopBox_(); } catch (eR) { }
+    var qc = document.getElementById('quizCard'); if (qc) { try { qc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (eS) { } }
+  });
   function renderSciExamOpenBanner_() {
     var b = document.getElementById('sciExamOpenBanner');
     if (!b) return;

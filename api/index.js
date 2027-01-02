@@ -39,6 +39,7 @@ const { handleGiftSurveyStatus, handleGiftSurveyAnswer } = require('../lib/handl
 const { handleEarlyRiseHit, handleEarlyRiseRanking } = require('../lib/handlers/earlyRise');
 const { handleAkeomeAppear, handleAkeomeResult } = require('../lib/handlers/akeome');
 const { handleExamReward } = require('../lib/handlers/examReward');
+const { handleRt3Reward } = require('../lib/handlers/rt3Reward');
 const { handleOndokuStatus, handleOndokuSubmit, handleOndokuList, handleOndokuAudio } = require('../lib/handlers/ondoku');
 const { handleSciRareToday, handleSciRareDefeat } = require('../lib/handlers/sciRare');
 const { handleDojoStatus, handleDojoEnter, handleDojoAnswer, handleDojoRestart, handleDojoRanking, handleDojoQuit, handleDojoRecentMasters } = require('../lib/handlers/dojo');
@@ -163,6 +164,7 @@ const ACTIONS = {
   akeomeAppear: handleAkeomeAppear,
   akeomeResult: handleAkeomeResult,
   examReward: handleExamReward,
+  rt3Reward: handleRt3Reward,
   ondokuStatus: handleOndokuStatus,
   ondokuSubmit: handleOndokuSubmit,
   ondokuList: handleOndokuList,
