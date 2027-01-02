@@ -2387,6 +2387,363 @@
     return { category: 'graphEq1', question, questionHtml, answer, choices: buildChoices(answer, wrongs), steps };
   }
 
+  // ===== 🏆3学期ランキングテスト対策（小5・小6）(2027-01-02 先生の指示) =====
+  // 中1の「比例と反比例」「おうぎ形」「立体の体積・表面積」の類題(問題はすべてオリジナル)。
+  // 小5・小6の両方に同じ単元を出す(idは rt3〇〇5 / rt3〇〇6)。「自分の学年が全部黒帯」の判定には入れない(isRt3Id_)。
+  function isRt3Id_(id) { return /^rt3[A-Z]/.test(String(id || '')); }
+  function rt3Cat_(q, cat) { q.category = cat; return q; }
+  function rt3Pi_(n, d) { // 係数 n/d のπ
+    d = d || 1; const g = gcd_(Math.abs(n), d); n /= g; d /= g;
+    if (d === 1) return n === 1 ? 'π' : n + 'π';
+    return n + '/' + d + ' π';
+  }
+  function rt3Fr_(n, d) { const r = reduceFrac_(n, d); return r[1] === 1 ? String(r[0]) : (r[0] < 0 ? '−' : '') + Math.abs(r[0]) + '/' + r[1]; }
+  function rt3Uniq_(right, list, more) {
+    const out = [], seen = {}; seen[right] = 1;
+    list.concat(more || []).forEach(function (w) { w = String(w); if (out.length < 3 && !seen[w]) { seen[w] = 1; out.push(w); } });
+    let k = 1; while (out.length < 3 && k < 30) { const w = /\d/.test(right) ? right.replace(/\d+/, function (m) { return String(Number(m) + k); }) : right.replace(/π|x(?=\s*$)/, function (m) { return (k + 1) + m; }); if (!seen[w]) { seen[w] = 1; out.push(w); } k++; }
+    return shuffle([right].concat(out)).map(String);
+  }
+  const RT3_NOTE_ = '<span style="display:block;font-size:11px;color:#64748b;text-align:center">※図は正確ではありません</span>';
+  function rt3Svg_(w, h, body) { return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block;margin:0 auto 4px">' + body + '</svg>' + RT3_NOTE_; }
+  function rt3T_(x, y, t, opt) { return '<text x="' + x + '" y="' + y + '" font-size="' + ((opt && opt.fs) || 13) + '" font-weight="700" fill="' + ((opt && opt.c) || '#1c2127') + '" text-anchor="' + ((opt && opt.a) || 'middle') + '">' + t + '</text>'; }
+  const RT3_S_ = ' stroke="#1c2127" stroke-width="2" fill="none"', RT3_D_ = ' stroke="#1c2127" stroke-width="1.5" fill="none" stroke-dasharray="5 4"';
+  function rt3L_(a, b, dash) { return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"' + (dash ? RT3_D_ : RT3_S_) + '/>'; }
+
+  // ---- 座標と比例のグラフ ----
+  // 比例のグラフ(原点を通る直線)を何本か描く。lines: [{n, d, label}]。傾き n/d。
+  function rt3LinesSvg_(lines) {
+    const P = gridFrameParts_(); let g = P.grid;
+    lines.forEach(function (ln) {
+      const s = ln.n / ln.d, xl = Math.min(5, 5 / Math.abs(s));
+      g += '<line x1="' + P.toSx(-xl).toFixed(1) + '" y1="' + P.toSy(-s * xl).toFixed(1) + '" x2="' + P.toSx(xl).toFixed(1) + '" y2="' + P.toSy(s * xl).toFixed(1) + '" stroke="' + (ln.c || '#2563eb') + '" stroke-width="2"/>';
+      if (ln.label) { const lx = xl * 0.82; g += '<text x="' + (P.toSx(lx) + (s > 0 ? -10 : 10)).toFixed(1) + '" y="' + (P.toSy(s * lx) + 4).toFixed(1) + '" font-size="13" font-weight="800" fill="' + (ln.c || '#2563eb') + '" text-anchor="middle">' + ln.label + '</text>'; }
+    });
+    return '<svg width="' + P.size + '" height="' + P.size + '" viewBox="0 0 ' + P.size + ' ' + P.size + '" style="display:block;margin:0 auto 8px">' + g + '</svg>';
+  }
+  function rt3Slope_() { // グラフで読める傾き(格子点を通る)
+    const opts = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [2, 3], [3, 2], [3, 4], [4, 3], [5, 4], [4, 5], [5, 2], [2, 5], [1, 4], [5, 3], [3, 5]];
+    const o = opts[randInt(0, opts.length - 1)]; return [Math.random() < 0.5 ? o[0] : -o[0], o[1]];
+  }
+  function genRt3Coord_() {
+    const pat = randInt(0, 4);
+    let question, questionHtml, answer, choices, steps;
+    const L = ['A', 'B', 'C', 'D'];
+    if (pat <= 1) {
+      // 4つの点 A〜D(軸の上の点もある)
+      const pts = [], used = {};
+      while (pts.length < 4) {
+        const onAxis = pts.length === 3 && Math.random() < 0.5;
+        let x = randInt(-5, 5), y = randInt(-5, 5);
+        if (onAxis) { if (Math.random() < 0.5) x = 0; else y = 0; }
+        if ((x === 0 && y === 0) || used[x + ',' + y] || used[y + ',' + x]) continue;
+        used[x + ',' + y] = 1; pts.push({ x: x, y: y });
+      }
+      shuffle(pts); pts.forEach(function (p, i) { p.label = L[i]; });
+      const t = pts[randInt(0, 3)];
+      if (pat === 0) {
+        question = '点' + t.label + 'の座標を答えなさい。';
+        answer = '(' + t.x + ', ' + t.y + ')';
+        choices = rt3Uniq_(answer, ['(' + t.y + ', ' + t.x + ')', '(' + (-t.x) + ', ' + t.y + ')', '(' + t.x + ', ' + (-t.y) + ')', '(' + (-t.y) + ', ' + (-t.x) + ')']);
+        steps = ['x座標は、点から下(上)におろした x軸の目もり：' + t.x, 'y座標は、点から横にのばした y軸の目もり：' + t.y, '座標は (x座標, y座標) の順に書く → ' + answer];
+      } else {
+        question = '座標が (' + t.x + ', ' + t.y + ') の点は、A〜Dのどれ？';
+        answer = t.label; choices = L.slice();
+        steps = ['x座標 ' + t.x + ' → 原点から' + (t.x >= 0 ? '右' : '左') + 'へ ' + Math.abs(t.x), 'y座標 ' + t.y + ' → ' + (t.y >= 0 ? '上' : '下') + 'へ ' + Math.abs(t.y), 'その場所にある点は ' + t.label];
+      }
+      questionHtml = renderCoordGridSvg_(pts) + '<span style="display:block">' + question + '</span>';
+    } else if (pat === 2) {
+      const s = rt3Slope_(), n = s[0], d = s[1];
+      answer = fmtSlopeEqStr_(n, d);
+      question = '右の比例のグラフについて、y を x の式で表しなさい。';
+      questionHtml = rt3LinesSvg_([{ n: n, d: d }]) + '<span style="display:block">この比例のグラフについて、y を x の式で表しなさい。</span>';
+      const r = reduceFrac_(d, n);
+      choices = rt3Uniq_(answer, [fmtSlopeEqStr_(-n, d), fmtSlopeEqStr_(r[0], r[1]), fmtSlopeEqStr_(-r[0], r[1]), fmtSlopeEqStr_(n + (n > 0 ? 1 : -1), d)]);
+      steps = ['グラフが通る、目もりがちょうど交わる点をさがす：(' + d + ', ' + n + ')', 'y ＝ ax に x ＝ ' + d + '、y ＝ ' + n + ' を入れる：' + n + ' ＝ a × ' + d, 'a ＝ ' + rt3Fr_(n, d) + '　だから ' + answer];
+    } else if (pat === 3) {
+      // ①〜④のどれが y ＝ ax のグラフ？
+      const s = rt3Slope_(), n = s[0], d = s[1], r = reduceFrac_(d, n);
+      const cand = [[n, d], [-n, d], [r[0], r[1]], [-r[0], r[1]]];
+      if (Math.abs(n) === d) { cand[2] = [2 * n, d]; cand[3] = [-2 * n, d]; }
+      const cols = ['#2563eb', '#dc2626', '#16a34a', '#9333ea'], order = shuffle([0, 1, 2, 3]);
+      const lines = order.map(function (k, i) { return { n: cand[k][0], d: cand[k][1], label: '①②③④'.charAt(i), c: cols[i] }; });
+      answer = '①②③④'.charAt(order.indexOf(0)); choices = ['①', '②', '③', '④'];
+      const eq = fmtSlopeEqStr_(n, d);
+      question = eq + ' のグラフは①〜④のどれ？';
+      questionHtml = rt3LinesSvg_(lines) + '<span style="display:block">' + eq + ' のグラフは①〜④のどれ？</span>';
+      steps = [eq + ' は、x ＝ ' + d + ' のとき y ＝ ' + n + '。点 (' + d + ', ' + n + ') を通る直線をさがす。', (n > 0 ? 'a が正なので右上がり' : 'a が負なので右下がり') + 'の直線。', '答えは ' + answer];
+    } else {
+      const a = randNonZero(-6, 6), x1 = randNonZero(-5, 5), x2 = randNonZero(-6, 6);
+      const y1 = a * x1, y2 = a * x2;
+      question = 'y は x に比例し、x ＝ ' + x1 + ' のとき y ＝ ' + y1 + ' だよ。x ＝ ' + x2 + ' のときの y の値は？';
+      questionHtml = question; answer = String(y2);
+      choices = rt3Uniq_(answer, [-y2, y1 * x2, a + x2, y2 + a, x2 - a].map(String));
+      steps = ['y ＝ ax に x ＝ ' + x1 + '、y ＝ ' + y1 + ' を入れる：a ＝ ' + y1 + ' ÷ ' + (x1 < 0 ? '(' + x1 + ')' : x1) + ' ＝ ' + a, '式は y ＝ ' + a + 'x', 'x ＝ ' + x2 + ' を入れると y ＝ ' + a + ' × ' + (x2 < 0 ? '(' + x2 + ')' : x2) + ' ＝ ' + y2];
+    }
+    return { question: question, questionHtml: questionHtml, answer: answer, choices: choices, steps: steps };
+  }
+
+  // ---- 反比例 ----
+  function genRt3Inv_() {
+    const pat = randInt(0, 5);
+    const AS = [6, 8, 12, 18, 20, 24, 30, 36, 42, 48, 60];
+    const divs = function (a) { const r = []; for (let i = 1; i <= Math.abs(a); i++) if (a % i === 0 && i <= 12) { r.push(i); r.push(-i); } return r; };
+    let question, questionHtml, answer, choices, steps;
+    let a = AS[randInt(0, AS.length - 1)] * (Math.random() < 0.35 ? -1 : 1);
+    if (pat === 0) {
+      const ds = divs(a), x = ds[randInt(0, ds.length - 1)], y = a / x;
+      question = '反比例 ' + fmtInvPropEqStr_(a) + ' で、x ＝ ' + x + ' のときの y の値は？';
+      answer = String(y); choices = rt3Uniq_(answer, [-y, a * x, y + 1, a - x].map(String));
+      steps = ['y ＝ ' + a + ' ÷ x に x ＝ ' + x + ' を入れる', 'y ＝ ' + a + ' ÷ ' + (x < 0 ? '(' + x + ')' : x) + ' ＝ ' + y];
+    } else if (pat === 1 || pat === 2) {
+      const ds = divs(a), x1 = ds[randInt(0, ds.length - 1)], y1 = a / x1;
+      if (pat === 1) {
+        question = 'y は x に反比例し、x ＝ ' + x1 + ' のとき y ＝ ' + y1 + ' だよ。y を x の式で表しなさい。';
+        answer = fmtInvPropEqStr_(a);
+        const r = reduceFrac_(y1, x1);
+        choices = rt3Uniq_(answer, [fmtInvPropEqStr_(-a), fmtSlopeEqStr_(r[0], r[1]), fmtSlopeEqStr_(a, 1), fmtInvPropEqStr_(x1 + y1 === 0 ? a + 2 : x1 + y1)]);
+        steps = ['反比例の式は y ＝ a/x（a ＝ x × y）', 'a ＝ ' + x1 + ' × ' + (y1 < 0 ? '(' + y1 + ')' : y1) + ' ＝ ' + a, 'だから ' + answer];
+      } else {
+        let x2 = ds[randInt(0, ds.length - 1)]; if (x2 === x1) x2 = -x1;
+        const y2 = a / x2;
+        question = 'y は x に反比例し、x ＝ ' + x1 + ' のとき y ＝ ' + y1 + ' だよ。x ＝ ' + x2 + ' のときの y の値は？';
+        answer = String(y2); choices = rt3Uniq_(answer, [-y2, y1 * x2 / x1, a * x2, y2 + 1].map(function (v) { return String(Math.round(v * 100) / 100); }));
+        steps = ['a ＝ x × y ＝ ' + x1 + ' × ' + (y1 < 0 ? '(' + y1 + ')' : y1) + ' ＝ ' + a + '　→ ' + fmtInvPropEqStr_(a), 'x ＝ ' + x2 + ' を入れると y ＝ ' + a + ' ÷ ' + (x2 < 0 ? '(' + x2 + ')' : x2) + ' ＝ ' + y2];
+      }
+    } else if (pat === 3) {
+      const x0 = randInt(1, 3), y0 = [-4, -3, -2, 2, 3, 4][randInt(0, 5)]; a = x0 * y0;
+      answer = fmtInvPropEqStr_(a);
+      question = 'この反比例のグラフについて、y を x の式で表しなさい。';
+      questionHtml = renderGraphHyperbolaSvg_(a, x0, y0) + '<span style="display:block">' + question + '</span>';
+      choices = rt3Uniq_(answer, [fmtInvPropEqStr_(-a), fmtInvPropEqStr_(a + (a > 0 ? 2 : -2)), fmtSlopeEqStr_(y0, x0)]);
+      steps = ['グラフが通る点 (' + x0 + ', ' + y0 + ') を見る', 'a ＝ x × y ＝ ' + x0 + ' × ' + (y0 < 0 ? '(' + y0 + ')' : y0) + ' ＝ ' + a, 'だから ' + answer];
+    } else if (pat === 4) {
+      const n = randInt(2, 7);
+      question = 'y が x に反比例するとき、x の値が ' + n + ' 倍になると、y の値は何倍になる？';
+      answer = n + '分の1倍'; choices = shuffle([answer, n + '倍', (n * n) + '倍', '変わらない']);
+      steps = ['反比例では、x × y がいつも同じ数（a）', 'x が ' + n + ' 倍になると、かけて同じ数になるように y は ' + n + '分の1倍になる'];
+    } else {
+      const ds = divs(a).filter(function (v) { return v > 0; }), x1 = ds[randInt(0, ds.length - 1)];
+      question = '反比例 ' + fmtInvPropEqStr_(a) + ' で、x の値と y の値の積 x × y はいつもいくつ？';
+      answer = String(a); choices = rt3Uniq_(answer, [-a, a / x1 === x1 ? a + 1 : a / x1, 1, 0].map(String));
+      steps = ['y ＝ a/x の式は、x × y ＝ a と同じ', 'だから x × y はいつも ' + a + '（たとえば x ＝ ' + x1 + ' のとき y ＝ ' + (a / x1) + '、' + x1 + ' × ' + (a / x1 < 0 ? '(' + (a / x1) + ')' : a / x1) + ' ＝ ' + a + '）'];
+    }
+    return { question: question, questionHtml: questionHtml || question, answer: answer, choices: choices, steps: steps };
+  }
+
+  // ---- おうぎ形の弧の長さと面積 ----
+  function rt3SectorSvg_(r, th, showR, showTh) {
+    const C = [110, 100], R = 70, t = th * Math.PI / 180;
+    const S = [C[0] + R, C[1]], E = [+(C[0] + R * Math.cos(t)).toFixed(1), +(C[1] - R * Math.sin(t)).toFixed(1)];
+    const large = th > 180 ? 1 : 0, mr = 16, me = [+(C[0] + mr * Math.cos(t)).toFixed(1), +(C[1] - mr * Math.sin(t)).toFixed(1)];
+    const bis = t / 2, lab = [+(C[0] + 32 * Math.cos(bis)).toFixed(1), +(C[1] - 32 * Math.sin(bis) + 5).toFixed(1)];
+    let b = '<path d="M' + C[0] + ',' + C[1] + ' L' + S[0] + ',' + S[1] + ' A' + R + ',' + R + ' 0 ' + large + ' 0 ' + E[0] + ',' + E[1] + ' Z" fill="#fef3c7" stroke="#1c2127" stroke-width="2"/>';
+    b += '<path d="M' + (C[0] + mr) + ',' + C[1] + ' A' + mr + ',' + mr + ' 0 ' + large + ' 0 ' + me[0] + ',' + me[1] + '" fill="none" stroke="#dc2626" stroke-width="1.5"/>';
+    if (showTh) b += rt3T_(lab[0], lab[1], th + '°', { c: '#dc2626' });
+    if (showR) b += rt3T_(C[0] + R / 2, C[1] + 18, r + 'cm');
+    return rt3Svg_(220, 190, b);
+  }
+  function genRt3Sector_() {
+    const TH = [30, 36, 40, 45, 60, 72, 90, 120, 135, 144, 150, 180, 210, 225, 240, 270, 300];
+    let r, th;
+    do { r = randInt(2, 12); th = TH[randInt(0, TH.length - 1)]; } while ((r * th) % 180 !== 0 || (r * r * th) % 360 !== 0);
+    const pat = randInt(0, 3), arcK = r * th / 180, areaK = r * r * th / 360;
+    let question, questionHtml, answer, choices, steps;
+    const fig = rt3SectorSvg_(r, th, true, true);
+    if (pat === 0 || pat === 1) {
+      const wantArc = pat === 0;
+      const txt = pat === 0 && Math.random() < 0.5 ? '半径 ' + r + 'cm、中心角 ' + th + '° のおうぎ形の' : '右のおうぎ形の';
+      question = txt + (wantArc ? '弧の長さ' : '面積') + 'を求めなさい。';
+      questionHtml = (txt.indexOf('右') === 0 ? fig : '') + '<span style="display:block">' + question.replace('右の', 'この') + '</span>';
+      if (wantArc) {
+        answer = rt3Pi_(arcK) + ' cm';
+        choices = rt3Uniq_(answer, [rt3Pi_(areaK) + ' cm', rt3Pi_(r * th, 360) + ' cm', rt3Pi_(2 * arcK) + ' cm', rt3Pi_(arcK + 1) + ' cm']);
+        steps = ['弧の長さ ＝ 2π × 半径 × ' + rt3ThNote_(th, 360), '＝ 2π × ' + r + ' × ' + th + '/360', '＝ ' + rt3Pi_(arcK) + '（cm）'];
+      } else {
+        answer = rt3Pi_(areaK) + ' cm²';
+        choices = rt3Uniq_(answer, [rt3Pi_(arcK) + ' cm²', rt3Pi_(2 * areaK) + ' cm²', rt3Pi_(r * r) + ' cm²', rt3Pi_(areaK + 2) + ' cm²']);
+        steps = ['面積 ＝ π × 半径 × 半径 × ' + rt3ThNote_(th, 360), '＝ π × ' + r + ' × ' + r + ' × ' + th + '/360', '＝ ' + rt3Pi_(areaK) + '（cm²）'];
+      }
+    } else if (pat === 2) {
+      question = '半径 ' + r + 'cm、弧の長さ ' + rt3Pi_(arcK) + 'cm のおうぎ形の中心角は何度？';
+      questionHtml = rt3SectorSvg_(r, th, true, false) + '<span style="display:block">' + question + '</span>';
+      answer = th + '°';
+      choices = rt3Uniq_(answer, [(th * 2 <= 360 ? th * 2 : th / 2) + '°', (360 - th) + '°', (th + 30) + '°', Math.round(arcK * 180 / (r * 2)) + '°']);
+      steps = ['半径 ' + r + 'cm の円周は 2π × ' + r + ' ＝ ' + rt3Pi_(2 * r) + '（cm）', '弧の長さは円周の ' + rt3Pi_(arcK) + ' ÷ ' + rt3Pi_(2 * r) + ' ＝ ' + rt3Fr_(arcK, 2 * r) + '（倍）', '中心角 ＝ 360° × ' + rt3Fr_(arcK, 2 * r) + ' ＝ ' + th + '°'];
+    } else {
+      question = '半径 ' + r + 'cm、中心角 ' + th + '° のおうぎ形の<b>弧の長さと面積</b>の組み合わせで正しいのは？';
+      questionHtml = '<span style="display:block">' + question + '</span>';
+      answer = '弧 ' + rt3Pi_(arcK) + 'cm・面積 ' + rt3Pi_(areaK) + 'cm²';
+      choices = rt3Uniq_(answer, ['弧 ' + rt3Pi_(areaK) + 'cm・面積 ' + rt3Pi_(arcK) + 'cm²', '弧 ' + rt3Pi_(2 * arcK) + 'cm・面積 ' + rt3Pi_(areaK) + 'cm²', '弧 ' + rt3Pi_(arcK) + 'cm・面積 ' + rt3Pi_(2 * areaK) + 'cm²']);
+      steps = ['弧 ＝ 2π × ' + r + ' × ' + th + '/360 ＝ ' + rt3Pi_(arcK) + '（cm）', '面積 ＝ π × ' + r + ' × ' + r + ' × ' + th + '/360 ＝ ' + rt3Pi_(areaK) + '（cm²）'];
+    }
+    return { question: question, questionHtml: questionHtml, answer: answer, choices: choices, steps: steps };
+  }
+  function rt3ThNote_(n, d) { return '（中心角 ÷ 360）'; }
+
+  // ---- 立体の図 ----
+  function rt3CylSvg_(rLab, hLab, lying, diam) {
+    let b = '';
+    if (!lying) {
+      const cx = 110, top = 38, bot = 138, rx = 58, ry = 14;
+      b += '<ellipse cx="' + cx + '" cy="' + top + '" rx="' + rx + '" ry="' + ry + '" fill="#e0f2fe" stroke="#1c2127" stroke-width="2"/>';
+      b += rt3L_([cx - rx, top], [cx - rx, bot]) + rt3L_([cx + rx, top], [cx + rx, bot]);
+      b += '<path d="M' + (cx - rx) + ',' + bot + ' A' + rx + ',' + ry + ' 0 0 0 ' + (cx + rx) + ',' + bot + '"' + RT3_S_ + '/>';
+      b += '<path d="M' + (cx - rx) + ',' + bot + ' A' + rx + ',' + ry + ' 0 0 1 ' + (cx + rx) + ',' + bot + '"' + RT3_D_ + '/>';
+      if (diam) b += rt3L_([cx - rx, top], [cx + rx, top]) + rt3T_(cx, top - 18, rLab);
+      else b += '<circle cx="' + cx + '" cy="' + top + '" r="2.5" fill="#1c2127"/>' + rt3L_([cx, top], [cx + rx, top]) + rt3T_(cx + rx / 2 + 6, top - 18, rLab);
+      b += rt3T_(cx + rx + 8, (top + bot) / 2 + 5, hLab, { a: 'start' });
+      return rt3Svg_(240, 170, b);
+    }
+    const cy = 85, L = 45, Rr = 175, rx = 14, ry = 50;
+    b += rt3L_([L, cy - ry], [Rr, cy - ry]) + rt3L_([L, cy + ry], [Rr, cy + ry]);
+    b += '<path d="M' + L + ',' + (cy - ry) + ' A' + rx + ',' + ry + ' 0 0 0 ' + L + ',' + (cy + ry) + '"' + RT3_S_ + '/>';
+    b += '<path d="M' + L + ',' + (cy - ry) + ' A' + rx + ',' + ry + ' 0 0 1 ' + L + ',' + (cy + ry) + '"' + RT3_D_ + '/>';
+    b += '<ellipse cx="' + Rr + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#e0f2fe" stroke="#1c2127" stroke-width="2"/>';
+    if (diam) b += rt3L_([Rr, cy - ry], [Rr, cy + ry]) + rt3T_(Rr + 20, cy + 5, rLab, { a: 'start' });
+    else b += '<circle cx="' + Rr + '" cy="' + cy + '" r="2.5" fill="#1c2127"/>' + rt3L_([Rr, cy], [Rr, cy - ry]) + rt3T_(Rr + 20, cy - 18, rLab, { a: 'start' });
+    b += rt3T_((L + Rr) / 2, cy + ry + 22, hLab);
+    return rt3Svg_(250, 170, b);
+  }
+  function rt3TriPrismSvg_(bLab, hLab, HLab) {
+    const P1 = [40, 62], P2 = [160, 62], P3 = [110, 24], dy = 88;
+    const Q1 = [40, 62 + dy], Q2 = [160, 62 + dy], Q3 = [110, 24 + dy], F = [110, 62];
+    let b = '<polygon points="' + [P1, P2, P3].map(function (p) { return p.join(','); }).join(' ') + '" fill="#fef3c7" stroke="#1c2127" stroke-width="2"/>';
+    b += rt3L_(P1, Q1) + rt3L_(P2, Q2) + rt3L_(Q1, Q2) + rt3L_(P3, Q3, 1) + rt3L_(Q1, Q3, 1) + rt3L_(Q3, Q2, 1);
+    b += rt3L_(P3, F, 1) + '<polyline points="110,55 117,55 117,62" fill="none" stroke="#1c2127" stroke-width="1.2"/>';
+    b += rt3T_(100, 76, bLab, { fs: 12 }) + rt3T_(146, 38, hLab, { fs: 12, a: 'start' }) + rt3T_(168, 112, HLab, { a: 'start' });
+    return rt3Svg_(240, 170, b);
+  }
+  function rt3PyrSvg_(aLab, HLab) {
+    const A = [40, 140], B = [140, 140], C = [180, 112], D = [80, 112], T = [110, 22], M = [110, 126];
+    let b = rt3L_(T, A) + rt3L_(T, B) + rt3L_(T, C) + rt3L_(T, D, 1) + rt3L_(A, B) + rt3L_(B, C) + rt3L_(C, D, 1) + rt3L_(D, A, 1) + rt3L_(T, M, 1);
+    b += '<polyline points="110,118 117,118 117,126" fill="none" stroke="#1c2127" stroke-width="1.2"/>';
+    b += rt3T_(90, 160, aLab) + rt3T_(170, 136, aLab, { a: 'start' }) + rt3T_(152, 70, HLab, { a: 'start' });
+    return rt3Svg_(240, 170, b);
+  }
+  function rt3ConeSvg_(rLab, HLab) {
+    const T = [110, 22], cx = 110, cy = 132, rx = 62, ry = 15;
+    let b = rt3L_(T, [cx - rx, cy]) + rt3L_(T, [cx + rx, cy]);
+    b += '<path d="M' + (cx - rx) + ',' + cy + ' A' + rx + ',' + ry + ' 0 0 0 ' + (cx + rx) + ',' + cy + '"' + RT3_S_ + '/>';
+    b += '<path d="M' + (cx - rx) + ',' + cy + ' A' + rx + ',' + ry + ' 0 0 1 ' + (cx + rx) + ',' + cy + '"' + RT3_D_ + '/>';
+    b += rt3L_(T, [cx, cy], 1) + rt3L_([cx, cy], [cx - rx, cy]) + '<polyline points="103,132 103,125 110,125" fill="none" stroke="#1c2127" stroke-width="1.2"/>';
+    b += rt3T_(cx - rx / 2, cy + 30, rLab) + rt3T_(148, 76, HLab, { a: 'start' });
+    return rt3Svg_(240, 170, b);
+  }
+  // ---- 立体の体積 ----
+  function genRt3Volume_() {
+    const pat = randInt(0, 3);
+    let question, questionHtml, answer, choices, steps, fig, name;
+    if (pat === 0) {
+      let bb, h; do { bb = randInt(3, 10); h = randInt(2, 8); } while ((bb * h) % 2);
+      const H = randInt(3, 12), V = bb * h / 2 * H; name = '三角柱';
+      fig = rt3TriPrismSvg_(bb + 'cm', h + 'cm', H + 'cm');
+      answer = V + ' cm³'; choices = rt3Uniq_(answer, [bb * h * H + ' cm³', Math.round(bb * h * H / 3) + ' cm³', bb * h / 2 + H + ' cm³', V + H + ' cm³']);
+      steps = ['角柱の体積 ＝ 底面積 × 高さ', '底面は底辺 ' + bb + 'cm・高さ ' + h + 'cm の三角形：' + bb + ' × ' + h + ' ÷ 2 ＝ ' + (bb * h / 2) + '（cm²）', (bb * h / 2) + ' × ' + H + ' ＝ ' + V + '（cm³）'];
+    } else if (pat === 1) {
+      const r = randInt(2, 9), H = randInt(3, 12); name = '円柱';
+      fig = rt3CylSvg_(r + 'cm', H + 'cm');
+      answer = rt3Pi_(r * r * H) + ' cm³'; choices = rt3Uniq_(answer, [rt3Pi_(2 * r * H) + ' cm³', rt3Pi_(r * r * H, 3) + ' cm³', rt3Pi_(r * H) + ' cm³', rt3Pi_(4 * r * r * H) + ' cm³']);
+      steps = ['円柱の体積 ＝ 底面積 × 高さ', '底面積 ＝ π × ' + r + ' × ' + r + ' ＝ ' + rt3Pi_(r * r) + '（cm²）', rt3Pi_(r * r) + ' × ' + H + ' ＝ ' + rt3Pi_(r * r * H) + '（cm³）'];
+    } else if (pat === 2) {
+      let a, H; do { a = randInt(3, 10); H = randInt(3, 12); } while ((a * a * H) % 3);
+      name = '正四角錐'; fig = rt3PyrSvg_(a + 'cm', '高さ ' + H + 'cm');
+      answer = (a * a * H / 3) + ' cm³'; choices = rt3Uniq_(answer, [a * a * H + ' cm³', a * a * H / 3 * 2 + ' cm³', Math.round(a * H / 3 * 10) / 10 + ' cm³', a * a * H / 3 + a + ' cm³']);
+      steps = ['角錐の体積 ＝ 底面積 × 高さ × 1/3', '底面積 ＝ ' + a + ' × ' + a + ' ＝ ' + (a * a) + '（cm²）', (a * a) + ' × ' + H + ' × 1/3 ＝ ' + (a * a * H / 3) + '（cm³）'];
+    } else {
+      let r, H; do { r = randInt(2, 9); H = randInt(3, 12); } while ((r * r * H) % 3);
+      name = '円錐'; fig = rt3ConeSvg_(r + 'cm', '高さ ' + H + 'cm');
+      answer = rt3Pi_(r * r * H, 3) + ' cm³'; choices = rt3Uniq_(answer, [rt3Pi_(r * r * H) + ' cm³', rt3Pi_(2 * r * H, 3) + ' cm³', rt3Pi_(r * H) + ' cm³', rt3Pi_(r * r * H, 3) === rt3Pi_(r * r * H / 3 + 1) ? rt3Pi_(r * r * H / 3 + 2) + ' cm³' : rt3Pi_(r * r * H / 3 + 1) + ' cm³']);
+      steps = ['円錐の体積 ＝ 底面積 × 高さ × 1/3', '底面積 ＝ π × ' + r + ' × ' + r + ' ＝ ' + rt3Pi_(r * r) + '（cm²）', rt3Pi_(r * r) + ' × ' + H + ' × 1/3 ＝ ' + rt3Pi_(r * r * H, 3) + '（cm³）'];
+    }
+    question = 'この' + name + 'の体積を求めなさい。';
+    questionHtml = fig + '<span style="display:block">' + question + '</span>';
+    return { question: question, questionHtml: questionHtml, answer: answer, choices: choices, steps: steps };
+  }
+  // ---- 円柱の側面積・表面積(1月8日から) ----
+  function genRt3Surface_() {
+    const pat = randInt(0, 4), r = randInt(2, 8), H = randInt(3, 15), diam = pat === 3 || ((pat === 2 || pat === 4) && Math.random() < 0.5); // pat4：底面積(2027-01-02 先生の指示)
+    const lying = pat >= 2 && Math.random() < 0.6;
+    const side = 2 * r * H, base = r * r, total = 2 * base + side;
+    let question, answer, choices, steps;
+    const fig = rt3CylSvg_(diam ? (2 * r) + 'cm' : r + 'cm', H + 'cm', lying, diam);
+    const rNote = diam ? ['直径が ' + (2 * r) + 'cm なので、半径は ' + r + 'cm'] : [];
+    if (pat === 0) {
+      question = 'この円柱の<b>側面積</b>を求めなさい。';
+      answer = rt3Pi_(side) + ' cm²'; choices = rt3Uniq_(answer, [rt3Pi_(r * H) + ' cm²', rt3Pi_(total) + ' cm²', rt3Pi_(r * r * H) + ' cm²', rt3Pi_(side + 2) + ' cm²']);
+      steps = ['側面を開くと長方形。たて ＝ 高さ ' + H + 'cm、横 ＝ 底面の円周 2π × ' + r + ' ＝ ' + rt3Pi_(2 * r) + '（cm）', '側面積 ＝ ' + H + ' × ' + rt3Pi_(2 * r) + ' ＝ ' + rt3Pi_(side) + '（cm²）'];
+    } else if (pat === 1) {
+      question = 'この円柱の側面を開いた長方形の<b>横の長さ</b>（底面の円周）は？';
+      answer = rt3Pi_(2 * r) + ' cm'; choices = rt3Uniq_(answer, [rt3Pi_(r) + ' cm', rt3Pi_(r * r) + ' cm', rt3Pi_(4 * r) + ' cm', H + ' cm']);
+      steps = ['側面の長方形の横の長さは、底面の円のまわりの長さと同じ', '2π × ' + r + ' ＝ ' + rt3Pi_(2 * r) + '（cm）'];
+    } else if (pat === 4) {
+      question = 'この円柱の<b>底面積</b>を求めなさい。';
+      answer = rt3Pi_(base) + ' cm²'; choices = rt3Uniq_(answer, [rt3Pi_(2 * r) + ' cm²', rt3Pi_(4 * base) + ' cm²', rt3Pi_(2 * base) + ' cm²', rt3Pi_(base * H) + ' cm²']);
+      steps = rNote.concat(['底面は半径 ' + r + 'cm の円', '底面積 ＝ π × 半径 × 半径 ＝ π × ' + r + ' × ' + r + ' ＝ ' + rt3Pi_(base) + '（cm²）']);
+    } else {
+      question = 'この円柱の<b>表面積</b>を求めなさい。';
+      answer = rt3Pi_(total) + ' cm²';
+      choices = rt3Uniq_(answer, [rt3Pi_(base + side) + ' cm²', rt3Pi_(side) + ' cm²', rt3Pi_(2 * r * r * 2 + side) + ' cm²', rt3Pi_(2 * base + r * H) + ' cm²']);
+      steps = rNote.concat(['底面積 ＝ π × ' + r + ' × ' + r + ' ＝ ' + rt3Pi_(base) + '（cm²）', '側面積 ＝ 高さ × 底面の円周 ＝ ' + H + ' × 2π × ' + r + ' ＝ ' + rt3Pi_(side) + '（cm²）', '表面積 ＝ 底面積 × 2 ＋ 側面積 ＝ ' + rt3Pi_(2 * base) + ' ＋ ' + rt3Pi_(side) + ' ＝ ' + rt3Pi_(total) + '（cm²）']);
+    }
+    return { question: question.replace(/<\/?b>/g, ''), questionHtml: fig + '<span style="display:block">' + question + '</span>', answer: answer, choices: choices, steps: steps };
+  }
+
+  // ---- 立体の表面積(三角柱・正四角錐・円柱)(1月23日から、2027-01-02 先生の指示) ----
+  function rt3TriPrism2Svg_(labs, HLab, rightAt3, hLab) {
+    const P1 = [40, 62], P2 = [170, 62], P3 = [100, 26], dy = 90;
+    const Q1 = [40, 62 + dy], Q2 = [170, 62 + dy], Q3 = [100, 26 + dy], F = [100, 62];
+    let b = '<polygon points="' + [P1, P2, P3].map(function (p) { return p.join(','); }).join(' ') + '" fill="#fef3c7" stroke="#1c2127" stroke-width="2"/>';
+    b += rt3L_(P1, Q1) + rt3L_(P2, Q2) + rt3L_(Q1, Q2) + rt3L_(P3, Q3, 1) + rt3L_(Q1, Q3, 1) + rt3L_(Q3, Q2, 1);
+    if (rightAt3) b += '<polyline points="92,30 96,37 104,33" fill="none" stroke="#1c2127" stroke-width="1.2"/>';
+    if (hLab) b += rt3L_(P3, F, 1) + '<polyline points="100,55 107,55 107,62" fill="none" stroke="#1c2127" stroke-width="1.2"/>' + rt3T_(112, 50, hLab, { fs: 12, a: 'start' });
+    b += rt3T_(58, 38, labs[0], { fs: 12 }) + rt3T_(150, 36, labs[1], { fs: 12 }) + rt3T_(70, 78, labs[2], { fs: 12 }) + rt3T_(178, 112, HLab, { a: 'start' });
+    return rt3Svg_(240, 170, b);
+  }
+  function rt3PyrSlantSvg_(aLab, lLab) {
+    const A = [40, 140], B = [140, 140], C = [180, 112], D = [80, 112], T = [110, 22], M = [90, 140];
+    let b = '<polygon points="' + [T, A, B].map(function (p) { return p.join(','); }).join(' ') + '" fill="#fef3c7" stroke="none"/>';
+    b += rt3L_(T, A) + rt3L_(T, B) + rt3L_(T, C) + rt3L_(T, D, 1) + rt3L_(A, B) + rt3L_(B, C) + rt3L_(C, D, 1) + rt3L_(D, A, 1) + rt3L_(T, M, 1);
+    b += '<polyline points="90,133 97,133 97,140" fill="none" stroke="#1c2127" stroke-width="1.2"/>';
+    b += rt3T_(90, 160, aLab) + rt3T_(170, 136, aLab, { a: 'start' }) + rt3T_(74, 90, lLab, { a: 'end' });
+    return rt3Svg_(240, 170, b);
+  }
+  function genRt3Surface2_() {
+    const pat = randInt(0, 3);
+    let question, fig, answer, choices, steps, name;
+    if (pat <= 1) {
+      const H = randInt(3, 15); let base, per, labs, hLab = '', rightAt3 = false, areaStep;
+      if (pat === 0) {
+        // 直角三角形(辺は整数)
+        const T = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]][randInt(0, 4)];
+        base = T[0] * T[1] / 2; per = T[0] + T[1] + T[2]; labs = [T[0] + 'cm', T[1] + 'cm', T[2] + 'cm']; rightAt3 = true;
+        areaStep = '底面は直角をはさむ2辺が ' + T[0] + 'cm と ' + T[1] + 'cm の直角三角形：' + T[0] + ' × ' + T[1] + ' ÷ 2 ＝ ' + base + '（cm²）';
+      } else {
+        // 二等辺三角形(高さつき)
+        const T = [[4, 3, 5], [3, 4, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13]][randInt(0, 5)];
+        const bb = 2 * T[0]; base = bb * T[1] / 2; per = bb + 2 * T[2]; labs = [T[2] + 'cm', T[2] + 'cm', bb + 'cm']; hLab = T[1] + 'cm';
+        areaStep = '底面は底辺 ' + bb + 'cm・高さ ' + T[1] + 'cm の三角形：' + bb + ' × ' + T[1] + ' ÷ 2 ＝ ' + base + '（cm²）';
+      }
+      name = '三角柱'; fig = rt3TriPrism2Svg_(labs, H + 'cm', rightAt3, hLab);
+      const tot = 2 * base + per * H;
+      answer = tot + ' cm²'; choices = rt3Uniq_(answer, [base + per * H + ' cm²', per * H + ' cm²', base * H + ' cm²', 2 * base + per * H * 2 + ' cm²']);
+      steps = [areaStep, '側面を開くと長方形：たて ' + H + 'cm、横は底面のまわりの長さ ' + per + 'cm → ' + H + ' × ' + per + ' ＝ ' + (per * H) + '（cm²）', '表面積 ＝ 底面積 × 2 ＋ 側面積 ＝ ' + (2 * base) + ' ＋ ' + (per * H) + ' ＝ ' + tot + '（cm²）'];
+    } else if (pat === 2) {
+      const aa = randInt(3, 10), l = randInt(aa, 14), tot = aa * aa + 2 * aa * l;
+      name = '正四角錐'; fig = rt3PyrSlantSvg_(aa + 'cm', l + 'cm');
+      answer = tot + ' cm²'; choices = rt3Uniq_(answer, [aa * aa + 4 * aa * l + ' cm²', 2 * aa * l + ' cm²', aa * aa + aa * l + ' cm²', Math.round(aa * aa * l / 3) + ' cm²']);
+      steps = ['底面は1辺 ' + aa + 'cm の正方形：' + aa + ' × ' + aa + ' ＝ ' + (aa * aa) + '（cm²）', '側面は底辺 ' + aa + 'cm・高さ ' + l + 'cm の三角形が4つ：' + aa + ' × ' + l + ' ÷ 2 × 4 ＝ ' + (2 * aa * l) + '（cm²）', '表面積 ＝ ' + (aa * aa) + ' ＋ ' + (2 * aa * l) + ' ＝ ' + tot + '（cm²）'];
+      fig = fig; question = '';
+    } else {
+      const r = randInt(2, 8), H = randInt(2, 12), side = 2 * r * H, tot = 2 * r * r + side;
+      name = '円柱'; fig = rt3CylSvg_((2 * r) + 'cm', H + 'cm', false, true);
+      answer = rt3Pi_(tot) + ' cm²'; choices = rt3Uniq_(answer, [rt3Pi_(2 * 4 * r * r + 4 * r * H) + ' cm²', rt3Pi_(r * r + side) + ' cm²', rt3Pi_(side) + ' cm²', rt3Pi_(2 * r * r + r * H) + ' cm²']);
+      steps = ['直径が ' + (2 * r) + 'cm なので、半径は ' + r + 'cm（直径のまま計算しないこと！）', '底面積 ＝ π × ' + r + ' × ' + r + ' ＝ ' + rt3Pi_(r * r) + '（cm²）、2つで ' + rt3Pi_(2 * r * r), '側面積 ＝ 高さ × 円周 ＝ ' + H + ' × 2π × ' + r + ' ＝ ' + rt3Pi_(side) + '（cm²）', '表面積 ＝ ' + rt3Pi_(2 * r * r) + ' ＋ ' + rt3Pi_(side) + ' ＝ ' + rt3Pi_(tot) + '（cm²）'];
+    }
+    question = 'この' + name + 'の表面積を求めなさい。';
+    return { question: question, questionHtml: fig + '<span style="display:block">' + question + '</span>', answer: answer, choices: choices, steps: steps };
+  }
+
   // 比例・反比例の応用（文章題）（中1）（小5、小6ランキング対策）。
   // 教科書「比例と反比例の利用」の類題。比例(針金・クリップの長さ/本数と重さ)と
   // 反比例(道のりが一定の速さと時間、水そうの1分あたりの水量と時間)について、
@@ -3064,6 +3421,14 @@
     { id: 'prismCylinder5',  label: '角柱・円柱（小5）',                   gen: genPrismCylinder5,  defaultOff: true , addedDate: '2026-08-29' },
     { id: 'baseAmountPercent5', label: 'もとにする大きさに注目して（小5）', gen: genBaseAmountPercent5, defaultOff: true , addedDate: '2026-08-29' },
 
+    // 🏆3学期ランキングテスト対策(2027-01-02 先生の指示)。円柱の側面積・表面積は1月8日から
+    { id: 'rt3Coord5', label: '🏆ランキング対策：座標と比例のグラフ（小5）', gen: () => rt3Cat_(genRt3Coord_(), 'rt3Coord5'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
+    { id: 'rt3Inv5', label: '🏆ランキング対策：反比例（小5）', gen: () => rt3Cat_(genRt3Inv_(), 'rt3Inv5'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
+    { id: 'rt3Sector5', label: '🏆ランキング対策：おうぎ形の弧の長さと面積（小5）', gen: () => rt3Cat_(genRt3Sector_(), 'rt3Sector5'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
+    { id: 'rt3Volume5', label: '🏆ランキング対策：角柱・円柱・角錐・円錐の体積（小5）', gen: () => rt3Cat_(genRt3Volume_(), 'rt3Volume5'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
+    { id: 'rt3Surface5', label: '🏆ランキング対策：円柱の底面積・側面積・表面積（小5）', gen: () => rt3Cat_(genRt3Surface_(), 'rt3Surface5'), defaultOff: true, adminOnly: todayKey() < '2027-01-08', addedDate: '2027-01-08', newBadgeDays: 14 },
+    { id: 'rt3SurfaceB5', label: '🏆ランキング対策：立体の表面積（三角柱・正四角錐・円柱）（小5）', gen: () => rt3Cat_(genRt3Surface2_(), 'rt3SurfaceB5'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
+
     // ---------- 小6 ----------
     { id: 'fracMulDiv6',     label: '分数のかけ算・わり算（小6）',         gen: genFracMulDiv6,     defaultOff: true },
     { id: 'symmetry6',       label: '線対称・点対称（小6）',               gen: genSymmetry6,       defaultOff: true , addedDate: '2026-08-29' },
@@ -3079,6 +3444,13 @@
     { id: 'circleSector6',   label: '円とおうぎ形（小6）',                 gen: genCircleSector6,   defaultOff: true , addedDate: '2026-08-11' },
     { id: 'speedFrac6',      label: '分数を含んだ速さの計算（小6）',       gen: genSpeedFrac6,      defaultOff: true , addedDate: '2026-08-12' },
     { id: 'workMeetingPassage6', label: '仕事算・旅人算・通過算（小6）',   gen: genWorkMeetingPassage6, defaultOff: true , addedDate: '2026-08-12' },
+    // 🏆3学期ランキングテスト対策(2027-01-02 先生の指示)。円柱の側面積・表面積は1月8日から
+    { id: 'rt3Coord6', label: '🏆ランキング対策：座標と比例のグラフ（小6）', gen: () => rt3Cat_(genRt3Coord_(), 'rt3Coord6'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
+    { id: 'rt3Inv6', label: '🏆ランキング対策：反比例（小6）', gen: () => rt3Cat_(genRt3Inv_(), 'rt3Inv6'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
+    { id: 'rt3Sector6', label: '🏆ランキング対策：おうぎ形の弧の長さと面積（小6）', gen: () => rt3Cat_(genRt3Sector_(), 'rt3Sector6'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
+    { id: 'rt3Volume6', label: '🏆ランキング対策：角柱・円柱・角錐・円錐の体積（小6）', gen: () => rt3Cat_(genRt3Volume_(), 'rt3Volume6'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
+    { id: 'rt3Surface6', label: '🏆ランキング対策：円柱の底面積・側面積・表面積（小6）', gen: () => rt3Cat_(genRt3Surface_(), 'rt3Surface6'), defaultOff: true, adminOnly: todayKey() < '2027-01-08', addedDate: '2027-01-08', newBadgeDays: 14 },
+    { id: 'rt3SurfaceB6', label: '🏆ランキング対策：立体の表面積（三角柱・正四角錐・円柱）（小6）', gen: () => rt3Cat_(genRt3Surface2_(), 'rt3SurfaceB6'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
     // リクエスト#33(2026-12-23 先生OK)：学年ごとのまとめ。その学年の単元からランダムに出題。MP・経験値なし、HPだけ(正解+1・まちがい-1)。
     { id: 'gradeSum_m_小4', label: '📚小4のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '小4'); }, defaultOff: true, addedDate: '2026-12-23' },
     { id: 'gradeSum_m_小5', label: '📚小5のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '小5'); }, defaultOff: true, addedDate: '2026-12-23' },
@@ -3425,7 +3797,7 @@
     var s = loadSession(), g = s && s.grade;
     if (!g) return [];
     var list = science ? SCIENCE_CATEGORIES : CATEGORIES;
-    return list.filter(function (c) { return categoryGrade[c.id] === g && !c.adminOnly && !isGradeSummaryId_(c.id); }).map(function (c) { return c.id; });
+    return list.filter(function (c) { return categoryGrade[c.id] === g && !c.adminOnly && !isGradeSummaryId_(c.id) && !isRt3Id_(c.id); }).map(function (c) { return c.id; }); // 🏆ランキング対策は入れない(2027-01-02)
   }
   function ownGradeAllBlack_(science) {
     var ids = ownGradeIds_(science);
