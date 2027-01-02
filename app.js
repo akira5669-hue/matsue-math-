@@ -2744,6 +2744,53 @@
     return { question: question, questionHtml: fig + '<span style="display:block">' + question + '</span>', answer: answer, choices: choices, steps: steps };
   }
 
+  // ---- 球の表面積と体積(1月23日から、2027-01-02 先生の指示) ----
+  function rt3SphereSvg_(lab, half, diam) {
+    const cx = 110, cy = half ? 110 : 85, R = 62, ry = 14;
+    let b = '';
+    if (!half) {
+      b += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#e0f2fe" stroke="#1c2127" stroke-width="2"/>';
+      b += '<path d="M' + (cx - R) + ',' + cy + ' A' + R + ',' + ry + ' 0 0 0 ' + (cx + R) + ',' + cy + '"' + RT3_S_ + '/>';
+      b += '<path d="M' + (cx - R) + ',' + cy + ' A' + R + ',' + ry + ' 0 0 1 ' + (cx + R) + ',' + cy + '"' + RT3_D_ + '/>';
+    } else {
+      b += '<path d="M' + (cx - R) + ',' + cy + ' A' + R + ',' + R + ' 0 0 1 ' + (cx + R) + ',' + cy + ' A' + R + ',' + ry + ' 0 0 1 ' + (cx - R) + ',' + cy + ' Z" fill="#e0f2fe" stroke="#1c2127" stroke-width="2"/>';
+      b += '<path d="M' + (cx - R) + ',' + cy + ' A' + R + ',' + ry + ' 0 0 0 ' + (cx + R) + ',' + cy + '"' + RT3_S_ + '/>';
+    }
+    if (diam) b += rt3L_([cx - R, cy], [cx + R, cy]) + rt3T_(cx, cy - 20, lab);
+    else b += '<circle cx="' + cx + '" cy="' + cy + '" r="2.5" fill="#1c2127"/>' + rt3L_([cx, cy], [cx + R, cy]) + rt3T_(cx + R / 2, cy - 20, lab);
+    return rt3Svg_(220, half ? 140 : 170, b);
+  }
+  function genRt3Sphere_() {
+    const pat = randInt(0, 5), half = pat >= 4, diam = pat === 2 || pat === 3 || (half && Math.random() < 0.4);
+    const r = half ? randInt(2, 9) : randInt(2, 9), r3 = r * r * r;
+    const name = half ? '半球' : '球';
+    const wantV = pat === 0 || pat === 2 || pat === 4;
+    let answer, choices, steps;
+    const rNote = diam ? ['直径が ' + (2 * r) + 'cm なので、半径は ' + r + 'cm'] : [];
+    if (!half) {
+      if (wantV) {
+        answer = rt3Pi_(4 * r3, 3) + ' cm³';
+        choices = rt3Uniq_(answer, [rt3Pi_(4 * r * r) + ' cm³', rt3Pi_(4 * 8 * r3, 3) + ' cm³', rt3Pi_(r3) + ' cm³', rt3Pi_(2 * r3, 3) + ' cm³']);
+        steps = rNote.concat(['球の体積 ＝ 4/3 × π × 半径 × 半径 × 半径', '＝ 4/3 × π × ' + r + ' × ' + r + ' × ' + r, '＝ ' + rt3Pi_(4 * r3, 3) + '（cm³）']);
+      } else {
+        answer = rt3Pi_(4 * r * r) + ' cm²';
+        choices = rt3Uniq_(answer, [rt3Pi_(r * r) + ' cm²', rt3Pi_(16 * r * r) + ' cm²', rt3Pi_(4 * r3, 3) + ' cm²', rt3Pi_(2 * r * r) + ' cm²']);
+        steps = rNote.concat(['球の表面積 ＝ 4 × π × 半径 × 半径', '＝ 4 × π × ' + r + ' × ' + r, '＝ ' + rt3Pi_(4 * r * r) + '（cm²）']);
+      }
+    } else if (wantV) {
+      answer = rt3Pi_(2 * r3, 3) + ' cm³';
+      choices = rt3Uniq_(answer, [rt3Pi_(4 * r3, 3) + ' cm³', rt3Pi_(2 * r * r) + ' cm³', rt3Pi_(r3, 3) + ' cm³', rt3Pi_(3 * r * r) + ' cm³']);
+      steps = rNote.concat(['半球の体積 ＝ 球の体積 ÷ 2', '球の体積 ＝ 4/3 × π × ' + r + ' × ' + r + ' × ' + r + ' ＝ ' + rt3Pi_(4 * r3, 3), '÷ 2 で ' + rt3Pi_(2 * r3, 3) + '（cm³）']);
+    } else {
+      answer = rt3Pi_(3 * r * r) + ' cm²';
+      choices = rt3Uniq_(answer, [rt3Pi_(2 * r * r) + ' cm²', rt3Pi_(4 * r * r) + ' cm²', rt3Pi_(r * r) + ' cm²', rt3Pi_(5 * r * r) + ' cm²']);
+      steps = rNote.concat(['半球の表面は「丸い部分（球の表面の半分）」と「平らな円の部分」の2つ', '丸い部分 ＝ 4π × ' + r + ' × ' + r + ' ÷ 2 ＝ ' + rt3Pi_(2 * r * r) + '（cm²）', '円の部分 ＝ π × ' + r + ' × ' + r + ' ＝ ' + rt3Pi_(r * r) + '（cm²）', '合わせて ' + rt3Pi_(3 * r * r) + '（cm²）　※円の部分を忘れないこと！']);
+    }
+    const txtOnly = !half && Math.random() < 0.3;
+    const q = txtOnly ? (diam ? '直径 ' + (2 * r) : '半径 ' + r) + 'cm の球の' + (wantV ? '体積' : '表面積') + 'を求めなさい。' : 'この' + name + 'の' + (wantV ? '体積' : '表面積') + 'を求めなさい。';
+    return { question: q, questionHtml: (txtOnly ? '' : rt3SphereSvg_((diam ? 2 * r : r) + 'cm', half, diam)) + '<span style="display:block">' + q + '</span>', answer: answer, choices: choices, steps: steps };
+  }
+
   // 比例・反比例の応用（文章題）（中1）（小5、小6ランキング対策）。
   // 教科書「比例と反比例の利用」の類題。比例(針金・クリップの長さ/本数と重さ)と
   // 反比例(道のりが一定の速さと時間、水そうの1分あたりの水量と時間)について、
@@ -3428,6 +3475,7 @@
     { id: 'rt3Volume5', label: '🏆ランキング対策：角柱・円柱・角錐・円錐の体積（小5）', gen: () => rt3Cat_(genRt3Volume_(), 'rt3Volume5'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
     { id: 'rt3Surface5', label: '🏆ランキング対策：円柱の底面積・側面積・表面積（小5）', gen: () => rt3Cat_(genRt3Surface_(), 'rt3Surface5'), defaultOff: true, adminOnly: todayKey() < '2027-01-08', addedDate: '2027-01-08', newBadgeDays: 14 },
     { id: 'rt3SurfaceB5', label: '🏆ランキング対策：立体の表面積（三角柱・正四角錐・円柱）（小5）', gen: () => rt3Cat_(genRt3Surface2_(), 'rt3SurfaceB5'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
+    { id: 'rt3Sphere5', label: '🏆ランキング対策：球の表面積と体積（小5）', gen: () => rt3Cat_(genRt3Sphere_(), 'rt3Sphere5'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
 
     // ---------- 小6 ----------
     { id: 'fracMulDiv6',     label: '分数のかけ算・わり算（小6）',         gen: genFracMulDiv6,     defaultOff: true },
@@ -3451,6 +3499,7 @@
     { id: 'rt3Volume6', label: '🏆ランキング対策：角柱・円柱・角錐・円錐の体積（小6）', gen: () => rt3Cat_(genRt3Volume_(), 'rt3Volume6'), defaultOff: true, addedDate: '2027-01-02', newBadgeDays: 14 },
     { id: 'rt3Surface6', label: '🏆ランキング対策：円柱の底面積・側面積・表面積（小6）', gen: () => rt3Cat_(genRt3Surface_(), 'rt3Surface6'), defaultOff: true, adminOnly: todayKey() < '2027-01-08', addedDate: '2027-01-08', newBadgeDays: 14 },
     { id: 'rt3SurfaceB6', label: '🏆ランキング対策：立体の表面積（三角柱・正四角錐・円柱）（小6）', gen: () => rt3Cat_(genRt3Surface2_(), 'rt3SurfaceB6'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
+    { id: 'rt3Sphere6', label: '🏆ランキング対策：球の表面積と体積（小6）', gen: () => rt3Cat_(genRt3Sphere_(), 'rt3Sphere6'), defaultOff: true, adminOnly: todayKey() < '2027-01-23', addedDate: '2027-01-23', newBadgeDays: 14 },
     // リクエスト#33(2026-12-23 先生OK)：学年ごとのまとめ。その学年の単元からランダムに出題。MP・経験値なし、HPだけ(正解+1・まちがい-1)。
     { id: 'gradeSum_m_小4', label: '📚小4のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '小4'); }, defaultOff: true, addedDate: '2026-12-23' },
     { id: 'gradeSum_m_小5', label: '📚小5のまとめ（❤️HPだけ）', gen: function () { return genGradeSummary_('m', '小5'); }, defaultOff: true, addedDate: '2026-12-23' },
