@@ -26847,8 +26847,8 @@
     src.connect(g); g.connect(ctx.destination); src.start(t);
   }
   var sfxLastTs_ = 0;
-  function playSfx_(kind) {
-    if (!sfxEnabled_()) return;
+  function playSfx_(kind, force) {
+    if (!sfxEnabled_() && !force) return; // force：⛩️初詣は効果音オフでも鳴らす(2027-01-03 先生の指示)
     sfxLastTs_ = Date.now();
     try {
       if (!sfxCtx_) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; sfxCtx_ = new AC(); }
@@ -26871,6 +26871,13 @@
       else if (kind === 'mitt') { sfxNoise_(c, 0, 0.08, 0.45); sfxSweep_(c, 160, 60, 0, 0.12, 'sine', 0.25); }
       else if (kind === 'out') { [523, 392, 262].forEach(function (f, i) { sfxTone_(c, f, i * 0.18, 0.3, 'triangle', 0.15); }); }
       else if (kind === 'open') { sfxTone_(c, 660, 0, 0.08, 'triangle', 0.12); sfxTone_(c, 990, 0.06, 0.14, 'triangle', 0.12); }
+      // ⛩️初詣の音(2027-01-03)：お賽銭(チャリン→コトン)・鈴ガラガラ・かしわ手パンパン・神さま登場・正直者・嘘つき
+      else if (kind === 'saisen') { [2637, 3136, 2349].forEach(function (f, i) { sfxTone_(c, f, i * 0.07, 0.35, 'triangle', 0.13); }); sfxNoise_(c, 0.55, 0.06, 0.35); sfxSweep_(c, 220, 90, 0.55, 0.18, 'sine', 0.2); }
+      else if (kind === 'suzu') { for (var sz = 0; sz < 10; sz++) { sfxTone_(c, sz % 2 ? 1760 : 1480, sz * 0.07, 0.18, 'sine', 0.09); sfxTone_(c, sz % 2 ? 3520 : 2960, sz * 0.07, 0.1, 'sine', 0.04); } }
+      else if (kind === 'clap') { sfxNoise_(c, 0, 0.07, 0.6); sfxNoise_(c, 0.32, 0.07, 0.6); }
+      else if (kind === 'god') { sfxTone_(c, 110, 0, 1.6, 'sine', 0.22); sfxTone_(c, 220, 0, 1.2, 'triangle', 0.08); [523, 784, 1047, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.25 + i * 0.12, 0.6, 'sine', 0.1); }); }
+      else if (kind === 'honest') { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { sfxTone_(c, f, i * 0.08, 0.3, 'triangle', 0.2); }); [2637, 3136, 2349, 2637].forEach(function (f, i) { sfxTone_(c, f, 0.6 + i * 0.09, 0.3, 'triangle', 0.08); }); }
+      else if (kind === 'liar') { sfxNoise_(c, 0, 0.9, 0.35); sfxSweep_(c, 160, 40, 0, 0.8, 'sawtooth', 0.15); sfxTone_(c, 220, 0.7, 0.25, 'square', 0.08); sfxTone_(c, 165, 0.9, 0.4, 'square', 0.08); }
       else if (kind === 'levelup') { [784, 988, 1175, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.35 + i * 0.07, 0.3, 'sine', 0.16); }); }
     } catch (e) { }
   }
@@ -46213,16 +46220,17 @@
       if ((Number(state.points) || 0) < amt) { window.alert('MPが足りないよ（' + amt + 'MP必要）'); return; }
       if (!window.confirm('お賽銭 ' + amt + 'MP を投げてお参りする？（期間中に1回だけ）')) return;
       hmBusy_ = true;
+      playSfx_('saisen', true); setTimeout(function () { playSfx_('suzu', true); }, 750); setTimeout(function () { playSfx_('clap', true); }, 1500);
       stage.innerHTML = '<div class="hatsumode-shrine">⛩️</div><span class="hatsumode-coin">🪙</span><div class="test-photo-hint">チャリン…パンパン🙏</div>';
       out.innerHTML = '';
       var t0 = Date.now();
       apiPost('hatsumodeThrow', { id: session.id, amt: amt }).then(function (r) {
         setTimeout(function () {
           hmBusy_ = false;
-          if (r && r.ok) { try { if (typeof r.newTotalPoints === "number") applyTestPhotoPointsResult(r); } catch (eP) { } if (hmSt_) hmSt_.today = r.today; hatsumodeRender_(); }
+          if (r && r.ok) { try { if (typeof r.newTotalPoints === "number") applyTestPhotoPointsResult(r); } catch (eP) { } if (hmSt_) hmSt_.today = r.today; hatsumodeRender_(); playSfx_('god', true); }
           else if (r && r.error === 'already') { if (hmSt_) hmSt_.today = r.today; hatsumodeRender_(); }
           else { hatsumodeRender_(); out.innerHTML = '<div class="test-photo-hint">' + (r && r.error === 'insufficient_mp' ? 'MPが足りないよ' : 'うまくお参りできなかったよ。もう一度押してね') + '</div>'; }
-        }, Math.max(0, 1800 - (Date.now() - t0)));
+        }, Math.max(0, 2300 - (Date.now() - t0)));
       }).catch(function () { hmBusy_ = false; hatsumodeRender_(); out.innerHTML = '<div class="test-photo-hint">通信できなかったよ。もう一度押してね</div>'; });
       return;
     }
@@ -46232,6 +46240,7 @@
       hmBusy_ = false;
       if (r && r.ok && typeof r.newTotalPoints === "number") { try { applyTestPhotoPointsResult(r); } catch (eP) { } }
       if (r && r.today && hmSt_) hmSt_.today = r.today;
+      if (r && r.ok) playSfx_(r.honest ? 'honest' : 'liar', true);
       hatsumodeRender_();
     }).catch(function () { hmBusy_ = false; hatsumodeRender_(); out.innerHTML = '<div class="test-photo-hint">通信できなかったよ。もう一度押してね</div>'; });
   });
