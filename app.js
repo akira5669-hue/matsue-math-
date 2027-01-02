@@ -25274,6 +25274,7 @@
     try { renderXmasAvatarBanner_(); } catch (eXab) { }
     try { renderEarlyBirdBanner_(); } catch (eEbb) { }
     try { renderOmikujiBanner_(); } catch (eOmb) { }
+    try { renderHatsumodeBanner_(); } catch (eHmb) { }
     try { renderHpStreak3Banner_(); } catch (eHs3) { }
     try { renderExamOpenBanner_(); } catch (eExB) { }
     try { renderOndokuOpenBanner_(); } catch (eOdB) { }
@@ -27955,6 +27956,15 @@
     b.hidden = false;
     var t = document.getElementById('xmasAvatarBannerText');
     if (t) t.textContent = '🎄【クリスマス限定アバター登場！】サンタ・トナカイ・雪だるま・ツリー・プレゼント・クリスマス魔法使い（男の子・女の子 全12種類）。1つ' + XMAS_AVATAR_COST_MP_ + 'MPで買えます。買えるのは12月24日と25日の2日間だけ！買ったアバターは26日からもずっと使えますが、買っていないアバターは26日に消えます。アバターの「イラスト」の下のほうにあります。';
+  }
+  // ⛩️初詣・松江神社のお知らせ(2027-01-03 先生の指示、1/3〜1/10)
+  function renderHatsumodeBanner_() {
+    var b = document.getElementById('hatsumodeBanner');
+    if (!b) return;
+    if (todayKey() > '2027-01-10') { b.hidden = true; return; }
+    b.hidden = false;
+    var t = document.getElementById('hatsumodeBannerText');
+    if (t) t.textContent = '⛩️【初詣・松江神社 1月3日〜10日】「🎰ガチャ」のページで、1日1回お賽銭（5・25・50・100MP）を投げてお参りできるよ！お参りすると、AKRの神が現れて、ある質問をしてくるらしい…。正直者には、よいことがあるかも！？';
   }
   // ⛩️占いガチャのお知らせ(2027-01-03 先生の指示、1/3〜1/7)
   function renderOmikujiBanner_() {
@@ -46157,6 +46167,74 @@
       if (e.target.closest('#yuruBtn')) { if (yuru_.running) yuruStop_(); else yuruStart_(); }
     });
   })();
+  // ---- ⛩️初詣・松江神社(2027-01-03 先生の指示)：1/3〜1/10、1日1回。お賽銭→AKRの神の質問。MPの出し入れはサーバー(lib/handlers/hatsumode.js)。
+  var hmSt_ = null, hmLoading_ = false, hmBusy_ = false;
+  function hmGodAsk_(amt) {
+    return '<div class="hatsumode-god">🧙‍♂️</div><div class="hatsumode-say">わしは <b>AKRの神</b> じゃ。<br>おぬしがお賽銭を入れたのは、<br><b>100MP以下</b>か？それとも、<b>10000MP</b>か？</div>'
+      + '<div class="hatsumode-amts"><button type="button" class="primary-btn" data-hm-ans="1">100MP以下です</button><button type="button" class="primary-btn" data-hm-ans="0">10000MPです</button></div>';
+  }
+  function hmDoneHtml_(d) {
+    if (d.honest) return '<div class="hatsumode-god">🧙‍♂️✨</div><div class="hatsumode-say">おぬしは正直者だな！<br>今後も、その気持ちを忘れるではないぞ。</div><div class="gacha-line">お賽銭 ' + d.amt + 'MP の倍、<b>' + (d.amt * 2) + 'MP</b> が返ってきた！</div>';
+    return '<div class="hatsumode-god">🧙‍♂️💢</div><div class="hatsumode-say">嘘つきだな！<br>おぬしのMPを50いただくぞ！</div><div class="gacha-line">AKRの神に <b>50MP</b> 奪われた…（お賽銭 ' + d.amt + 'MP も返ってこない）</div>';
+  }
+  function hatsumodeRender_() {
+    var card = document.getElementById('hatsumodeCard');
+    if (!card) return;
+    var session = loadSession();
+    if (!session || !session.id) { card.hidden = true; return; }
+    if (!hmSt_ && !hmLoading_) {
+      hmLoading_ = true;
+      apiPost('hatsumodeStatus', { id: session.id }).then(function (r) { hmLoading_ = false; if (r && r.ok) { hmSt_ = r; hatsumodeRender_(); } }).catch(function () { hmLoading_ = false; });
+    }
+    var st = hmSt_;
+    card.hidden = !(st ? st.open : isAdminSession_());
+    if (card.hidden || hmBusy_) return;
+    var stage = document.getElementById('hatsumodeStage'), out = document.getElementById('hatsumodeOut');
+    if (!st) { stage.innerHTML = ''; out.innerHTML = '<div class="test-photo-hint">読み込み中…</div>'; return; }
+    var d = st.today;
+    out.innerHTML = '';
+    if (d && d.stage === 'asked') { stage.innerHTML = hmGodAsk_(d.amt); return; }
+    if (d && d.stage === 'done') {
+      stage.innerHTML = hmDoneHtml_(d) + (isAdminSession_() ? '' : '<div class="test-photo-hint">今日のお参りはおしまい。また明日来てね</div>');
+      if (!isAdminSession_()) return;
+      stage.innerHTML += '<div class="test-photo-hint">（先生はもう一度お参りできます）</div>';
+    }
+    stage.innerHTML = (d && d.stage === 'done' ? stage.innerHTML : '<div class="hatsumode-shrine">⛩️</div><div class="test-photo-hint">お賽銭をいくら投げる？（1日1回）</div>')
+      + '<div class="hatsumode-amts">' + [5, 25, 50, 100].map(function (a) { return '<button type="button" class="primary-btn" data-hm-amt="' + a + '">🪙 ' + a + 'MP</button>'; }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var ab = e.target.closest('[data-hm-amt]'), qb = e.target.closest('[data-hm-ans]');
+    if ((!ab && !qb) || hmBusy_) return;
+    var session = loadSession();
+    if (!session || !session.id) return;
+    var stage = document.getElementById('hatsumodeStage'), out = document.getElementById('hatsumodeOut');
+    if (ab) {
+      var amt = Number(ab.getAttribute('data-hm-amt'));
+      if ((Number(state.points) || 0) < amt) { window.alert('MPが足りないよ（' + amt + 'MP必要）'); return; }
+      if (!window.confirm('お賽銭 ' + amt + 'MP を投げてお参りする？（1日1回）')) return;
+      hmBusy_ = true;
+      stage.innerHTML = '<div class="hatsumode-shrine">⛩️</div><span class="hatsumode-coin">🪙</span><div class="test-photo-hint">チャリン…パンパン🙏</div>';
+      out.innerHTML = '';
+      var t0 = Date.now();
+      apiPost('hatsumodeThrow', { id: session.id, amt: amt }).then(function (r) {
+        setTimeout(function () {
+          hmBusy_ = false;
+          if (r && r.ok) { try { if (typeof r.newTotalPoints === "number") applyTestPhotoPointsResult(r); } catch (eP) { } if (hmSt_) hmSt_.today = r.today; hatsumodeRender_(); }
+          else if (r && r.error === 'already') { if (hmSt_) hmSt_.today = r.today; hatsumodeRender_(); }
+          else { hatsumodeRender_(); out.innerHTML = '<div class="test-photo-hint">' + (r && r.error === 'insufficient_mp' ? 'MPが足りないよ' : 'うまくお参りできなかったよ。もう一度押してね') + '</div>'; }
+        }, Math.max(0, 1800 - (Date.now() - t0)));
+      }).catch(function () { hmBusy_ = false; hatsumodeRender_(); out.innerHTML = '<div class="test-photo-hint">通信できなかったよ。もう一度押してね</div>'; });
+      return;
+    }
+    hmBusy_ = true;
+    Array.prototype.forEach.call(stage.querySelectorAll('[data-hm-ans]'), function (b) { b.disabled = true; });
+    apiPost('hatsumodeAnswer', { id: session.id, honest: qb.getAttribute('data-hm-ans') === '1' }).then(function (r) {
+      hmBusy_ = false;
+      if (r && r.ok && typeof r.newTotalPoints === "number") { try { applyTestPhotoPointsResult(r); } catch (eP) { } }
+      if (r && r.today && hmSt_) hmSt_.today = r.today;
+      hatsumodeRender_();
+    }).catch(function () { hmBusy_ = false; hatsumodeRender_(); out.innerHTML = '<div class="test-photo-hint">通信できなかったよ。もう一度押してね</div>'; });
+  });
   // ---- ⛩️占いガチャ(おみくじ)(2027-01-03 先生の指示)：1/3〜1/7、その日に文章題・図形を50問以上解いたら1日1回。
   // 結果とMPはサーバー(lib/handlers/omikuji.js)で決める。OMIKUJI_の順番はサーバーと揃えること。
   var OMIKUJI_ = [
@@ -46395,6 +46473,7 @@
   function renderGacha_() {
     try { shatekiRender_(); } catch (eSk) { }
     try { omikujiRender_(); } catch (eOm) { }
+    try { hatsumodeRender_(); } catch (eHm) { }
     Array.prototype.forEach.call(els.gachaPanel.querySelectorAll('[data-gacha]'), function (card) {
       var kind = card.getAttribute('data-gacha');
       card.hidden = !gachaKindOn_(kind);

@@ -47,6 +47,7 @@ const { handleChemEqStatus, handleChemEqReward } = require('../lib/handlers/chem
 const { handleSciExamStatus, handleSciExamReward, handleSciExamAnswer, handleSciExamRestart, handleSciExamBossStart, handleSciExamBossAnswer, handleSciExamAdmin } = require('../lib/handlers/sciExam');
 const { handleDriveClaimMasterCar, handleDriveStatus, handleDriveBuyCar, handleDriveUseCar, handleDriveReturn, handleDriveAnswer, handleBuySpaceTicket, handleDriveAdmin } = require('../lib/handlers/drive');
 const { handleMyhomeRentCancel, handleMyhomeVillaBuy, handleMyhomeStatus, handleMyhomeBuy, handleMyhomeDecor, handleMyhomeTown, handleMyhomeTadaima, handleMyhomeFurniture, handleMyhomeRanking, handleMyhomeGreet } = require('../lib/handlers/myhome');
+const { handleHatsumodeStatus, handleHatsumodeThrow, handleHatsumodeAnswer } = require('../lib/handlers/hatsumode');
 const { handleOmikujiStatus, handleOmikujiDraw } = require('../lib/handlers/omikuji');
 const { handleShatekiStatus, handleShatekiStart, handleShatekiShot } = require('../lib/handlers/shateki');
 const { handleZeroDragonReward, handleZeroDragonUfoStatus, handleZeroDragonUfoPlay } = require('../lib/handlers/zeroDragon');
@@ -209,6 +210,9 @@ const ACTIONS = {
   sciExamBossStart: handleSciExamBossStart,
   sciExamBossAnswer: handleSciExamBossAnswer,
   sciExamAdmin: handleSciExamAdmin,
+  hatsumodeStatus: handleHatsumodeStatus,
+  hatsumodeThrow: handleHatsumodeThrow,
+  hatsumodeAnswer: handleHatsumodeAnswer,
   omikujiStatus: handleOmikujiStatus,
   omikujiDraw: handleOmikujiDraw,
   shatekiStatus: handleShatekiStatus,
