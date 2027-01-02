@@ -26878,6 +26878,12 @@
       else if (kind === 'god') { sfxTone_(c, 110, 0, 1.6, 'sine', 0.22); sfxTone_(c, 220, 0, 1.2, 'triangle', 0.08); [523, 784, 1047, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.25 + i * 0.12, 0.6, 'sine', 0.1); }); }
       else if (kind === 'honest') { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { sfxTone_(c, f, i * 0.08, 0.3, 'triangle', 0.2); }); [2637, 3136, 2349, 2637].forEach(function (f, i) { sfxTone_(c, f, 0.6 + i * 0.09, 0.3, 'triangle', 0.08); }); }
       else if (kind === 'liar') { sfxNoise_(c, 0, 0.9, 0.35); sfxSweep_(c, 160, 40, 0, 0.8, 'sawtooth', 0.15); sfxTone_(c, 220, 0.7, 0.25, 'square', 0.08); sfxTone_(c, 165, 0.9, 0.4, 'square', 0.08); }
+      // ⛩️おみくじの音(2027-01-03)：おみくじの箱をふるガラガラ(木の棒の音)・結果(大吉は大きなファンファーレ)
+      else if (kind === 'omiShake') { for (var om = 0; om < 12; om++) { sfxNoise_(c, om * 0.11, 0.04, 0.22); sfxTone_(c, om % 3 ? 420 : 560, om * 0.11, 0.05, 'triangle', 0.08); } }
+      else if (kind === 'omiSue') { [523, 587, 659].forEach(function (f, i) { sfxTone_(c, f, i * 0.12, 0.3, 'sine', 0.15); }); }
+      else if (kind === 'omiKichi') { [659, 880, 1175].forEach(function (f, i) { sfxTone_(c, f, i * 0.08, 0.25, 'triangle', 0.18); }); }
+      else if (kind === 'omiChu') { [523, 659, 784, 1047].forEach(function (f, i) { sfxTone_(c, f, i * 0.08, 0.28, 'triangle', 0.2); }); sfxTone_(c, 1568, 0.36, 0.4, 'sine', 0.1); }
+      else if (kind === 'omiDai') { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { sfxTone_(c, f, i * 0.08, 0.3, 'triangle', 0.2); }); sfxTone_(c, 2093, 0.5, 0.7, 'sine', 0.12); [2637, 3136, 2637, 3136].forEach(function (f, i) { sfxTone_(c, f, 0.8 + i * 0.1, 0.25, 'triangle', 0.07); }); }
       else if (kind === 'levelup') { [784, 988, 1175, 1568].forEach(function (f, i) { sfxTone_(c, f, 0.35 + i * 0.07, 0.3, 'sine', 0.16); }); }
     } catch (e) { }
   }
@@ -46291,6 +46297,7 @@
     var box = document.getElementById('omikujiBox'), btn = document.getElementById('omikujiBtn'), out = document.getElementById('omikujiOut');
     btn.hidden = true; out.innerHTML = '<div class="test-photo-hint">ガラガラ…</div>';
     box.innerHTML = '<span class="omikuji-shake">🎋</span>';
+    playSfx_('omiShake', true); // おみくじは効果音オフでも鳴らす(2027-01-03 先生の指示)
     var t0 = Date.now();
     apiPost('omikujiDraw', { id: session.id }).then(function (r) {
       setTimeout(function () {
@@ -46298,6 +46305,7 @@
         if (r && r.ok && r.draw) {
           if (omikujiSt_) omikujiSt_.draw = r.draw;
           try { applyTestPhotoPointsResult(r); } catch (eP) { }
+          playSfx_(['omiSue', 'omiKichi', 'omiKichi', 'omiChu', 'omiDai'][Number(r.draw.idx) || 0], true);
           omikujiRender_();
           out.innerHTML = '<div class="gacha-line">⛩️ <b>' + escHtml(r.draw.name) + '</b>！ +' + r.draw.mp + 'MP</div>' + (isAdminSession_() ? '' : '<div class="test-photo-hint">また明日引けるよ</div>');
         } else if (r && r.error === 'already_played') { if (omikujiSt_) omikujiSt_.draw = r.draw; omikujiRender_(); }
