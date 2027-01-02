@@ -27964,7 +27964,7 @@
     if (todayKey() > '2027-01-10') { b.hidden = true; return; }
     b.hidden = false;
     var t = document.getElementById('hatsumodeBannerText');
-    if (t) t.textContent = '⛩️【初詣・松江神社 1月3日〜10日】「🎰ガチャ」のページで、1日1回お賽銭（5・25・50・100MP）を投げてお参りできるよ！お参りすると、AKRの神が現れて、ある質問をしてくるらしい…。正直者には、よいことがあるかも！？';
+    if (t) t.textContent = '⛩️【初詣・松江神社 1月3日〜10日】「🎰ガチャ」のページで、期間中に1回だけ、お賽銭（5・25・50・100MP）を投げてお参りできるよ！お参りすると、AKRの神が現れて、ある質問をしてくるらしい…。正直者には、よいことがあるかも！？';
   }
   // ⛩️占いガチャのお知らせ(2027-01-03 先生の指示、1/3〜1/7)
   function renderOmikujiBanner_() {
@@ -46167,7 +46167,7 @@
       if (e.target.closest('#yuruBtn')) { if (yuru_.running) yuruStop_(); else yuruStart_(); }
     });
   })();
-  // ---- ⛩️初詣・松江神社(2027-01-03 先生の指示)：1/3〜1/10、1日1回。お賽銭→AKRの神の質問。MPの出し入れはサーバー(lib/handlers/hatsumode.js)。
+  // ---- ⛩️初詣・松江神社(2027-01-03 先生の指示)：1/3〜1/10の間に1回だけ。お賽銭→AKRの神の質問。MPの出し入れはサーバー(lib/handlers/hatsumode.js)。
   var hmSt_ = null, hmLoading_ = false, hmBusy_ = false;
   function hmGodAsk_(amt) {
     return '<div class="hatsumode-god">🧙‍♂️</div><div class="hatsumode-say">わしは <b>AKRの神</b> じゃ。<br>おぬしがお賽銭を入れたのは、<br><b>100MP以下</b>か？それとも、<b>10000MP</b>か？</div>'
@@ -46195,11 +46195,11 @@
     out.innerHTML = '';
     if (d && d.stage === 'asked') { stage.innerHTML = hmGodAsk_(d.amt); return; }
     if (d && d.stage === 'done') {
-      stage.innerHTML = hmDoneHtml_(d) + (isAdminSession_() ? '' : '<div class="test-photo-hint">今日のお参りはおしまい。また明日来てね</div>');
+      stage.innerHTML = hmDoneHtml_(d) + (isAdminSession_() ? '' : '<div class="test-photo-hint">今年の初詣はおしまい。よい1年になりますように</div>');
       if (!isAdminSession_()) return;
       stage.innerHTML += '<div class="test-photo-hint">（先生はもう一度お参りできます）</div>';
     }
-    stage.innerHTML = (d && d.stage === 'done' ? stage.innerHTML : '<div class="hatsumode-shrine">⛩️</div><div class="test-photo-hint">お賽銭をいくら投げる？（1日1回）</div>')
+    stage.innerHTML = (d && d.stage === 'done' ? stage.innerHTML : '<div class="hatsumode-shrine">⛩️</div><div class="test-photo-hint">お賽銭をいくら投げる？（期間中に1回だけ）</div>')
       + '<div class="hatsumode-amts">' + [5, 25, 50, 100].map(function (a) { return '<button type="button" class="primary-btn" data-hm-amt="' + a + '">🪙 ' + a + 'MP</button>'; }).join('') + '</div>';
   }
   document.addEventListener('click', function (e) {
@@ -46211,7 +46211,7 @@
     if (ab) {
       var amt = Number(ab.getAttribute('data-hm-amt'));
       if ((Number(state.points) || 0) < amt) { window.alert('MPが足りないよ（' + amt + 'MP必要）'); return; }
-      if (!window.confirm('お賽銭 ' + amt + 'MP を投げてお参りする？（1日1回）')) return;
+      if (!window.confirm('お賽銭 ' + amt + 'MP を投げてお参りする？（期間中に1回だけ）')) return;
       hmBusy_ = true;
       stage.innerHTML = '<div class="hatsumode-shrine">⛩️</div><span class="hatsumode-coin">🪙</span><div class="test-photo-hint">チャリン…パンパン🙏</div>';
       out.innerHTML = '';
